@@ -1,0 +1,82 @@
+{
+  "CONFIG_VERSION_DONT_TOUCH_THIS": 3,
+  "_comment": "Engrasamelaland - Styled Chat 2.6.1 (Fabric 1.21.1) con colores patrios. En el server va en config/styled-chat.json. Guia: https://github.com/Patbox/StyledChat#configuration",
+  "text_formatting": {
+    "legacy_formatting": false,
+    "parse_links": true,
+    "parse_mentions": false,
+    "markdown": true,
+    "respect_colors_client_setting": true
+  },
+  "auto_completion": {
+    "tags": false,
+    "tag_aliases": false,
+    "emoticons": false
+  },
+  "default": {
+    "display_name": "${default}",
+    "message_formats": {
+      "chat": "<color:#FF6B6B>[</color><white>RD</white><color:#6FB1FF>]</color> ${player} <dark_gray>»</dark_gray> ${message}",
+      "joined_the_game": "<color:#7CFC9A>[+]</color> <white>${player}</white> <gray>entró a Engrasamelaland</gray>",
+      "joined_after_name_change": "<color:#7CFC9A>[+]</color> <white>${player}</white> <gray>entró a Engrasamelaland (antes era</gray> <white>${old_name}</white><gray>)</gray>",
+      "joined_for_first_time": "<color:#FFD54F>¡Bienvenido/a por primera vez a Engrasamelaland,</color> <white>${player}</white><color:#FFD54F>!</color> <gray>¡Diganle hola en el chat!</gray>",
+      "left_game": "<color:#FF8A80>[-]</color> <white>${player}</white> <gray>salió del servidor</gray>",
+      "base_death": "${default_message}",
+      "advancement_task": "<lang:chat.type.advancement.task:'${player}':'${advancement}'>",
+      "advancement_challenge": "<lang:chat.type.advancement.challenge:'${player}':'${advancement}'>",
+      "advancement_goal": "<lang:chat.type.advancement.goal:'${player}':'${advancement}'>",
+      "sent_team_chat": "<lang:'chat.type.team.sent':'<hover\\:\\'<lang\\:chat.type.team.hover>\\'><suggest_command\\:\\'/teammsg \\'>${team}':'${displayName}':'${message}'>",
+      "received_team_chat": "<lang:'chat.type.team.text':'<hover\\:\\'<lang\\:chat.type.team.hover>\\'><suggest_command\\:\\'/teammsg \\'>${team}':'${displayName}':'${message}'>",
+      "sent_private_message": "<gray>[<color:#6FB1FF>MP →</color> ${receiver}] »</gray> ${message}",
+      "received_private_message": "<gray>[<color:#FF6B6B>MP ←</color> ${sender}] »</gray> ${message}",
+      "say_command": "<color:#FF6B6B>[Evento]</color> <white>${player}</white> <dark_gray>»</dark_gray> ${message}",
+      "me_command": "<lang:'chat.type.emote':'${player}':'${message}'>",
+      "pet_death": "${default_message}"
+    },
+    "link_style": "<underline><color:#6FB1FF>${link}",
+    "spoiler_style": "<gray>${spoiler}",
+    "spoiler_symbol": "▌",
+    "formatting": {
+      "dark_red": true,
+      "green": true,
+      "underline": true,
+      "dark_green": true,
+      "black": true,
+      "yellow": true,
+      "bold": true,
+      "italic": true,
+      "dark_blue": true,
+      "dark_purple": true,
+      "gold": true,
+      "red": true,
+      "aqua": true,
+      "gray": true,
+      "light_purple": true,
+      "blue": true,
+      "white": true,
+      "dark_aqua": true,
+      "dark_gray": true,
+      "spoiler": true,
+      "strikethrough": true
+    },
+    "emoticons": {
+      "potion": "🧪",
+      "item": "[%player:equipment_slot mainhand%]",
+      "trident": "🔱",
+      "rod": "🎣",
+      "shrug": "¯\\_(ツ)_/¯",
+      "bow": "🏹",
+      "bell": "🔔",
+      "heart": "❤",
+      "bucket": "🪣",
+      "sword": "🗡",
+      "shears": "✂",
+      "pos": "%player:pos_x% %player:pos_y% %player:pos_z%",
+      "fire": "🔥",
+      "table": "(╯°□°）╯︵ ┻━┻",
+      "rd": "<color:#6FB1FF>RD</color>",
+      "viva": "<color:#FF6B6B>¡Que viva RD!</color>"
+    }
+  },
+  "styles": []
+}

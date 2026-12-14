@@ -1,0 +1,2 @@
+$summon block_display ~ ~ ~ {Tags:["dom","dom_ficha"],Rotation:[$(yaw)f,0f],block_state:{Name:"minecraft:white_concrete"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.0550f,0.0000f,-0.1100f],scale:[0.1100f,0.0400f,0.2200f]}}
+$summon block_display ~ ~ ~ {Tags:["dom","dom_ficha"],Rotation:[$(yaw)f,0f],block_state:{Name:"minecraft:black_concrete"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.0440f,0.0400f,-0.0030f],scale:[0.0880f,0.0030f,0.0060f]}}

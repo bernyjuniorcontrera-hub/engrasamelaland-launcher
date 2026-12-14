@@ -1,0 +1,2 @@
+$execute if score #modo dom matches 1 run return run tellraw @a[scores={dom_silla=1..4}] {"text":"Tranque. Silla 1 tiene $(a), silla 3 tiene $(b). Gana el que tenga menos y se lleva $(p). Si empatan, nadie suma.","color":"yellow"}
+$tellraw @a[scores={dom_silla=1..4}] {"text":"Tranque. Pareja A (sillas 1 y 3) tiene $(a), pareja B (2 y 4) tiene $(b). Gana la que tenga menos y se lleva $(p). Si empatan, nadie suma.","color":"yellow"}

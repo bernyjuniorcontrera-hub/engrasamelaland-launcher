@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Bejota Studios</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <video class="sky-video" src="img/fondo.mp4" autoplay loop muted playsinline></video>
+    <div class="stars"></div>
+    <div class="moon"></div>
+    <div class="hills hills-back"></div>
+    <div class="hills hills-front"></div>
+  </div>
+
+  <header class="titlebar">
+    <div class="win-btns">
+      <button id="btn-min" title="Minimizar">&#x2013;</button>
+      <button id="btn-max" title="Maximizar / Restaurar">&#9633;</button>
+      <button id="btn-close" title="Cerrar" class="close">&#x2715;</button>
+    </div>
+  </header>
+
+  <!-- BARRA LATERAL (estilo Eufonia): marca arriba, eventos, y la cuenta abajo -->
+  <nav class="rail" aria-label="Eventos">
+    <img class="rail-brand" src="img/logo-bejota.png" alt="Bejota Studios" />
+    <div class="rail-sep"></div>
+    <button class="rail-event active" type="button" title="Engrasamelaland" aria-current="true">
+      <img src="img/logo-e.png" alt="Engrasamelaland" />
+    </button>
+    <div id="rail-links" class="rail-links hidden"></div>
+  </nav>
+
+  <!-- BOTÓN DE ACTUALIZACIÓN (solo aparece si hay una versión nueva) -->
+  <button id="btn-update" class="update-cloud hidden" type="button" title="Hay una actualización nueva del launcher" aria-label="Actualizar el launcher">
+    <svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 19A16.5 16.5 0 0 1 38 14.5"/>
+      <path d="M40 5.5v11.5H28.5" fill="currentColor"/>
+      <path d="M39.5 29A16.5 16.5 0 0 1 10 33.5"/>
+      <path d="M8 42.5V31h11.5" fill="currentColor"/>
+    </svg>
+    <span id="update-pct" class="update-pct hidden"></span>
+  </button>
+
+  <!-- LOGIN -->
+  <main id="view-login" class="view hidden">
+    <img class="logo-login" src="img/logo.png" alt="Engrasamelaland" />
+    <section class="card login-card">
+      <div id="saved-accounts" class="saved-accounts hidden">
+        <p class="muted small">Cuentas guardadas en esta PC</p>
+        <div id="saved-list" class="account-list"></div>
+        <div class="corner-divider"></div>
+      </div>
+      <p class="muted" id="login-hint">Escribe tu nombre de jugador y listo. No hace falta cuenta.</p>
+      <form id="login-form" autocomplete="on">
+        <label>Nombre en el juego
+          <input id="in-user" type="text" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="TuNombre" autocomplete="nickname" />
+        </label>
+        <p class="muted small">De 3 a 16 caracteres: letras, números o _</p>
+        <p id="login-error" class="error hidden"></p>
+        <button id="btn-login" class="btn-primary" type="submit">Entrar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- INICIO -->
+  <main id="view-home" class="view hidden">
+    <section class="hero">
+      <div class="hero-top">
+        <img class="logo-img logo-hero" src="img/logo.png" alt="Engrasamelaland" /><h1 class="hidden" id="server-name">Engrasamelaland</h1>
+      </div>
+
+      <div class="play-zone">
+        <div class="progress hidden" id="progress">
+          <div class="progress-text"><span id="progress-label">Preparando…</span><span id="progress-count"></span></div>
+          <div class="bar"><div class="fill" id="progress-fill"></div></div>
+          <button id="btn-cancel" class="btn-cancel hidden" type="button">Cancelar descarga</button>
+        </div>
+        <p id="play-error" class="error hidden"></p>
+        <div class="play-wrap"><button id="btn-play" class="btn-play">Jugar</button></div>
+        <p id="server-status" class="server-status" aria-live="polite"><span class="dot"></span><span id="server-status-text">Buscando el server…</span></p>
+      </div>
+    </section>
+
+    <!-- Esquina inferior: cabeza (abajo) + tuerca (arriba de ella al pasar el mouse); la tuerca desplaza el menú -->
+    <div class="corner-cluster" id="corner-cluster">
+      <div class="corner-menu" id="corner-menu">
+        <div class="player-name" id="player-name">—</div>
+        <div class="corner-sub">Juegas sin cuenta de Microsoft</div>
+        <div class="corner-label">Tus nombres en esta PC</div>
+        <div id="corner-accounts" class="account-list"></div>
+        <form id="name-form" class="name-form" autocomplete="off">
+          <input id="in-nombre" type="text" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="Agregar nombre" title="De 3 a 16 caracteres: letras, números o _" />
+          <button id="btn-nombre" class="side-btn name-btn" type="submit">＋ Agregar y usar</button>
+          <p id="name-error" class="error hidden"></p>
+        </form>
+        <button id="btn-skin" class="side-btn corner-item">Mi skin</button>
+        <div class="corner-divider"></div>
+        <button id="btn-settings" class="side-btn corner-item">Ajustes</button>
+        <button id="btn-folder" class="side-btn corner-item">Abrir la carpeta del juego</button>
+        <button id="btn-logout" class="side-btn corner-item">Cambiar de cuenta</button>
+        <div class="corner-pack">Minecraft <span id="mc-version">—</span> con Fabric<br><span id="mod-count">—</span> mods, modpack v<span id="pack-version">—</span></div>
+      </div>
+      <div class="corner-head" id="corner-head" title="Tu nombre y tu skin">
+        <div class="avatar-ring"><canvas id="head" width="48" height="48"></canvas></div>
+        <button id="btn-gear" class="corner-btn corner-gear" title="Opciones" aria-label="Opciones">&#9881;</button>
+      </div>
+    </div>
+  </main>
+
+  <button id="btn-help" class="help-btn" type="button" title="¿Qué hacer si tienes un error?" aria-label="Ayuda">?</button>
+  <div id="app-version" class="app-version" title="Versión del launcher"></div>
+
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="card modal-card help-card">
+      <h2 id="help-title">¿Qué hacer si tienes un error?</h2>
+      <ol class="help-steps">
+        <li><b>Cierra el launcher y ábrelo otra vez.</b> Muchas veces se arregla solo.</li>
+        <li><b>Mira debajo de Jugar.</b> Si dice que el server está apagado, hay que esperar a que un admin lo prenda.</li>
+        <li><b>Si el juego se cierra solo</b>, abre Ajustes y toca Abrir registros. Guarda el archivo que se marca.</li>
+        <li><b>Pide ayuda en el Discord del evento</b> y manda ese archivo.</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="btn-help-discord" class="side-btn hidden" type="button">Abrir el Discord</button>
+        <button id="btn-help-close" class="btn-primary" type="button">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div id="settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="card modal-card">
+      <h2>Ajustes</h2>
+      <label class="row" for="in-ram">Memoria RAM para el juego: <strong><span id="ram-label">4</span> GB</strong></label>
+      <input id="in-ram" type="range" min="2" max="12" step="1" />
+      <p id="ram-hint" class="ram-hint"></p>
+      <label class="toggle"><input id="in-close" type="checkbox" /> Ocultar el launcher mientras juego</label>
+      <label class="toggle" id="row-discord"><input id="in-discord" type="checkbox" /> Mostrar en Discord lo que estoy jugando</label>
+      <button id="btn-logs" class="side-btn settings-logs" type="button">Abrir registros</button>
+      <div class="modal-actions">
+        <button id="btn-settings-close" class="btn-primary">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="skin-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="card modal-card skin-card">
+      <h2>Mi skin</h2>
+      <div class="skin-layout">
+        <div class="skin-preview">
+          <canvas id="skin-canvas" width="160" height="320"></canvas>
+          <div id="skin-source" class="muted small">Sin skin (Steve/Alex)</div>
+        </div>
+        <div class="skin-controls">
+          <button id="btn-skin-file" class="btn-primary">Elegir archivo PNG…</button>
+          <div class="skin-or muted small">o copia la skin de un jugador premium</div>
+          <div class="skin-row">
+            <input id="in-skin-player" type="text" maxlength="16" placeholder="Nombre del jugador" />
+            <button id="btn-skin-player" class="side-btn">Usar</button>
+          </div>
+          <div class="skin-row skin-model">
+            <span class="small">Brazos:</span>
+            <label class="toggle"><input type="radio" name="skin-model" value="classic" checked /> Normales (Steve)</label>
+            <label class="toggle"><input type="radio" name="skin-model" value="slim" /> Finos (Alex)</label>
+          </div>
+          <p id="skin-error" class="error hidden"></p>
+          <div id="skin-steps" class="skin-steps small hidden">
+            <strong>Para que todos la vean en el server</strong> (solo la primera vez o cuando la cambies):
+            <ol>
+              <li>Dale a <b>Jugar</b>. La ruta de tu skin se copia sola.</li>
+              <li>Dentro del server pulsa <b>K</b> y entra en la pestaña de <b>archivo local</b>.</li>
+              <li>Pega con <b>Ctrl+V</b>, elige los brazos y dale a aplicar.</li>
+            </ol>
+            <div class="skin-row">
+              <button id="btn-skin-copy" class="side-btn">Copiar ruta</button>
+              <button id="btn-skin-done" class="side-btn">Ya la puse ✔</button>
+              <button id="btn-skin-clear" class="side-btn">Quitar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-skin-close" class="btn-primary">Listo</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+</body>
+</html>

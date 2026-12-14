@@ -1,0 +1,4 @@
+# Fragmento para config/EssentialCommands.properties del SERVER (Hostinger)
+# NO reemplaces el archivo entero: cambia solo estas dos claves en el que ya existe.
+enable_motd=true
+motd=<aqua><bold>¡Bienvenido a Engrasamelaland, %player:displayname%!</bold></aqua>\n<gray>Pulsa TAB para ver la info del evento y <white>K</white> para cambiar tu skin. ¡Que viva RD!</gray>

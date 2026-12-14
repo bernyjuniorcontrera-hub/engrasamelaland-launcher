@@ -1,0 +1,1 @@
+$tellraw @a[scores={dom_silla=1..4}] [{"text":"Silla $(n) ","color":"yellow"},{"selector":"@a[scores={dom_silla=$(n)}]","color":"white"},{"text":" no lleva: carga del pozo (clic derecho en las fichas tapadas).","color":"yellow"}]

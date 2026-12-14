@@ -1,0 +1,46 @@
+# Engrasamelaland — TAB (cabecera y pie de la lista de jugadores)
+# Archivo para el SERVER (Fabric 1.21.1, Hostinger, TAB 5.5.1): va en  config/tab/config.yml
+# TAB 5.5.1 usa el formato "designs:" (verificado en su codigo): un "header:"
+# directo bajo header-footer seria ignorado. Este archivo trae solo las
+# secciones header-footer y bossbar a proposito.
+# Si en Hostinger ya existe un config.yml generado por TAB, NO lo reemplaces
+# entero: copia estas dos secciones dentro del que ya tienes.
+# Guia oficial: https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Header-&-Footer
+#
+# Paleta patria: azul #002D62, rojo #CE1126, blanco #FFFFFF.
+# En el juego esos dos tonos exactos se ven muy oscuros sobre el fondo negro
+# de la lista, asi que el texto usa versiones claras y legibles de la misma
+# familia: celeste #6FB1FF (del azul) y coral #FF6B6B (del rojo). Las barras
+# tricolor si llevan el rojo exacto.
+
+header-footer:
+  enabled: true
+  designs:
+    default:
+      header:
+        - "<#CE1126>&m                </#CE1126><#FFFFFF>&m                </#FFFFFF><#2F6FBE>&m                </#2F6FBE>"
+        - "<#FFFFFF>&lENGRA<#FF6B6B>&lSAMELA<#6FB1FF>&lLAND"
+        - "%animation:saludo% &f&l%player%"
+        - "&r&7Jugadores en linea: &f%online% &8/ &f%maxplayers%"
+        - "&r&7Cambia tu skin pulsando &fK&7 en el juego"
+        - ""
+      footer:
+        - "%animation:time%"
+        - "&r&7Ping: &f%ping% ms &8| &7Mundo: &f%world%"
+        - "&b&l187.4.216.112:25565"
+        - "<#CE1126>&m                </#CE1126><#FFFFFF>&m                </#FFFFFF><#2F6FBE>&m                </#2F6FBE>"
+
+# Bossbar opcional: viene apagada. Para prenderla, pon enabled: true
+# y reinicia el server. El texto ya esta en colores del evento.
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Bossbar
+bossbar:
+  enabled: false
+  toggle-command: /bossbar
+  remember-toggle-choice: false
+  hidden-by-default: false
+  bars:
+    ServerInfo:
+      style: "PROGRESS"
+      color: "BLUE"
+      progress: "100"
+      text: "&fServidor: &b&l187.4.216.112:25565"

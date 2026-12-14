@@ -1,0 +1,28 @@
+{
+  "name": "Engrasamelaland",
+  "server": {
+    "name": "Engrasamelaland",
+    "address": "187.4.216.112:25565"
+  },
+  "news": [
+    {
+      "title": "¡Llegó Engrasamelaland! 🇩🇴",
+      "body": "El evento más dominicano de Minecraft. Pon tu nombre, dale a JUGAR y el launcher instala todo solo."
+    },
+    {
+      "title": "Escoge tu skin 👕",
+      "body": "Dentro del server escribe /skin NombrePremium para copiar la skin de cualquier jugador, o /skin url LINK-DE-LA-IMAGEN para usar una tuya (por ejemplo de namemc.com o minecraftskins.com). Todos la ven."
+    },
+    {
+      "title": "Sin cuenta, sin lío",
+      "body": "Se juega con tu nombre nada más. Usa siempre el mismo nombre para no perder tus cosas."
+    }
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "https://discord.gg/nAfHrGmbe4",
+      "label": "Discord de Engrasamelaland"
+    }
+  ]
+}

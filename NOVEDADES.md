@@ -1,0 +1,16 @@
+Bejota Studios Launcher v1.4.4
+- Vuelve SecurityCraft (el oficial de NeoForge) para vigilar tu base.
+- Nuevo Morpher: cambia el modelo de tu personaje por el que quieras. Se usa con el comando /morpher (hay que ser OP en el servidor). Ya no viene el de Sparkle's.
+- YDM Weapon Master solo trae espadas y herramientas (nada de escudos, arcos ni banners).
+- Entran WaterFrames, Immersive Hotbar e Immersive UI.
+- Muebles nuevos con MrCrayfish's Furniture Mod: Refurbished (salen los mods viejos de muebles y Touch'n Motion).
+- Nuevos mundos y vida: Alex's Caves, Creeper Overhaul, Dramatic Doors, Pehkui y Loot Beams: ReLooted.
+- Avisos al recoger objetos (Pickup Notifications) e indicadores de daño (Immersive Damage Indicators).
+- La voz del servidor ahora es Plasmo Voice (sale Simple Voice Chat).
+- La pantalla de carga de mods ahora lleva la imagen de Engrasamelaland.
+- El pack se actualiza solo al darle a JUGAR (143 mods).
+
+Bejota Studios Launcher v1.4.3
+- El servidor se mudó a NeoForge 21.1.268: este launcher ahora instala NeoForge (no Fabric) y el pack es de NeoForge.
+- El pack se actualiza solo al darle a JUGAR (143 mods). Si tu launcher es de una versión anterior, actualízalo primero cuando te ofrezca la actualización.
+- Nota: WaterFrames no tiene versión para WATERMeDIA 3 en NeoForge, así que en NeoForge no viene incluido; el resto de mods se mantiene.

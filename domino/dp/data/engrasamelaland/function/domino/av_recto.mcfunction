@@ -1,0 +1,10 @@
+scoreboard players operation #h dom = #len dom
+scoreboard players operation #h dom /= #2 dom
+scoreboard players operation #x dom = #h dom
+scoreboard players operation #x dom *= #dx dom
+scoreboard players operation #x dom += #cx dom
+scoreboard players operation #z dom = #h dom
+scoreboard players operation #z dom *= #dz dom
+scoreboard players operation #z dom += #cz dom
+scoreboard players operation #cx dom = #fx dom
+scoreboard players operation #cz dom = #fz dom

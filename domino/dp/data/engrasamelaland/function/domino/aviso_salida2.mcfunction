@@ -1,0 +1,1 @@
+$tellraw @a[scores={dom_silla=1..4}] [{"text":"Sale la silla $(n) ","color":"yellow"},{"selector":"@a[scores={dom_silla=$(n)}]","color":"white"},{"text":" porque ganó la mano. Puede salir con la ficha que quiera.","color":"yellow"}]

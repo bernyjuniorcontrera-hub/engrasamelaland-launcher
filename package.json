@@ -1,0 +1,57 @@
+{
+  "name": "bejota-studios-launcher",
+  "productName": "Bejota Studios",
+  "version": "1.4.5",
+  "description": "Launcher del server Engrasamelaland: instala Minecraft, Fabric y el modpack con un botón.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node scripts/build-mrpack.mjs",
+    "test": "node scripts/test.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "net.engrasamelaland.launcher",
+    "productName": "Bejota Studios",
+    "artifactName": "Bejota-Studios-Setup.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.json",
+      "launcher-info.json",
+      "src/**",
+      "renderer/**",
+      "build/icon.png",
+      "node_modules/adm-zip/**"
+    ],
+    "extraResources": [
+      {
+        "from": "modpack",
+        "to": "modpack",
+        "filter": [
+          "**/*",
+          "!local-mods/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Engrasamelaland"
+    }
+  }
+}
