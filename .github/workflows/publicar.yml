@@ -1,0 +1,120 @@
+# Publica las actualizaciones que reciben los launchers instalados.
+#  - modpack/ cambió      -> actualiza la release «modpack» (modpack.zip). Llega al darle a JUGAR.
+#  - subió la versión de package.json -> arma el instalador y publica la release vX.Y.Z
+#                                        (aparece el botón de flechas en el launcher).
+name: Publicar actualizaciones
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  chequeo:
+    name: Chequeo server ↔ modpack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ¿Faltan mods en el server o en el modpack?
+        run: node scripts/chequear-server.mjs
+
+  modpack:
+    needs: chequeo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Completar hashes de mods de CurseForge
+        run: node scripts/hashes-locales.mjs
+
+      - name: Armar modpack.zip
+        run: |
+          mkdir -p salida
+          cp launcher-info.json modpack/launcher-info.json
+          cd modpack
+          zip -qr ../salida/modpack.zip config.json launcher-info.json overrides
+          cd ..
+          echo "VERSION_PACK=$(jq -r .version modpack/config.json)" >> "$GITHUB_ENV"
+
+      - name: Publicar en la release «modpack»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view modpack >/dev/null 2>&1; then
+            gh release upload modpack salida/modpack.zip --clobber
+            gh release edit modpack --prerelease --latest=false \
+              --notes "Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+          else
+            gh release create modpack salida/modpack.zip --prerelease --latest=false \
+              --title "Modpack (lo baja el launcher al darle a JUGAR)" \
+              --notes "Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+          fi
+
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Hay versión nueva del launcher?
+        id: ver
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "nueva=no" >> "$GITHUB_OUTPUT"
+            echo "La v$V ya está publicada: no se arma nada."
+          else
+            echo "nueva=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.ver.outputs.nueva == 'si'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Armar el launcher
+        if: steps.ver.outputs.nueva == 'si'
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          npx electron-builder --win dir --x64 --publish never
+
+      - name: Armar el instalador (NSIS)
+        if: steps.ver.outputs.nueva == 'si'
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          $v = "${{ steps.ver.outputs.version }}"
+          & $nsis /INPUTCHARSET UTF8 "/DVERSION=$v" "/DSRC=$env:GITHUB_WORKSPACE\dist\win-unpacked" "/DOUTFILE=$env:GITHUB_WORKSPACE\dist\Bejota-Studios-Launcher.exe" build\instalador\asistente.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publicar la release vX.Y.Z
+        if: steps.ver.outputs.nueva == 'si'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          NOTAS="Bejota Studios Launcher v$V"
+          [ -f NOVEDADES.md ] && NOTAS="$(cat NOVEDADES.md)"
+          gh release create "v$V" dist/Bejota-Studios-Launcher.exe \
+            --title "Bejota Studios Launcher v$V" --notes "$NOTAS" --latest
