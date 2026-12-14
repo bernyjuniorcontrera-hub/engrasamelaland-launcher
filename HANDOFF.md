@@ -13,28 +13,30 @@ Todo en español. Dueño: Berny.
 
 ## Qué hay en esta carpeta
 
-Launcher propio en **Electron** (Windows) que con un botón instala Minecraft **1.21.1** + **Fabric 0.20.1** + **Java 21** (runtime de Mojang `java-runtime-delta`, el que pide el JSON de la versión) + el modpack. El juego **no entra solo** al server: el jugador pulsa «Jugar» en el menú (FancyMenu) o entra desde la lista de servidores.
+Launcher propio en **Electron** (Windows) que con un botón instala Minecraft **1.21.1** + **Fabric 0.20.1** + **Java 21** (runtime de Mojang `java-runtime-delta`, el que pide el JSON de la versión) + el modpack. El juego **no entra solo** al server: el jugador entra desde la lista de servidores (el launcher ya lo deja agregado).
 
 - `main.js` — proceso principal (IPC, login offline, skins, jugar).
 - `preload.js` — expone `window.launcher` al renderer.
-- `renderer/` — interfaz (HTML/CSS/JS). Fondo = `renderer/img/fondo.mp4`, logo = `renderer/img/logo-e.png` (la **E amarilla** en bloques; el wordmark viejo se quitó de la interfaz, pero sigue en el menú del juego como `titulo.png` de FancyMenu).
+- `renderer/` — interfaz (HTML/CSS/JS). Fondo = `renderer/img/fondo.mp4`, logo = `renderer/img/logo-e.png` (la **E amarilla** en bloques; el wordmark viejo se quitó de la interfaz).
 - `src/auth.js` — **modo offline**: solo nombre (3–16, `[A-Za-z0-9_]`), UUID offline v3 de `OfflinePlayer:<nombre>`.
 - `src/installer.js` — instala versión, librerías, assets, Java, aplica el `.mrpack` (mods/datapacks/resourcepacks + `overrides/`), escribe `servers.dat`, arma los argumentos (quick play al server).
 - `src/packbuilder.js` — **arma el .mrpack en la PC del jugador** desde `modpack/config.json` usando la API de Modrinth (resuelve dependencias requeridas, ignora las de Forge). También lo usa `scripts/build-mrpack.mjs`.
 - `src/net.js` — descargas con verificación SHA-1 y reintentos.
 - `modpack/config.json` — lista de mods y datapacks (slugs de Modrinth) + texture pack.
 - `modpack/overrides/config/` — configuración que se copia al juego:
-  - `fancymenu/customization/engrasamelaland_titulo.txt` — **menú principal** (FancyMenu v3, estilo Dedsafio: logo arriba a la izquierda, botones de texto Jugar/Opciones/Salir; Jugar = acción `joinserver`). Fondo = video `fondo.mp4` (necesita WATERMeDIA). **Este archivo lo guardó el editor de FancyMenu** (1912 líneas, formato canónico): Berny borró ahí el ícono de Realms y quedó con `is_hidden = true`.
-  - `fancymenu/customization/engrasamelaland_carga.txt` — **pantalla de carga** (Drippy Loading Screen, identificador `drippy_loading_overlay`).
-  - `fancymenu/customization/engrasamelaland_entrada.txt` / `_conectar.txt` / `_progreso.txt` — pantallas de entrada al server (`level_loading_screen`, `connect_screen`, `progress_screen`) con la imagen custom `carga.png`.
-  - `fancymenu/customizablemenus.txt` — **imprescindible**: sin la clase de la pantalla aquí registrada, FancyMenu ignora su layout. En 1.21.1 trae `TitleScreen`, `LevelLoadingScreen`, `ReceivingLevelScreen` (entrada a multiplayer; en 26.3 no existía como pantalla separada), `ConnectScreen`, `ProgressScreen`, `PauseScreen`, `options.OptionsScreen` (ojo: en 1.21.1 va en el subpaquete `options`) y la de Drippy.
-  - `fancymenu/assets/engrasamelaland/` — `titulo.png` (logo), `fondo.mp4`, `fondo.png/gif` (respaldo), `carga.png`, `sombra.png`.
-  - `fancymenu/options.txt` — oculta la barra de edición de FancyMenu.
   - `modmenu.json` — sin botón "Mods" en el menú.
-- `scripts/test.js` — pruebas offline (`npm test`). Incluye chequeo de los layouts de FancyMenu (llaves, assets, botón Jugar a la IP correcta) y de los configs del server en `server/`.
+  - **FancyMenu y Drippy se quitaron del pack (14 dic 2026)**: no queda ninguna de sus carpetas (`config/fancymenu/`, `config/drippyloadingscreen/`) ni los layouts/assets; el menú del juego vuelve a ser el vanilla. Drippy se fue también porque **depende de FancyMenu** (lo exige como dependencia requerida) y sin él no carga. El `earlyWindowProvider` de `fml.toml` volvió a `""` y se borró el jar `drippyloadingscreen-earlywindow`. WATERMeDIA sigue en la lista (lo usa WATERFrAMES).
+- `scripts/test.js` — pruebas offline (`npm test`) de instalador, red, auth, interfaz y de los configs del server en `server/`.
 - `server/` — **archivos para subir al server en Aternos** (no van en el launcher): `config/tab/config.yml` + `animations.yml` (cabecera/pie TAB patrióticos, formato `designs:` de TAB 5.5.1), `config/styledchat/config.json` (copia en el proyecto del chat `[RD]`; **en el server 1.21.1 va como `config/styled-chat.json`**), `motd-essentialcommands.txt` (fragmento para el MOTD propio) y `LEEME-servidor.md` (qué copiar dónde). La lista oficial de mods del server está en `server/MODS-SERVER-1.21.1.md`. Copias listas para subir en `Documents\subir-a-aternos-1.21.1\`.
 - `.github/workflows/build.yml` — CI (Windows) que arma el .mrpack y el instalador si se sube a GitHub.
 - `launcher-info.json` — nombre, IP del server y noticias del launcher.
+
+### Novedad (14 dic 2026): FancyMenu fuera del pack
+
+- **FancyMenu eliminado del pack y del launcher (pedido de Berny)**: se borraron `modpack/overrides/config/fancymenu/` (layouts, `customizablemenus.txt`, `options.txt` y todos los assets) y el registro `"fancymenu"` de `modpack/config.json`. El menú del juego (título, pausa, opciones, carga) queda **vanilla**.
+- **Drippy Loading Screen también salió**: es addon de FancyMenu y lo exige como dependencia requerida (`konkrete` + `melody`); sin FancyMenu no carga. Se quitaron `"drippy-loading-screen"`, `"drippy-early-loading-module"` y su pin, se borró `config/drippyloadingscreen/` y el jar `modpack/overrides/mods/drippyloadingscreen-earlywindow_neoforge_3.2.0_MC_1.21.1.jar`. En `fml.toml` el `earlyWindowProvider` volvió a `""`.
+- **Se mantiene**: el resourcepack `Engrasamelaland-botones.zip` (estiliza los widgets vanilla: botones, sliders, fondo de menús) y WATERMeDIA (lo usa WATERFrAMES).
+- **Recuperable**: los layouts y assets borrados están en el historial de git (commit anterior a este); para volver al look custom hay que reinstalar FancyMenu + Drippy y restaurar esas carpetas.
 
 ### Novedades (8 dic 2026, segunda parte)
 

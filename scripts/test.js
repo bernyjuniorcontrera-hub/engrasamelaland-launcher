@@ -89,27 +89,8 @@ const { writeServersDat } = require('../src/serversdat');
   assert.throws(() => auth.login('con espacio'), /3 a 16/);
   assert.strictEqual(auth.login('Pepe_RD').name, 'Pepe_RD');
 
-  // Layouts de FancyMenu/Drippy (modpack): llaves balanceadas, ids únicos,
-  // assets referenciados existentes en overrides y botón Jugar al server correcto.
   const raiz = path.resolve(__dirname, '..');
   const layout = (rel) => fs.readFileSync(path.join(raiz, rel), 'utf8');
-  const info = JSON.parse(layout('launcher-info.json'));
-  for (const [rel, identificador] of [
-    ['modpack/overrides/config/fancymenu/customization/engrasamelaland_titulo.txt', 'title_screen'],
-    ['modpack/overrides/config/fancymenu/customization/engrasamelaland_carga.txt', 'drippy_loading_overlay'],
-  ]) {
-    const t = layout(rel);
-    assert.strictEqual((t.match(/{/g) || []).length, (t.match(/}/g) || []).length, rel + ': llaves desbalanceadas');
-    assert.ok(t.includes(`identifier = ${identificador}`), rel + ': identificador ' + identificador);
-    const ids = [...t.matchAll(/instance_identifier = (.+)/g)].map(m => m[1].trim());
-    assert.strictEqual(new Set(ids).size, ids.length, rel + ': instance_identifier duplicado');
-    for (const a of [...new Set([...t.matchAll(/\[source:local\]([^\s}]+)/g)].map(m => m[1].split('?')[0].split('#')[0]))]) {
-      assert.ok(fs.existsSync(path.join(raiz, 'modpack/overrides', a)), rel + ': falta el asset ' + a);
-    }
-  }
-  const titulo = layout('modpack/overrides/config/fancymenu/customization/engrasamelaland_titulo.txt');
-  assert.ok(titulo.includes(`[action_type:joinserver] = ${info.server.address}`), 'Jugar debe entrar a ' + info.server.address);
-  assert.ok(titulo.includes('background_type = video'), 'el fondo del título debe ser el video (WATERMeDIA)');
 
   // Server (Hostinger): TAB + Styled Chat con la estética del evento.
   const sc = JSON.parse(layout('server/config/styledchat/config.json'));
@@ -152,54 +133,7 @@ const { writeServersDat } = require('../src/serversdat');
   assert.strictEqual(iconBuf.readUInt32BE(16), 512, 'el ícono debe ser 512x512');
   assert.strictEqual(iconBuf.readUInt32BE(20), 512, 'el ícono debe ser 512x512');
 
-  // Pantallas con personalización activada y layouts de entrada al server:
-  // sin la clase en customizablemenus.txt, FancyMenu ignora el layout de esa pantalla.
-  // El editor de FancyMenu guarda las clases con nombres intermediary
-  // (net.minecraft.class_442 = TitleScreen, etc.) en vez de los nombres Mojang:
-  // el archivo del pack es el que genera el editor al guardar los layouts.
-  const menus = layout('modpack/overrides/config/fancymenu/customizablemenus.txt');
-  const registradas = [...menus.matchAll(/^net\.minecraft\.class_\d+ \{/gm)].length;
-  assert.ok(registradas >= 20, 'customizablemenus.txt: faltan pantallas registradas (' + registradas + ')');
-  assert.ok(menus.includes('de.keksuccino.drippyloadingscreen.customization.DrippyOverlayScreen'), 'customizablemenus.txt debe activar DrippyOverlayScreen');
-  assert.ok(menus.includes('net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen'), 'customizablemenus.txt debe activar la pantalla de Sodium');
-  for (const [archivo, identificador] of [
-    ['engrasamelaland_entrada.txt', 'level_loading_screen'],
-    ['engrasamelaland_recibiendo.txt', 'receiving_level_screen'],
-    ['engrasamelaland_servidores.txt', 'join_multiplayer_screen'],
-    ['engrasamelaland_crearmundo.txt', 'create_world_screen'],
-    ['engrasamelaland_elegirmundo.txt', 'select_world_screen'],
-    ['engrasamelaland_editarmundo.txt', 'edit_world_screen'],
-    ['engrasamelaland_generica.txt', 'generic_dirt_message_screen'],
-    ['engrasamelaland_opc_video.txt', 'video_settings_screen'],
-    ['engrasamelaland_opc_sodium.txt', 'net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen'],
-    ['engrasamelaland_opc_sonido.txt', 'sound_options_screen'],
-    ['engrasamelaland_opc_controles.txt', 'controls_screen'],
-    ['engrasamelaland_opc_teclas.txt', 'key_binds_screen'],
-    ['engrasamelaland_opc_chat.txt', 'chat_options_screen'],
-    ['engrasamelaland_opc_accesibilidad.txt', 'accessibility_options_screen'],
-    ['engrasamelaland_opc_mouse.txt', 'mouse_settings_screen'],
-    ['engrasamelaland_opc_online.txt', 'online_options_screen'],
-    ['engrasamelaland_opc_idioma.txt', 'language_select_screen'],
-    ['engrasamelaland_opc_skin.txt', 'skin_customization_screen'],
-    ['engrasamelaland_opc_packs.txt', 'pack_selection_screen'],
-    ['engrasamelaland_desconectado.txt', 'disconnected_screen'],
-    ['engrasamelaland_conectar.txt', 'connect_screen'],
-    ['engrasamelaland_progreso.txt', 'progress_screen'],
-    ['engrasamelaland_opciones.txt', 'options_screen'],
-  ]) {
-    const t = layout('modpack/overrides/config/fancymenu/customization/' + archivo);
-    assert.ok(t.includes(`identifier = ${identificador}`), archivo + ': identificador ' + identificador);
-    assert.ok(t.includes('carga.png') || t.includes('fondo.png') || t.includes('fondo-oscura.png') || t.includes('fondo-difuminado.png'), archivo + ': debe usar una imagen custom');
-  }
-  // Los deep_element necesitan el formato completo (ancla, tamaño, contenedor);
-  // con solo is_hidden el constructor los ignora y el widget queda visible.
-  assert.ok(titulo.includes('element_loading_requirement_container_identifier'), 'deep_element incompleto en el layout del título');
-
-  // Menú de pausa custom (mismo estilo del título) y logo ancho en el launcher.
-  const pausa = layout('modpack/overrides/config/fancymenu/customization/engrasamelaland_pausa.txt');
-  assert.ok(pausa.includes('identifier = pause_screen'), 'pausa: identificador pause_screen');
-  assert.ok(pausa.includes('titulo.png'), 'pausa: debe llevar el logo ancho de la serie');
-  assert.ok(pausa.includes('pause_return_to_game_button'), 'pausa: falta el botón volver al juego');
+  // Logo ancho en el launcher.
   assert.ok(fs.existsSync(path.join(raiz, 'renderer/img/logo.png')), 'falta renderer/img/logo.png (logo de antes)');
   assert.ok(html.includes('img/logo.png'), 'el logo principal del launcher debe ser el wordmark de Engrasamelaland');
   assert.ok(fs.existsSync(path.join(raiz, 'renderer/img/logo-silhouette.png')), 'falta renderer/img/logo-silhouette.png');
