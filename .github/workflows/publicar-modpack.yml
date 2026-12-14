@@ -1,0 +1,48 @@
+# Publica el modpack que bajan los launchers al darle a JUGAR.
+# Cualquier cambio en modpack/ (mods, overrides, config.json) actualiza la release "modpack".
+name: Publicar modpack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'modpack/**'
+      - 'launcher-info.json'
+      - '.github/workflows/publicar-modpack.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-modpack
+  cancel-in-progress: false
+
+jobs:
+  modpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Armar modpack.zip
+        run: |
+          mkdir -p salida
+          cp launcher-info.json modpack/launcher-info.json
+          cd modpack
+          zip -qr ../salida/modpack.zip config.json launcher-info.json overrides
+          cd ..
+          echo "VERSION_PACK=$(jq -r .version modpack/config.json)" >> "$GITHUB_ENV"
+
+      - name: Publicar en la release "modpack"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view modpack >/dev/null 2>&1; then
+            gh release upload modpack salida/modpack.zip --clobber
+            gh release edit modpack --prerelease --latest=false \
+              --notes "Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+          else
+            gh release create modpack salida/modpack.zip --prerelease --latest=false \
+              --title "Modpack (lo baja el launcher al darle a JUGAR)" \
+              --notes "Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+          fi
