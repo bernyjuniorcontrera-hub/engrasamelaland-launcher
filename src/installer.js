@@ -316,16 +316,13 @@ class Installer {
   }
 
   async writeDefaults(pack) {
-    // Agrega el server a la lista de multijugador la primera vez.
-    if (!pack.server) return;
-    const flag = path.join(this.root, '.server-added');
-    if (await fileOk(flag)) return;
+    // Deja el server en la lista de multijugador con la dirección actual en cada instalación:
+    // si la IP cambió, la entrada guardada se actualiza sola (sin tocar los demás servers).
+    if (!pack.server || !pack.server.address) return;
     const dat = path.join(this.dirs.game, 'servers.dat');
-    if (!(await fileOk(dat))) { // no pisa la lista si el jugador ya tiene servers guardados
-      const { writeServersDat } = require('./serversdat');
-      await writeServersDat(dat, pack.server.name || pack.name, pack.server.address);
-    }
-    await fsp.writeFile(flag, '1');
+    const { ensureServerEntry } = require('./serversdat');
+    await ensureServerEntry(dat, pack.server.name || pack.name, pack.server.address);
+    await fsp.writeFile(path.join(this.root, '.server-added'), '1').catch(() => {});
   }
 
   // ---------- todo junto ----------

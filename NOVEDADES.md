@@ -1,3 +1,8 @@
+Bejota Studios Launcher v1.4.7
+- IP nueva del servidor integrada: 187.4.216.112:25565.
+- Al abrir, el launcher revisa si el server está abierto y te lo muestra debajo de JUGAR, con los jugadores conectados.
+- Al darle a JUGAR, Minecraft se actualiza con la IP nueva en la lista de multijugador, sin tocar tus otros servidores guardados.
+
 Bejota Studios Launcher v1.4.4
 - Vuelve SecurityCraft (el oficial de NeoForge) para vigilar tu base.
 - Nuevo Morpher: cambia el modelo de tu personaje por el que quieras. Se usa con el comando /morpher (hay que ser OP en el servidor). Ya no viene el de Sparkle's.

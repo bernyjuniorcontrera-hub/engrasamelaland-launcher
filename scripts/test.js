@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const AdmZip = require('adm-zip');
 const { Installer, ruleAllows, mavenPath } = require('../src/installer');
-const { writeServersDat } = require('../src/serversdat');
+const { writeServersDat, ensureServerEntry, _test: sdatTest } = require('../src/serversdat');
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bejota-'));
@@ -81,6 +81,37 @@ const { writeServersDat } = require('../src/serversdat');
   const buf = fs.readFileSync(dat);
   assert.strictEqual(buf[0], 10);
   assert.ok(buf.includes(Buffer.from('BejotaMC.aternos.me')));
+
+  // ensureServerEntry: actualiza la IP de nuestra entrada sin tocar las demás
+  const sdat2 = path.join(tmp, 'servers2.dat');
+  const root0 = {
+    type: 10, name: '',
+    value: [['servers', {
+      type: 9,
+      value: {
+        elemType: 10,
+        items: [
+          sdatTest.serverEntryNode('Engrasamelaland', 'Engrasamelaland.aternos.me'),
+          sdatTest.serverEntryNode('OtroServer', '1.2.3.4:25565'),
+        ],
+      },
+    }]],
+  };
+  fs.writeFileSync(sdat2, sdatTest.encodeRoot(root0));
+  await ensureServerEntry(sdat2, 'Engrasamelaland', '187.4.216.112:25565');
+  const list1 = sdatTest.serversList(sdatTest.parseRoot(fs.readFileSync(sdat2))).value.items;
+  assert.strictEqual(list1.length, 2);
+  const byName = (n) => list1.map(e => sdatTest.compoundGet(e, n).value);
+  assert.deepStrictEqual(byName('name'), ['Engrasamelaland', 'OtroServer']);
+  assert.deepStrictEqual(byName('ip'), ['187.4.216.112:25565', '1.2.3.4:25565']);
+  // si la entrada no está, se agrega al final; si el archivo no existe, se crea
+  await ensureServerEntry(sdat2, 'NuevoServer', '9.9.9.9:25565');
+  const list2 = sdatTest.serversList(sdatTest.parseRoot(fs.readFileSync(sdat2))).value.items;
+  assert.strictEqual(list2.length, 3);
+  assert.strictEqual(sdatTest.compoundGet(list2[2], 'ip').value, '9.9.9.9:25565');
+  const fresh = path.join(tmp, 'servers3.dat');
+  await ensureServerEntry(fresh, 'Engrasamelaland', '187.4.216.112:25565');
+  assert.ok(fs.readFileSync(fresh).includes(Buffer.from('187.4.216.112:25565')));
 
   // cuentas offline: mismo UUID que calcula Minecraft
   const auth = require('../src/auth');

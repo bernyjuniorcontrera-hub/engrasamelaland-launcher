@@ -109,6 +109,15 @@ async function syncModpackSource(signal) {
   return modpackSourceDir();
 }
 
+let packSyncPromise = null;
+// La receta publicada se baja una sola vez por arranque: así la IP que se usa para
+// revisar el estado del server es la actual, aunque el jugador no haya jugado
+// desde que cambió (la receta guardada antes puede traer la IP vieja).
+function ensurePackSynced() {
+  if (!packSyncPromise) packSyncPromise = syncModpackSource().catch(() => MODPACK_DIR);
+  return packSyncPromise;
+}
+
 // RAM: cuánta tiene la PC y cuánta conviene darle al juego (deja el resto a Windows).
 function totalRamGb() { return Math.round(os.totalmem() / 1024 ** 3); }
 function recommendedRam() {
@@ -275,6 +284,7 @@ app.on('before-quit', () => presence.stop());
 
 // ---------- estado del server (debajo de Jugar) ----------
 ipcMain.handle('server:status', async () => {
+  await ensurePackSynced().catch(() => {});
   const pack = await loadPack().catch(() => bundledInfo);
   const address = pack && pack.server && pack.server.address;
   if (!address) return { state: 'unknown' };
