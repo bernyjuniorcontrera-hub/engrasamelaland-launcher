@@ -25,6 +25,13 @@ const serverSlugs = [...new Set(server.mods)];
 const info = await proyectos([...new Set([...packSlugs, ...serverSlugs])]);
 const idDe = slug => { const p = info.get(slug) || [...info.values()].find(x => x.id === slug); return p ? p.id : null; };
 const packIds = new Set(packSlugs.map(idDe).filter(Boolean));
+// Los mods locales (CurseForge/GitHub) también van en el pack aunque no estén
+// en la lista de slugs: se reconocen por el id de Modrinth en su URL o por el título.
+for (const lm of pack.localMods || []) {
+  const byId = (lm.url || '').match(/cdn\.modrinth\.com\/data\/([^/]+)\//)?.[1];
+  const p = (byId && [...info.values()].find(x => x.id === byId)) || [...info.values()].find(x => x.title === lm.title);
+  if (p) packIds.add(p.id);
+}
 const serverIds = new Set(serverSlugs.map(idDe).filter(Boolean));
 
 const errores = [], avisos = [];
