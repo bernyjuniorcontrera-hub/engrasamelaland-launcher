@@ -1,0 +1,165 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = receiving_level_screen
+  render_custom_elements_behind_vanilla = false
+  last_edited_time = 1797117462065
+  is_enabled = true
+  widget_identifier_revision = 2
+  randommode = false
+  randomgroup = 1
+  randomonlyfirsttime = false
+  layout_index = 0
+  [loading_requirement_container_meta:c02e7f6a-a081-410d-8ccc-2fc86926db27-1797117462065] = [groups:][instances:]
+  show_screen_background_overlay_on_custom_background = false
+  apply_vanilla_background_blur = false
+}
+
+menu_background {
+  instance_identifier = ce99aa04-d915-4d4d-b8a1-aad2ff617d9c-1797117462065
+  background_type = color_fancymenu
+  show_background = false
+  color = #FFC800FF
+}
+
+menu_background {
+  instance_identifier = 8aa51ff2-1bd3-4bbb-8212-9db530eb1ce4-1797117462065
+  background_type = panorama
+  show_background = false
+}
+
+menu_background {
+  instance_identifier = 34b7e534-aa3b-4fe9-9bf5-e728d56a42f4-1797117462065
+  background_type = browser
+  show_background = false
+  url = file:///{"placeholder":"absolute_path","values":{"short_path":"/config/fancymenu/assets/engrasamelaland/cargador.html"}}
+  consume_mouse_clicks = false
+  consume_mouse_scrolls = false
+  consume_keyboard_presses = false
+  process_mouse_clicks = false
+  process_mouse_scrolls = false
+  process_keyboard_presses = false
+  hide_video_controls = true
+  loop_videos = false
+  mute_media = true
+  media_volume = 0.0
+}
+
+menu_background {
+  instance_identifier = a9f10522-3e49-4bdd-a76e-402edda6970a-1797117462065
+  background_type = slideshow
+  show_background = false
+}
+
+menu_background {
+  instance_identifier = e38cf036-b120-4bd8-b1a8-aa96741f2df3-1797117462065
+  background_type = video
+  show_background = false
+  loop = false
+  volume = 1.0
+  sound_source = master
+  parallax = false
+  parallax_intensity_x = 0.02
+  parallax_intensity_y = 0.02
+  invert_parallax = false
+  play_in_editor = true
+}
+
+menu_background {
+  instance_identifier = 8a37ebf9-51ef-4882-95d1-89043b89b124-1797117462065
+  background_type = video_rinku
+  show_background = false
+  loop = false
+  volume = 1.0
+  sound_source = master
+  parallax = false
+  parallax_intensity_x = 0.02
+  parallax_intensity_y = 0.02
+  invert_parallax = false
+}
+
+menu_background {
+  instance_identifier = 726606e4-9095-4a09-bff3-68d62b298341-1797117462065
+  background_type = browser
+  show_background = false
+  url = https://www.curseforge.com/minecraft
+  consume_mouse_clicks = true
+  consume_mouse_scrolls = true
+  consume_keyboard_presses = true
+  process_mouse_clicks = true
+  process_mouse_scrolls = true
+  process_keyboard_presses = true
+  hide_video_controls = false
+  loop_videos = false
+  mute_media = false
+  media_volume = 1.0
+}
+
+menu_background {
+  instance_identifier = 115ade60-239d-426e-9a89-eb2822d4dbcd-1797117462065
+  background_type = glsl
+  show_background = false
+  inline_shader_source = 
+  buffer_a_inline_source = 
+  buffer_b_inline_source = 
+  buffer_c_inline_source = 
+  buffer_d_inline_source = 
+  image_ichannel0_input = none
+  image_ichannel1_input = none
+  image_ichannel2_input = none
+  image_ichannel3_input = none
+  buffer_a_ichannel0_input = none
+  buffer_a_ichannel1_input = none
+  buffer_a_ichannel2_input = none
+  buffer_a_ichannel3_input = none
+  buffer_b_ichannel0_input = none
+  buffer_b_ichannel1_input = none
+  buffer_b_ichannel2_input = none
+  buffer_b_ichannel3_input = none
+  buffer_c_ichannel0_input = none
+  buffer_c_ichannel1_input = none
+  buffer_c_ichannel2_input = none
+  buffer_c_ichannel3_input = none
+  buffer_d_ichannel0_input = none
+  buffer_d_ichannel1_input = none
+  buffer_d_ichannel2_input = none
+  buffer_d_ichannel3_input = none
+  compile_mode = auto
+  force_shadertoy_compatibility = true
+  freeze_time = false
+  time_scale = 1.0
+  enable_blending = true
+  use_input = true
+  mouse_position_requires_hold = false
+  opacity_multiplier = 1.0
+  show_compile_errors = true
+}
+
+menu_background {
+  instance_identifier = 2470d743-07b2-43d8-9521-69e9b1a27770-1797117462066
+  background_type = image
+  show_background = true
+  image_path = [source:local]/config/fancymenu/assets/engrasamelaland/fondo.png
+  source = [source:local]/config/fancymenu/assets/engrasamelaland/fondo.png
+  slide = false
+  repeat_texture = false
+  parallax = false
+  parallax_intensity_x = 0.0
+  parallax_intensity_y = 0.0
+  invert_parallax = false
+  restart_animated_on_menu_load = false
+}
+
+layout_action_executable_blocks {
+}
+
+scroll_list_customization {
+  preserve_scroll_list_header_footer_aspect_ratio = true
+  render_scroll_list_header_shadow = true
+  render_scroll_list_footer_shadow = true
+  show_scroll_list_header_preview_in_editor = false
+  repeat_scroll_list_header_texture = false
+  repeat_scroll_list_footer_texture = false
+  show_screen_background_overlay_on_custom_background = false
+  apply_vanilla_background_blur = false
+}

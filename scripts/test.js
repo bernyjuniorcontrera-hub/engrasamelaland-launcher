@@ -133,8 +133,38 @@ const { writeServersDat, ensureServerEntry, _test: sdatTest } = require('../src/
   const tabCfg = layout('server/config/tab/config.yml');
   const tabAnim = layout('server/config/tab/animations.yml');
   assert.ok(tabCfg.includes('designs:') && tabCfg.includes('default:'), 'TAB: falta el diseño default');
-  assert.ok(tabCfg.includes('%animation:saludo%') && /^saludo:/m.test(tabAnim), 'TAB: la animación saludo debe estar definida');
-  assert.ok(tabCfg.includes('187.4.216.112:25565'), 'TAB: debe mostrar la IP del server');
+  assert.ok(/^saludo:/m.test(tabAnim), 'TAB: la animación saludo debe estar definida');
+  // TAB estilo Dedsafio: logo (glifo  del resourcepack) en la cabecera y barras de ping visibles.
+  assert.ok(tabCfg.includes('\\ue000'), 'TAB: la cabecera debe llevar el logo (\\ue000)');
+  assert.ok(/^playerlist-objective:\s*\n\s+enabled: false/m.test(tabCfg), 'TAB: playerlist-objective apagado para ver las barras de ping');
+  const fuente = new AdmZip(path.join(raiz, 'modpack/overrides/resourcepacks/Engrasamelaland-botones.zip'));
+  const fuenteDefault = JSON.parse(fuente.readAsText('assets/minecraft/font/default.json'));
+  assert.ok(fuenteDefault.providers.some(p => (p.chars || []).join('').includes('')), 'resourcepack: falta el glifo del logo del TAB');
+  assert.ok(fuente.getEntry('assets/engrasamelaland/textures/font/tab_logo.png'), 'resourcepack: falta tab_logo.png');
+
+  // FancyMenu + Drippy: layouts, assets referenciados, Jugar al server y pantallas registradas.
+  const info = JSON.parse(layout('launcher-info.json'));
+  const fm = 'modpack/overrides/config/fancymenu/';
+  for (const f of fs.readdirSync(path.join(raiz, fm, 'customization'))) {
+    const t = layout(fm + 'customization/' + f);
+    const ids = [...t.matchAll(/instance_identifier = (.+)/g)].map(m => m[1].trim());
+    assert.strictEqual(new Set(ids).size, ids.length, f + ': instance_identifier duplicado');
+    for (const a of new Set([...t.matchAll(/\[source:local\]([^\s}]+)/g)].map(m => m[1]))) {
+      assert.ok(fs.existsSync(path.join(raiz, 'modpack/overrides', a)), f + ': falta el asset ' + a);
+    }
+  }
+  const tituloFm = layout(fm + 'customization/engrasamelaland_titulo.txt');
+  assert.ok(tituloFm.includes(`[action_type:joinserver] = ${info.server.address}`), 'Jugar debe entrar a ' + info.server.address);
+  const pausaFm = layout(fm + 'customization/engrasamelaland_pausa.txt');
+  assert.ok(pausaFm.includes('[action_type:disconnect_server_or_world] = title_screen'), 'Desconectar debe volver al título');
+  const menusFm = layout(fm + 'customizablemenus.txt');
+  for (const c of ['class_442', 'class_433', 'class_412', 'class_434', 'class_3928', 'DrippyOverlayScreen']) {
+    assert.ok(menusFm.includes(c), 'customizablemenus.txt: falta ' + c);
+  }
+  const drippyOpts = layout('modpack/overrides/config/drippyloadingscreen/options.txt');
+  const logoCarga = /early_loading_logo_texture_path = '([^']+)'/.exec(drippyOpts)[1];
+  assert.ok(fs.existsSync(path.join(raiz, 'modpack/overrides', logoCarga)), 'Drippy: falta el logo de carga ' + logoCarga);
+  assert.ok(layout('modpack/overrides/config/fml.toml').includes('earlyWindowProvider = "drippy_early_window"'), 'fml.toml: falta el cargador de Drippy');
 
   // Cancelación de descargas: con la señal abortada no se baja nada ni se ejecutan tareas.
   const { download, runPool } = require('../src/net');

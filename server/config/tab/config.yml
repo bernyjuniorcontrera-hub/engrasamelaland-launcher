@@ -1,10 +1,10 @@
-# Engrasamelaland — TAB (cabecera y pie de la lista de jugadores)
+# Engrasamelaland — TAB (logo arriba de la lista de jugadores, estilo Dedsafio)
 # Archivo para el SERVER (Fabric 1.21.1, Hostinger, TAB 5.5.1): va en  config/tab/config.yml
 # TAB 5.5.1 usa el formato "designs:" (verificado en su codigo): un "header:"
-# directo bajo header-footer seria ignorado. Este archivo trae solo las
-# secciones header-footer y bossbar a proposito.
+# directo bajo header-footer seria ignorado. Este archivo trae solo las secciones
+# header-footer, playerlist-objective y bossbar a proposito.
 # Si en Hostinger ya existe un config.yml generado por TAB, NO lo reemplaces
-# entero: copia estas dos secciones dentro del que ya tienes.
+# entero: copia estas tres secciones dentro del que ya tienes.
 # Guia oficial: https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Header-&-Footer
 #
 # Paleta patria: azul #002D62, rojo #CE1126, blanco #FFFFFF.
@@ -17,18 +17,23 @@ header-footer:
   enabled: true
   designs:
     default:
+      # Estilo Dedsafio: solo el logo arriba de la lista.
+      # "\ue000" es el logo de Engrasamelaland dibujado como letra por el
+      # resourcepack Engrasamelaland-botones.zip del modpack (assets/minecraft/font/default.json).
+      # Las 3 lineas vacias de antes dejan espacio: el logo mide unas 4 lineas de alto.
       header:
-        - "<#CE1126>&m                </#CE1126><#FFFFFF>&m                </#FFFFFF><#2F6FBE>&m                </#2F6FBE>"
-        - "<#FFFFFF>&lENGRA<#FF6B6B>&lSAMELA<#6FB1FF>&lLAND"
-        - "%animation:saludo% &f&l%player%"
-        - "&r&7Jugadores en linea: &f%online% &8/ &f%maxplayers%"
-        - "&r&7Cambia tu skin pulsando &fK&7 en el juego"
         - ""
-      footer:
-        - "%animation:time%"
-        - "&r&7Ping: &f%ping% ms &8| &7Mundo: &f%world%"
-        - "&b&l187.4.216.112:25565"
-        - "<#CE1126>&m                </#CE1126><#FFFFFF>&m                </#FFFFFF><#2F6FBE>&m                </#2F6FBE>"
+        - ""
+        - ""
+        - "&f\ue000"
+        - ""
+      footer: []
+
+# Barras de ping (como en Dedsafio): el "playerlist-objective" de TAB pone un
+# numero amarillo en la lista que TAPA las barras de ping de Minecraft.
+# Apagado, se ven las barras verdes normales al lado de cada nombre.
+playerlist-objective:
+  enabled: false
 
 # Bossbar opcional: viene apagada. Para prenderla, pon enabled: true
 # y reinicia el server. El texto ya esta en colores del evento.
