@@ -886,7 +886,7 @@ vanilla_button {
   auto_sizing_base_gui_height = 0
   sticky_anchor = false
   anchor_point = mid-centered
-  x = -100
+  x = -95
   y = 26
   width = 200
   height = 20
@@ -1592,7 +1592,7 @@ vanilla_button {
   auto_sizing_base_gui_height = 0
   sticky_anchor = false
   anchor_point = mid-centered
-  x = -100
+  x = -95
   y = -22
   width = 200
   height = 20

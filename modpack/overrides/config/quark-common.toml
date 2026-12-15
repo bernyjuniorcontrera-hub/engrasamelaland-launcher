@@ -1,0 +1,4 @@
+# Engrasamelaland: sin el boton "q" de Quark en el menu principal y la pausa
+# (y sin su aviso "Configure Quark Here!"). El resto de Quark queda con sus valores por defecto.
+[general]
+	"Enable 'q' Button" = false
