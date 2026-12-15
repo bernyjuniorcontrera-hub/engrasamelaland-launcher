@@ -1,3 +1,4 @@
 {
-  "modify_title_screen": false
+  "modify_title_screen": false,
+  "modify_game_menu": false
 }
