@@ -29,7 +29,7 @@ menu_background {
 menu_background {
   instance_identifier = 64e0ee1c-bd22-4349-9209-55c531042ad1-1796760243331
   background_type = image
-  show_background = true
+  show_background = false
   image_path = [source:local]/config/fancymenu/assets/engrasamelaland/fondo-difuminado.png
   slide = false
   repeat_texture = false
