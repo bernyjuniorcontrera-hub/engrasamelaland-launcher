@@ -21,6 +21,9 @@ net.minecraft.client.gui.screens.LevelLoadingScreen {
 net.minecraft.client.gui.screens.ProgressScreen {
 }
 
+net.minecraft.client.gui.screens.DisconnectedScreen {
+}
+
 net.minecraft.class_442 {
 }
 
@@ -37,5 +40,8 @@ net.minecraft.class_3928 {
 }
 
 net.minecraft.class_435 {
+}
+
+net.minecraft.class_419 {
 }
 
