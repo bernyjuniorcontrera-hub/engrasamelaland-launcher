@@ -142,6 +142,17 @@ const { writeServersDat, ensureServerEntry, _test: sdatTest } = require('../src/
   assert.ok(fuenteDefault.providers.some(p => (p.chars || []).join('').includes('')), 'resourcepack: falta el glifo del logo del TAB');
   assert.ok(fuente.getEntry('assets/engrasamelaland/textures/font/tab_logo.png'), 'resourcepack: falta tab_logo.png');
 
+  // Teclas para teclado 60%: el pack no usa teclas que un 60% no tiene,
+  // y el launcher las aplica una vez sin borrar las teclas que el pack no trae.
+  const { mergeKeybinds, keybindsId } = require('../src/installer');
+  const optsPack = layout('modpack/overrides/options.txt');
+  const sin60 = /^key_[^:]+:key\.keyboard\.(keypad\.|up$|down$|left$|right$|page\.|delete|insert|home|end|f(5|6|7|9|12)$)/m;
+  assert.ok(!sin60.test(optsPack), 'options.txt del pack: hay teclas que un teclado 60% no tiene');
+  assert.ok(optsPack.includes('key_key.togglePerspective:key.keyboard.p'), 'la cámara (F5) debe ir en P');
+  const mezcla = mergeKeybinds('version:1\nkey_key.jump:key.keyboard.space\nkey_key.otra:key.keyboard.z\n', 'key_key.jump:key.keyboard.j\nkey_key.nueva:key.keyboard.h\n');
+  assert.ok(mezcla.includes('key_key.jump:key.keyboard.j') && mezcla.includes('key_key.otra:key.keyboard.z') && mezcla.includes('key_key.nueva:key.keyboard.h'), 'mergeKeybinds');
+  assert.ok(keybindsId(optsPack) && keybindsId(optsPack) === keybindsId(optsPack + '\nfov:0'), 'keybindsId solo depende de las teclas');
+
   // FancyMenu + Drippy: layouts, assets referenciados, Jugar al server y pantallas registradas.
   const info = JSON.parse(layout('launcher-info.json'));
   const fm = 'modpack/overrides/config/fancymenu/';

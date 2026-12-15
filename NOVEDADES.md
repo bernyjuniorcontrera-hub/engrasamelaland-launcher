@@ -1,3 +1,6 @@
+Bejota Studios Launcher v1.4.8
+- Teclas organizadas para teclado 60%: la cámara pasa a P, nada usa el teclado numérico, flechas ni F6-F12. Se aplican una sola vez; si cambias tus teclas después, se respetan.
+
 Bejota Studios Launcher v1.4.7
 - IP nueva del servidor integrada: 187.4.216.112:25565.
 - Al abrir, el launcher revisa si el server está abierto y te lo muestra debajo de JUGAR, con los jugadores conectados.

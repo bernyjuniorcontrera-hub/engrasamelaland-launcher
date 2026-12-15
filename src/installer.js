@@ -294,7 +294,21 @@ class Installer {
         const dest = this.safeJoin(rel);
         if (keep.has(rel) && await fileOk(dest)) {
           // Las opciones del jugador se respetan, pero los texture packs del pack se activan.
-          if (rel === 'options.txt') await fsp.writeFile(dest, mergeResourcePacks(await fsp.readFile(dest, 'utf8'), e.getData().toString('utf8')));
+          if (rel === 'options.txt') {
+            const packOpts = e.getData().toString('utf8');
+            let out = mergeResourcePacks(await fsp.readFile(dest, 'utf8'), packOpts);
+            // Teclas del pack (organizadas para teclado 60%): se aplican una vez por cada
+            // juego de teclas nuevo; si el jugador las cambia después, se respetan.
+            const keysStamp = path.join(this.root, 'teclas-aplicadas.txt');
+            const keysId = keybindsId(packOpts);
+            let lastKeys = '';
+            try { lastKeys = (await fsp.readFile(keysStamp, 'utf8')).trim(); } catch { /* primera vez */ }
+            if (keysId && keysId !== lastKeys) {
+              out = mergeKeybinds(out, packOpts);
+              await fsp.writeFile(keysStamp, keysId);
+            }
+            await fsp.writeFile(dest, out);
+          }
           continue;
         }
         if (rel.startsWith('mods/')) wanted.add(rel);
@@ -430,6 +444,30 @@ class Installer {
 }
 
 // Agrega a resourcePacks del jugador los packs que trae el modpack (sin quitar los suyos).
+// Huella de las teclas del pack: cambia solo cuando cambian las teclas.
+function keybindsId(packOptions) {
+  const lines = packOptions.split(/\r?\n/).filter(l => l.startsWith('key_')).sort();
+  return lines.length ? require('crypto').createHash('sha1').update(lines.join('\n')).digest('hex') : '';
+}
+
+// Copia las líneas key_ del pack sobre las del jugador (las que el pack no trae se quedan).
+function mergeKeybinds(userOptions, packOptions) {
+  const want = new Map();
+  for (const l of packOptions.split(/\r?\n/)) {
+    const m = /^(key_[^:]+):(.*)$/.exec(l);
+    if (m) want.set(m[1], l);
+  }
+  const seen = new Set();
+  const out = userOptions.split(/\r?\n/).map(l => {
+    const m = /^(key_[^:]+):/.exec(l);
+    if (m && want.has(m[1])) { seen.add(m[1]); return want.get(m[1]); }
+    return l;
+  });
+  while (out.length && out[out.length - 1] === '') out.pop();
+  for (const [k, l] of want) if (!seen.has(k)) out.push(l);
+  return out.join('\n') + '\n';
+}
+
 function mergeResourcePacks(userOptions, packOptions) {
   const read = txt => {
     const m = /^resourcePacks:(.*)$/m.exec(txt);
@@ -449,4 +487,4 @@ function mergeResourcePacks(userOptions, packOptions) {
   return out;
 }
 
-module.exports = { Installer, mergeResourcePacks, ruleAllows, mavenPath, resolveTestHooks: { nativeFitsArch, libKey } };
+module.exports = { mergeKeybinds, keybindsId, Installer, mergeResourcePacks, ruleAllows, mavenPath, resolveTestHooks: { nativeFitsArch, libKey } };
