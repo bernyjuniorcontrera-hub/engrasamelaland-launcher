@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
   "fabricLoader": "0.20.1",
@@ -51,7 +51,7 @@
     "camerapture",
     "morefoodmod",
     "cubes-without-borders",
-    "player-revive",
+    "playerrevive",
     "online-emotes",
     "traveler-tool-belt",
     "moving-elevators",
@@ -151,7 +151,10 @@
     "yungs-better-witch-huts",
     "yungs-better-desert-temples",
     "yungs-bridges",
-    "lithostitched"
+    "lithostitched",
+    "creativecore",
+    "easier-sleeping",
+    "balm"
   ],
   "modPins": {
     "sodium": "mc1.21.1-0.8.15-neoforge",

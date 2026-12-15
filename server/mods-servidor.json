@@ -30,7 +30,7 @@
     "servercore",
     "when-dungeons-arise",
     "morefoodmod",
-    "player-revive",
+    "playerrevive",
     "traveler-tool-belt",
     "moving-elevators",
     "terrablender",
@@ -114,7 +114,10 @@
     "yungs-better-witch-huts",
     "yungs-better-desert-temples",
     "yungs-bridges",
-    "lithostitched"
+    "lithostitched",
+    "creativecore",
+    "easier-sleeping",
+    "balm"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
