@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
   "fabricLoader": "0.20.1",
@@ -26,6 +26,7 @@
     "betterf3",
     "zoomify",
     "mod-menu-neoforge-edition",
+    "chococraft",
     "fancymenu",
     "BYWNSBG3",
     "drippy-loading-screen",
