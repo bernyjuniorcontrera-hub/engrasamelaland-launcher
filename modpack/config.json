@@ -380,6 +380,22 @@
       "url": "https://github.com/bernyjuniorcontrera-hub/engrasamelaland-launcher/releases/download/modpack/EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar",
       "sha1": "0ee19acd03b6f03b568b2682b7e662bfd8af73ef",
       "size": 746263
+    },
+    {
+      "file": "druidcraftrg-0.0.14-1.21.1.jar",
+      "title": "DruidCraft Regrown (port no oficial)",
+      "version": "0.0.14",
+      "url": "https://mediafilez.forgecdn.net/files/9281/494/druidcraftrg-0.0.14-1.21.1.jar",
+      "sha1": "b3974f96a43732292e2b573cfb8db5efbf39b5f7",
+      "size": 1219471
+    },
+    {
+      "file": "CNB-1.21.1-neoforge-1.7.17.jar",
+      "title": "Creatures and Beasts Continued (port no oficial)",
+      "version": "1.7.17",
+      "url": "https://mediafilez.forgecdn.net/files/8178/196/CNB-1.21.1-neoforge-1.7.17.jar",
+      "sha1": "e83c333834abcb99fda5d6a79badee6729f5cb3f",
+      "size": 1335024
     }
   ],
   "datapacks": [
