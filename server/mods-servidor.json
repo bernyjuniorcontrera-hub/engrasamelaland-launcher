@@ -104,7 +104,6 @@
     "yungs-better-mineshafts",
     "yungs-better-nether-fortresses",
     "yungs-api",
-    "yungs-better-caves",
     "yungs-better-dungeons",
     "yungs-better-end-island",
     "yungs-better-jungle-temples",
@@ -135,7 +134,11 @@
     "relics-mod",
     "subterranean-expansion",
     "create",
-    "simple-uncrafting-table"
+    "simple-uncrafting-table",
+    "modernfix",
+    "spark",
+    "clumps",
+    "chunky"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
@@ -149,7 +152,6 @@
     "Riding Partners fabric-mc1.21-v1.0.0 via Connector (localPack)",
     "Croptopia (localPack CF)",
     "Trapped! (localPack CF)",
-    "Decorative Blocks Reborn (localPack CF)",
     "Cosmetic Armor Reworked (localPack CF)",
     "Rampart (localPack CF)",
     "Infernal Expansion Redux (localPack CF)",

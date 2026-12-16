@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "optionsReset": "1",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
@@ -149,7 +149,6 @@
     "yungs-better-nether-fortresses",
     "yungs-api",
     "inventoryhudplus",
-    "yungs-better-caves",
     "yungs-better-dungeons",
     "yungs-better-end-island",
     "yungs-better-jungle-temples",
@@ -176,7 +175,10 @@
     "relics-mod",
     "subterranean-expansion",
     "create",
-    "simple-uncrafting-table"
+    "simple-uncrafting-table",
+    "modernfix",
+    "spark",
+    "clumps"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",
@@ -236,7 +238,6 @@
     "yungs-better-nether-fortresses": "1.21.1-NeoForge-3.1.5",
     "yungs-api": "1.21.1-NeoForge-5.1.9",
     "inventoryhudplus": "3.4.28",
-    "yungs-better-caves": "1.21.1-NeoForge-3.1.7",
     "yungs-better-dungeons": "1.21.1-NeoForge-5.1.4",
     "yungs-better-end-island": "1.21.1-NeoForge-3.1.2",
     "yungs-better-jungle-temples": "1.21.1-NeoForge-3.1.2",
@@ -339,13 +340,6 @@
       "url": "https://github.com/bernyjuniorcontrera-hub/engrasamelaland-launcher/releases/download/modpack/FazRoleplayClothes-Neo1.21.1-1.6.1.jar",
       "sha1": "d82a48b3e830611a4bd9e006193f1bc30f19cc8b",
       "size": 522086
-    },
-    {
-      "file": "DecorativeBlocks-Reborn-neoforge-1.21.1-6.0.2.jar",
-      "title": "Decorative Blocks Reborn",
-      "url": "https://github.com/bernyjuniorcontrera-hub/engrasamelaland-launcher/releases/download/modpack/DecorativeBlocks-Reborn-neoforge-1.21.1-6.0.2.jar",
-      "sha1": "d5f8afffd14aa5b32ae607967f04c772a763267b",
-      "size": 432992
     },
     {
       "file": "cosmeticarmorreworked-1.21.1-v1-neoforge.jar",
