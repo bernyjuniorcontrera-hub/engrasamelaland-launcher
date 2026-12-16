@@ -1,7 +1,7 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.5.4",
-  "optionsReset": "1",
+  "version": "2.5.5",
+  "optionsReset": "2",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
   "fabricLoader": "0.20.1",

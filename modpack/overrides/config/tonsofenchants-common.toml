@@ -1,0 +1,57 @@
+[Enchantments]
+	night_vision_ench = true
+	water_breathing_ench = true
+	nutrition = true
+	final_stand = true
+	hunger_enchantment = true
+	blessed_weapon = true
+	disengage = true
+	fiery_thorns = true
+	jugger_nog = true
+	reverse_knockback = true
+	spilling = true
+	regen_vitality = true
+	slowness = true
+	concrete = true
+	horse_shoe = true
+	lava_walker = true
+	magnetize = true
+	springy = true
+	swimmers_boots = true
+	feasting = true
+	frostbite = true
+	insta_kill = true
+	savior = true
+	webbing = true
+	enhanced_efficiency = true
+	excavator = true
+	lumberjack = true
+	midas_touch = true
+	orechain = true
+	smelting = true
+	tnt_miner = true
+	xp_mining_master = true
+	decay = true
+	fragile = true
+	enhanced_fire_aspect = true
+	enhanced_handling = true
+	enhanced_locomotion = true
+	enhanced_protection = true
+	enhanced_sharpness = true
+	enhanced_thorns = true
+	enhanced_unbreaking = true
+	exploding_arrows = true
+	ground_pound = true
+	praise_the_sun = true
+	xp_sword_master = true
+
+["Explosion behaviour"]
+	ground_pound = true
+	exploding_arrows = true
+	disengage = true
+	tnt_miner = true
+
+["Commands - /cleargrounditems"]
+	commands_enabled = false
+	commands_in_creative = false
+	commands_in_survival = false

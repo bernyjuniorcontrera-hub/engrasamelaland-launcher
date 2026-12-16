@@ -1,0 +1,6 @@
+["Practical Tools Settings"]
+	requireSneakingFor3x3 = false
+	requireSneakingForGreataxe = false
+	# Default: 128
+	# Range: 1 ~ 2000
+	greataxeMaxBlocks = 128

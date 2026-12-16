@@ -5,18 +5,23 @@ check_for_updates = true
 [activations.proximity]
 type = "PUSH_TO_TALK"
 toggle = false
-key_bindings = []
+
+[[key_bindings]]
+keys = ["key.keyboard.left.alt"]
+name = "key.plasmovoice.general.action"
+any_context = false
+category = "key.plasmovoice.general"
 
 [voice]
 disabled = false
-microphone_disabled = true
-activation_threshold = -30.0
+microphone_disabled = false
+activation_threshold = -27.0
 input_device = ""
 output_device = ""
 disable_input_device = false
 use_javax_input = false
 input_backend = "AUTO"
-microphone_volume = 1.0
+microphone_volume = 2.0
 noise_suppression = false
 volume = 1.0
 compressor_limiter = true

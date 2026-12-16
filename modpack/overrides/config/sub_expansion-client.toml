@@ -1,0 +1,35 @@
+[ambientParticles]
+	enableSnowyUndergroundChill = true
+	# Default: 1.0
+	# Range: 0.0 ~ 32.0
+	snowyUndergroundChillDensity = 1.0
+	# Default: 4
+	# Range: 0 ~ 64
+	snowyUndergroundChillMinBelowSurface = 4
+	# Default: 24.0
+	# Range: 1.0 ~ 128.0
+	snowyUndergroundChillHorizontalRadius = 24.0
+	# Default: 12.0
+	# Range: 1.0 ~ 64.0
+	snowyUndergroundChillVerticalRadius = 12.0
+	# Default: 1.0
+	# Range: 0.1 ~ 5.0
+	frigidGeyserParticleSizeMultiplier = 1.0
+	# Default: 1.0
+	# Range: 0.1 ~ 5.0
+	frigidGeyserParticleLifetimeMultiplier = 1.0
+
+[ambientSound]
+	enableFrigidGeyserLoopSound = true
+	# Default: 20
+	# Range: 1 ~ 200
+	frigidGeyserLoopScanInterval = 20
+	# Default: 6
+	# Range: 1 ~ 64
+	frigidGeyserLoopHorizontalRadius = 6
+	# Default: 6
+	# Range: 1 ~ 64
+	frigidGeyserLoopVerticalRadius = 6
+	# Default: 6.0
+	# Range: 1.0 ~ 64.0
+	frigidGeyserLoopStartDistance = 6.0
