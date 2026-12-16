@@ -152,6 +152,15 @@ const { writeServersDat, ensureServerEntry, _test: sdatTest } = require('../src/
   const mezcla = mergeKeybinds('version:1\nkey_key.jump:key.keyboard.space\nkey_key.otra:key.keyboard.z\n', 'key_key.jump:key.keyboard.j\nkey_key.nueva:key.keyboard.h\n');
   assert.ok(mezcla.includes('key_key.jump:key.keyboard.j') && mezcla.includes('key_key.otra:key.keyboard.z') && mezcla.includes('key_key.nueva:key.keyboard.h'), 'mergeKeybinds');
   assert.ok(keybindsId(optsPack) && keybindsId(optsPack) === keybindsId(optsPack + '\nfov:0'), 'keybindsId solo depende de las teclas');
+  {
+    const cfgPack = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'modpack', 'config.json'), 'utf8'));
+    assert.ok(cfgPack.optionsReset, 'el pack pide reiniciar opciones una vez');
+    assert.ok(/^renderDistance:16$/m.test(optsPack) && /^lang:es_mx$/m.test(optsPack), 'opciones predeterminadas de Berny');
+    assert.ok(!/gamma_creatures/.test(optsPack), 'sin teclas de Gamma Creatures');
+    const inst = fs.readFileSync(path.join(__dirname, '..', 'src', 'installer.js'), 'utf8');
+    assert.ok(inst.includes('opciones-aplicadas.txt') && inst.includes('index.optionsReset'), 'installer aplica optionsReset');
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'packbuilder.js'), 'utf8').includes('optionsReset'), 'packbuilder pasa optionsReset');
+  }
 
   // FancyMenu + Drippy: layouts, assets referenciados, Jugar al server y pantallas registradas.
   const info = JSON.parse(layout('launcher-info.json'));

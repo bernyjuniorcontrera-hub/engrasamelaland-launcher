@@ -279,7 +279,7 @@
 
 [crosshair]
 	#Crosshair type to use for shoulder surfing.
-	#Allowed Values: ADAPTIVE, DYNAMIC, STATIC, STATIC_WITH_1PP, DYNAMIC_WITH_1PP
+	#Allowed Values: ADAPTIVE, DYNAMIC, STATIC
 	crosshair_type = "STATIC"
 	#Items that when held, trigger the dynamic crosshair in adaptive mode. This config option supports regular expressions. Example: 'minecraft:.*sword' matches 'minecraft:wooden_sword' and 'minecraft:netherite_sword'.
 	adaptive_crosshair_hold_items = ["minecraft:snowball", "minecraft:egg", "minecraft:experience_bottle", "minecraft:ender_pearl", "minecraft:splash_potion", "minecraft:fishing_rod", "minecraft:lingering_potion", "minecraft:wind_charge"]
@@ -395,35 +395,106 @@
 	#Whether the third person back perspective is enabled.
 	third_person_back_enabled = true
 
-	[perspective.temporary_first_person_in_constrained_spaces]
-		#Whether to switch to first person temporarily when space constrained.
-		enabled = false
-		#The minium time in ticks the temporary first will be active when entering a constrained space.
-		# Default: 60
-		# Range: > 0
-		minimum_time = 60
-		#The additional time in ticks the perspective will stay in temporary first person after leaving a constrained space.
-		# Default: 20
-		# Range: > 0
-		additional_time = 20
-		#The time in ticks the temporary first will be on cooldown before it can be entered again.
-		# Default: 60
-		# Range: > 0
-		cooldown_time = 60
+		[perspective.temporary_first_person.when_aiming]
+			#Whether to temporarily switch to first person when aiming.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when aiming.
+			# Default: 60
+			# Range: > 0
+			minimum_time = 60
+			#The additional time in ticks the perspective will stay in temporary first person after aiming.
+			# Default: 20
+			# Range: > 0
+			additional_time = 20
 
-		[perspective.temporary_first_person_in_constrained_spaces.offset_threshold]
-			#The x-axis camera offset threshold. When the x-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
-			# Default: 0.1
-			# Range: 0.0 ~ 1.7976931348623157E308
-			offset_x = 0.1
-			#The y-axis camera offset threshold. When the y-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
-			# Default: 0.0
-			# Range: 0.0 ~ 1.7976931348623157E308
-			offset_y = 0.0
-			#The z-axis camera offset threshold. When the z-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
-			# Default: 0.1
-			# Range: 0.0 ~ 1.7976931348623157E308
-			offset_z = 0.1
+		[perspective.temporary_first_person.when_climbing]
+			#Whether to temporarily switch to first person when climbing.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when climbing.
+			# Default: 60
+			# Range: > 0
+			minimum_time = 60
+			#The additional time in ticks the perspective will stay in temporary first person after climbing.
+			# Default: 20
+			# Range: > 0
+			additional_time = 20
+
+		[perspective.temporary_first_person.when_fall_flying]
+			#Whether to temporarily switch to first person when the fall flying.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when the fall flying.
+			# Default: 0
+			# Range: > 0
+			minimum_time = 0
+			#The additional time in ticks the perspective will stay in temporary first person after landing.
+			# Default: 0
+			# Range: > 0
+			additional_time = 0
+
+		[perspective.temporary_first_person.when_in_constrained_space]
+			#Whether to temporarily switch to first person perspective when entering areas with limited height. For example, small buildings or caves.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when entering a constrained space.
+			# Default: 60
+			# Range: > 0
+			minimum_time = 60
+			#The additional time in ticks the perspective will stay in temporary first person after leaving a constrained space.
+			# Default: 20
+			# Range: > 0
+			additional_time = 20
+			#The time in ticks temporary first person will be on cooldown before it can be entered again.
+			# Default: 60
+			# Range: > 0
+			cooldown_time = 60
+
+			[perspective.temporary_first_person.when_in_constrained_space.offset_threshold]
+				#The x-axis camera offset threshold. When the x-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
+				# Default: 0.1
+				# Range: 0.0 ~ 1.7976931348623157E308
+				offset_x = 0.1
+				#The y-axis camera offset threshold. When the y-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
+				# Default: 0.0
+				# Range: 0.0 ~ 1.7976931348623157E308
+				offset_y = 0.0
+				#The z-axis camera offset threshold. When the z-axis camera offset falls below the configured threshold, the perspective will switch to temporary first person.
+				# Default: 0.1
+				# Range: 0.0 ~ 1.7976931348623157E308
+				offset_z = 0.1
+
+		[perspective.temporary_first_person.when_indoors]
+			#Whether to temporarily switch to first person when indoors.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when going indoors.
+			# Default: 60
+			# Range: > 0
+			minimum_time = 60
+			#The additional time in ticks the perspective will stay in temporary first person after going outdoors.
+			# Default: 20
+			# Range: > 0
+			additional_time = 20
+			#The time in ticks temporary first person will be on cooldown before it can be entered again.
+			# Default: 60
+			# Range: > 0
+			cooldown_time = 60
+			#The size of the ceiling in blocks that needs to exist above the player in order to be considered indoors.
+			#Allowed Values: SIZE_3X3, SIZE_5X5
+			ceiling_size = "SIZE_3X3"
+			#The maximum height above the player to check for a ceiling. Set to 0 to check for ceilings at any height.
+			# Default: 0
+			# Range: > 0
+			max_ceiling_height = 0
+
+		[perspective.temporary_first_person.when_passenger]
+			#Whether to temporarily switch to first person when the player is a passenger.
+			enabled = false
+			#The minium time in ticks temporary first person will be active when the player is a passenger.
+			# Default: 0
+			# Range: > 0
+			minimum_time = 0
+			#The additional time in ticks the perspective will stay in temporary first person after the player is no longer a passenger.
+			# Default: 0
+			# Range: > 0
+			additional_time = 0
 
 [player]
 	#The angle at which the player will no longer be rendered when looking up. Set to 0 to disable.

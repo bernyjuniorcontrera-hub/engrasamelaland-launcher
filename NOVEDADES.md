@@ -1,3 +1,6 @@
+Bejota Studios Launcher v1.4.9
+- Configuración nueva del evento: video, sonido, idioma y ajustes de los mods quedan iguales para todos, con las teclas para teclado 60%. Se aplica una sola vez al actualizar; lo que cambies después se respeta.
+
 Bejota Studios Launcher v1.4.8
 - Teclas organizadas para teclado 60%: la cámara pasa a P, nada usa el teclado numérico, flechas ni F6-F12. Se aplican una sola vez; si cambias tus teclas después, se respetan.
 

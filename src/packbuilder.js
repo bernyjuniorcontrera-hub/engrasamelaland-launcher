@@ -143,6 +143,7 @@ async function buildMrpack({ modpackDir, info, outFile, versionSuffix = '', onSt
     versionId: cfg.version + versionSuffix,
     name: cfg.name,
     summary: cfg.summary,
+    ...(cfg.optionsReset ? { optionsReset: String(cfg.optionsReset) } : {}),
     files,
     dependencies: cfg.loader === 'neoforge'
       ? { minecraft: cfg.minecraft, neoforge: cfg.neoforgeVersion }

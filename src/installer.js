@@ -296,6 +296,18 @@ class Installer {
           // Las opciones del jugador se respetan, pero los texture packs del pack se activan.
           if (rel === 'options.txt') {
             const packOpts = e.getData().toString('utf8');
+            // Reinicio de opciones pedido por el pack: una vez por cada optionsReset nuevo,
+            // las opciones del jugador se reemplazan enteras por las del pack.
+            const resetId = String(index.optionsReset || '');
+            const resetStamp = path.join(this.root, 'opciones-aplicadas.txt');
+            let lastReset = '';
+            try { lastReset = (await fsp.readFile(resetStamp, 'utf8')).trim(); } catch { /* primera vez */ }
+            if (resetId && resetId !== lastReset) {
+              await fsp.writeFile(dest, packOpts);
+              await fsp.writeFile(resetStamp, resetId);
+              await fsp.writeFile(path.join(this.root, 'teclas-aplicadas.txt'), keybindsId(packOpts));
+              continue;
+            }
             let out = mergeResourcePacks(await fsp.readFile(dest, 'utf8'), packOpts);
             // Teclas del pack (organizadas para teclado 60%): se aplican una vez por cada
             // juego de teclas nuevo; si el jugador las cambia después, se respetan.
@@ -310,6 +322,9 @@ class Installer {
             await fsp.writeFile(dest, out);
           }
           continue;
+        }
+        if (rel === 'options.txt' && index.optionsReset) {
+          await fsp.writeFile(path.join(this.root, 'opciones-aplicadas.txt'), String(index.optionsReset));
         }
         if (rel.startsWith('mods/')) wanted.add(rel);
         if (!newPackVersion && !rel.startsWith('mods/') && await fileOk(dest)) continue;
