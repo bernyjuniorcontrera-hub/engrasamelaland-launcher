@@ -176,7 +176,7 @@ key_key.jei.previousCategory:key.keyboard.left.bracket
 key_key.jei.nextCategory:key.keyboard.right.bracket
 key_key.jei.closeRecipeGui:key.keyboard.escape
 key_key.jei.copy.recipe.id:key.keyboard.unknown
-key_key.plasmovoice.settings:key.keyboard.v
+key_key.plasmovoice.settings:key.keyboard.z
 key_key.emotecraft.fastchoose:key.keyboard.o
 key_key.emotecraft.stop:key.keyboard.unknown
 key_key.shouldersurfing.adjust_camera_left:key.keyboard.unknown
@@ -233,7 +233,7 @@ key_key.hexerei.broomUp:key.keyboard.space
 key_key.hexerei.broomActivate:key.keyboard.g
 key_key.hexerei.book_hovering_uses:key.keyboard.u
 key_key.hexerei.book_hovering_recipe:key.keyboard.r
-key_key.hexerei.glasses_zoom:key.keyboard.z
+key_key.hexerei.glasses_zoom:key.keyboard.unknown
 key_key.weaponmaster_ydm.opengui:key.keyboard.unknown
 key_key.trashslot.toggle:key.keyboard.t
 key_key.trashslot.toggle_lock:key.keyboard.unknown
@@ -300,7 +300,7 @@ key_quark.keybind.patreon_emote.dab:key.keyboard.unknown
 key_quark.keybind.patreon_emote.jet:key.keyboard.unknown
 key_quark.keybind.patreon_emote.exorcist:key.keyboard.unknown
 key_quark.keybind.patreon_emote.zombie:key.keyboard.unknown
-key_quark.keybind.change_hotbar:key.keyboard.z
+key_quark.keybind.change_hotbar:key.keyboard.unknown
 key_quark.keybind.sort_player:key.keyboard.unknown
 key_quark.keybind.sort_container:key.keyboard.unknown
 key_quark.keybind.lock_rotation:key.keyboard.unknown
