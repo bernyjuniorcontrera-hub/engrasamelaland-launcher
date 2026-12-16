@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "optionsReset": "1",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
@@ -175,7 +175,8 @@
     "mining-helmet-fabric",
     "relics-mod",
     "subterranean-expansion",
-    "create"
+    "create",
+    "simple-uncrafting-table"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",

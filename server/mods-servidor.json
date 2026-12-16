@@ -134,7 +134,8 @@
     "mining-helmet-fabric",
     "relics-mod",
     "subterranean-expansion",
-    "create"
+    "create",
+    "simple-uncrafting-table"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
