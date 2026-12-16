@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.4.8",
+  "version": "2.4.9",
   "optionsReset": "1",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
@@ -161,7 +161,15 @@
     "lithostitched",
     "creativecore",
     "easier-sleeping",
-    "balm"
+    "balm",
+    "upgrade-aquatic",
+    "atmospheric",
+    "neapolitan",
+    "forbidden-arcanus",
+    "natures-compass",
+    "eidolonrepraised",
+    "valhelsia-structures",
+    "biomes-o-plenty"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",

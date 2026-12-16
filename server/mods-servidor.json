@@ -120,7 +120,15 @@
     "chococraft",
     "packet-fixer",
     "visual-workbench",
-    "puzzles-lib"
+    "puzzles-lib",
+    "upgrade-aquatic",
+    "atmospheric",
+    "neapolitan",
+    "forbidden-arcanus",
+    "natures-compass",
+    "eidolonrepraised",
+    "valhelsia-structures",
+    "biomes-o-plenty"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
