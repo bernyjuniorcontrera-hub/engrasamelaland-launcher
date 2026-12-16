@@ -391,6 +391,14 @@
       "url": "https://mediafilez.forgecdn.net/files/8178/196/CNB-1.21.1-neoforge-1.7.17.jar",
       "sha1": "e83c333834abcb99fda5d6a79badee6729f5cb3f",
       "size": 1335024
+    },
+    {
+      "file": "alltheleaks-1.1.13+1.21.1-neoforge.jar",
+      "title": "AllTheLeaks (arreglo de fugas de memoria)",
+      "version": "1.1.13",
+      "url": "https://mediafilez.forgecdn.net/files/8943/912/alltheleaks-1.1.13%2B1.21.1-neoforge.jar",
+      "sha1": "ea11d23e0f8c48544a269dc7c56f6593cb1cafe2",
+      "size": 565062
     }
   ],
   "datapacks": [
