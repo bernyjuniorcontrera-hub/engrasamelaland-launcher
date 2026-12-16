@@ -1,0 +1,41 @@
+{
+	// Your Discord App ID
+	"clientId": 1582567484232564820,
+	// If you wish to disable Discord Rich Presence, set this to false.
+	"enabled": true,
+	// When enabled, the mod will log the current state being sent to Discord
+	"logState": false,
+	"buttons": [],
+	"enableUpdateDimensionPresence": true,
+	"dimensionsSupport": [
+		{
+			"matcher": "regex@.*",
+			"message": "Jugando en el servidor",
+			"imageName": "{{dimension.name}}",
+			"imageKey": "{{dimension.path}}",
+			"prefixWithIn": false
+		}
+	],
+	"enableUpdateScreenPresence": true,
+	"screens": [
+		{
+			"screenClass": [
+				"net.minecraft.client.gui.screens.TitleScreen",
+				"net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen",
+				"net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"
+			],
+			"message": "En el menú principal",
+			"imageName": "Menú",
+			"imageKey": "menu"
+		},
+		{
+			"screenClass": [
+				"net.minecraft.client.gui.screens.ConnectScreen",
+				"net.minecraft.client.gui.screens.ReceivingLevelScreen"
+			],
+			"message": "Entrando al servidor",
+			"imageName": "Cargando",
+			"imageKey": "loading"
+		}
+	]
+}
