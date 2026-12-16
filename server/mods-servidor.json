@@ -72,7 +72,6 @@
     "collective",
     "sliding-doors",
     "watermedia",
-    "worldedit",
     "quark",
     "zeta",
     "macaws-doors",
@@ -121,7 +120,9 @@
     "chococraft",
     "packet-fixer",
     "morpher",
-    "brrp"
+    "brrp",
+    "visual-workbench",
+    "puzzles-lib"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
@@ -143,7 +144,8 @@
     "EpheroLib (localPack CF)"
   ],
   "soloCliente": [
-    "watermedia-binaries"
+    "watermedia-binaries",
+    "srdp"
   ],
   "_soloCliente": "Mods que Modrinth marca como obligatorios en el server, pero que en la práctica solo usa el jugador (no hace falta instalarlos en Hostinger)."
 }
