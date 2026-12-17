@@ -30,7 +30,7 @@ Qué cambia respecto al chat normal:
 - Cada mensaje lleva la marca `[RD]` en rojo/azul: `[RD] Nombre » mensaje`.
 - Al entrar: `[+] Nombre entró a Engrasamelaland` (verde).
 - Primera vez: mensaje amarillo de bienvenida + «¡Diganle hola en el chat!».
-- Al salir: `[-] Nombre salió del servidor`.
+- Al salir: `[-] Nombre salió de Engrasamelaland`.
 - Mensajes privados con `[MP →]` / `[MP ←]`, y `/say` con la marca `[Evento]`.
 - Emoticons nuevos en el chat: `:rd:` y `:viva:`.
 

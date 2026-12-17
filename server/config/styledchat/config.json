@@ -20,7 +20,7 @@
       "joined_the_game": "<color:#7CFC9A>[+]</color> <white>${player}</white> <gray>entró a Engrasamelaland</gray>",
       "joined_after_name_change": "<color:#7CFC9A>[+]</color> <white>${player}</white> <gray>entró a Engrasamelaland (antes era</gray> <white>${old_name}</white><gray>)</gray>",
       "joined_for_first_time": "<color:#FFD54F>¡Bienvenido/a por primera vez a Engrasamelaland,</color> <white>${player}</white><color:#FFD54F>!</color> <gray>¡Diganle hola en el chat!</gray>",
-      "left_game": "<color:#FF8A80>[-]</color> <white>${player}</white> <gray>salió del servidor</gray>",
+      "left_game": "<color:#FF8A80>[-]</color> <white>${player}</white> <gray>salió de Engrasamelaland</gray>",
       "base_death": "${default_message}",
       "advancement_task": "<lang:chat.type.advancement.task:'${player}':'${advancement}'>",
       "advancement_challenge": "<lang:chat.type.advancement.challenge:'${player}':'${advancement}'>",
