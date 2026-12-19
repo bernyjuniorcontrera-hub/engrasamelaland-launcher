@@ -34,7 +34,7 @@ public final class HudMonedas {
     public static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
+        if (player == null || !Config.MOSTRAR.get() || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
 
@@ -67,15 +67,18 @@ public final class HudMonedas {
             return;
         }
 
-        // Debajo de los iconos de efectos de pocion, que tambien van arriba a la derecha.
+        boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
         int y = 4;
-        boolean buenos = false, malos = false;
-        for (MobEffectInstance efecto : player.getActiveEffects()) {
-            if (!efecto.showIcon()) continue;
-            if (efecto.getEffect().value().isBeneficial()) buenos = true; else malos = true;
+        if (derecha) {
+            // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
+            boolean buenos = false, malos = false;
+            for (MobEffectInstance efecto : player.getActiveEffects()) {
+                if (!efecto.showIcon()) continue;
+                if (efecto.getEffect().value().isBeneficial()) buenos = true; else malos = true;
+            }
+            if (buenos) y += 25;
+            if (malos) y += 26;
         }
-        if (buenos) y += 25;
-        if (malos) y += 26;
 
         Font font = mc.font;
         ItemStack[] icono = iconos();
@@ -95,8 +98,8 @@ public final class HudMonedas {
         }
 
         int cajaAncho = textoMax + 26;
-        int x2 = ancho - 4;
-        int x1 = x2 - cajaAncho;
+        int x1 = derecha ? ancho - 4 - cajaAncho : 4;
+        int x2 = x1 + cajaAncho;
         int alto = filas * 18 + 2;
         g.fill(x1, y, x2, y + alto, 0xA0101018);
         g.renderOutline(x1, y, cajaAncho, alto, 0x60FFFFFF);
