@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {"item": "minecraft:leather"},
-    {"item": "treasure2:copper_coin"}
+    {"item": "minecraft:string"}
   ],
   "result": {
     "id": "minecraft:carrot_on_a_stick",
