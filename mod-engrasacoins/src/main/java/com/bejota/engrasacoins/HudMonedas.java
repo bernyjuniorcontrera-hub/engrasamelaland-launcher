@@ -97,13 +97,13 @@ public final class HudMonedas {
         for (int t = TIPOS.length - 1; t >= 0; t--) {
             if (vacio ? t == TIPOS.length - 1 : cuenta[t] > 0) mostrar.add(t);
         }
-        // Numero grande y moneda pequena, de casi la misma altura (unos 12 px).
-        final float escalaTexto = 1.5f;
-        final float escalaMoneda = 0.75f;
+        // Numero del tamano normal del texto y moneda pequena (9 px), como el contador de referencia.
+        final float escalaTexto = 1.0f;
+        final float escalaMoneda = 9f / 16f;
         final int lado = Math.round(16 * escalaMoneda);
         int anchoTotal = 0;
         for (int t : mostrar) {
-            anchoTotal += Math.round(font.width(String.valueOf(cuenta[t])) * escalaTexto) + 2 + lado + 6;
+            anchoTotal += Math.round(font.width(String.valueOf(cuenta[t])) * escalaTexto) + 3 + lado + 6;
         }
         anchoTotal -= 6;
         int x = derecha ? g.guiWidth() - 4 - anchoTotal : 4;
@@ -115,7 +115,7 @@ public final class HudMonedas {
             g.pose().scale(escalaTexto, escalaTexto, 1f);
             g.drawString(font, texto, 0, 0, 0xFFFFFF, true);
             g.pose().popPose();
-            x += Math.round(font.width(texto) * escalaTexto) + 2;
+            x += Math.round(font.width(texto) * escalaTexto) + 3;
 
             g.pose().pushPose();
             g.pose().translate(x, y, 0);
