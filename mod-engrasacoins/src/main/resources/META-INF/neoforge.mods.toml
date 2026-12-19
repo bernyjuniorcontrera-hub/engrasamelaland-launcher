@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "engrasacoins"
+version = "1.0.0"
+displayName = "Engrasacoins"
+authors = "Bejota Studios"
+description = '''Monedero para las Engrasacoins y contador de monedas en pantalla.'''
+
+[[dependencies.engrasacoins]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.engrasacoins]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
