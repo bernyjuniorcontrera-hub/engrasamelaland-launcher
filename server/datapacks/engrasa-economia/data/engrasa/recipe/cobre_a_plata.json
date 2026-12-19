@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    },
+    {
+      "item": "treasure2:copper_coin"
+    }
+  ],
+  "result": {
+    "id": "treasure2:silver_coin",
+    "count": 1
+  }
+}

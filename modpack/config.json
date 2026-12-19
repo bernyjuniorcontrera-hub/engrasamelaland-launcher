@@ -178,7 +178,9 @@
     "simple-uncrafting-table",
     "modernfix",
     "spark",
-    "clumps"
+    "clumps",
+    "easy-npc-core",
+    "easy-npc-config-ui"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",

@@ -140,7 +140,9 @@
     "clumps",
     "chunky",
     "gottschcore",
-    "treasure2"
+    "treasure2",
+    "easy-npc-core",
+    "easy-npc-config-ui"
   ],
   "fueraDeModrinth": [
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
