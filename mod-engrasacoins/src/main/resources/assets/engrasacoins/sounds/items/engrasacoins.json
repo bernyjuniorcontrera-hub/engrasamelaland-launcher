@@ -1,0 +1,9 @@
+{
+  "keys": [
+    "treasure2:copper_coin",
+    "treasure2:silver_coin",
+    "treasure2:gold_coin",
+    "engrasacoins:monedero"
+  ],
+  "soundEvent": "sounds:item.ingots.dynamic"
+}

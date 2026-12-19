@@ -1,5 +1,8 @@
 package com.bejota.engrasacoins;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -82,39 +85,24 @@ public final class HudMonedas {
 
         Font font = mc.font;
         ItemStack[] icono = iconos();
-        int ancho = g.guiWidth();
-        int filas = 0;
-        int textoMax = 0;
-        for (int t = 0; t < TIPOS.length; t++) {
-            if (cuenta[t] > 0 || t == TIPOS.length - 1) {
-                filas++;
-                textoMax = Math.max(textoMax, font.width(String.valueOf(cuenta[t])));
-            }
-        }
         boolean vacio = cuenta[0] == 0 && cuenta[1] == 0 && cuenta[2] == 0;
-        if (vacio) {
-            filas = 1;
-            textoMax = font.width("0");
-        }
 
-        // Sin fondo: solo el icono de cada moneda y su numero.
-        int anchoFila = 18 + textoMax;
-        int x = derecha ? ancho - 4 - anchoFila : 4;
-
-        int fila = 0;
+        // En una fila: numero y moneda, uno al lado del otro (oro, plata, cobre). Sin fondo.
+        List<Integer> mostrar = new ArrayList<>();
         for (int t = 0; t < TIPOS.length; t++) {
-            boolean mostrar = vacio ? t == TIPOS.length - 1 : cuenta[t] > 0;
-            if (!mostrar) continue;
-            int fy = y + fila * 17;
+            if (vacio ? t == TIPOS.length - 1 : cuenta[t] > 0) mostrar.add(t);
+        }
+        int anchoTotal = 0;
+        for (int t : mostrar) anchoTotal += font.width(String.valueOf(cuenta[t])) + 2 + 16 + 6;
+        anchoTotal -= 6;
+        int x = derecha ? g.guiWidth() - 4 - anchoTotal : 4;
+
+        for (int t : mostrar) {
             String texto = String.valueOf(cuenta[t]);
-            if (derecha) {
-                g.drawString(font, texto, x + textoMax - font.width(texto), fy + 5, 0xFFFFFF, true);
-                g.renderItem(icono[t], x + textoMax + 2, fy);
-            } else {
-                g.renderItem(icono[t], x, fy);
-                g.drawString(font, texto, x + 18, fy + 5, 0xFFFFFF, true);
-            }
-            fila++;
+            g.drawString(font, texto, x, y + 4, 0xFFFFFF, true);
+            x += font.width(texto) + 2;
+            g.renderItem(icono[t], x, y);
+            x += 16 + 6;
         }
     }
 }
