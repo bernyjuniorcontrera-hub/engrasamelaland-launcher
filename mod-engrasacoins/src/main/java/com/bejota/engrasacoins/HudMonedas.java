@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
 
-/** Muestra en la esquina superior derecha las monedas guardadas en los monederos del inventario. */
+/** Muestra en una esquina las monedas guardadas en los monederos del inventario. */
 public final class HudMonedas {
     private HudMonedas() {}
 
@@ -97,21 +97,23 @@ public final class HudMonedas {
             textoMax = font.width("0");
         }
 
-        int cajaAncho = textoMax + 26;
-        int x1 = derecha ? ancho - 4 - cajaAncho : 4;
-        int x2 = x1 + cajaAncho;
-        int alto = filas * 18 + 2;
-        g.fill(x1, y, x2, y + alto, 0xA0101018);
-        g.renderOutline(x1, y, cajaAncho, alto, 0x60FFFFFF);
+        // Sin fondo: solo el icono de cada moneda y su numero.
+        int anchoFila = 18 + textoMax;
+        int x = derecha ? ancho - 4 - anchoFila : 4;
 
         int fila = 0;
         for (int t = 0; t < TIPOS.length; t++) {
             boolean mostrar = vacio ? t == TIPOS.length - 1 : cuenta[t] > 0;
             if (!mostrar) continue;
-            int fy = y + 2 + fila * 18;
+            int fy = y + fila * 17;
             String texto = String.valueOf(cuenta[t]);
-            g.drawString(font, texto, x2 - 20 - font.width(texto), fy + 5, 0xFFFFFF, true);
-            g.renderItem(icono[t], x2 - 18, fy);
+            if (derecha) {
+                g.drawString(font, texto, x + textoMax - font.width(texto), fy + 5, 0xFFFFFF, true);
+                g.renderItem(icono[t], x + textoMax + 2, fy);
+            } else {
+                g.renderItem(icono[t], x, fy);
+                g.drawString(font, texto, x + 18, fy + 5, 0xFFFFFF, true);
+            }
             fila++;
         }
     }
