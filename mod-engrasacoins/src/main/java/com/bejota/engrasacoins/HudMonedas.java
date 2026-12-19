@@ -7,20 +7,23 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 
-/** Muestra en una esquina las monedas guardadas en los monederos del inventario. */
+/** Muestra en una esquina las monedas guardadas en las bolsas de Treasure2 que llevas en el inventario. */
 public final class HudMonedas {
     private HudMonedas() {}
 
     private static final String[] TIPOS = {"gold_coin", "silver_coin", "copper_coin"};
+    /** La bolsa de Treasure2 y el componente donde guarda lo que lleva. */
+    private static final ResourceLocation BOLSA = ResourceLocation.fromNamespaceAndPath("treasure2", "pouch");
+    private static final ResourceLocation BOLSA_INVENTARIO = ResourceLocation.fromNamespaceAndPath("treasure2", "pouch_inventory");
     private static ItemStack[] iconos;
 
     private static ItemStack[] iconos() {
@@ -43,18 +46,18 @@ public final class HudMonedas {
 
         long[] cuenta = new long[TIPOS.length];
         boolean tieneMonedero = false;
+        DataComponentType<?> tipoInv = BuiltInRegistries.DATA_COMPONENT_TYPE.get(BOLSA_INVENTARIO);
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.is(EngrasaCoins.MONEDERO.get())) {
+            if (!BOLSA.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
                 continue;
             }
             tieneMonedero = true;
-            BundleContents contenido = stack.get(DataComponents.BUNDLE_CONTENTS);
-            if (contenido == null) {
+            if (tipoInv == null || !(stack.get(tipoInv) instanceof ItemContainerContents contenido)) {
                 continue;
             }
-            for (ItemStack moneda : contenido.items()) {
+            for (ItemStack moneda : contenido.nonEmptyItems()) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(moneda.getItem());
                 if (!"treasure2".equals(id.getNamespace())) {
                     continue;

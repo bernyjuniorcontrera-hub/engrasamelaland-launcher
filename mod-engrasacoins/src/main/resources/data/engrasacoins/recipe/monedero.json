@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {"item": "minecraft:leather"},
-    {"item": "minecraft:string"}
-  ],
-  "result": {"id": "engrasacoins:monedero", "count": 1}
-}

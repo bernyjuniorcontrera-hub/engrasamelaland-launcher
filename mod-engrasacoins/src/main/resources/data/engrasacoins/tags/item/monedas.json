@@ -1,7 +1,0 @@
-{
-  "values": [
-    {"id": "treasure2:copper_coin", "required": false},
-    {"id": "treasure2:silver_coin", "required": false},
-    {"id": "treasure2:gold_coin", "required": false}
-  ]
-}

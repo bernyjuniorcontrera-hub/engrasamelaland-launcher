@@ -3,7 +3,7 @@
     "treasure2:copper_coin",
     "treasure2:silver_coin",
     "treasure2:gold_coin",
-    "engrasacoins:monedero"
+    "treasure2:pouch"
   ],
   "soundEvent": "sounds:item.ingots.dynamic"
 }
