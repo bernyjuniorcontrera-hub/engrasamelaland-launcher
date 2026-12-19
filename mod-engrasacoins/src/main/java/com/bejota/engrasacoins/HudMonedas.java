@@ -92,9 +92,9 @@ public final class HudMonedas {
         ItemStack[] icono = iconos();
         boolean vacio = cuenta[0] == 0 && cuenta[1] == 0 && cuenta[2] == 0;
 
-        // En una fila: numero y moneda, uno al lado del otro (oro, plata, cobre). Sin fondo.
+        // En una fila: numero y moneda, uno al lado del otro (cobre, plata, oro). Sin fondo.
         List<Integer> mostrar = new ArrayList<>();
-        for (int t = 0; t < TIPOS.length; t++) {
+        for (int t = TIPOS.length - 1; t >= 0; t--) {
             if (vacio ? t == TIPOS.length - 1 : cuenta[t] > 0) mostrar.add(t);
         }
         int anchoTotal = 0;
