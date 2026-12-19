@@ -10,7 +10,7 @@ contextBridge.exposeInMainWorld('launcher', {
   logout: () => ipcRenderer.invoke('auth:logout'),
   removeAccount: name => ipcRenderer.invoke('auth:remove', { name }),
   setSettings: s => ipcRenderer.invoke('settings:set', s),
-  play: () => ipcRenderer.invoke('play'),
+  play: (modo) => ipcRenderer.invoke('play', { modo }),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   serverStatus: () => ipcRenderer.invoke('server:status'),
   installUpdate: () => ipcRenderer.invoke('update:install'),

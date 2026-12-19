@@ -190,6 +190,7 @@ $('login-form').addEventListener('submit', async e => {
 // ---------- jugar ----------
 function setPlaying(mode) {
   const btn = $('btn-play');
+  $('btn-construir').disabled = mode !== 'idle';
   if (mode === 'idle') {
     btn.disabled = false;
     btn.textContent = 'Jugar';
@@ -218,11 +219,11 @@ $('btn-cancel').addEventListener('click', async () => {
   await L.cancelPlay();
 });
 
-$('btn-play').addEventListener('click', async () => {
+async function jugar(modo) {
   $('play-error').classList.add('hidden');
   setPlaying('busy');
   setProgress({ text: 'Preparando…' });
-  const r = await L.play();
+  const r = await L.play(modo);
   if (!r.ok) {
     setPlaying('idle');
     if (r.cancelled) {
@@ -231,7 +232,10 @@ $('btn-play').addEventListener('click', async () => {
     $('play-error').textContent = r.error;
     $('play-error').classList.remove('hidden');
   }
-});
+}
+
+$('btn-play').addEventListener('click', () => jugar());
+$('btn-construir').addEventListener('click', () => jugar('construccion'));
 
 function setProgress({ text, done, total }) {
   $('progress-label').textContent = text || '';

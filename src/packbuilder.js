@@ -159,6 +159,49 @@ async function buildMrpack({ modpackDir, info, outFile, versionSuffix = '', onSt
   return { cfg, report };
 }
 
+// Arma en `outDir` la receta del modo construcción a partir de la del pack (config.json → «construccion»):
+// solo los mods de decoración/construcción + extras (WorldEdit), los localMods elegidos y los overrides
+// menos lo que no hace falta (FancyMenu, Drippy, jars propios del pack).
+async function derivarConstruccion(modpackDir, outDir) {
+  const cfg = JSON.parse(await fsp.readFile(path.join(modpackDir, 'config.json'), 'utf8'));
+  const c = cfg.construccion;
+  if (!c) throw new Error('Este pack no tiene modo construcción');
+  const locales = new Set(c.localMods || []);
+  const nuevo = {
+    ...cfg,
+    name: `${cfg.name} (construcción)`,
+    version: `${cfg.version}-construccion`,
+    mods: [...new Set([...(c.mods || []), ...(c.extraMods || [])])],
+    localMods: (cfg.localMods || []).filter(m => locales.has(m.file)),
+    datapacks: [],
+  };
+  delete nuevo.construccion;
+  delete nuevo.optionsReset;
+  await fsp.rm(outDir, { recursive: true, force: true });
+  await fsp.mkdir(outDir, { recursive: true });
+  await fsp.writeFile(path.join(outDir, 'config.json'), JSON.stringify(nuevo, null, 2));
+  const info = path.join(modpackDir, 'launcher-info.json');
+  if (fs.existsSync(info)) await fsp.copyFile(info, path.join(outDir, 'launcher-info.json'));
+  const fuera = (c.sinOverrides || []).map(x => x.replace(/\\/g, '/'));
+  const src = path.join(modpackDir, 'overrides');
+  const copiar = async (rel) => {
+    const full = path.join(src, rel);
+    for (const name of await fsp.readdir(full)) {
+      const r = rel ? `${rel}/${name}` : name;
+      const st = await fsp.stat(path.join(src, r));
+      if (fuera.some(f => (st.isDirectory() ? r + '/' : r).startsWith(f) || r === f.replace(/\/$/, ''))) continue;
+      if (st.isDirectory()) await copiar(r);
+      else {
+        const dest = path.join(outDir, 'overrides', r);
+        await fsp.mkdir(path.dirname(dest), { recursive: true });
+        await fsp.copyFile(path.join(src, r), dest);
+      }
+    }
+  };
+  if (fs.existsSync(src)) await copiar('');
+  return nuevo;
+}
+
 function reportMarkdown(cfg, report) {
   return [
     `# ${cfg.name} ${cfg.version} — Minecraft ${cfg.minecraft} (${cfg.loader === 'neoforge' ? 'NeoForge ' + cfg.neoforgeVersion : 'Fabric ' + cfg.fabricLoader})`,
@@ -169,4 +212,4 @@ function reportMarkdown(cfg, report) {
   ].join('\n');
 }
 
-module.exports = { buildMrpack, resolveFiles, reportMarkdown };
+module.exports = { buildMrpack, resolveFiles, reportMarkdown, derivarConstruccion };

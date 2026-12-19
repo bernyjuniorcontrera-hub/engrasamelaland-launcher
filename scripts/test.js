@@ -39,6 +39,11 @@ const { writeServersDat, ensureServerEntry, _test: sdatTest } = require('../src/
   assert.throws(() => inst.safeJoin('../../evil.txt'), /no permitida/);
   assert.ok(inst.safeJoin('mods/a.jar').endsWith(path.join('game', 'mods', 'a.jar')));
 
+  // modo construcción: carpeta de juego y de estado aparte
+  const instC = new Installer(path.join(tmp, 'root'), null, { gameDir: 'construccion', stateDir: path.join(tmp, 'root', 'construccion-estado') });
+  assert.ok(instC.safeJoin('mods/a.jar').endsWith(path.join('construccion', 'mods', 'a.jar')));
+  assert.strictEqual(instC.stateDir, path.join(tmp, 'root', 'construccion-estado'));
+
   // librerías + argumentos
   const vanilla = {
     id: '26.3', mainClass: 'net.minecraft.client.main.Main', assetIndex: { id: '34' },

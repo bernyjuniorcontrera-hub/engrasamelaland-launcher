@@ -61,8 +61,12 @@ function nativeFitsArch(name) {
 }
 
 class Installer {
-  constructor(root, onStatus) {
+  // opts.gameDir: carpeta del juego dentro de root (por defecto «game»).
+  // opts.stateDir: dónde guardar las marcas de configs/opciones/mods aplicados (por defecto root).
+  // El modo construcción usa las suyas para no mezclarse con el juego normal.
+  constructor(root, onStatus, opts = {}) {
     this.root = root; // carpeta base (.engrasamelaland)
+    this.stateDir = opts.stateDir || root;
     this.onStatus = onStatus || (() => {});
     // Cancelación: el botón cancela esta descarga y todo lo demás sigue limpio
     // (lo ya bajado queda guardado y la próxima vez se salta).
@@ -72,7 +76,7 @@ class Installer {
       libraries: path.join(root, 'libraries'),
       assets: path.join(root, 'assets'),
       runtime: path.join(root, 'runtime'),
-      game: path.join(root, 'game'),
+      game: path.join(root, opts.gameDir || 'game'),
       natives: path.join(root, 'natives'),
     };
   }
@@ -282,9 +286,10 @@ class Installer {
     // Las configs del pack (Sodium, menús…) solo se copian cuando cambia la versión del modpack;
     // entre versiones solo se reponen las que falten, para no pisar lo que el jugador ajustó.
     const keep = new Set(['options.txt', 'servers.dat']);
-    const stampFile = path.join(this.root, 'configs-aplicadas.txt');
+    const stampFile = path.join(this.stateDir, 'configs-aplicadas.txt');
     const packVersion = String(index.versionId || '');
     let lastApplied = '';
+    await fsp.mkdir(this.stateDir, { recursive: true });
     try { lastApplied = (await fsp.readFile(stampFile, 'utf8')).trim(); } catch { /* primera vez */ }
     const newPackVersion = !packVersion || packVersion !== lastApplied;
     for (const prefix of ['overrides/', 'client-overrides/']) {
@@ -299,19 +304,19 @@ class Installer {
             // Reinicio de opciones pedido por el pack: una vez por cada optionsReset nuevo,
             // las opciones del jugador se reemplazan enteras por las del pack.
             const resetId = String(index.optionsReset || '');
-            const resetStamp = path.join(this.root, 'opciones-aplicadas.txt');
+            const resetStamp = path.join(this.stateDir, 'opciones-aplicadas.txt');
             let lastReset = '';
             try { lastReset = (await fsp.readFile(resetStamp, 'utf8')).trim(); } catch { /* primera vez */ }
             if (resetId && resetId !== lastReset) {
               await fsp.writeFile(dest, packOpts);
               await fsp.writeFile(resetStamp, resetId);
-              await fsp.writeFile(path.join(this.root, 'teclas-aplicadas.txt'), keybindsId(packOpts));
+              await fsp.writeFile(path.join(this.stateDir, 'teclas-aplicadas.txt'), keybindsId(packOpts));
               continue;
             }
             let out = mergeResourcePacks(await fsp.readFile(dest, 'utf8'), packOpts);
             // Teclas del pack (organizadas para teclado 60%): se aplican una vez por cada
             // juego de teclas nuevo; si el jugador las cambia después, se respetan.
-            const keysStamp = path.join(this.root, 'teclas-aplicadas.txt');
+            const keysStamp = path.join(this.stateDir, 'teclas-aplicadas.txt');
             const keysId = keybindsId(packOpts);
             let lastKeys = '';
             try { lastKeys = (await fsp.readFile(keysStamp, 'utf8')).trim(); } catch { /* primera vez */ }
@@ -324,7 +329,7 @@ class Installer {
           continue;
         }
         if (rel === 'options.txt' && index.optionsReset) {
-          await fsp.writeFile(path.join(this.root, 'opciones-aplicadas.txt'), String(index.optionsReset));
+          await fsp.writeFile(path.join(this.stateDir, 'opciones-aplicadas.txt'), String(index.optionsReset));
         }
         if (rel.startsWith('mods/')) wanted.add(rel);
         if (!newPackVersion && !rel.startsWith('mods/') && await fileOk(dest)) continue;
@@ -335,7 +340,7 @@ class Installer {
     if (packVersion) await fsp.writeFile(stampFile, packVersion);
 
     // Borra lo que el launcher puso antes y ya no está en el pack (mods viejos).
-    const listFile = path.join(this.root, 'managed-files.json');
+    const listFile = path.join(this.stateDir, 'managed-files.json');
     let managed = [];
     try { managed = JSON.parse(await fsp.readFile(listFile, 'utf8')); } catch { /* primera vez */ }
     for (const rel of managed) {

@@ -15,7 +15,7 @@ const BUNDLED_MRPACK = app.isPackaged
   ? path.join(process.resourcesPath, 'pack.mrpack')
   : path.join(__dirname, 'pack.mrpack');
 const MODPACK_DIR = app.isPackaged ? path.join(process.resourcesPath, 'modpack') : path.join(__dirname, 'modpack');
-const { buildMrpack } = require('./src/packbuilder');
+const { buildMrpack, derivarConstruccion } = require('./src/packbuilder');
 const { pingServer } = require('./src/serverping');
 const { DiscordPresence } = require('./src/discordrpc');
 const os = require('os');
@@ -168,6 +168,37 @@ async function loadPack() {
 // Consigue el .mrpack: el publicado en internet (si hay URL), si no el que viene en el launcher,
 // y si no lo arma aquí mismo desde modpack/config.json con la API de Modrinth.
 const LOCAL_MRPACK = () => path.join(ROOT, 'pack-local.mrpack');
+
+// Modo construcción: receta derivada (solo mods de decoración + WorldEdit), en su propia lista.
+const CONSTRUCCION = {
+  gameDir: 'construccion',
+  stateDir: () => path.join(ROOT, 'construccion-estado'),
+  receta: () => path.join(ROOT, 'modpack-construccion'),
+  mrpack: () => path.join(ROOT, 'pack-construccion.mrpack'),
+};
+
+async function getMrpackConstruccion(signal) {
+  const out = CONSTRUCCION.mrpack();
+  const stamp = out + '.origen';
+  try {
+    send('progress', { text: 'Buscando actualizaciones del pack…' });
+    const base = await syncModpackSource(signal);
+    const dir = CONSTRUCCION.receta();
+    await derivarConstruccion(base, dir);
+    const firma = recipeSignature(dir);
+    if (fs.existsSync(out) && firma && readText(stamp) === firma) return out;
+    send('progress', { text: 'Preparando el modo construcción…' });
+    const tmp = out + '.tmp';
+    await buildMrpack({ modpackDir: dir, info: readInfo(dir) || bundledInfo, outFile: tmp, onStatus: s => send('progress', s), signal });
+    await fsp.rename(tmp, out);
+    if (firma) await fsp.writeFile(stamp, firma);
+    return out;
+  } catch (e) {
+    if (isCancelled(e, signal)) throw cancelledError();
+    if (fs.existsSync(out)) return out;
+    throw new Error('No pude armar el modo construcción: ' + (e.message || e));
+  }
+}
 
 async function getMrpack(signal) {
   if (config.mrpackUrl) {
@@ -434,7 +465,8 @@ ipcMain.handle('play:cancel', async () => {
   return { ok: true };
 });
 
-ipcMain.handle('play', async () => {
+ipcMain.handle('play', async (_e, opciones) => {
+  const construir = !!(opciones && opciones.modo === 'construccion');
   if (busy || gameProcess) return { ok: false, error: 'El juego ya se está abriendo' };
   busy = true;
   try {
@@ -444,9 +476,11 @@ ipcMain.handle('play', async () => {
 
     const info = await loadPack();
     send('progress', { text: 'Buscando actualizaciones del pack…' });
-    const installer = new Installer(ROOT, s => send('progress', s));
+    const installer = construir
+      ? new Installer(ROOT, s => send('progress', s), { gameDir: CONSTRUCCION.gameDir, stateDir: CONSTRUCCION.stateDir() })
+      : new Installer(ROOT, s => send('progress', s));
     currentInstaller = installer;
-    const mr = Installer.readMrpack(await getMrpack(installer.signal));
+    const mr = Installer.readMrpack(construir ? await getMrpackConstruccion(installer.signal) : await getMrpack(installer.signal));
     const pack = {
       name: info.name || mr.index.name,
       server: info.server,
@@ -458,7 +492,7 @@ ipcMain.handle('play', async () => {
     // Releer el store: el jugador pudo cambiar su nombre mientras descargaba
     // y no se debe perder ese cambio al guardar.
     store = await readStore();
-    store.installedPack = pack.packVersion;
+    if (!construir) store.installedPack = pack.packVersion;
     await writeStore(store);
 
     if (store.skin && !store.skin.applied && fs.existsSync(store.skin.file)) {
