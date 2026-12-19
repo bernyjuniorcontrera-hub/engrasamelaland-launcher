@@ -417,7 +417,7 @@
     "fabric-api"
   ],
   "construccion": {
-    "_comentario": "Modo construcción del launcher: todos los mods del pack + Axiom y WorldEdit, sin FancyMenu ni Drippy (menú normal para crear mundos). Carpeta aparte (construccion/).",
+    "_comentario": "Modo construcción del launcher: todos los mods del pack + Axiom, sin FancyMenu ni Drippy (menú normal para crear mundos). Carpeta aparte (construccion/).",
     "mods": [
       "comforts",
       "farmers-delight",
@@ -594,8 +594,7 @@
       "effortless-building"
     ],
     "extraMods": [
-      "axiom",
-      "worldedit"
+      "axiom"
     ],
     "localMods": [
       "StageBox-Mod-1.1.1-Fabric-1.21.1.jar",
