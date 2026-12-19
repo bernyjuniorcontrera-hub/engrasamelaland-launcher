@@ -1,7 +1,4 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": {"layer0": "engrasacoins:item/monedero"},
-  "overrides": [
-    {"predicate": {"minecraft:filled": 0.0000001}, "model": "engrasacoins:item/monedero_lleno"}
-  ]
+  "textures": {"layer0": "engrasacoins:item/monedero"}
 }
