@@ -32,6 +32,13 @@ for (const lm of pack.localMods || []) {
   const p = (byId && [...info.values()].find(x => x.id === byId)) || [...info.values()].find(x => x.title === lm.title);
   if (p) packIds.add(p.id);
 }
+// Los jars que van dentro de modpack/overrides/mods (p. ej. Treasure2 modificado) también están en el pack:
+// se reconocen porque el nombre del archivo empieza por el slug del mod.
+const enOverrides = fs.existsSync('modpack/overrides/mods')
+  ? fs.readdirSync('modpack/overrides/mods').map(f => f.toLowerCase()) : [];
+for (const slug of serverSlugs) {
+  if (enOverrides.some(f => f.startsWith(slug.toLowerCase() + '-'))) { const id = idDe(slug); if (id) packIds.add(id); }
+}
 const serverIds = new Set(serverSlugs.map(idDe).filter(Boolean));
 
 const errores = [], avisos = [];
