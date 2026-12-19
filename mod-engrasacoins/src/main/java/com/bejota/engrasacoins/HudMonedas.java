@@ -69,6 +69,11 @@ public final class HudMonedas {
         if (!tieneMonedero) {
             return;
         }
+        // Solo para mostrar: se juntan a 9 por 1 (las monedas reales del monedero no cambian).
+        long total = cuenta[0] * 81 + cuenta[1] * 9 + cuenta[2];
+        cuenta[0] = total / 81;
+        cuenta[1] = (total % 81) / 9;
+        cuenta[2] = total % 9;
 
         boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
         int y = 4;
