@@ -1,3 +1,6 @@
+Bejota Studios Launcher v1.5.1
+- Se quita el botón «Modo construcción».
+
 Bejota Studios Launcher v1.5.0
 - Nuevo botón «Modo construcción» debajo de Jugar: abre Minecraft en una carpeta aparte, solo con los mods de decoración y construcción, WorldEdit y los de rendimiento. Va mucho más ligero, tiene el menú normal de Minecraft para crear mundos y no toca tu juego normal.
 

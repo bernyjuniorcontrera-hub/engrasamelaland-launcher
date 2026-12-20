@@ -382,8 +382,3 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 @keyframes latido { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .server-status[data-state="starting"] * { animation: none; } }
 
-/* Modo construcción: botón secundario debajo de Jugar */
-.btn-construir { display: block; margin: 10px auto 0; padding: 6px 14px; background: transparent; color: rgba(255,255,255,.78);
-  border: 1px solid rgba(255,255,255,.22); border-radius: 8px; font: 500 13px 'Inter'; cursor: pointer; }
-.btn-construir:hover { color: #fff; background: rgba(255,255,255,.1); }
-.btn-construir:disabled { opacity: .5; cursor: default; }
