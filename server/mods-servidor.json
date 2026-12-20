@@ -139,12 +139,8 @@
     "spark",
     "clumps",
     "chunky",
-    "worldedit",
     "gottschcore",
-    "treasure2",
-    "easy-npc-core",
-    "easy-npc-config-ui",
-    "effortless-building"
+    "treasure2"
   ],
   "fueraDeModrinth": [
     "Engrasacoins 1.0.0 (mod propio: contador de monedas de la bolsa de Treasure2, overrides/mods)",
