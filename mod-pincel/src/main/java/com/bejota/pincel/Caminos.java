@@ -119,16 +119,6 @@ public final class Caminos {
             Bloques.aviso(p, "Puntos borrados.", ChatFormatting.GOLD);
             return;
         }
-        // adornos a los lados (hierba, flores, faroles): solo donde hay aire o plantas
-        for (GeneradorCaminos.Adorno a : res.adornos) {
-            BlockPos pos = new BlockPos(a.x(), a.y(), a.z());
-            BlockState st = level.getBlockState(pos);
-            if (!(st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) continue;
-            BlockState nuevo = Bloques.estado(level, a.estado());
-            if (!a.estado().contains("fence") && !a.estado().contains("lantern") && !nuevo.canSurvive(level, pos)) continue;
-            antes.putIfAbsent(pos, st);
-            level.setBlock(pos, nuevo, Bloques.FLAGS);
-        }
         Deque<Map<BlockPos, BlockState>> h = HISTORIAL.get(p.getUUID());
         if (h == null || h.isEmpty()) {
             Bloques.aviso(p, "No hay ningún camino que deshacer.", ChatFormatting.GRAY);
