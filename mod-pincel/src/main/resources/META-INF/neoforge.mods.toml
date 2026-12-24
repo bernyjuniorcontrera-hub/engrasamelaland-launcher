@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "pincelmedieval"
+version = "1.0.0"
+displayName = "Pincel Medieval"
+authors = "Bejota Studios"
+description = '''Pinta casas medievales casilla a casilla y traza caminos curvos con la pala.'''
+
+[[dependencies.pincelmedieval]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.pincelmedieval]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
