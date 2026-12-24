@@ -1,0 +1,51 @@
+package com.bejota.pincel;
+
+import com.bejota.pincel.nucleo.GeneradorCaminos;
+import com.bejota.pincel.nucleo.GeneradorCasas;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Iconos (bloques de Minecraft) para las herramientas, tejados y caminos del menú y del modo construcción. */
+final class Iconos {
+    private Iconos() {}
+
+    static ItemStack herramienta(Modo m) {
+        return new ItemStack(switch (m) {
+            case CASA -> Items.SPRUCE_DOOR;
+            case PORCHE -> Items.SPRUCE_FENCE;
+            case MARQUESINA -> Items.SPRUCE_SLAB;
+            case BORRADOR -> Items.SHEARS;
+            case TEJADO -> Items.DEEPSLATE_TILE_STAIRS;
+            case CAMINO -> Items.DIRT_PATH;
+        });
+    }
+
+    static ItemStack tejado(GeneradorCasas.Tejado t) {
+        String base = t.principal();
+        if (base == null) return new ItemStack(PincelMedieval.PINCEL.get());
+        var item = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(base + "_stairs"));
+        return new ItemStack(item == Items.AIR ? Items.OAK_STAIRS : item);
+    }
+
+    static ItemStack camino(GeneradorCaminos.Estilo e) {
+        return switch (e) {
+            case AZAR -> new ItemStack(PincelMedieval.PINCEL.get());
+            case TIERRA -> new ItemStack(Items.DIRT_PATH);
+            case PIEDRA -> new ItemStack(Items.COBBLESTONE);
+            case ADOQUIN -> new ItemStack(Items.STONE_BRICKS);
+            case SILVESTRE -> new ItemStack(Items.MOSS_BLOCK);
+        };
+    }
+
+    static String descripcionTejado(GeneradorCasas.Tejado t) {
+        return t == GeneradorCasas.Tejado.AZAR ? "Al azar: cada casa sale con su propio estilo (maderas, paredes, ventanas y tejado)"
+                : "Tejado de " + t.nombre.toLowerCase() + ", con varias tejas mezcladas y el borde de madera";
+    }
+
+    static String descripcionCamino(GeneradorCaminos.Estilo e) {
+        return e == GeneradorCaminos.Estilo.AZAR ? "Al azar: cada camino sale con su material, ancho y adornos"
+                : "Camino de " + e.nombre.toLowerCase() + " (el ancho, el bordillo y los adornos cambian cada vez)";
+    }
+}

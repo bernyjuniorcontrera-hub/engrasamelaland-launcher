@@ -65,6 +65,11 @@ public final class GeneradorCasas {
             this.mezcla = mezcla;
         }
 
+        /** Material principal (para el icono del menú), o null en «Al azar». */
+        public String principal() {
+            return mezcla.length == 0 ? null : mezcla[0][0];
+        }
+
         /** Variante del tejado en esta columna (manchas suaves, no bloque a bloque). */
         String[] variante(int x, int z, long semilla) {
             int total = 0;

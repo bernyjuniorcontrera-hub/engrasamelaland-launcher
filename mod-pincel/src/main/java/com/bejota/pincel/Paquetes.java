@@ -33,16 +33,16 @@ public final class Paquetes {
     }
 
     /** Pintar una casilla con la herramienta elegida (edificio, porche o marquesina). */
-    public record PintarCasilla(int mx, int mz, int tipo, int base, int puerta) implements CustomPacketPayload {
+    public record PintarCasilla(int mx, int mz, int tipo, int base, int puerta, int tejado) implements CustomPacketPayload {
         public static final Type<PintarCasilla> TYPE = new Type<>(id("pintar_casilla"));
         public static final StreamCodec<FriendlyByteBuf, PintarCasilla> CODEC = CustomPacketPayload.codec(PintarCasilla::escribir, PintarCasilla::new);
 
         PintarCasilla(FriendlyByteBuf b) {
-            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
         }
 
         void escribir(FriendlyByteBuf b) {
-            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(tipo); b.writeVarInt(base); b.writeVarInt(puerta);
+            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(tipo); b.writeVarInt(base); b.writeVarInt(puerta); b.writeVarInt(tejado);
         }
 
         @Override
@@ -52,7 +52,7 @@ public final class Paquetes {
 
         static void recibir(PintarCasilla m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pintar(sl, p, m.mx, m.mz, m.tipo, m.base, m.puerta);
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pintar(sl, p, m.mx, m.mz, m.tipo, m.base, m.puerta, m.tejado);
             });
         }
     }

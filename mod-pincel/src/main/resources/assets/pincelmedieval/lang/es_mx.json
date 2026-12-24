@@ -4,5 +4,6 @@
   "key.pincelmedieval.menu": "Abrir el menú del pincel",
   "key.pincelmedieval.puerta": "Girar la puerta de la casa",
   "key.pincelmedieval.construir": "Construir el camino",
-  "key.pincelmedieval.deshacer": "Deshacer"
+  "key.pincelmedieval.deshacer": "Deshacer",
+  "key.pincelmedieval.editor": "Modo construcción"
 }

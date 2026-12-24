@@ -58,7 +58,7 @@ public final class Obras {
     }
 
     /** Pintar con la herramienta (edificio, porche o marquesina) en la casilla (mx, mz). */
-    public static void pintar(ServerLevel level, ServerPlayer p, int mx, int mz, int tipo, int baseCliente, int puerta) {
+    public static void pintar(ServerLevel level, ServerPlayer p, int mx, int mz, int tipo, int baseCliente, int puerta, int tejado) {
         if (!Bloques.permitido(p)) return;
         if (p.distanceToSqr(mx * Casillas.LADO + 3.5, p.getY(), mz * Casillas.LADO + 3.5) > 160 * 160) return;
         DatosObras d = DatosObras.de(level);
@@ -117,7 +117,7 @@ public final class Obras {
             c.base = Math.abs(baseCliente - terreno) <= 3 ? baseCliente : terreno;
             c.puerta = Math.floorMod(puerta, 4);
             c.semilla = p.getRandom().nextLong();
-            c.tejado = ItemPincel.tejado(p.getMainHandItem());
+            c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(tejado, GeneradorCasas.Tejado.values().length)];
             d.casas.put(id, c);
         } else {
             id = vecinas.get(0);

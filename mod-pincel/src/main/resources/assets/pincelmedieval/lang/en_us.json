@@ -4,5 +4,6 @@
   "key.pincelmedieval.menu": "Open brush menu",
   "key.pincelmedieval.puerta": "Rotate house door",
   "key.pincelmedieval.construir": "Build path",
-  "key.pincelmedieval.deshacer": "Undo"
+  "key.pincelmedieval.deshacer": "Undo",
+  "key.pincelmedieval.editor": "Build mode"
 }
