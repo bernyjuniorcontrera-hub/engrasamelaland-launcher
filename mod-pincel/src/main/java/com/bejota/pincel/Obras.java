@@ -1,233 +1,319 @@
 package com.bejota.pincel;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import com.bejota.pincel.nucleo.Bloque;
+import com.bejota.pincel.nucleo.Casillas;
 import com.bejota.pincel.nucleo.GeneradorCasas;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-import static com.bejota.pincel.nucleo.GeneradorCasas.casilla;
 import static com.bejota.pincel.nucleo.GeneradorCasas.clave;
 import static com.bejota.pincel.nucleo.GeneradorCasas.cx;
 import static com.bejota.pincel.nucleo.GeneradorCasas.cz;
 
-/** Pintar y borrar casillas, y rehacer las casas afectadas en el mundo. */
+/**
+ * Pintar por casillas (como VoxelDreamer): clic en el suelo = casilla nueva (se une a la casa de al lado),
+ * clic en el tejado = un piso más; borrar quita el piso de arriba. Cada cambio rehace la casa entera, y
+ * todo se puede deshacer.
+ */
 public final class Obras {
     private Obras() {}
 
-    public static final int MAX_CASILLAS = 48;
-    private static final int[][] CRUZ = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    public static final int MAX_CASILLAS = 40;
 
-    private static Map<Long, Integer> pisos(DatosObras d) {
-        Map<Long, Integer> m = new LinkedHashMap<>();
-        for (Map.Entry<Long, int[]> e : d.casillas.entrySet()) m.put(e.getKey(), e.getValue()[0]);
-        return m;
+    /** Lo que había antes de un cambio: las casas tocadas (null = no existía) o los bloques de un camino. */
+    private record Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino) {
     }
 
-    /** Índice de dirección del núcleo (0 norte, 1 este, 2 sur, 3 oeste). */
-    private static int dir(Direction d) {
-        return switch (d) {
-            case NORTH -> 0;
-            case EAST -> 1;
-            case SOUTH -> 2;
-            default -> 3;
-        };
+    private static final Map<UUID, Deque<Paso>> HISTORIAL = new HashMap<>();
+
+    private static void guardarPaso(ServerPlayer p, Paso paso) {
+        Deque<Paso> h = HISTORIAL.computeIfAbsent(p.getUUID(), u -> new ArrayDeque<>());
+        h.push(paso);
+        while (h.size() > 30) h.removeLast();
     }
 
-    public static void pintar(ServerLevel level, ServerPlayer p, BlockPos suelo, GeneradorCasas.Tejado tejado) {
+    static void guardarCamino(ServerPlayer p, Map<BlockPos, BlockState> antes) {
+        guardarPaso(p, new Paso(null, antes));
+    }
+
+    private static int casaDe(DatosObras d, long casilla) {
+        for (Map.Entry<Integer, DatosObras.Casa> e : d.casas.entrySet()) if (e.getValue().casillas.containsKey(casilla)) return e.getKey();
+        return -1;
+    }
+
+    /** Pintar con la herramienta (edificio, porche o marquesina) en la casilla (mx, mz). */
+    public static void pintar(ServerLevel level, ServerPlayer p, int mx, int mz, int tipo, int baseCliente, int puerta) {
+        if (!Bloques.permitido(p)) return;
+        if (p.distanceToSqr(mx * Casillas.LADO + 3.5, p.getY(), mz * Casillas.LADO + 3.5) > 160 * 160) return;
         DatosObras d = DatosObras.de(level);
-        int mx = casilla(suelo.getX()), mz = casilla(suelo.getZ());
         long k = clave(mx, mz);
-        Map<Long, Integer> antesMapa = pisos(d);
-        Set<Long> antes = new HashSet<>(GeneradorCasas.conectadas(antesMapa, k));
-        for (int[] c : CRUZ) antes.addAll(GeneradorCasas.conectadas(antesMapa, clave(mx + c[0], mz + c[1])));
+        int dueno = casaDe(d, k);
+        Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
 
-        int[] v = d.casillas.get(k);
-        if (v != null) {
-            if (v[0] >= GeneradorCasas.MAX_PISOS) {
-                Bloques.aviso(p, "Esta casilla ya tiene " + GeneradorCasas.MAX_PISOS + " pisos (el máximo).", ChatFormatting.GRAY);
-                return;
-            }
-            v[0]++;
-        } else {
-            if (antes.size() + 1 > MAX_CASILLAS) {
-                Bloques.aviso(p, "La casa no puede pasar de " + MAX_CASILLAS + " casillas.", ChatFormatting.GRAY);
-                return;
-            }
-            int base = suelo.getY();
-            for (long a : antes) base = Math.min(base, d.casillas.get(a)[1]);
-            if (antes.isEmpty()) base = suelo.getY();
-            // la puerta mira hacia donde estaba el jugador al pintar la primera casilla
-            int puerta = antes.isEmpty() ? dir(p.getDirection().getOpposite()) : -1;
-            // la semilla decide el estilo de la casa; las casillas nuevas heredan la de su casa
-            int semilla = p.getRandom().nextInt();
-            for (long a : antes) { semilla = d.casillas.get(a)[4]; if (d.casillas.get(a)[2] >= 0) break; }
-            d.casillas.put(k, new int[]{1, base, puerta, tejado.ordinal(), semilla});
-        }
-        reconstruir(level, d, antes, Set.of(k));
-        int total = GeneradorCasas.conectadas(pisos(d), k).size();
-        Bloques.aviso(p, "Casa: " + total + (total == 1 ? " casilla" : " casillas") + " · esta casilla tiene " + d.casillas.get(k)[0]
-                + (d.casillas.get(k)[0] == 1 ? " piso" : " pisos"), ChatFormatting.GOLD);
-    }
-
-    public static void borrar(ServerLevel level, ServerPlayer p, BlockPos suelo) {
-        DatosObras d = DatosObras.de(level);
-        long k = clave(casilla(suelo.getX()), casilla(suelo.getZ()));
-        int[] v = d.casillas.get(k);
-        if (v == null) {
-            Bloques.aviso(p, "Aquí no hay ninguna casilla pintada.", ChatFormatting.GRAY);
-            return;
-        }
-        Set<Long> antes = new HashSet<>(GeneradorCasas.conectadas(pisos(d), k));
-        v[0]--;
-        if (v[0] <= 0) {
-            int dirPuerta = v[2], tejado = v[3];
-            d.casillas.remove(k);
-            // si era la casilla con la puerta, pasa la puerta a otra casilla de la casa
-            if (dirPuerta >= 0) {
-                for (long a : antes) {
-                    if (a != k && d.casillas.containsKey(a)) {
-                        d.casillas.get(a)[2] = dirPuerta;
-                        d.casillas.get(a)[3] = tejado;
-                        d.casillas.get(a)[4] = v[4];
-                        break;
-                    }
+        if (dueno >= 0) {
+            // casilla ya pintada: subir un piso (solo edificios)
+            DatosObras.Casa c = d.casas.get(dueno);
+            int[] v = c.casillas.get(k);
+            if (tipo != Casillas.EDIFICIO || v[1] != Casillas.EDIFICIO) {
+                // pintar edificio sobre un porche/marquesina lo convierte en edificio
+                if (tipo == Casillas.EDIFICIO) {
+                    antes.put(dueno, c.copia());
+                    v[1] = Casillas.EDIFICIO;
+                    v[0] = 1;
+                } else {
+                    Bloques.aviso(p, "Esa casilla ya está ocupada.", ChatFormatting.GRAY);
+                    return;
                 }
+            } else {
+                if (v[0] >= GeneradorCasas.MAX_PISOS) {
+                    Bloques.aviso(p, "Máximo " + GeneradorCasas.MAX_PISOS + " pisos.", ChatFormatting.GRAY);
+                    return;
+                }
+                antes.put(dueno, c.copia());
+                v[0]++;
+            }
+            rehacer(level, d, List.of(dueno), antes.keySet());
+            guardarPaso(p, new Paso(antes, null));
+            Bloques.aviso(p, "Casilla: " + v[0] + (v[0] == 1 ? " piso" : " pisos"), ChatFormatting.GOLD);
+            sincronizar(level);
+            return;
+        }
+
+        // casilla nueva: se une a las casas que toca (si toca varias, se juntan en una)
+        List<Integer> vecinas = new ArrayList<>();
+        for (int dd = 0; dd < 4; dd++) {
+            int v = casaDe(d, clave(mx + GeneradorCasas.DX[dd], mz + GeneradorCasas.DZ[dd]));
+            if (v >= 0 && !vecinas.contains(v)) vecinas.add(v);
+        }
+        int total = 1;
+        for (int v : vecinas) total += d.casas.get(v).casillas.size();
+        if (total > MAX_CASILLAS) {
+            Bloques.aviso(p, "Una casa puede tener hasta " + MAX_CASILLAS + " casillas.", ChatFormatting.GRAY);
+            return;
+        }
+        int id;
+        if (vecinas.isEmpty()) {
+            id = d.siguiente++;
+            antes.put(id, null);
+            DatosObras.Casa c = new DatosObras.Casa();
+            int x0 = mx * Casillas.LADO, z0 = mz * Casillas.LADO;
+            int terreno = Terreno.baseCasa(level, x0, z0, x0 + Casillas.LADO - 1, z0 + Casillas.LADO - 1);
+            c.base = Math.abs(baseCliente - terreno) <= 3 ? baseCliente : terreno;
+            c.puerta = Math.floorMod(puerta, 4);
+            c.semilla = p.getRandom().nextLong();
+            c.tejado = ItemPincel.tejado(p.getMainHandItem());
+            d.casas.put(id, c);
+        } else {
+            id = vecinas.get(0);
+            for (int v : vecinas) antes.put(v, d.casas.get(v).copia());
+            DatosObras.Casa c = d.casas.get(id);
+            for (int i = 1; i < vecinas.size(); i++) {
+                DatosObras.Casa otra = d.casas.get(vecinas.get(i));
+                restaurar(level, otra);
+                c.casillas.putAll(otra.casillas);
+                d.casas.remove(vecinas.get(i));
             }
         }
-        reconstruir(level, d, antes, antes);
-        Bloques.aviso(p, v[0] <= 0 ? "Casilla borrada." : "Piso quitado: quedan " + v[0] + ".", ChatFormatting.GOLD);
+        d.casas.get(id).casillas.put(k, new int[]{1, tipo});
+        rehacer(level, d, List.of(id), antes.keySet());
+        guardarPaso(p, new Paso(antes, null));
+        String que = tipo == Casillas.PORCHE ? "Porche" : tipo == Casillas.MARQUESINA ? "Marquesina" : "Casilla";
+        Bloques.aviso(p, que + " puesta · casa de " + d.casas.get(id).casillas.size() + " casillas", ChatFormatting.GOLD);
+        sincronizar(level);
     }
 
-    /** Cambia el tejado de la casa que contiene la casilla. */
-    public static void cambiarTejado(ServerLevel level, ServerPlayer p, BlockPos suelo, GeneradorCasas.Tejado tejado) {
+    /** Borrar: quita el piso de arriba de la casilla (o la casilla entera si es de un piso, porche o marquesina). */
+    public static void borrar(ServerLevel level, ServerPlayer p, int mx, int mz) {
+        if (!Bloques.permitido(p)) return;
         DatosObras d = DatosObras.de(level);
-        long k = clave(casilla(suelo.getX()), casilla(suelo.getZ()));
-        Set<Long> casa = GeneradorCasas.conectadas(pisos(d), k);
-        if (casa.isEmpty()) {
-            Bloques.aviso(p, "Haz clic sobre una casa hecha con el pincel.", ChatFormatting.GRAY);
+        long k = clave(mx, mz);
+        int id = casaDe(d, k);
+        if (id < 0) {
+            Bloques.aviso(p, "Aquí no hay nada hecho con el pincel.", ChatFormatting.GRAY);
             return;
         }
-        // "Al azar" sortea otra vez todo el estilo de la casa (maderas, ventanas, tejado, balcones...)
-        int semilla = p.getRandom().nextInt();
-        for (long a : casa) {
-            d.casillas.get(a)[3] = tejado.ordinal();
-            if (tejado == GeneradorCasas.Tejado.AZAR) d.casillas.get(a)[4] = semilla;
+        DatosObras.Casa c = d.casas.get(id);
+        Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
+        antes.put(id, c.copia());
+        int[] v = c.casillas.get(k);
+        if (v[1] == Casillas.EDIFICIO && v[0] > 1) v[0]--;
+        else c.casillas.remove(k);
+        List<Integer> nuevas = new ArrayList<>();
+        restaurar(level, c);
+        if (c.casillas.isEmpty()) {
+            d.casas.remove(id);
+        } else {
+            // si la casa quedó partida en dos, cada trozo es una casa
+            List<Set<Long>> grupos = Casillas.grupos(new HashSet<>(c.casillas.keySet()));
+            nuevas.add(id);
+            for (int i = 1; i < grupos.size(); i++) {
+                DatosObras.Casa trozo = c.copia();
+                trozo.casillas.keySet().retainAll(grupos.get(i));
+                trozo.semilla = p.getRandom().nextLong();
+                c.casillas.keySet().removeAll(grupos.get(i));
+                int nid = d.siguiente++;
+                d.casas.put(nid, trozo);
+                antes.put(nid, null);
+                nuevas.add(nid);
+            }
         }
-        reconstruir(level, d, casa, casa);
-        Bloques.aviso(p, tejado == GeneradorCasas.Tejado.AZAR ? "Casa rehecha con otro estilo al azar." : "Tejado de " + tejado.nombre.toLowerCase() + " puesto.", ChatFormatting.GOLD);
+        rehacer(level, d, nuevas, Set.of());
+        guardarPaso(p, new Paso(antes, null));
+        Bloques.aviso(p, "Borrado. Ctrl+Z para deshacer.", ChatFormatting.GOLD);
+        sincronizar(level);
     }
 
-    /** Borra la casilla con todos sus pisos. */
-    public static void borrarCasilla(ServerLevel level, ServerPlayer p, BlockPos suelo) {
+    /** Cambia el tejado de una casa; «Al azar» le sortea otro estilo entero. */
+    public static void cambiarTejado(ServerLevel level, ServerPlayer p, int id, int tejado) {
+        if (!Bloques.permitido(p)) return;
         DatosObras d = DatosObras.de(level);
-        long k = clave(casilla(suelo.getX()), casilla(suelo.getZ()));
-        int[] v = d.casillas.get(k);
-        if (v == null) {
-            Bloques.aviso(p, "Aquí no hay ninguna casilla pintada.", ChatFormatting.GRAY);
+        DatosObras.Casa c = d.casas.get(id);
+        if (c == null) return;
+        GeneradorCasas.Tejado t = GeneradorCasas.Tejado.values()[Math.floorMod(tejado, GeneradorCasas.Tejado.values().length)];
+        Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
+        antes.put(id, c.copia());
+        c.tejado = t;
+        if (t == GeneradorCasas.Tejado.AZAR) c.semilla = p.getRandom().nextLong();
+        rehacer(level, d, List.of(id), Set.of(id));
+        guardarPaso(p, new Paso(antes, null));
+        Bloques.aviso(p, t == GeneradorCasas.Tejado.AZAR ? "Casa rehecha con otro estilo al azar." : "Tejado de " + t.nombre.toLowerCase() + ".", ChatFormatting.GOLD);
+        sincronizar(level);
+    }
+
+    /** Gira la puerta de una casa a otra fachada. */
+    public static void girarPuerta(ServerLevel level, ServerPlayer p, int id) {
+        if (!Bloques.permitido(p)) return;
+        DatosObras d = DatosObras.de(level);
+        DatosObras.Casa c = d.casas.get(id);
+        if (c == null) return;
+        Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
+        antes.put(id, c.copia());
+        c.puerta = (c.puerta + 1) % 4;
+        rehacer(level, d, List.of(id), Set.of(id));
+        guardarPaso(p, new Paso(antes, null));
+        Bloques.aviso(p, "Puerta girada.", ChatFormatting.GOLD);
+        sincronizar(level);
+    }
+
+    public static void deshacer(ServerLevel level, ServerPlayer p) {
+        if (!Bloques.permitido(p)) return;
+        Deque<Paso> h = HISTORIAL.get(p.getUUID());
+        if (h == null || h.isEmpty()) {
+            Bloques.aviso(p, "No hay nada que deshacer.", ChatFormatting.GRAY);
             return;
         }
-        v[0] = 1;
-        borrar(level, p, suelo);
+        Paso paso = h.pop();
+        if (paso.camino != null) {
+            for (Map.Entry<BlockPos, BlockState> e : paso.camino.entrySet()) level.setBlock(e.getKey(), e.getValue(), Bloques.FLAGS);
+            Bloques.aviso(p, "Camino deshecho.", ChatFormatting.GOLD);
+            return;
+        }
+        DatosObras d = DatosObras.de(level);
+        List<Integer> rehechas = new ArrayList<>();
+        for (Map.Entry<Integer, DatosObras.Casa> e : paso.casas.entrySet()) {
+            DatosObras.Casa actual = d.casas.get(e.getKey());
+            if (actual != null) restaurar(level, actual);
+            if (e.getValue() == null) d.casas.remove(e.getKey());
+            else {
+                d.casas.put(e.getKey(), e.getValue().copia());
+                rehechas.add(e.getKey());
+            }
+        }
+        rehacer(level, d, rehechas, Set.of());
+        Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
+        sincronizar(level);
     }
 
-    private static void reconstruir(ServerLevel level, DatosObras d, Set<Long> viejas, Set<Long> semillas) {
-        restaurar(level, d, viejas);
-        Map<Long, Integer> mapa = pisos(d);
-        Set<Long> pendientes = new HashSet<>(semillas);
-        pendientes.addAll(viejas);
-        // casas vecinas (en diagonal) cuyo alero pudo quedar dentro de la zona restaurada
-        for (long a : viejas) {
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) pendientes.add(clave(cx(a) + dx, cz(a) + dz));
+    // ---------------------------------------------------------------------------------------------
+    /** Devuelve a su estado original los bloques que puso esta casa. */
+    private static void restaurar(ServerLevel level, DatosObras.Casa c) {
+        List<Map.Entry<Long, BlockState>> volver = new ArrayList<>(c.originales.entrySet());
+        volver.sort((a, b) -> Integer.compare(BlockPos.of(b.getKey()).getY(), BlockPos.of(a.getKey()).getY()));
+        for (Map.Entry<Long, BlockState> e : volver) level.setBlock(BlockPos.of(e.getKey()), e.getValue(), Bloques.FLAGS);
+        c.originales.clear();
+    }
+
+    /** Restaura las casas 'tocadas' que sigan existiendo y construye de nuevo las de 'ids'. */
+    private static void rehacer(ServerLevel level, DatosObras d, List<Integer> ids, Set<Integer> tocadas) {
+        for (int t : tocadas) {
+            DatosObras.Casa c = d.casas.get(t);
+            if (c != null && !ids.contains(t)) restaurar(level, c);
         }
-        Set<Long> hechas = new HashSet<>();
-        for (long s : pendientes) {
-            if (!mapa.containsKey(s) || hechas.contains(s)) continue;
-            Set<Long> casa = GeneradorCasas.conectadas(mapa, s);
-            hechas.addAll(casa);
-            construir(level, d, casa);
+        for (int id : ids) {
+            DatosObras.Casa c = d.casas.get(id);
+            if (c == null) continue;
+            restaurar(level, c);
+            construir(level, c);
         }
         d.setDirty();
     }
 
-    /** Devuelve a su estado original los bloques que el pincel puso alrededor de estas casillas. */
-    private static void restaurar(ServerLevel level, DatosObras d, Set<Long> casillas) {
-        if (casillas.isEmpty()) return;
-        List<Map.Entry<Long, BlockState>> volver = new ArrayList<>();
-        for (Iterator<Map.Entry<Long, BlockState>> it = d.originales.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<Long, BlockState> e = it.next();
-            BlockPos pos = BlockPos.of(e.getKey());
-            boolean dentro = false;
-            for (int dx = -1; dx <= 1 && !dentro; dx++)
-                for (int dz = -1; dz <= 1 && !dentro; dz++)
-                    dentro = casillas.contains(clave(casilla(pos.getX() + dx), casilla(pos.getZ() + dz)));
-            if (dentro) {
-                volver.add(e);
-                it.remove();
-            }
-        }
-        volver.sort((a, b) -> Integer.compare(BlockPos.of(a.getKey()).getY(), BlockPos.of(b.getKey()).getY()));
-        for (Map.Entry<Long, BlockState> e : volver) level.setBlock(BlockPos.of(e.getKey()), e.getValue(), Bloques.FLAGS);
-    }
-
-    private static void guardar(ServerLevel level, DatosObras d, BlockPos pos) {
-        d.originales.putIfAbsent(pos.asLong(), level.getBlockState(pos));
-    }
-
-    private static void construir(ServerLevel level, DatosObras d, Set<Long> casa) {
-        GeneradorCasas.Casa c = new GeneradorCasas.Casa();
-        c.base = Integer.MAX_VALUE;
-        long puerta = -1;
-        for (Map.Entry<Long, int[]> e : d.casillas.entrySet()) {
-            if (!casa.contains(e.getKey())) continue;
-            int[] v = e.getValue();
-            c.pisos.put(e.getKey(), v[0]);
-            c.base = Math.min(c.base, v[1]);
-            if (puerta == -1 && v[2] >= 0) {
-                puerta = e.getKey();
-                c.dirPuerta = v[2];
-                c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(v[3], GeneradorCasas.Tejado.values().length)];
-                c.semilla = v[4];
-            }
-        }
-        if (puerta == -1) {
-            puerta = c.pisos.keySet().iterator().next();
-            c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(d.casillas.get(puerta)[3], GeneradorCasas.Tejado.values().length)];
-            c.semilla = d.casillas.get(puerta)[4];
-        }
-        c.casillaPuerta = puerta;
-        GeneradorCasas.Resultado r = GeneradorCasas.generar(c);
-
+    private static void construir(ServerLevel level, DatosObras.Casa c) {
+        GeneradorCasas.Resultado r = GeneradorCasas.generar(c.plano());
         List<BlockPos> puestos = new ArrayList<>();
+        // limpiar el terreno que quede dentro de la casa por encima del suelo (lomas, árboles bajos, hierba)
+        for (int[] col : r.cimientos) {
+            for (int y = c.base + 1; y <= c.base + 4; y++) {
+                BlockPos pos = new BlockPos(col[0], y, col[1]);
+                BlockState st = level.getBlockState(pos);
+                if (!st.isAir()) {
+                    c.originales.putIfAbsent(pos.asLong(), st);
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Bloques.FLAGS);
+                }
+            }
+        }
         for (Bloque b : r.bloques) {
             BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
-            guardar(level, d, pos);
+            c.originales.putIfAbsent(pos.asLong(), level.getBlockState(pos));
             level.setBlock(pos, Bloques.estado(level, b.estado()), Bloques.FLAGS);
             puestos.add(pos);
         }
         // cimientos: rellenar hacia abajo hasta tocar suelo firme
-        BlockState piedra = Blocks.COBBLESTONE.defaultBlockState();
         for (int[] col : r.cimientos) {
-            for (int y = c.base - 1; y > c.base - 12 && y > level.getMinBuildHeight(); y--) {
+            for (int y = c.base - 1; y > c.base - 16 && y > level.getMinBuildHeight(); y--) {
                 BlockPos pos = new BlockPos(col[0], y, col[1]);
                 BlockState st = level.getBlockState(pos);
                 if (!(st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty())) break;
-                guardar(level, d, pos);
-                level.setBlock(pos, piedra, Bloques.FLAGS);
+                c.originales.putIfAbsent(pos.asLong(), st);
+                boolean musgo = ((col[0] * 31 + y * 7 + col[1] * 13) & 7) == 0;
+                level.setBlock(pos, (musgo ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), Bloques.FLAGS);
             }
         }
         for (BlockPos pos : puestos) Bloques.ajustarForma(level, pos);
     }
+
+    /** Manda a los jugadores de esta dimensión las casas (para el contorno y la vista previa). */
+    public static void sincronizar(ServerLevel level) {
+        PacketDistributor.sendToPlayersInDimension(level, paquete(level));
+    }
+
+    public static Paquetes.Casas paquete(ServerLevel level) {
+        Map<Integer, Paquetes.CasaInfo> m = new LinkedHashMap<>();
+        for (Map.Entry<Integer, DatosObras.Casa> e : DatosObras.de(level).casas.entrySet()) {
+            DatosObras.Casa c = e.getValue();
+            m.put(e.getKey(), new Paquetes.CasaInfo(c.base, new LinkedHashMap<>(c.casillas)));
+        }
+        return new Paquetes.Casas(m);
+    }
+
+    public static void enviarA(ServerPlayer p) {
+        if (p.level() instanceof ServerLevel sl) PacketDistributor.sendToPlayer(p, paquete(sl));
+    }
+
 }

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Menú del pincel: elegir herramienta, tejado y estilo de camino. */
+/** Menú del pincel: herramienta (como la barra de VoxelDreamer), tejado y estilo de camino. */
 public class MenuPincel extends Screen {
     private int modo, tejado, estilo;
 
@@ -21,47 +21,54 @@ public class MenuPincel extends Screen {
     }
 
     private static Component etiqueta(String texto, boolean elegido) {
-        return elegido ? Component.literal("» " + texto + " «").withStyle(ChatFormatting.GOLD) : Component.literal(texto);
+        return elegido ? Component.literal("» " + texto + " «").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD) : Component.literal(texto);
     }
 
-    /** Fila de botones; si no caben, en dos filas (la segunda 22 px más abajo). */
-    private void fila(int y, String[] nombres, int elegido, java.util.function.IntConsumer al) {
-        int ancho = nombres.length > 5 ? 76 : 96, sep = 4;
+    /** Fila de botones centrada; si son muchos, en dos filas. Devuelve la altura que ocupa. */
+    private int fila(int y, String[] nombres, int elegido, java.util.function.IntConsumer al) {
         int porFila = nombres.length > 5 ? (nombres.length + 1) / 2 : nombres.length;
+        int ancho = porFila > 4 ? 76 : 96, sep = 4;
         for (int i = 0; i < nombres.length; i++) {
             final int n = i;
-            int fila = i / porFila, col = i % porFila;
-            int enFila = Math.min(porFila, nombres.length - fila * porFila);
+            int f = i / porFila, col = i % porFila;
+            int enFila = Math.min(porFila, nombres.length - f * porFila);
             int x = (this.width - (enFila * ancho + (enFila - 1) * sep)) / 2;
             addRenderableWidget(Button.builder(etiqueta(nombres[i], i == elegido), b -> al.accept(n))
-                    .bounds(x + col * (ancho + sep), y + fila * 22, ancho, 20).build());
+                    .bounds(x + col * (ancho + sep), y + f * 22, ancho, 20).build());
         }
+        return ((nombres.length + porFila - 1) / porFila) * 22;
     }
+
+    private int yModos, yTejados, yEstilos, yBotones;
 
     @Override
     protected void init() {
         clearWidgets();
-        int y = this.height / 2 - 84;
+        int y = this.height / 2 - 96;
         Modo[] ms = Modo.values();
         String[] modos = new String[ms.length];
         for (int i = 0; i < ms.length; i++) modos[i] = ms[i].nombre;
-        fila(y + 14, modos, modo, n -> { modo = n; init(); });
+        yModos = y + 12;
+        int h = fila(yModos, modos, modo, n -> { modo = n; init(); });
 
         GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
         String[] tejados = new String[ts.length];
-        for (int i = 0; i < ts.length; i++) tejados[i] = ts[i].nombre.replace("Tejado de ", "");
-        fila(y + 54, tejados, tejado, n -> { tejado = n; init(); });
+        for (int i = 0; i < ts.length; i++) tejados[i] = ts[i].nombre;
+        yTejados = yModos + h + 14;
+        h = fila(yTejados, tejados, tejado, n -> { tejado = n; init(); });
 
         GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
         String[] estilos = new String[es.length];
         for (int i = 0; i < es.length; i++) estilos[i] = es[i].nombre;
-        fila(y + 116, estilos, estilo, n -> { estilo = n; init(); });
+        yEstilos = yTejados + h + 14;
+        h = fila(yEstilos, estilos, estilo, n -> { estilo = n; init(); });
 
+        yBotones = yEstilos + h + 8;
         int cx = this.width / 2;
-        addRenderableWidget(Button.builder(Component.literal("Deshacer último camino"), b -> enviar(Seleccion.DESHACER))
-                .bounds(cx - 154, y + 150, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Deshacer (Ctrl+Z)"), b -> enviar(Seleccion.DESHACER))
+                .bounds(cx - 154, yBotones, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Listo"), b -> onClose())
-                .bounds(cx + 4, y + 150, 150, 20).build());
+                .bounds(cx + 4, yBotones, 150, 20).build());
     }
 
     private void enviar(int accion) {
@@ -77,12 +84,12 @@ public class MenuPincel extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
         super.render(g, mx, my, delta);
-        int y = this.height / 2 - 84;
-        g.drawCenteredString(this.font, this.title, this.width / 2, y - 16, 0xFFFFFF);
-        g.drawCenteredString(this.font, "Herramienta", this.width / 2, y + 2, 0xBBBBBB);
-        g.drawCenteredString(this.font, "Tejado de las casas (Al azar: cada casa distinta)", this.width / 2, y + 42, 0xBBBBBB);
-        g.drawCenteredString(this.font, "Estilo de camino", this.width / 2, y + 104, 0xBBBBBB);
-        g.drawCenteredString(this.font, Modo.values()[modo].ayuda, this.width / 2, y + 178, 0xE0C080);
+        int cx = this.width / 2;
+        g.drawCenteredString(this.font, this.title, cx, yModos - 26, 0xFFFFFF);
+        g.drawCenteredString(this.font, "Herramienta", cx, yModos - 11, 0xBBBBBB);
+        g.drawCenteredString(this.font, "Tejado (Al azar: cada casa con su estilo)", cx, yTejados - 11, 0xBBBBBB);
+        g.drawCenteredString(this.font, "Estilo de camino", cx, yEstilos - 11, 0xBBBBBB);
+        g.drawCenteredString(this.font, Modo.values()[modo].ayuda, cx, yBotones + 28, 0xEEEEEE);
     }
 
     @Override

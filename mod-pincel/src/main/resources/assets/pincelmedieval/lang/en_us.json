@@ -1,1 +1,8 @@
-{"item.pincelmedieval.pincel": "Builder's Brush"}
+{
+  "item.pincelmedieval.pincel": "Builder's Brush",
+  "key.categories.pincelmedieval": "Medieval Brush",
+  "key.pincelmedieval.menu": "Open brush menu",
+  "key.pincelmedieval.puerta": "Rotate house door",
+  "key.pincelmedieval.construir": "Build path",
+  "key.pincelmedieval.deshacer": "Undo"
+}

@@ -45,8 +45,8 @@ public record Seleccion(int modo, int tejado, int estilo, int accion) implements
                 tag.putInt("tejado", t);
                 tag.putInt("estilo", e);
             });
-            if (s.accion() == DESHACER && p.level() instanceof ServerLevel sl && Bloques.permitido(p)) {
-                Caminos.deshacer(sl, p);
+            if (s.accion() == DESHACER && p.level() instanceof ServerLevel sl) {
+                Obras.deshacer(sl, p);
             } else {
                 Bloques.aviso(p, Modo.values()[m].nombre + " · " + Modo.values()[m].ayuda, ChatFormatting.GOLD);
             }

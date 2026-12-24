@@ -1,11 +1,13 @@
 package com.bejota.pincel;
 
-/** Herramientas del pincel, que se eligen en su menú. */
+/** Herramientas del pincel (como la barra de VoxelDreamer). */
 public enum Modo {
-    CASA("Casa", "Clic: pintar casilla / subir piso · Agachado: quitar piso"),
-    BORRADOR("Borrador", "Clic: borrar la casilla entera"),
-    TEJADO("Tejado", "Clic en una casa: ponerle el tejado elegido · Al azar: rehacerla con otro estilo"),
-    CAMINO("Camino", "Clic: marcar punto · Agachado + clic: construir");
+    CASA("Edificio", "Clic derecho en el suelo: casilla nueva · en el tejado: un piso más"),
+    PORCHE("Porche", "Clic derecho junto a una casa: tarima con barandilla"),
+    MARQUESINA("Marquesina", "Clic derecho: tejado sobre postes"),
+    BORRADOR("Borrar", "Clic derecho en una casilla: quita su piso de arriba"),
+    TEJADO("Tejado", "Clic derecho en una casa: le pone el tejado elegido (Al azar: otro estilo) · R: girar la puerta"),
+    CAMINO("Camino", "Clic derecho: punto · Clic izquierdo: quitar el último · Enter: construir");
 
     public final String nombre, ayuda;
 

@@ -5,7 +5,6 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,11 +19,13 @@ public class PincelMedieval {
     public PincelMedieval(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener(PincelMedieval::pestana);
-        modBus.addListener(PincelMedieval::paquetes);
-    }
-
-    private static void paquetes(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
+        modBus.addListener(Paquetes::registrar);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) Obras.enviarA(p);
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) Obras.enviarA(p);
+        });
     }
 
     private static void pestana(BuildCreativeModeTabContentsEvent event) {

@@ -8,24 +8,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
 
 /**
  * Pincel de constructor: una sola herramienta con varios modos, como Axiom.
- * Clic derecho al aire: abre el menú (herramienta, tejado, estilo de camino).
- * Agachado + clic al aire: deshace el último camino (o borra los puntos marcados).
- * Clic en el suelo: lo que haga el modo elegido.
+ * Como en VoxelDreamer: la casilla bajo la mira se ve con un contorno (blanco = se puede, rojo = no)
+ * y un clic derecho la pinta. V o clic al aire: menú. Ctrl+Z: deshacer.
  */
 public class ItemPincel extends Item {
     public ItemPincel(Properties properties) {
@@ -50,37 +43,11 @@ public class ItemPincel extends Item {
         return e[Math.floorMod(datos(stack).getInt("estilo"), e.length)];
     }
 
+    // Los clics los maneja el cliente (contorno de la casilla bajo la mira, como VoxelDreamer) y manda al
+    // servidor lo que hay que construir; el ítem en sí no hace nada al usarlo.
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
-        if (!(ctx.getLevel() instanceof ServerLevel level) || !(ctx.getPlayer() instanceof ServerPlayer p)) {
-            return InteractionResult.SUCCESS;
-        }
-        if (!Bloques.permitido(p)) return InteractionResult.FAIL;
-        ItemStack stack = ctx.getItemInHand();
-        switch (modo(stack)) {
-            case CASA -> {
-                if (p.isShiftKeyDown()) Obras.borrar(level, p, ctx.getClickedPos());
-                else Obras.pintar(level, p, ctx.getClickedPos(), tejado(stack));
-            }
-            case BORRADOR -> Obras.borrarCasilla(level, p, ctx.getClickedPos());
-            case TEJADO -> Obras.cambiarTejado(level, p, ctx.getClickedPos(), tejado(stack));
-            case CAMINO -> {
-                if (p.isShiftKeyDown()) Caminos.construir(level, p, estilo(stack));
-                else Caminos.punto(level, p, ctx.getClickedPos());
-            }
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown()) {
-            if (level instanceof ServerLevel sl && player instanceof ServerPlayer p && Bloques.permitido(p)) Caminos.deshacer(sl, p);
-        } else if (level.isClientSide) {
-            AccesoCliente.abrirMenu(stack);
-        }
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -89,7 +56,6 @@ public class ItemPincel extends Item {
         lineas.add(Component.literal("Herramienta: " + m.nombre).withStyle(ChatFormatting.GOLD));
         lineas.add(Component.literal(m.ayuda).withStyle(ChatFormatting.GRAY));
         lineas.add(Component.literal("Tejado: " + tejado(stack).nombre + " · Camino: " + estilo(stack).nombre).withStyle(ChatFormatting.DARK_GRAY));
-        lineas.add(Component.literal("Clic al aire: abrir el menú").withStyle(ChatFormatting.GRAY));
-        lineas.add(Component.literal("Agachado + clic al aire: deshacer camino").withStyle(ChatFormatting.GRAY));
+        lineas.add(Component.literal("V o clic derecho al aire: menú · Ctrl+Z: deshacer").withStyle(ChatFormatting.GRAY));
     }
 }

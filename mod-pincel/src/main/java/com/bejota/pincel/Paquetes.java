@@ -1,0 +1,177 @@
+package com.bejota.pincel;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/** Mensajes entre el cliente (vista previa) y el servidor (construcción). */
+public final class Paquetes {
+    private Paquetes() {}
+
+    private static ResourceLocation id(String n) {
+        return ResourceLocation.fromNamespaceAndPath(PincelMedieval.MODID, n);
+    }
+
+    public static void registrar(RegisterPayloadHandlersEvent event) {
+        var r = event.registrar("2");
+        r.playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
+        r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
+        r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
+        r.playToServer(ConstruirCamino.TYPE, ConstruirCamino.CODEC, ConstruirCamino::recibir);
+        r.playToClient(Casas.TYPE, Casas.CODEC, Casas::recibir);
+    }
+
+    /** Pintar una casilla con la herramienta elegida (edificio, porche o marquesina). */
+    public record PintarCasilla(int mx, int mz, int tipo, int base, int puerta) implements CustomPacketPayload {
+        public static final Type<PintarCasilla> TYPE = new Type<>(id("pintar_casilla"));
+        public static final StreamCodec<FriendlyByteBuf, PintarCasilla> CODEC = CustomPacketPayload.codec(PintarCasilla::escribir, PintarCasilla::new);
+
+        PintarCasilla(FriendlyByteBuf b) {
+            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(tipo); b.writeVarInt(base); b.writeVarInt(puerta);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(PintarCasilla m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pintar(sl, p, m.mx, m.mz, m.tipo, m.base, m.puerta);
+            });
+        }
+    }
+
+    /** Acciones sobre casas ya hechas, y deshacer. */
+    public record AccionCasa(int tipo, int a, int b) implements CustomPacketPayload {
+        /** BORRAR: a, b = casilla. TEJADO: a = casa, b = tejado. PUERTA: a = casa. */
+        public static final int BORRAR = 1, TEJADO = 2, DESHACER = 3, PUERTA = 4;
+        public static final Type<AccionCasa> TYPE = new Type<>(id("accion_casa"));
+        public static final StreamCodec<FriendlyByteBuf, AccionCasa> CODEC = CustomPacketPayload.codec(AccionCasa::escribir, AccionCasa::new);
+
+        AccionCasa(FriendlyByteBuf b) {
+            this(b.readVarInt(), b.readVarInt(), b.readVarInt());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(tipo); b.writeVarInt(this.a); b.writeVarInt(this.b);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(AccionCasa m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (!(ctx.player() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel sl)) return;
+                switch (m.tipo) {
+                    case BORRAR -> Obras.borrar(sl, p, m.a, m.b);
+                    case TEJADO -> Obras.cambiarTejado(sl, p, m.a, m.b);
+                    case DESHACER -> Obras.deshacer(sl, p);
+                    case PUERTA -> Obras.girarPuerta(sl, p, m.a);
+                    default -> { }
+                }
+            });
+        }
+    }
+
+    /** Construir un camino por los puntos marcados en el cliente. */
+    public record ConstruirCamino(List<BlockPos> puntos, int estilo, long semilla) implements CustomPacketPayload {
+        public static final Type<ConstruirCamino> TYPE = new Type<>(id("construir_camino"));
+        public static final StreamCodec<FriendlyByteBuf, ConstruirCamino> CODEC = CustomPacketPayload.codec(ConstruirCamino::escribir, ConstruirCamino::new);
+
+        ConstruirCamino(FriendlyByteBuf b) {
+            this(leer(b), b.readVarInt(), b.readLong());
+        }
+
+        private static List<BlockPos> leer(FriendlyByteBuf b) {
+            int n = Math.min(b.readVarInt(), 64);
+            List<BlockPos> l = new ArrayList<>();
+            for (int i = 0; i < n; i++) l.add(b.readBlockPos());
+            return l;
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(puntos.size());
+            for (BlockPos p : puntos) b.writeBlockPos(p);
+            b.writeVarInt(estilo);
+            b.writeLong(semilla);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(ConstruirCamino m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Caminos.construir(sl, p, m.puntos, m.estilo, m.semilla);
+            });
+        }
+    }
+
+    /** Una casa vista desde el cliente: su altura de suelo y sus casillas {pisos, tipo}. */
+    public record CasaInfo(int base, Map<Long, int[]> casillas) {
+    }
+
+    /** Las casas del mundo, para dibujar el contorno de la casilla bajo la mira. */
+    public record Casas(Map<Integer, CasaInfo> casas) implements CustomPacketPayload {
+        public static final Type<Casas> TYPE = new Type<>(id("casas"));
+        public static final StreamCodec<FriendlyByteBuf, Casas> CODEC = CustomPacketPayload.codec(Casas::escribir, Casas::new);
+
+        Casas(FriendlyByteBuf b) {
+            this(leer(b));
+        }
+
+        private static Map<Integer, CasaInfo> leer(FriendlyByteBuf b) {
+            Map<Integer, CasaInfo> m = new LinkedHashMap<>();
+            int n = b.readVarInt();
+            for (int i = 0; i < n; i++) {
+                int id = b.readVarInt(), base = b.readVarInt(), nc = b.readVarInt();
+                Map<Long, int[]> cs = new LinkedHashMap<>();
+                for (int j = 0; j < nc; j++) cs.put(b.readLong(), new int[]{b.readVarInt(), b.readVarInt()});
+                m.put(id, new CasaInfo(base, cs));
+            }
+            return m;
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(casas.size());
+            for (Map.Entry<Integer, CasaInfo> e : casas.entrySet()) {
+                b.writeVarInt(e.getKey());
+                b.writeVarInt(e.getValue().base());
+                b.writeVarInt(e.getValue().casillas().size());
+                for (Map.Entry<Long, int[]> c : e.getValue().casillas().entrySet()) {
+                    b.writeLong(c.getKey());
+                    b.writeVarInt(c.getValue()[0]);
+                    b.writeVarInt(c.getValue()[1]);
+                }
+            }
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(Casas m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> PlanosCliente.poner(m.casas));
+        }
+    }
+}

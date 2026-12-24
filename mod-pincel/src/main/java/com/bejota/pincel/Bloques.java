@@ -23,7 +23,7 @@ public final class Bloques {
 
     private static final Map<String, BlockState> CACHE = new HashMap<>();
 
-    public static BlockState estado(ServerLevel level, String texto) {
+    public static BlockState estado(net.minecraft.world.level.Level level, String texto) {
         return CACHE.computeIfAbsent(texto, t -> {
             try {
                 return BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), t, false).blockState();
