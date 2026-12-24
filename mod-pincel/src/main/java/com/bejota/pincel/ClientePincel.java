@@ -499,7 +499,7 @@ public final class ClientePincel {
         ps.translate(-cam.x, -cam.y, -cam.z);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         float r = 1f, g = 1f, b = 1f;
-        if (o != null && !o.valido && modo != Modo.TEJADO) { g = 0.3f; b = 0.3f; }
+        if (o != null && !o.valido && modo != Modo.TEJADO) { g = 0.77f; b = 0.42f; } // ámbar, sin rojo
         if (modo == Modo.TEJADO) { g = 0.85f; b = 0.4f; }
 
         // vista previa 3D (bloques fantasma)
@@ -510,7 +510,7 @@ public final class ClientePincel {
         if (modo == Modo.BORRADOR && caminoApuntado >= 0 && PlanosCliente.camino(caminoApuntado) != null) {
             for (long lp : PlanosCliente.camino(caminoApuntado)) {
                 BlockPos p = BlockPos.of(lp);
-                LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 0.3f, 0.3f, 0.3f);
+                LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 0.77f, 0.42f, 0.3f);
             }
         }
         if (modo == Modo.LIMPIAR) for (BlockPos p : previaLimpieza) {

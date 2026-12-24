@@ -105,64 +105,75 @@ public class EditorPincel extends Screen {
         foco = foco.add(adelante.scale(f * vel)).add(derecha.scale(r * vel)).add(0, u * vel, 0);
     }
 
+    // ------------------------------------------------------------------ diseño (rejilla de 4 px)
+    private static final int ALTO_BARRA = 28, FICHA = 32, CHIP = 22;
+    private int yHerramientas, yFilas, anchoHerr, xHerr;
+    private final java.util.List<Object[]> grupos = new java.util.ArrayList<>(); // {título, x, y, w, h}
+
     @Override
     protected void init() {
         clearWidgets();
+        grupos.clear();
+        // barra superior: Salir a la izquierda; acciones a la derecha
+        addRenderableWidget(new BotonTexto(6, 4, "Salir", "Esc", null, this::onClose));
+        int xd = this.width - 6;
+        BotonTexto deshacer = new BotonTexto(0, 4, "Deshacer", "Ctrl+Z", null, ClientePincel::deshacer);
+        xd -= deshacer.getWidth(); deshacer.setX(xd); addRenderableWidget(deshacer);
+        BotonTexto girar = new BotonTexto(0, 4, "Girar", "R", null, ClientePincel::girarPuerta);
+        xd -= girar.getWidth() + Tema.SEP; girar.setX(xd); addRenderableWidget(girar);
+        BotonTexto noclip = new BotonTexto(0, 4, "Noclip", "N", () -> Minecraft.getInstance().player != null && Noclip.activo(Minecraft.getInstance().player.getUUID()), ClientePincel::alternarNoclip);
+        xd -= noclip.getWidth() + Tema.SEP; noclip.setX(xd); addRenderableWidget(noclip);
+        if (ClientePincel.modo == Modo.CAMINO) {
+            BotonTexto construir = new BotonTexto(0, 4, "Construir camino", "Enter", null, ClientePincel::construirCamino);
+            xd -= construir.getWidth() + Tema.SEP; construir.setX(xd); addRenderableWidget(construir);
+        }
+
+        // barra de herramientas abajo, con su tecla en cada ficha
         Modo[] ms = Modo.values();
-        int tw = 30, sep = 4;
-        int total = ms.length * tw + (ms.length - 1) * sep;
-        int x0 = (this.width - total) / 2, y = this.height - tw - 26;
+        anchoHerr = ms.length * FICHA + (ms.length - 1) * Tema.SEP + 12;
+        xHerr = (this.width - anchoHerr) / 2;
+        yHerramientas = this.height - FICHA - 34;
         for (int i = 0; i < ms.length; i++) {
             Modo m = ms[i];
-            addRenderableWidget(new BotonIcono(x0 + i * (tw + sep), y, tw, tw, Iconos.herramienta(m), m.nombre + " (" + (i + 1) + ")", m.ayuda,
+            addRenderableWidget(new BotonIcono(xHerr + 6 + i * (FICHA + Tema.SEP), yHerramientas + 6, FICHA, FICHA, Iconos.herramienta(m), m.nombre, m.ayuda,
                     () -> ClientePincel.modo == m, () -> { ClientePincel.elegir(m, ClientePincel.tejado, ClientePincel.estilo); init(); })
-                    .conMuestra(() -> Maqueta.herramienta(m)));
+                    .conMuestra(() -> Maqueta.herramienta(m)).conAtajo(String.valueOf(i + 1)));
         }
-        // fichas de estilo según la herramienta (encima de la barra)
-        int cy = y - 26;
+
+        // filas de opciones de la herramienta (encima), cada una en su tarjeta con título
+        int y = yHerramientas - Tema.SEP * 2;
         if (ClientePincel.modo == Modo.CAMINO) {
             GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
-            int t = es.length * 22 + (es.length - 1) * 3, cx = (this.width - t) / 2;
-            for (int i = 0; i < es.length; i++) {
-                GeneradorCaminos.Estilo e = es[i];
-                addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.camino(e), e.nombre, Iconos.descripcionCamino(e),
-                        () -> ClientePincel.estilo == e, () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, e))
-                        .conMuestra(() -> Maqueta.camino(e)));
-            }
-        } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
-            // tipos de edificio en una fila y tejados en otra
-            GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
-            int t2 = tes.length * 22 + (tes.length - 1) * 3, cx2 = (this.width - t2) / 2;
-            for (int i = 0; i < tes.length; i++) {
-                GeneradorCasas.TipoEdificio te = tes[i];
-                addRenderableWidget(new BotonIcono(cx2 + i * 25, cy - 25, 22, 22, Iconos.edificio(te), te.nombre, te.descripcion,
-                        () -> ClientePincel.edificio == te, () -> { ClientePincel.edificio = te; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
-                        .conMuestra(() -> Maqueta.edificio(te)));
-            }
-            GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
-            int t = ts.length * 22 + (ts.length - 1) * 3, cx = (this.width - t) / 2;
-            for (int i = 0; i < ts.length; i++) {
-                GeneradorCasas.Tejado te = ts[i];
-                addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.tejado(te), te.nombre, Iconos.descripcionTejado(te),
-                        () -> ClientePincel.tejado == te, () -> ClientePincel.elegir(ClientePincel.modo, te, ClientePincel.estilo))
-                        .conMuestra(() -> Maqueta.tejado(te)));
-            }
+            y = fila(y, "Camino", es.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
+                    () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i])));
         } else if (ClientePincel.modo == Modo.LIMPIAR) {
             int[] rs = Iconos.RADIOS;
-            int t = rs.length * 22 + (rs.length - 1) * 3, cx = (this.width - t) / 2;
-            for (int i = 0; i < rs.length; i++) {
-                int r = rs[i];
-                addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.radio(r), "Radio " + r, "Círculo de " + r + " bloques",
-                        () -> ClientePincel.radio == r, () -> ClientePincel.radio = r));
-            }
+            y = fila(y, "Tamaño", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
+                    () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
+        } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
+            GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
+            y = fila(y, "Tejado", ts.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.tejado(ts[i]), ts[i].nombre, Iconos.descripcionTejado(ts[i]),
+                    () -> ClientePincel.tejado == ts[i], () -> ClientePincel.elegir(ClientePincel.modo, ts[i], ClientePincel.estilo)).conMuestra(() -> Maqueta.tejado(ts[i])));
+            GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
+            y = fila(y, "Edificio", tes.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.edificio(tes[i]), tes[i].nombre, tes[i].descripcion,
+                    () -> ClientePincel.edificio == tes[i], () -> { ClientePincel.edificio = tes[i]; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
+                    .conMuestra(() -> Maqueta.edificio(tes[i])));
         }
-        addRenderableWidget(Button.builder(Component.literal("Salir (Esc)"), b -> onClose()).bounds(8, 8, 80, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Deshacer"), b -> ClientePincel.deshacer()).bounds(this.width - 88, 8, 80, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Girar (R)"), b -> ClientePincel.girarPuerta()).bounds(this.width - 172, 8, 80, 20).build());
-        if (ClientePincel.modo == Modo.CAMINO) {
-            addRenderableWidget(Button.builder(Component.literal("Construir camino (Enter)"), b -> ClientePincel.construirCamino())
-                    .bounds(this.width - 168, 32, 160, 20).build());
+        yFilas = y;
+    }
+
+    /** Fila de fichas pequeñas con su título a la izquierda, dentro de una tarjeta. Devuelve la y de la siguiente fila (hacia arriba). */
+    private int fila(int yAbajo, String titulo, int n, java.util.function.IntFunction<BotonIcono> crear) {
+        int tituloW = this.font.width(titulo) + 12;
+        int w = tituloW + n * CHIP + (n - 1) * 3 + 10, h = CHIP + 8;
+        int x = (this.width - w) / 2, y = yAbajo - h;
+        grupos.add(new Object[]{titulo, x, y, w, h});
+        for (int i = 0; i < n; i++) {
+            BotonIcono b = crear.apply(i);
+            b.setPosition(x + tituloW + i * (CHIP + 3), y + 4);
+            addRenderableWidget(b);
         }
+        return y - Tema.SEP;
     }
 
     /** Rayo desde la cámara por el punto del ratón. */
@@ -189,22 +200,39 @@ public class EditorPincel extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
-            if (sobreBoton(mx, my)) { ClientePincel.objetivo = null; ClientePincel.puntoMira = null; }
+            if (sobreBoton(mx, my) || my < ALTO_BARRA) { ClientePincel.objetivo = null; ClientePincel.puntoMira = null; }
             else ClientePincel.apuntar(mc.level, rayo());
         }
-        // barras de fondo, como en la página
-        g.fill(0, 0, this.width, 36, 0x55000000);
-        g.fill(0, this.height - 64, this.width, this.height, 0x55000000);
+        // barra superior (tarjeta a todo lo ancho) con el título en el centro
+        g.fill(0, 0, this.width, ALTO_BARRA, Tema.FONDO_SUAVE);
+        g.fill(0, ALTO_BARRA - 1, this.width, ALTO_BARRA, Tema.BORDE);
+        String titulo = "Modo construcción";
+        g.drawCenteredString(this.font, titulo, this.width / 2, 6, Tema.TEXTO);
+        g.drawCenteredString(this.font, ClientePincel.modo.nombre, this.width / 2, 16, Tema.TEXTO_2);
+        // tarjetas de las filas de opciones y de la barra de herramientas
+        for (Object[] gr : grupos) {
+            int x = (int) gr[1], y = (int) gr[2], w = (int) gr[3], h = (int) gr[4];
+            Tema.tarjeta(g, x, y, w, h);
+            g.drawString(this.font, (String) gr[0], x + 6, y + h / 2 - 4, Tema.TEXTO_2, false);
+        }
+        Tema.tarjeta(g, xHerr, yHerramientas, anchoHerr, FICHA + 12);
         super.render(g, mx, my, pt);
-        g.drawCenteredString(this.font, "Modo construcción · " + ClientePincel.modo.nombre, this.width / 2, 8, 0xFFFFFF);
-        g.drawCenteredString(this.font, "Arrastrar: girar · Clic derecho arrastrado: mover · Rueda: acercar · WASD: desplazar",
-                this.width / 2, 20, 0xBBBBBB);
-        g.drawCenteredString(this.font, ClientePincel.textoAyuda(), this.width / 2, this.height - 14, 0xFFFFFF);
+        // estado de lo que hay bajo el ratón, en una píldora legible
+        String ayuda = ClientePincel.textoAyuda();
+        boolean aviso = ClientePincel.objetivo != null && !ClientePincel.objetivo.valido() && ClientePincel.modo != Modo.TEJADO && ClientePincel.modo != Modo.BORRADOR;
+        Tema.pildora(g, ayuda, this.width / 2, this.height - 20, aviso ? Tema.AVISO : Tema.TEXTO);
+        // leyenda de controles de cámara, abajo a la izquierda
+        String[] controles = {"Arrastrar", "girar", "Clic der.", "mover", "Rueda", "acercar", "WASD", "desplazar"};
+        int lw = Tema.anchoLeyenda(controles);
+        if (lw + 16 < xHerr) {
+            Tema.tarjeta(g, 6, this.height - 54, lw + 4, 17, Tema.FONDO_SUAVE);
+            Tema.leyenda(g, 9, this.height - 51, controles);
+        }
         // maqueta 3D de la ficha bajo el ratón: cómo se verá antes de elegirla
         for (var w : children()) {
             if (w instanceof BotonIcono b && b.isHovered() && b.muestra != null) {
                 int pw = Math.min(190, this.width / 3), ph = pw + 20;
-                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, Math.max(40, this.height - 120 - ph), pw, ph);
+                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, Math.max(ALTO_BARRA + 8, yFilas - ph), pw, ph);
                 break;
             }
         }
