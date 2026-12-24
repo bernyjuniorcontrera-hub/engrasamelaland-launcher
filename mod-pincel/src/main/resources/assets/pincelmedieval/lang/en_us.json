@@ -6,5 +6,6 @@
   "key.pincelmedieval.construir": "Build path",
   "key.pincelmedieval.deshacer": "Undo",
   "key.pincelmedieval.editor": "Build mode",
-  "key.pincelmedieval.noclip": "Noclip"
+  "key.pincelmedieval.noclip": "Noclip",
+  "key.pincelmedieval.borrar": "Erase (toggle)"
 }

@@ -121,6 +121,8 @@ public class EditorPincel extends Screen {
         xd -= deshacer.getWidth(); deshacer.setX(xd); addRenderableWidget(deshacer);
         BotonTexto girar = new BotonTexto(0, 4, "Girar", "R", null, ClientePincel::girarPuerta);
         xd -= girar.getWidth() + Tema.SEP; girar.setX(xd); addRenderableWidget(girar);
+        BotonTexto borrar = new BotonTexto(0, 4, "Borrar", "E", () -> ClientePincel.modo == Modo.BORRADOR, () -> { ClientePincel.alternarBorrar(); init(); });
+        xd -= borrar.getWidth() + Tema.SEP; borrar.setX(xd); addRenderableWidget(borrar);
         BotonTexto noclip = new BotonTexto(0, 4, "Noclip", "N", () -> Minecraft.getInstance().player != null && Noclip.activo(Minecraft.getInstance().player.getUUID()), ClientePincel::alternarNoclip);
         xd -= noclip.getWidth() + Tema.SEP; noclip.setX(xd); addRenderableWidget(noclip);
         if (ClientePincel.modo == Modo.CAMINO) {
@@ -129,7 +131,7 @@ public class EditorPincel extends Screen {
         }
 
         // barra de herramientas abajo, con su tecla en cada ficha
-        Modo[] ms = Modo.values();
+        Modo[] ms = Modo.fichas();
         anchoHerr = ms.length * FICHA + (ms.length - 1) * Tema.SEP + 12;
         xHerr = (this.width - anchoHerr) / 2;
         yHerramientas = this.height - FICHA - 34;
@@ -146,9 +148,9 @@ public class EditorPincel extends Screen {
             GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
             y = fila(y, "Camino", es.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
                     () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i])));
-        } else if (ClientePincel.modo == Modo.LIMPIAR) {
+        } else if (ClientePincel.modo == Modo.BORRADOR) {
             int[] rs = Iconos.RADIOS;
-            y = fila(y, "Tamaño", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
+            y = fila(y, "Maleza y árboles", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
                     () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
         } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
             GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
@@ -305,12 +307,12 @@ public class EditorPincel extends Screen {
         if (key == GLFW.GLFW_KEY_N) { ClientePincel.alternarNoclip(); return true; }
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { ClientePincel.construirCamino(); return true; }
         if (key == GLFW.GLFW_KEY_BACKSPACE) { ClientePincel.quitarPunto(); return true; }
-        if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + Modo.values().length) {
-            ClientePincel.elegir(Modo.values()[key - GLFW.GLFW_KEY_1], ClientePincel.tejado, ClientePincel.estilo);
+        if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + Modo.fichas().length) {
+            ClientePincel.elegir(Modo.fichas()[key - GLFW.GLFW_KEY_1], ClientePincel.tejado, ClientePincel.estilo);
             init();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_E) { ClientePincel.elegir(Modo.BORRADOR, ClientePincel.tejado, ClientePincel.estilo); init(); return true; }
+        if (key == GLFW.GLFW_KEY_E || key == GLFW.GLFW_KEY_X) { ClientePincel.alternarBorrar(); init(); return true; }
         return super.keyPressed(key, scan, mods);
     }
 

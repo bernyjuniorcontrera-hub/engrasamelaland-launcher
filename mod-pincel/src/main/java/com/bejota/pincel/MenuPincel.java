@@ -51,7 +51,7 @@ public class MenuPincel extends Screen {
         panelX = anchoFichas + 4;
         int y = Math.max(30, this.height / 2 - 150);
         yModos = y + 16;
-        Modo[] ms = Modo.values();
+        Modo[] ms = Modo.fichas();
         int h = fila(yModos, ms.length, 54, 36, i -> new BotonIcono(0, 0, 54, 36, Iconos.herramienta(ms[i]), ms[i].nombre, ms[i].ayuda,
                 () -> ClientePincel.modo == ms[i], () -> { ClientePincel.elegir(ms[i], ClientePincel.tejado, ClientePincel.estilo); init(); })
                 .conMuestra(() -> Maqueta.herramienta(ms[i])));
@@ -77,16 +77,19 @@ public class MenuPincel extends Screen {
         int[] rs = Iconos.RADIOS;
         yRadios = yEstilos + h + 22;
         h = fila(yRadios, rs.length, 26, 26, i -> new BotonIcono(0, 0, 26, 26, Iconos.radio(rs[i]), "Radio " + rs[i], "El eliminador quita la maleza y los árboles en un círculo de " + rs[i] + " bloques",
-                () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]).conMuestra(() -> Maqueta.herramienta(Modo.LIMPIAR)));
+                () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]).conMuestra(() -> Maqueta.herramienta(Modo.BORRADOR)));
 
         yBotones = yRadios + h + 10;
         int cx = anchoFichas / 2;
         BotonTexto editor = new BotonTexto(0, yBotones, "Modo construcción", "B", null, EditorPincel::abrir);
         BotonTexto deshacer = new BotonTexto(0, yBotones, "Deshacer", "Ctrl+Z", null, ClientePincel::deshacer);
+        BotonTexto borrar = new BotonTexto(0, yBotones, "Borrar", "X", () -> ClientePincel.modo == Modo.BORRADOR, () -> { ClientePincel.alternarBorrar(); init(); });
         BotonTexto listo = new BotonTexto(0, yBotones, "Listo", "Esc", () -> true, this::onClose);
-        int total = editor.getWidth() + deshacer.getWidth() + listo.getWidth() + 2 * Tema.SEP * 2;
+        int total = editor.getWidth() + borrar.getWidth() + deshacer.getWidth() + listo.getWidth() + 3 * Tema.SEP * 2;
         int x = cx - total / 2;
         editor.setX(x); x += editor.getWidth() + Tema.SEP * 2;
+        borrar.setX(x); x += borrar.getWidth() + Tema.SEP * 2;
+        addRenderableWidget(borrar);
         deshacer.setX(x); x += deshacer.getWidth() + Tema.SEP * 2;
         listo.setX(x);
         addRenderableWidget(editor);
@@ -102,7 +105,7 @@ public class MenuPincel extends Screen {
         for (int[] sec : secciones) Tema.tarjeta(g, sx, sec[0], sw, sec[1]);
         for (var w : this.renderables) w.render(g, mx, my, delta);
         g.drawCenteredString(this.font, this.title, cx, yModos - 30, Tema.TEXTO);
-        String[] titulos = {"Herramienta", "Tipo de edificio", "Tejado", "Estilo de camino", "Tamaño del eliminador de maleza y árboles"};
+        String[] titulos = {"Herramienta", "Tipo de edificio", "Tejado", "Estilo de camino", "Borrar maleza y árboles: tamaño del círculo"};
         int[] ys = {yModos, yEdificios, yTejados, yEstilos, yRadios};
         for (int i = 0; i < titulos.length; i++) g.drawString(this.font, titulos[i], sx + 8, ys[i] - 12, Tema.TEXTO_2, false);
         Tema.pildora(g, ClientePincel.modo.nombre + " · " + ClientePincel.modo.ayuda, cx, yBotones + 26, Tema.TEXTO);

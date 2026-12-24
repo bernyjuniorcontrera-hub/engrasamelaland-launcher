@@ -92,7 +92,7 @@ final class Maqueta {
 
     static Muestra herramienta(Modo m) {
         return switch (m) {
-            case CASA, BORRADOR, TEJADO -> edificio(ClientePincel.edificio);
+            case CASA, TEJADO -> edificio(ClientePincel.edificio);
             case PORCHE -> new Muestra("porche", "Casa con porche", () -> casa(casillas(new int[]{0, 0, 1, 0}, new int[]{1, 0, 1, Casillas.PORCHE}), GeneradorCasas.Tejado.PINO, 77));
             case MARQUESINA -> new Muestra("marquesina", "Marquesina", () -> {
                 List<Bloque> b = new ArrayList<>(GeneradorCasas.generar(Casillas.plano(casillas(new int[]{0, 0, 1, Casillas.MARQUESINA}), 0, 2, 5, GeneradorCasas.Tejado.PINO)).bloques);
@@ -100,7 +100,7 @@ final class Maqueta {
                 return b;
             });
             case CAMINO -> camino(ClientePincel.estilo);
-            case LIMPIAR -> new Muestra("arbol", "Quita árboles y maleza como estos", () -> {
+            case BORRADOR -> new Muestra("arbol", "Borrar también quita árboles y maleza", () -> {
                 List<Bloque> b = new ArrayList<>();
                 for (int y = 1; y <= 5; y++) b.add(new Bloque(3, y, 3, "minecraft:oak_log[axis=y]"));
                 for (int x = 1; x <= 5; x++) for (int z = 1; z <= 5; z++) for (int y = 4; y <= 7; y++) {

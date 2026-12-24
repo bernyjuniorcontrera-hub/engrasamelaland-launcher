@@ -6,5 +6,6 @@
   "key.pincelmedieval.construir": "Construir el camino",
   "key.pincelmedieval.deshacer": "Deshacer",
   "key.pincelmedieval.editor": "Modo construcción",
-  "key.pincelmedieval.noclip": "Noclip (atravesar bloques)"
+  "key.pincelmedieval.noclip": "Noclip (atravesar bloques)",
+  "key.pincelmedieval.borrar": "Borrar (encender/apagar)"
 }

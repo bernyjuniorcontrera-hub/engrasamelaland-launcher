@@ -19,7 +19,6 @@ final class Iconos {
             case BORRADOR -> Items.SHEARS;
             case TEJADO -> Items.DEEPSLATE_TILE_STAIRS;
             case CAMINO -> Items.DIRT_PATH;
-            case LIMPIAR -> Items.IRON_AXE;
         });
     }
 

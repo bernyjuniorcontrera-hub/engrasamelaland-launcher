@@ -50,6 +50,7 @@ public final class ClientePincel {
     static final KeyMapping MENU = new KeyMapping("key.pincelmedieval.menu", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
     static final KeyMapping EDITOR = new KeyMapping("key.pincelmedieval.editor", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORIA);
     static final KeyMapping NOCLIP = new KeyMapping("key.pincelmedieval.noclip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
+    static final KeyMapping BORRAR = new KeyMapping("key.pincelmedieval.borrar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORIA);
     static final KeyMapping PUERTA = new KeyMapping("key.pincelmedieval.puerta", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
     static final KeyMapping CONSTRUIR = new KeyMapping("key.pincelmedieval.construir", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORIA);
     static final KeyMapping DESHACER = new KeyMapping("key.pincelmedieval.deshacer", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORIA);
@@ -63,6 +64,7 @@ public final class ClientePincel {
             e.register(MENU);
             e.register(EDITOR);
             e.register(NOCLIP);
+            e.register(BORRAR);
             e.register(PUERTA);
             e.register(CONSTRUIR);
             e.register(DESHACER);
@@ -153,7 +155,7 @@ public final class ClientePincel {
         }
         puntoMira = null;
         objetivo = calcular(level, bh, modo, tejado);
-        if (modo == Modo.LIMPIAR) centroLimpieza = bh.getBlockPos();
+        centroLimpieza = modo == Modo.BORRADOR && borrarNaturaleza ? bh.getBlockPos() : null;
         actualizarPrevia(level);
     }
 
@@ -172,7 +174,7 @@ public final class ClientePincel {
     /** Vista previa 3D: cómo quedará la casa (o el tejado) si se hace clic, o qué va a quitar el eliminador. */
     private static void actualizarPrevia(Level level) {
         Objetivo o = objetivo;
-        if (modo == Modo.LIMPIAR) {
+        if (modo == Modo.BORRADOR && borrarNaturaleza) {
             previa = List.of();
             String clave = "L" + centroLimpieza + radio;
             if (clave.equals(clavePrevia)) return;
@@ -243,7 +245,7 @@ public final class ClientePincel {
 
     static String textoAyuda() {
         if (modo == Modo.CAMINO) return "Camino · " + puntos.size() + " puntos · Clic: punto · Retroceso/clic izq.: quitar · Enter: construir";
-        if (modo == Modo.LIMPIAR) return "Limpiar · círculo de " + radio + " · " + previaLimpieza.size() + " bloques de maleza y árboles · Clic: quitar · Ctrl+Z: deshacer";
+        if (modo == Modo.BORRADOR && borrarNaturaleza) return "Borrar · círculo de " + radio + " · " + previaLimpieza.size() + " bloques de maleza y árboles · Clic: quitar · Ctrl+Z: deshacer";
         return objetivo != null ? objetivo.texto : modo.nombre + " · " + modo.ayuda;
     }
 
@@ -256,7 +258,7 @@ public final class ClientePincel {
             if (puntos.size() < Caminos.MAX_PUNTOS) puntos.add(puntoMira);
             return true;
         }
-        if (modo == Modo.LIMPIAR) {
+        if (modo == Modo.BORRADOR && borrarNaturaleza) {
             if (centroLimpieza == null) return false;
             PacketDistributor.sendToServer(new Paquetes.Limpiar(centroLimpieza, radio));
             clavePrevia = "";
@@ -309,6 +311,15 @@ public final class ClientePincel {
 
     /** Camino del pincel bajo la mira con la herramienta Borrar (-1 si no hay). */
     static int caminoApuntado = -1;
+    /** Con Borrar, apuntando a la naturaleza (ni casa ni camino): quita maleza y árboles. */
+    static boolean borrarNaturaleza;
+    private static Modo antesDeBorrar = Modo.CASA;
+
+    /** Botón Borrar: lo enciende o lo apaga (vuelve a la herramienta de antes). */
+    static void alternarBorrar() {
+        if (modo == Modo.BORRADOR) elegir(antesDeBorrar, tejado, estilo);
+        else { antesDeBorrar = modo; elegir(Modo.BORRADOR, tejado, estilo); }
+    }
 
     static void deshacer() {
         PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.DESHACER, 0, 0, 0));
@@ -353,6 +364,7 @@ public final class ClientePincel {
             return;
         }
         while (MENU.consumeClick()) MenuPincel.abrir();
+        while (BORRAR.consumeClick()) alternarBorrar();
         while (DESHACER.consumeClick()) deshacer();
         while (PUERTA.consumeClick()) girarPuerta();
         while (CONSTRUIR.consumeClick()) if (modo == Modo.CAMINO) construirCamino();
@@ -379,12 +391,8 @@ public final class ClientePincel {
         int casa = PlanosCliente.casaDe(mx, mz);
         int alto = GeneradorCasas.ALTO_PISO;
 
-        if (modo == Modo.LIMPIAR) {
-            int r = ClientePincel.radio;
-            AABB zona = new AABB(pos.getX() - r, pos.getY() + 1, pos.getZ() - r, pos.getX() + r + 1, pos.getY() + 1.1, pos.getZ() + r + 1);
-            return new Objetivo(mx, mz, pos.getY(), true, -1, List.of(zona), "");
-        }
         caminoApuntado = -1;
+        borrarNaturaleza = false;
         if (modo == Modo.BORRADOR) {
             int cam = PlanosCliente.caminoEn(pos.asLong());
             if (cam < 0) cam = PlanosCliente.caminoEn(pos.above().asLong());
@@ -392,7 +400,13 @@ public final class ClientePincel {
                 caminoApuntado = cam;
                 return new Objetivo(mx, mz, 0, false, -1, List.of(), "Borrar · Clic: quitar este camino (el suelo vuelve a como estaba) · Ctrl+Z: deshacer");
             }
-            if (casa < 0) return new Objetivo(mx, mz, 0, false, -1, List.of(), "Borrar · apunta a algo hecho con el pincel");
+            if (casa < 0) {
+                // ni casa ni camino: el mismo botón quita la maleza y los árboles del círculo
+                borrarNaturaleza = true;
+                int r = ClientePincel.radio;
+                AABB zona = new AABB(pos.getX() - r, pos.getY() + 1, pos.getZ() - r, pos.getX() + r + 1, pos.getY() + 1.1, pos.getZ() + r + 1);
+                return new Objetivo(mx, mz, pos.getY(), true, -1, List.of(zona), "");
+            }
             Paquetes.CasaInfo info = PlanosCliente.casas().get(casa);
             int[] v = PlanosCliente.casilla(casa, mx, mz);
             int y0 = v[1] == Casillas.EDIFICIO ? info.base() + (v[0] - 1) * alto : info.base();
@@ -506,14 +520,14 @@ public final class ClientePincel {
         if (mc.level != null && (modo == Modo.CAMINO ? camino : true)) Fantasmas.dibujar(ps, buf, mc.level, previa, 150);
 
         VertexConsumer relleno = buf.getBuffer(RenderType.debugFilledBox());
-        if (o != null && previa.isEmpty() && modo != Modo.LIMPIAR) for (AABB c : o.cajas) LevelRenderer.addChainedFilledBoxVertices(ps, relleno, c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, r, g, b, 0.14f);
+        if (o != null && previa.isEmpty() && !(modo == Modo.BORRADOR && borrarNaturaleza)) for (AABB c : o.cajas) LevelRenderer.addChainedFilledBoxVertices(ps, relleno, c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, r, g, b, 0.14f);
         if (modo == Modo.BORRADOR && caminoApuntado >= 0 && PlanosCliente.camino(caminoApuntado) != null) {
             for (long lp : PlanosCliente.camino(caminoApuntado)) {
                 BlockPos p = BlockPos.of(lp);
                 LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 0.77f, 0.42f, 0.3f);
             }
         }
-        if (modo == Modo.LIMPIAR) for (BlockPos p : previaLimpieza) {
+        if (modo == Modo.BORRADOR && borrarNaturaleza) for (BlockPos p : previaLimpieza) {
             LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 1f, 1f, 0.28f);
         }
         buf.endBatch(RenderType.debugFilledBox());
