@@ -108,13 +108,30 @@ public final class Obras {
     }
 
     /** Cambia el tejado de la casa que contiene la casilla. */
-    public static void cambiarTejado(ServerLevel level, BlockPos suelo, GeneradorCasas.Tejado tejado) {
+    public static void cambiarTejado(ServerLevel level, ServerPlayer p, BlockPos suelo, GeneradorCasas.Tejado tejado) {
         DatosObras d = DatosObras.de(level);
         long k = clave(casilla(suelo.getX()), casilla(suelo.getZ()));
         Set<Long> casa = GeneradorCasas.conectadas(pisos(d), k);
-        if (casa.isEmpty()) return;
+        if (casa.isEmpty()) {
+            Bloques.aviso(p, "Haz clic sobre una casa hecha con el pincel.", ChatFormatting.GRAY);
+            return;
+        }
         for (long a : casa) d.casillas.get(a)[3] = tejado.ordinal();
         reconstruir(level, d, casa, casa);
+        Bloques.aviso(p, tejado.nombre + " puesto.", ChatFormatting.GOLD);
+    }
+
+    /** Borra la casilla con todos sus pisos. */
+    public static void borrarCasilla(ServerLevel level, ServerPlayer p, BlockPos suelo) {
+        DatosObras d = DatosObras.de(level);
+        long k = clave(casilla(suelo.getX()), casilla(suelo.getZ()));
+        int[] v = d.casillas.get(k);
+        if (v == null) {
+            Bloques.aviso(p, "Aquí no hay ninguna casilla pintada.", ChatFormatting.GRAY);
+            return;
+        }
+        v[0] = 1;
+        borrar(level, p, suelo);
     }
 
     private static void reconstruir(ServerLevel level, DatosObras d, Set<Long> viejas, Set<Long> semillas) {

@@ -7,7 +7,7 @@ modId = "pincelmedieval"
 version = "1.0.0"
 displayName = "Pincel Medieval"
 authors = "Bejota Studios"
-description = '''Pinta casas medievales casilla a casilla y traza caminos curvos con la pala.'''
+description = '''Una sola herramienta, como Axiom: pinta casas medievales casilla a casilla y traza caminos curvos.'''
 
 [[dependencies.pincelmedieval]]
 modId = "neoforge"
