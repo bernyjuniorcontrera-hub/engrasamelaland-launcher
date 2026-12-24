@@ -71,7 +71,10 @@ public final class Obras {
             if (antes.isEmpty()) base = suelo.getY();
             // la puerta mira hacia donde estaba el jugador al pintar la primera casilla
             int puerta = antes.isEmpty() ? dir(p.getDirection().getOpposite()) : -1;
-            d.casillas.put(k, new int[]{1, base, puerta, tejado.ordinal()});
+            // la semilla decide el estilo de la casa; las casillas nuevas heredan la de su casa
+            int semilla = p.getRandom().nextInt();
+            for (long a : antes) { semilla = d.casillas.get(a)[4]; if (d.casillas.get(a)[2] >= 0) break; }
+            d.casillas.put(k, new int[]{1, base, puerta, tejado.ordinal(), semilla});
         }
         reconstruir(level, d, antes, Set.of(k));
         int total = GeneradorCasas.conectadas(pisos(d), k).size();
@@ -98,6 +101,7 @@ public final class Obras {
                     if (a != k && d.casillas.containsKey(a)) {
                         d.casillas.get(a)[2] = dirPuerta;
                         d.casillas.get(a)[3] = tejado;
+                        d.casillas.get(a)[4] = v[4];
                         break;
                     }
                 }
@@ -116,9 +120,14 @@ public final class Obras {
             Bloques.aviso(p, "Haz clic sobre una casa hecha con el pincel.", ChatFormatting.GRAY);
             return;
         }
-        for (long a : casa) d.casillas.get(a)[3] = tejado.ordinal();
+        // "Al azar" sortea otra vez todo el estilo de la casa (maderas, ventanas, tejado, balcones...)
+        int semilla = p.getRandom().nextInt();
+        for (long a : casa) {
+            d.casillas.get(a)[3] = tejado.ordinal();
+            if (tejado == GeneradorCasas.Tejado.AZAR) d.casillas.get(a)[4] = semilla;
+        }
         reconstruir(level, d, casa, casa);
-        Bloques.aviso(p, tejado.nombre + " puesto.", ChatFormatting.GOLD);
+        Bloques.aviso(p, tejado == GeneradorCasas.Tejado.AZAR ? "Casa rehecha con otro estilo al azar." : "Tejado de " + tejado.nombre.toLowerCase() + " puesto.", ChatFormatting.GOLD);
     }
 
     /** Borra la casilla con todos sus pisos. */
@@ -190,11 +199,13 @@ public final class Obras {
                 puerta = e.getKey();
                 c.dirPuerta = v[2];
                 c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(v[3], GeneradorCasas.Tejado.values().length)];
+                c.semilla = v[4];
             }
         }
         if (puerta == -1) {
             puerta = c.pisos.keySet().iterator().next();
             c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(d.casillas.get(puerta)[3], GeneradorCasas.Tejado.values().length)];
+            c.semilla = d.casillas.get(puerta)[4];
         }
         c.casillaPuerta = puerta;
         GeneradorCasas.Resultado r = GeneradorCasas.generar(c);

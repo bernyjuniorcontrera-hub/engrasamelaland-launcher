@@ -28,6 +28,7 @@ public final class Bloques {
             try {
                 return BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), t, false).blockState();
             } catch (Exception e) {
+                org.slf4j.LoggerFactory.getLogger("pincelmedieval").warn("Bloque no válido en el pincel: {}", t);
                 return Blocks.AIR.defaultBlockState();
             }
         });

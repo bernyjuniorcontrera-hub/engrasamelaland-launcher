@@ -18,7 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * que había antes en cada posición que tocó el pincel, para poder rehacer o borrar sin dejar restos.
  */
 public class DatosObras extends SavedData {
-    /** casilla → {pisos, alturaSuelo, dirPuerta, tejado} */
+    /** casilla → {pisos, alturaSuelo, dirPuerta, tejado, semillaDeEstilo} */
     public final Map<Long, int[]> casillas = new LinkedHashMap<>();
     public final Map<Long, BlockState> originales = new LinkedHashMap<>();
 
@@ -32,7 +32,8 @@ public class DatosObras extends SavedData {
         DatosObras d = new DatosObras();
         for (Tag t : tag.getList("casillas", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
-            d.casillas.put(c.getLong("k"), new int[]{c.getInt("p"), c.getInt("b"), c.getInt("d"), c.getInt("t")});
+            d.casillas.put(c.getLong("k"), new int[]{c.getInt("p"), c.getInt("b"), c.getInt("d"), c.getInt("t"),
+                    c.contains("s") ? c.getInt("s") : (int) c.getLong("k")});
         }
         var bloques = reg.lookupOrThrow(Registries.BLOCK);
         for (Tag t : tag.getList("originales", Tag.TAG_COMPOUND)) {
@@ -52,6 +53,7 @@ public class DatosObras extends SavedData {
             c.putInt("b", e.getValue()[1]);
             c.putInt("d", e.getValue()[2]);
             c.putInt("t", e.getValue()[3]);
+            c.putInt("s", e.getValue()[4]);
             cas.add(c);
         }
         tag.put("casillas", cas);

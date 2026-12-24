@@ -66,7 +66,7 @@ public final class Caminos {
         }
     }
 
-    public static void construir(ServerLevel level, ServerPlayer p, GeneradorCaminos.Estilo estilo, double ancho) {
+    public static void construir(ServerLevel level, ServerPlayer p, GeneradorCaminos.Estilo estilo) {
         List<BlockPos> lista = PUNTOS.getOrDefault(p.getUUID(), List.of());
         if (lista.size() < 2) {
             Bloques.aviso(p, "Marca al menos 2 puntos con clic derecho en el suelo.", ChatFormatting.GRAY);
@@ -76,9 +76,10 @@ public final class Caminos {
         for (BlockPos b : lista) pts.add(new int[]{b.getX(), b.getZ()});
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
         BlockState puente = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        long semilla = level.getGameTime();
+        long semilla = level.getGameTime() ^ p.getRandom().nextLong();
         int n = 0;
-        for (GeneradorCaminos.Columna c : GeneradorCaminos.generar(pts, ancho, estilo, (x, z) -> superficie(level, x, z), semilla)) {
+        GeneradorCaminos.Resultado res = GeneradorCaminos.generar(pts, estilo, (x, z) -> superficie(level, x, z), semilla);
+        for (GeneradorCaminos.Columna c : res.columnas) {
             BlockPos pos = new BlockPos(c.x(), c.y(), c.z());
             BlockState actual = level.getBlockState(pos);
             BlockState nuevo = actual.getFluidState().isEmpty() ? Bloques.estado(level, c.estado()) : puente;
@@ -94,11 +95,21 @@ public final class Caminos {
                 }
             }
         }
+        // adornos a los lados (hierba, flores, faroles): solo donde hay aire o plantas
+        for (GeneradorCaminos.Adorno a : res.adornos) {
+            BlockPos pos = new BlockPos(a.x(), a.y(), a.z());
+            BlockState st = level.getBlockState(pos);
+            if (!(st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) continue;
+            BlockState nuevo = Bloques.estado(level, a.estado());
+            if (!a.estado().contains("fence") && !a.estado().contains("lantern") && !nuevo.canSurvive(level, pos)) continue;
+            antes.putIfAbsent(pos, st);
+            level.setBlock(pos, nuevo, Bloques.FLAGS);
+        }
         Deque<Map<BlockPos, BlockState>> h = HISTORIAL.computeIfAbsent(p.getUUID(), u -> new ArrayDeque<>());
         h.push(antes);
         while (h.size() > 10) h.removeLast();
         PUNTOS.remove(p.getUUID());
-        Bloques.aviso(p, estilo.nombre + " hecho (" + n + " bloques). Agáchate + clic al aire para deshacerlo.", ChatFormatting.GOLD);
+        Bloques.aviso(p, "Camino de " + res.descripcion + " (" + n + " bloques). Agáchate + clic al aire para deshacerlo.", ChatFormatting.GOLD);
     }
 
     public static void deshacer(ServerLevel level, ServerPlayer p) {
@@ -107,6 +118,16 @@ public final class Caminos {
             PUNTOS.remove(p.getUUID());
             Bloques.aviso(p, "Puntos borrados.", ChatFormatting.GOLD);
             return;
+        }
+        // adornos a los lados (hierba, flores, faroles): solo donde hay aire o plantas
+        for (GeneradorCaminos.Adorno a : res.adornos) {
+            BlockPos pos = new BlockPos(a.x(), a.y(), a.z());
+            BlockState st = level.getBlockState(pos);
+            if (!(st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) continue;
+            BlockState nuevo = Bloques.estado(level, a.estado());
+            if (!a.estado().contains("fence") && !a.estado().contains("lantern") && !nuevo.canSurvive(level, pos)) continue;
+            antes.putIfAbsent(pos, st);
+            level.setBlock(pos, nuevo, Bloques.FLAGS);
         }
         Deque<Map<BlockPos, BlockState>> h = HISTORIAL.get(p.getUUID());
         if (h == null || h.isEmpty()) {

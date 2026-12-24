@@ -50,13 +50,6 @@ public class ItemPincel extends Item {
         return e[Math.floorMod(datos(stack).getInt("estilo"), e.length)];
     }
 
-    private static double ancho(GeneradorCaminos.Estilo e) {
-        return switch (e) {
-            case ADOQUIN, PIEDRA -> 4;
-            default -> 3;
-        };
-    }
-
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         if (!(ctx.getLevel() instanceof ServerLevel level) || !(ctx.getPlayer() instanceof ServerPlayer p)) {
@@ -72,7 +65,7 @@ public class ItemPincel extends Item {
             case BORRADOR -> Obras.borrarCasilla(level, p, ctx.getClickedPos());
             case TEJADO -> Obras.cambiarTejado(level, p, ctx.getClickedPos(), tejado(stack));
             case CAMINO -> {
-                if (p.isShiftKeyDown()) Caminos.construir(level, p, estilo(stack), ancho(estilo(stack)));
+                if (p.isShiftKeyDown()) Caminos.construir(level, p, estilo(stack));
                 else Caminos.punto(level, p, ctx.getClickedPos());
             }
         }
@@ -95,7 +88,7 @@ public class ItemPincel extends Item {
         Modo m = modo(stack);
         lineas.add(Component.literal("Herramienta: " + m.nombre).withStyle(ChatFormatting.GOLD));
         lineas.add(Component.literal(m.ayuda).withStyle(ChatFormatting.GRAY));
-        lineas.add(Component.literal("Tejado: " + tejado(stack).nombre + " · " + estilo(stack).nombre).withStyle(ChatFormatting.DARK_GRAY));
+        lineas.add(Component.literal("Tejado: " + tejado(stack).nombre + " · Camino: " + estilo(stack).nombre).withStyle(ChatFormatting.DARK_GRAY));
         lineas.add(Component.literal("Clic al aire: abrir el menú").withStyle(ChatFormatting.GRAY));
         lineas.add(Component.literal("Agachado + clic al aire: deshacer camino").withStyle(ChatFormatting.GRAY));
     }
