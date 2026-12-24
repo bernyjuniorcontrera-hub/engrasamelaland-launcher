@@ -24,7 +24,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("3");
+        var r = event.registrar("5");
         r.playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
         r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
         r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
@@ -34,16 +34,16 @@ public final class Paquetes {
     }
 
     /** Pintar una casilla con la herramienta elegida (edificio, porche o marquesina). */
-    public record PintarCasilla(int mx, int mz, int tipo, int base, int puerta, int tejado, long semilla) implements CustomPacketPayload {
+    public record PintarCasilla(int mx, int mz, int tipo, int base, int puerta, int tejado, long semilla, int edificio) implements CustomPacketPayload {
         public static final Type<PintarCasilla> TYPE = new Type<>(id("pintar_casilla"));
         public static final StreamCodec<FriendlyByteBuf, PintarCasilla> CODEC = CustomPacketPayload.codec(PintarCasilla::escribir, PintarCasilla::new);
 
         PintarCasilla(FriendlyByteBuf b) {
-            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong());
+            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(), b.readVarInt());
         }
 
         void escribir(FriendlyByteBuf b) {
-            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(tipo); b.writeVarInt(base); b.writeVarInt(puerta); b.writeVarInt(tejado); b.writeLong(semilla);
+            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(tipo); b.writeVarInt(base); b.writeVarInt(puerta); b.writeVarInt(tejado); b.writeLong(semilla); b.writeVarInt(edificio);
         }
 
         @Override
@@ -53,7 +53,7 @@ public final class Paquetes {
 
         static void recibir(PintarCasilla m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pintar(sl, p, m.mx, m.mz, m.tipo, m.base, m.puerta, m.tejado, m.semilla);
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pintar(sl, p, m.mx, m.mz, m.tipo, m.base, m.puerta, m.tejado, m.semilla, m.edificio);
             });
         }
     }
@@ -61,7 +61,7 @@ public final class Paquetes {
     /** Acciones sobre casas ya hechas, y deshacer. */
     public record AccionCasa(int tipo, int a, int b, long c) implements CustomPacketPayload {
         /** BORRAR: a, b = casilla. TEJADO: a = casa, b = tejado. PUERTA: a = casa. */
-        public static final int BORRAR = 1, TEJADO = 2, DESHACER = 3, PUERTA = 4;
+        public static final int BORRAR = 1, TEJADO = 2, DESHACER = 3, PUERTA = 4, BORRAR_CAMINO = 5, NOCLIP = 6;
         public static final Type<AccionCasa> TYPE = new Type<>(id("accion_casa"));
         public static final StreamCodec<FriendlyByteBuf, AccionCasa> CODEC = CustomPacketPayload.codec(AccionCasa::escribir, AccionCasa::new);
 
@@ -86,6 +86,13 @@ public final class Paquetes {
                     case TEJADO -> Obras.cambiarTejado(sl, p, m.a, m.b, m.c);
                     case DESHACER -> Obras.deshacer(sl, p);
                     case PUERTA -> Obras.girarPuerta(sl, p, m.a);
+                    case BORRAR_CAMINO -> Obras.borrarCamino(sl, p, m.a);
+                    case NOCLIP -> {
+                        boolean on = m.a == 1 && (p.isCreative() || p.hasPermissions(2));
+                        Noclip.poner(p.getUUID(), on);
+                        if (on && p.getAbilities().mayfly) { p.getAbilities().flying = true; p.onUpdateAbilities(); }
+                        Bloques.aviso(p, on ? "Noclip activado: atraviesas los bloques (N para quitarlo)" : "Noclip desactivado", net.minecraft.ChatFormatting.GOLD);
+                    }
                     default -> { }
                 }
             });
@@ -154,16 +161,26 @@ public final class Paquetes {
     }
 
     /** Una casa vista desde el cliente: su altura de suelo y sus casillas {pisos, tipo}. */
-    public record CasaInfo(int base, int puerta, long semilla, int tejado, Map<Long, int[]> casillas) {
+    public record CasaInfo(int base, int puerta, long semilla, int tejado, int edificio, Map<Long, int[]> casillas) {
     }
 
     /** Las casas del mundo, para dibujar el contorno de la casilla bajo la mira. */
-    public record Casas(Map<Integer, CasaInfo> casas) implements CustomPacketPayload {
+    public record Casas(Map<Integer, CasaInfo> casas, Map<Integer, long[]> caminos) implements CustomPacketPayload {
         public static final Type<Casas> TYPE = new Type<>(id("casas"));
         public static final StreamCodec<FriendlyByteBuf, Casas> CODEC = CustomPacketPayload.codec(Casas::escribir, Casas::new);
 
         Casas(FriendlyByteBuf b) {
-            this(leer(b));
+            this(leer(b), leerCaminos(b));
+        }
+
+        private static Map<Integer, long[]> leerCaminos(FriendlyByteBuf b) {
+            Map<Integer, long[]> m = new LinkedHashMap<>();
+            int n = b.readVarInt();
+            for (int i = 0; i < n; i++) {
+                int id = b.readVarInt();
+                m.put(id, b.readLongArray());
+            }
+            return m;
         }
 
         private static Map<Integer, CasaInfo> leer(FriendlyByteBuf b) {
@@ -172,10 +189,10 @@ public final class Paquetes {
             for (int i = 0; i < n; i++) {
                 int id = b.readVarInt(), base = b.readVarInt(), puerta = b.readVarInt();
                 long semilla = b.readLong();
-                int tejado = b.readVarInt(), nc = b.readVarInt();
+                int tejado = b.readVarInt(), edificio = b.readVarInt(), nc = b.readVarInt();
                 Map<Long, int[]> cs = new LinkedHashMap<>();
                 for (int j = 0; j < nc; j++) cs.put(b.readLong(), new int[]{b.readVarInt(), b.readVarInt()});
-                m.put(id, new CasaInfo(base, puerta, semilla, tejado, cs));
+                m.put(id, new CasaInfo(base, puerta, semilla, tejado, edificio, cs));
             }
             return m;
         }
@@ -188,12 +205,18 @@ public final class Paquetes {
                 b.writeVarInt(e.getValue().puerta());
                 b.writeLong(e.getValue().semilla());
                 b.writeVarInt(e.getValue().tejado());
+                b.writeVarInt(e.getValue().edificio());
                 b.writeVarInt(e.getValue().casillas().size());
                 for (Map.Entry<Long, int[]> c : e.getValue().casillas().entrySet()) {
                     b.writeLong(c.getKey());
                     b.writeVarInt(c.getValue()[0]);
                     b.writeVarInt(c.getValue()[1]);
                 }
+            }
+            b.writeVarInt(caminos.size());
+            for (Map.Entry<Integer, long[]> e : caminos.entrySet()) {
+                b.writeVarInt(e.getKey());
+                b.writeLongArray(e.getValue());
             }
         }
 
@@ -203,7 +226,7 @@ public final class Paquetes {
         }
 
         static void recibir(Casas m, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> PlanosCliente.poner(m.casas));
+            ctx.enqueueWork(() -> PlanosCliente.poner(m.casas, m.caminos));
         }
     }
 }

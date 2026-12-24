@@ -49,6 +49,7 @@ public final class ClientePincel {
     private static final String CATEGORIA = "key.categories.pincelmedieval";
     static final KeyMapping MENU = new KeyMapping("key.pincelmedieval.menu", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
     static final KeyMapping EDITOR = new KeyMapping("key.pincelmedieval.editor", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORIA);
+    static final KeyMapping NOCLIP = new KeyMapping("key.pincelmedieval.noclip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
     static final KeyMapping PUERTA = new KeyMapping("key.pincelmedieval.puerta", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
     static final KeyMapping CONSTRUIR = new KeyMapping("key.pincelmedieval.construir", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORIA);
     static final KeyMapping DESHACER = new KeyMapping("key.pincelmedieval.deshacer", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORIA);
@@ -61,6 +62,7 @@ public final class ClientePincel {
         static void teclas(RegisterKeyMappingsEvent e) {
             e.register(MENU);
             e.register(EDITOR);
+            e.register(NOCLIP);
             e.register(PUERTA);
             e.register(CONSTRUIR);
             e.register(DESHACER);
@@ -75,6 +77,9 @@ public final class ClientePincel {
     static GeneradorCasas.Tejado tejado = GeneradorCasas.Tejado.AZAR;
     static GeneradorCaminos.Estilo estilo = GeneradorCaminos.Estilo.AZAR;
     static int radio = 8;
+    /** Giro elegido con R para el próximo edificio (-1: la puerta mira hacia quien construye). */
+    static int giro = -1;
+    static GeneradorCasas.TipoEdificio edificio = GeneradorCasas.TipoEdificio.AZAR;
     /** Semilla de la próxima casa nueva (o del próximo «Al azar»): la vista previa y el servidor usan la misma. */
     static long semillaNueva = new java.util.Random().nextLong();
     private static ItemStack ultimoPincel = ItemStack.EMPTY;
@@ -154,6 +159,7 @@ public final class ClientePincel {
 
     /** Hacia dónde mira la puerta de una casa nueva: hacia quien construye (o hacia la cámara). */
     private static int puertaHacia(int mx, int mz) {
+        if (giro >= 0) return giro;
         Vec3 desde = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double dx = desde.x - (mx * L + L / 2.0), dz = desde.z - (mz * L + L / 2.0);
         return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : (dz > 0 ? 2 : 0);
@@ -181,20 +187,22 @@ public final class ClientePincel {
             return;
         }
         int puerta = puertaHacia(o.mx, o.mz);
-        String clave = modo + ":" + o.mx + "," + o.mz + ":" + o.base + ":" + PlanosCliente.version() + ":" + tejado + ":" + semillaNueva + ":" + (o.casa < 0 ? puerta : -1);
+        String clave = modo + ":" + o.mx + "," + o.mz + ":" + o.base + ":" + PlanosCliente.version() + ":" + tejado + ":" + edificio + ":" + semillaNueva + ":" + (o.casa < 0 ? puerta : -1);
         if (clave.equals(clavePrevia)) return;
         clavePrevia = clave;
         Map<Long, int[]> casillas = new java.util.LinkedHashMap<>();
         int base = o.base, pu = puerta;
         long semilla = semillaNueva;
         GeneradorCasas.Tejado te = tejado;
+        GeneradorCasas.TipoEdificio tipoEd = edificio;
         long k = GeneradorCasas.clave(o.mx, o.mz);
         if (modo == Modo.TEJADO) {
             Paquetes.CasaInfo c = PlanosCliente.casas().get(o.casa);
             if (c == null) { previa = List.of(); return; }
             for (Map.Entry<Long, int[]> e : c.casillas().entrySet()) casillas.put(e.getKey(), e.getValue().clone());
             base = c.base(); pu = c.puerta();
-            semilla = tejado == GeneradorCasas.Tejado.AZAR ? semillaNueva : c.semilla();
+            semilla = tejado == GeneradorCasas.Tejado.AZAR || edificio == GeneradorCasas.TipoEdificio.AZAR ? semillaNueva : c.semilla();
+            tipoEd = edificio;
         } else if (o.casa >= 0) {
             // subir un piso o convertir en edificio
             Paquetes.CasaInfo c = PlanosCliente.casas().get(o.casa);
@@ -203,6 +211,7 @@ public final class ClientePincel {
             if (v[1] == Casillas.EDIFICIO) v[0]++; else { v[0] = 1; v[1] = Casillas.EDIFICIO; }
             base = c.base(); pu = c.puerta(); semilla = c.semilla();
             te = GeneradorCasas.Tejado.values()[Math.floorMod(c.tejado(), GeneradorCasas.Tejado.values().length)];
+            tipoEd = GeneradorCasas.TipoEdificio.values()[Math.floorMod(c.edificio(), GeneradorCasas.TipoEdificio.values().length)];
         } else {
             // casilla nueva: se junta con las casas vecinas, como hará el servidor
             boolean primera = true;
@@ -215,11 +224,12 @@ public final class ClientePincel {
                     primera = false;
                     base = c.base(); pu = c.puerta(); semilla = c.semilla();
                     te = GeneradorCasas.Tejado.values()[Math.floorMod(c.tejado(), GeneradorCasas.Tejado.values().length)];
+                    tipoEd = GeneradorCasas.TipoEdificio.values()[Math.floorMod(c.edificio(), GeneradorCasas.TipoEdificio.values().length)];
                 }
             }
             casillas.put(k, new int[]{1, tipoActual()});
         }
-        GeneradorCasas.Resultado r = GeneradorCasas.generar(Casillas.plano(casillas, base, pu, semilla, te));
+        GeneradorCasas.Resultado r = GeneradorCasas.generar(Casillas.plano(casillas, base, pu, semilla, te, tipoEd));
         previa = Fantasmas.de(level, r.bloques);
     }
 
@@ -255,14 +265,17 @@ public final class ClientePincel {
         Objetivo o = objetivo;
         if (o == null) return false;
         switch (modo) {
-            case BORRADOR -> { if (o.casa >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.BORRAR, o.mx, o.mz, 0)); }
+            case BORRADOR -> {
+                if (caminoApuntado >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.BORRAR_CAMINO, caminoApuntado, 0, 0));
+                else if (o.casa >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.BORRAR, o.mx, o.mz, 0));
+            }
             case TEJADO -> {
-                if (o.casa >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.TEJADO, o.casa, tejado.ordinal(), semillaNueva));
+                if (o.casa >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.TEJADO, o.casa, tejado.ordinal() + edificio.ordinal() * 100, semillaNueva));
                 semillaNueva = new java.util.Random().nextLong();
             }
             default -> {
                 if (!o.valido) return true;
-                PacketDistributor.sendToServer(new Paquetes.PintarCasilla(o.mx, o.mz, tipoActual(), o.base, puertaHacia(o.mx, o.mz), tejado.ordinal(), semillaNueva));
+                PacketDistributor.sendToServer(new Paquetes.PintarCasilla(o.mx, o.mz, tipoActual(), o.base, puertaHacia(o.mx, o.mz), tejado.ordinal(), semillaNueva, edificio.ordinal()));
                 if (o.casa < 0) semillaNueva = new java.util.Random().nextLong();
             }
         }
@@ -280,12 +293,39 @@ public final class ClientePincel {
         semillaCamino = System.nanoTime();
     }
 
+    /** N: atravesar bloques volando (y otra vez N para quitarlo). */
+    static void alternarNoclip() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        boolean on = !Noclip.activo(mc.player.getUUID());
+        if (on && !mc.player.isCreative()) {
+            mc.gui.setOverlayMessage(Component.literal("El noclip es solo en creativo."), false);
+            return;
+        }
+        Noclip.poner(mc.player.getUUID(), on);
+        if (on) mc.player.getAbilities().flying = true;
+        PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.NOCLIP, on ? 1 : 0, 0, 0));
+    }
+
+    /** Camino del pincel bajo la mira con la herramienta Borrar (-1 si no hay). */
+    static int caminoApuntado = -1;
+
     static void deshacer() {
         PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.DESHACER, 0, 0, 0));
     }
 
+    /** R: gira el edificio apuntado; si es una casilla nueva, gira el que se va a poner (se ve en la vista previa). */
     static void girarPuerta() {
-        if (objetivo != null && objetivo.casa >= 0) PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.PUERTA, objetivo.casa, 0, 0));
+        Objetivo o = objetivo;
+        boolean nueva = o != null && o.casa < 0 && (modo == Modo.CASA || modo == Modo.PORCHE || modo == Modo.MARQUESINA);
+        if (o != null && o.casa >= 0) {
+            PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.PUERTA, o.casa, 0, 0));
+        } else if (nueva || o == null) {
+            int actual = o != null ? puertaHacia(o.mx, o.mz) : Math.max(giro, 0);
+            giro = (actual + 1) % 4;
+            clavePrevia = "";
+            Minecraft.getInstance().gui.setOverlayMessage(Component.literal("Edificio girado: la puerta mira al " + new String[]{"norte", "este", "sur", "oeste"}[giro]), false);
+        }
     }
 
     // ----------------------------------------------------------------------------------- cada tick
@@ -304,6 +344,7 @@ public final class ClientePincel {
         }
         if (mc.screen == null) {
             while (EDITOR.consumeClick()) EditorPincel.abrir();
+            while (NOCLIP.consumeClick()) alternarNoclip();
         }
         if (EditorPincel.abierto() || mc.screen != null) return;
         if (!llevaPincel(mc)) {
@@ -343,7 +384,14 @@ public final class ClientePincel {
             AABB zona = new AABB(pos.getX() - r, pos.getY() + 1, pos.getZ() - r, pos.getX() + r + 1, pos.getY() + 1.1, pos.getZ() + r + 1);
             return new Objetivo(mx, mz, pos.getY(), true, -1, List.of(zona), "");
         }
+        caminoApuntado = -1;
         if (modo == Modo.BORRADOR) {
+            int cam = PlanosCliente.caminoEn(pos.asLong());
+            if (cam < 0) cam = PlanosCliente.caminoEn(pos.above().asLong());
+            if (cam >= 0 && casa < 0) {
+                caminoApuntado = cam;
+                return new Objetivo(mx, mz, 0, false, -1, List.of(), "Borrar · Clic: quitar este camino (el suelo vuelve a como estaba) · Ctrl+Z: deshacer");
+            }
             if (casa < 0) return new Objetivo(mx, mz, 0, false, -1, List.of(), "Borrar · apunta a algo hecho con el pincel");
             Paquetes.CasaInfo info = PlanosCliente.casas().get(casa);
             int[] v = PlanosCliente.casilla(casa, mx, mz);
@@ -360,7 +408,7 @@ public final class ClientePincel {
                 int y1 = v[1] == Casillas.EDIFICIO ? info.base() + v[0] * alto : info.base() + 2;
                 cajas.add(caja(GeneradorCasas.cx(c.getKey()), GeneradorCasas.cz(c.getKey()), info.base(), y1));
             }
-            return new Objetivo(mx, mz, info.base(), true, casa, cajas, "Tejado · Clic: " + (tejado == GeneradorCasas.Tejado.AZAR ? "otro estilo al azar" : "tejado de " + tejado.nombre.toLowerCase()) + " · R: girar la puerta");
+            return new Objetivo(mx, mz, info.base(), true, casa, cajas, "Estilo · Clic: " + edificio.nombre.toLowerCase() + " con " + (tejado == GeneradorCasas.Tejado.AZAR ? "tejado al azar" : "tejado de " + tejado.nombre.toLowerCase()) + " · R: girar la puerta");
         }
 
         int tipo = modo == Modo.PORCHE ? Casillas.PORCHE : modo == Modo.MARQUESINA ? Casillas.MARQUESINA : Casillas.EDIFICIO;
@@ -444,7 +492,7 @@ public final class ClientePincel {
         if (!activo(mc)) return;
         Objetivo o = objetivo;
         boolean camino = modo == Modo.CAMINO && (puntoMira != null || !puntos.isEmpty());
-        if (o == null && !camino && previa.isEmpty()) return;
+        if (o == null && !camino && previa.isEmpty() && caminoApuntado < 0) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
@@ -459,6 +507,12 @@ public final class ClientePincel {
 
         VertexConsumer relleno = buf.getBuffer(RenderType.debugFilledBox());
         if (o != null && previa.isEmpty() && modo != Modo.LIMPIAR) for (AABB c : o.cajas) LevelRenderer.addChainedFilledBoxVertices(ps, relleno, c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, r, g, b, 0.14f);
+        if (modo == Modo.BORRADOR && caminoApuntado >= 0 && PlanosCliente.camino(caminoApuntado) != null) {
+            for (long lp : PlanosCliente.camino(caminoApuntado)) {
+                BlockPos p = BlockPos.of(lp);
+                LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 0.3f, 0.3f, 0.3f);
+            }
+        }
         if (modo == Modo.LIMPIAR) for (BlockPos p : previaLimpieza) {
             LevelRenderer.addChainedFilledBoxVertices(ps, relleno, p.getX() - 0.01, p.getY() - 0.01, p.getZ() - 0.01, p.getX() + 1.01, p.getY() + 1.01, p.getZ() + 1.01, 1f, 1f, 1f, 0.28f);
         }

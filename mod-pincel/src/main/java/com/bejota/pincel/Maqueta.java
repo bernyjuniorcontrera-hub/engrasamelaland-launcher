@@ -41,7 +41,11 @@ final class Maqueta {
 
     // ------------------------------------------------------------------------------- muestras
     private static List<Bloque> casa(Map<Long, int[]> casillas, GeneradorCasas.Tejado t, long semilla) {
-        List<Bloque> b = new ArrayList<>(GeneradorCasas.generar(Casillas.plano(casillas, 0, 2, semilla, t)).bloques);
+        return casa(casillas, t, semilla, ClientePincel.edificio);
+    }
+
+    private static List<Bloque> casa(Map<Long, int[]> casillas, GeneradorCasas.Tejado t, long semilla, GeneradorCasas.TipoEdificio tipo) {
+        List<Bloque> b = new ArrayList<>(GeneradorCasas.generar(Casillas.plano(casillas, 0, 2, semilla, t, tipo)).bloques);
         suelo(b, -3, -3, 2 * Casillas.LADO + 3, Casillas.LADO + 5);
         return b;
     }
@@ -62,8 +66,15 @@ final class Maqueta {
 
     static Muestra tejado(GeneradorCasas.Tejado t) {
         long semilla = t == GeneradorCasas.Tejado.AZAR ? (Util.getMillis() / 2500) : 4242 + t.ordinal();
-        return new Muestra("casa:" + t + ":" + semilla, "Casa con tejado: " + t.nombre,
+        return new Muestra("casa:" + t + ":" + ClientePincel.edificio + ":" + semilla, "Tejado: " + t.nombre,
                 () -> casa(casillas(new int[]{0, 0, 2, 0}, new int[]{1, 0, 1, 0}), t, semilla));
+    }
+
+    static Muestra edificio(GeneradorCasas.TipoEdificio tipo) {
+        long semilla = tipo == GeneradorCasas.TipoEdificio.AZAR ? (Util.getMillis() / 2500) : 4300 + tipo.ordinal();
+        GeneradorCasas.Tejado t = ClientePincel.tejado;
+        return new Muestra("edificio:" + tipo + ":" + t + ":" + semilla, tipo.nombre,
+                () -> casa(casillas(new int[]{0, 0, 2, 0}, new int[]{1, 0, 1, 0}), t, semilla, tipo));
     }
 
     static Muestra camino(GeneradorCaminos.Estilo e) {
@@ -81,7 +92,7 @@ final class Maqueta {
 
     static Muestra herramienta(Modo m) {
         return switch (m) {
-            case CASA, BORRADOR, TEJADO -> tejado(ClientePincel.tejado);
+            case CASA, BORRADOR, TEJADO -> edificio(ClientePincel.edificio);
             case PORCHE -> new Muestra("porche", "Casa con porche", () -> casa(casillas(new int[]{0, 0, 1, 0}, new int[]{1, 0, 1, Casillas.PORCHE}), GeneradorCasas.Tejado.PINO, 77));
             case MARQUESINA -> new Muestra("marquesina", "Marquesina", () -> {
                 List<Bloque> b = new ArrayList<>(GeneradorCasas.generar(Casillas.plano(casillas(new int[]{0, 0, 1, Casillas.MARQUESINA}), 0, 2, 5, GeneradorCasas.Tejado.PINO)).bloques);

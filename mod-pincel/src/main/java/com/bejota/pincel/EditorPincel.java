@@ -130,6 +130,15 @@ public class EditorPincel extends Screen {
                         .conMuestra(() -> Maqueta.camino(e)));
             }
         } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
+            // tipos de edificio en una fila y tejados en otra
+            GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
+            int t2 = tes.length * 22 + (tes.length - 1) * 3, cx2 = (this.width - t2) / 2;
+            for (int i = 0; i < tes.length; i++) {
+                GeneradorCasas.TipoEdificio te = tes[i];
+                addRenderableWidget(new BotonIcono(cx2 + i * 25, cy - 25, 22, 22, Iconos.edificio(te), te.nombre, te.descripcion,
+                        () -> ClientePincel.edificio == te, () -> { ClientePincel.edificio = te; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
+                        .conMuestra(() -> Maqueta.edificio(te)));
+            }
             GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
             int t = ts.length * 22 + (ts.length - 1) * 3, cx = (this.width - t) / 2;
             for (int i = 0; i < ts.length; i++) {
@@ -149,6 +158,7 @@ public class EditorPincel extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("Salir (Esc)"), b -> onClose()).bounds(8, 8, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Deshacer"), b -> ClientePincel.deshacer()).bounds(this.width - 88, 8, 80, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Girar (R)"), b -> ClientePincel.girarPuerta()).bounds(this.width - 172, 8, 80, 20).build());
         if (ClientePincel.modo == Modo.CAMINO) {
             addRenderableWidget(Button.builder(Component.literal("Construir camino (Enter)"), b -> ClientePincel.construirCamino())
                     .bounds(this.width - 168, 32, 160, 20).build());
@@ -194,7 +204,7 @@ public class EditorPincel extends Screen {
         for (var w : children()) {
             if (w instanceof BotonIcono b && b.isHovered() && b.muestra != null) {
                 int pw = Math.min(190, this.width / 3), ph = pw + 20;
-                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, this.height - 70 - ph, pw, ph);
+                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, Math.max(40, this.height - 120 - ph), pw, ph);
                 break;
             }
         }
@@ -264,6 +274,7 @@ public class EditorPincel extends Screen {
         boolean ctrl = (mods & GLFW.GLFW_MOD_CONTROL) != 0;
         if (ctrl && key == GLFW.GLFW_KEY_Z) { ClientePincel.deshacer(); return true; }
         if (key == GLFW.GLFW_KEY_R) { ClientePincel.girarPuerta(); return true; }
+        if (key == GLFW.GLFW_KEY_N) { ClientePincel.alternarNoclip(); return true; }
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { ClientePincel.construirCamino(); return true; }
         if (key == GLFW.GLFW_KEY_BACKSPACE) { ClientePincel.quitarPunto(); return true; }
         if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + Modo.values().length) {

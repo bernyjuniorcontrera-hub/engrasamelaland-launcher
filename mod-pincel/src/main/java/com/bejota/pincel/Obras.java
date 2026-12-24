@@ -37,7 +37,10 @@ public final class Obras {
     public static final int MAX_CASILLAS = 40;
 
     /** Lo que había antes de un cambio: las casas tocadas (null = no existía) o los bloques de un camino. */
-    private record Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino) {
+    private record Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino, Runnable extra) {
+        Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino) {
+            this(casas, camino, null);
+        }
     }
 
     private static final Map<UUID, Deque<Paso>> HISTORIAL = new HashMap<>();
@@ -52,13 +55,43 @@ public final class Obras {
         guardarPaso(p, new Paso(null, antes));
     }
 
+    /** Guarda un camino recién hecho (para poder borrarlo luego) y su deshacer. */
+    static void registrarCamino(ServerLevel level, ServerPlayer p, Map<BlockPos, BlockState> antes) {
+        DatosObras d = DatosObras.de(level);
+        int id = d.siguienteCamino++;
+        Map<Long, BlockState> ori = new LinkedHashMap<>();
+        for (Map.Entry<BlockPos, BlockState> e : antes.entrySet()) ori.put(e.getKey().asLong(), e.getValue());
+        d.caminos.put(id, ori);
+        d.setDirty();
+        guardarPaso(p, new Paso(null, antes, () -> { d.caminos.remove(id); d.setDirty(); }));
+        sincronizar(level);
+    }
+
+    /** Borra un camino del pincel: el suelo vuelve a como estaba (Ctrl+Z lo devuelve). */
+    public static void borrarCamino(ServerLevel level, ServerPlayer p, int id) {
+        if (!Bloques.permitido(p)) return;
+        DatosObras d = DatosObras.de(level);
+        Map<Long, BlockState> ori = d.caminos.remove(id);
+        if (ori == null) return;
+        Map<BlockPos, BlockState> ahora = new LinkedHashMap<>();
+        for (Map.Entry<Long, BlockState> e : ori.entrySet()) {
+            BlockPos pos = BlockPos.of(e.getKey());
+            ahora.put(pos, level.getBlockState(pos));
+            level.setBlock(pos, e.getValue(), Bloques.FLAGS);
+        }
+        d.setDirty();
+        guardarPaso(p, new Paso(null, ahora, () -> { d.caminos.put(id, ori); d.setDirty(); }));
+        Bloques.aviso(p, "Camino borrado. Ctrl+Z para deshacer.", ChatFormatting.GOLD);
+        sincronizar(level);
+    }
+
     private static int casaDe(DatosObras d, long casilla) {
         for (Map.Entry<Integer, DatosObras.Casa> e : d.casas.entrySet()) if (e.getValue().casillas.containsKey(casilla)) return e.getKey();
         return -1;
     }
 
     /** Pintar con la herramienta (edificio, porche o marquesina) en la casilla (mx, mz). */
-    public static void pintar(ServerLevel level, ServerPlayer p, int mx, int mz, int tipo, int baseCliente, int puerta, int tejado, long semilla) {
+    public static void pintar(ServerLevel level, ServerPlayer p, int mx, int mz, int tipo, int baseCliente, int puerta, int tejado, long semilla, int edificio) {
         if (!Bloques.permitido(p)) return;
         if (p.distanceToSqr(mx * Casillas.LADO + 3.5, p.getY(), mz * Casillas.LADO + 3.5) > 160 * 160) return;
         DatosObras d = DatosObras.de(level);
@@ -118,6 +151,7 @@ public final class Obras {
             c.puerta = Math.floorMod(puerta, 4);
             c.semilla = semilla != 0 ? semilla : p.getRandom().nextLong();
             c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(tejado, GeneradorCasas.Tejado.values().length)];
+            c.tipo = GeneradorCasas.TipoEdificio.values()[Math.floorMod(edificio, GeneradorCasas.TipoEdificio.values().length)];
             d.casas.put(id, c);
         } else {
             id = vecinas.get(0);
@@ -185,14 +219,17 @@ public final class Obras {
         DatosObras d = DatosObras.de(level);
         DatosObras.Casa c = d.casas.get(id);
         if (c == null) return;
-        GeneradorCasas.Tejado t = GeneradorCasas.Tejado.values()[Math.floorMod(tejado, GeneradorCasas.Tejado.values().length)];
+        // el valor trae el tejado (unidades) y el tipo de edificio (centenas)
+        GeneradorCasas.Tejado t = GeneradorCasas.Tejado.values()[Math.floorMod(tejado % 100, GeneradorCasas.Tejado.values().length)];
+        GeneradorCasas.TipoEdificio tipo = GeneradorCasas.TipoEdificio.values()[Math.floorMod(tejado / 100, GeneradorCasas.TipoEdificio.values().length)];
         Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
         antes.put(id, c.copia());
         c.tejado = t;
-        if (t == GeneradorCasas.Tejado.AZAR) c.semilla = semilla != 0 ? semilla : p.getRandom().nextLong();
+        c.tipo = tipo;
+        if (t == GeneradorCasas.Tejado.AZAR || tipo == GeneradorCasas.TipoEdificio.AZAR) c.semilla = semilla != 0 ? semilla : p.getRandom().nextLong();
         rehacer(level, d, List.of(id), Set.of(id));
         guardarPaso(p, new Paso(antes, null));
-        Bloques.aviso(p, t == GeneradorCasas.Tejado.AZAR ? "Casa rehecha con otro estilo al azar." : "Tejado de " + t.nombre.toLowerCase() + ".", ChatFormatting.GOLD);
+        Bloques.aviso(p, (tipo == GeneradorCasas.TipoEdificio.AZAR ? "Edificio al azar" : tipo.nombre) + " con " + (t == GeneradorCasas.Tejado.AZAR ? "tejado al azar" : "tejado de " + t.nombre.toLowerCase()) + ".", ChatFormatting.GOLD);
         sincronizar(level);
     }
 
@@ -245,7 +282,9 @@ public final class Obras {
         Paso paso = h.pop();
         if (paso.camino != null) {
             for (Map.Entry<BlockPos, BlockState> e : paso.camino.entrySet()) level.setBlock(e.getKey(), e.getValue(), Bloques.FLAGS);
+            if (paso.extra != null) paso.extra.run();
             Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
+            sincronizar(level);
             return;
         }
         DatosObras d = DatosObras.de(level);
@@ -331,9 +370,13 @@ public final class Obras {
         Map<Integer, Paquetes.CasaInfo> m = new LinkedHashMap<>();
         for (Map.Entry<Integer, DatosObras.Casa> e : DatosObras.de(level).casas.entrySet()) {
             DatosObras.Casa c = e.getValue();
-            m.put(e.getKey(), new Paquetes.CasaInfo(c.base, c.puerta, c.semilla, c.tejado.ordinal(), new LinkedHashMap<>(c.casillas)));
+            m.put(e.getKey(), new Paquetes.CasaInfo(c.base, c.puerta, c.semilla, c.tejado.ordinal(), c.tipo.ordinal(), new LinkedHashMap<>(c.casillas)));
         }
-        return new Paquetes.Casas(m);
+        Map<Integer, long[]> cs = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Map<Long, BlockState>> e : DatosObras.de(level).caminos.entrySet()) {
+            cs.put(e.getKey(), e.getValue().keySet().stream().mapToLong(Long::longValue).toArray());
+        }
+        return new Paquetes.Casas(m, cs);
     }
 
     public static void enviarA(ServerPlayer p) {

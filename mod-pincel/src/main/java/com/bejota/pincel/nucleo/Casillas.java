@@ -24,11 +24,16 @@ public final class Casillas {
 
     /** casillas: clave(cx, cz) → {pisos, tipo}. */
     public static GeneradorCasas.Plano plano(Map<Long, int[]> casillas, int base, int puerta, long semilla, GeneradorCasas.Tejado tejado) {
+        return plano(casillas, base, puerta, semilla, tejado, GeneradorCasas.TipoEdificio.AZAR);
+    }
+
+    public static GeneradorCasas.Plano plano(Map<Long, int[]> casillas, int base, int puerta, long semilla, GeneradorCasas.Tejado tejado, GeneradorCasas.TipoEdificio tipo) {
         GeneradorCasas.Plano p = new GeneradorCasas.Plano();
         p.base = base;
         p.puerta = puerta;
         p.semilla = semilla;
         p.tejado = tejado;
+        p.tipo = tipo;
         int max = 0;
         for (int[] v : casillas.values()) if (v[1] == EDIFICIO) max = Math.max(max, v[0]);
         for (int nivel = 1; nivel <= max; nivel++) {

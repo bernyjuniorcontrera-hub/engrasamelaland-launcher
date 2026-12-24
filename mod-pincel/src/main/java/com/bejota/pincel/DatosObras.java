@@ -23,18 +23,19 @@ public class DatosObras extends SavedData {
         public int base, puerta;
         public long semilla;
         public GeneradorCasas.Tejado tejado = GeneradorCasas.Tejado.AZAR;
+        public GeneradorCasas.TipoEdificio tipo = GeneradorCasas.TipoEdificio.AZAR;
         /** casilla → {pisos, tipo (edificio, porche, marquesina)} */
         public final Map<Long, int[]> casillas = new LinkedHashMap<>();
         public final Map<Long, BlockState> originales = new LinkedHashMap<>();
 
         public GeneradorCasas.Plano plano() {
-            return com.bejota.pincel.nucleo.Casillas.plano(casillas, base, puerta, semilla, tejado);
+            return com.bejota.pincel.nucleo.Casillas.plano(casillas, base, puerta, semilla, tejado, tipo);
         }
 
         /** Copia de los datos (sin los bloques originales), para deshacer. */
         public Casa copia() {
             Casa c = new Casa();
-            c.base = base; c.puerta = puerta; c.semilla = semilla; c.tejado = tejado;
+            c.base = base; c.puerta = puerta; c.semilla = semilla; c.tejado = tejado; c.tipo = tipo;
             for (Map.Entry<Long, int[]> e : casillas.entrySet()) c.casillas.put(e.getKey(), e.getValue().clone());
             return c;
         }
@@ -42,6 +43,9 @@ public class DatosObras extends SavedData {
 
     public final Map<Integer, Casa> casas = new LinkedHashMap<>();
     public int siguiente = 1;
+    /** Caminos hechos con el pincel: lo que había antes en cada bloque que tocaron. */
+    public final Map<Integer, Map<Long, BlockState>> caminos = new LinkedHashMap<>();
+    public int siguienteCamino = 1;
 
     public static final Factory<DatosObras> FACTORY = new Factory<>(DatosObras::new, DatosObras::cargar, null);
 
@@ -52,6 +56,7 @@ public class DatosObras extends SavedData {
     public static DatosObras cargar(CompoundTag tag, HolderLookup.Provider reg) {
         DatosObras d = new DatosObras();
         d.siguiente = Math.max(1, tag.getInt("siguiente"));
+        d.siguienteCamino = Math.max(1, tag.getInt("siguienteCamino"));
         var bloques = reg.lookupOrThrow(Registries.BLOCK);
         for (Tag t : tag.getList("casas", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
@@ -61,6 +66,8 @@ public class DatosObras extends SavedData {
             casa.semilla = c.getLong("semilla");
             GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
             casa.tejado = ts[Math.floorMod(c.getInt("tejado"), ts.length)];
+            GeneradorCasas.TipoEdificio[] tt = GeneradorCasas.TipoEdificio.values();
+            casa.tipo = tt[Math.floorMod(c.getInt("tipo"), tt.length)];
             for (Tag q : c.getList("casillas", Tag.TAG_COMPOUND)) {
                 CompoundTag qc = (CompoundTag) q;
                 casa.casillas.put(qc.getLong("k"), new int[]{qc.getInt("p"), qc.getInt("t")});
@@ -70,6 +77,15 @@ public class DatosObras extends SavedData {
                 casa.originales.put(oc.getLong("pos"), NbtUtils.readBlockState(bloques, oc.getCompound("st")));
             }
             d.casas.put(c.getInt("id"), casa);
+        }
+        for (Tag t : tag.getList("caminos", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            Map<Long, BlockState> ori = new LinkedHashMap<>();
+            for (Tag o : c.getList("originales", Tag.TAG_COMPOUND)) {
+                CompoundTag oc = (CompoundTag) o;
+                ori.put(oc.getLong("pos"), NbtUtils.readBlockState(bloques, oc.getCompound("st")));
+            }
+            d.caminos.put(c.getInt("id"), ori);
         }
         return d;
     }
@@ -86,6 +102,7 @@ public class DatosObras extends SavedData {
             c.putInt("puerta", casa.puerta);
             c.putLong("semilla", casa.semilla);
             c.putInt("tejado", casa.tejado.ordinal());
+            c.putInt("tipo", casa.tipo.ordinal());
             ListTag cs = new ListTag();
             for (Map.Entry<Long, int[]> q : casa.casillas.entrySet()) {
                 CompoundTag qc = new CompoundTag();
@@ -106,6 +123,22 @@ public class DatosObras extends SavedData {
             lista.add(c);
         }
         tag.put("casas", lista);
+        tag.putInt("siguienteCamino", siguienteCamino);
+        ListTag cs = new ListTag();
+        for (Map.Entry<Integer, Map<Long, BlockState>> e : caminos.entrySet()) {
+            CompoundTag c = new CompoundTag();
+            c.putInt("id", e.getKey());
+            ListTag ori = new ListTag();
+            for (Map.Entry<Long, BlockState> o : e.getValue().entrySet()) {
+                CompoundTag oc = new CompoundTag();
+                oc.putLong("pos", o.getKey());
+                oc.put("st", NbtUtils.writeBlockState(o.getValue()));
+                ori.add(oc);
+            }
+            c.put("originales", ori);
+            cs.add(c);
+        }
+        tag.put("caminos", cs);
         return tag;
     }
 }

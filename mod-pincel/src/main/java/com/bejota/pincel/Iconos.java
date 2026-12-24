@@ -40,6 +40,19 @@ final class Iconos {
         };
     }
 
+    static ItemStack edificio(com.bejota.pincel.nucleo.GeneradorCasas.TipoEdificio t) {
+        return switch (t) {
+            case AZAR -> new ItemStack(PincelMedieval.PINCEL.get());
+            case CASA -> new ItemStack(Items.WHITE_BED);
+            case TABERNA -> new ItemStack(Items.BARREL);
+            case HERRERIA -> new ItemStack(Items.ANVIL);
+            case GRANERO -> new ItemStack(Items.HAY_BLOCK);
+            case TORRE -> new ItemStack(Items.STONE_BRICKS);
+            case CAPILLA -> new ItemStack(Items.BELL);
+            case MERCADO -> new ItemStack(Items.PUMPKIN);
+        };
+    }
+
     static final int[] RADIOS = {4, 8, 12, 16};
 
     static ItemStack radio(int r) {

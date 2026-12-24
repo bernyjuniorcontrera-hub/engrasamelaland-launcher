@@ -84,6 +84,25 @@ public final class GeneradorCasas {
         }
     }
 
+    /** Tipos de edificio: cambian paredes, ventanas y los objetos de alrededor. */
+    public enum TipoEdificio {
+        AZAR("Al azar", "Cada edificio sale de un tipo distinto"),
+        CASA("Casa", "Vivienda con entramado, contraventanas y jardineras"),
+        TABERNA("Taberna", "Planta baja de piedra, ventanales y barriles junto a la puerta"),
+        HERRERIA("Herrería", "Muros de piedra, chimenea grande y yunque, fragua y afiladora fuera"),
+        GRANERO("Granero", "Todo de tablas, pocas ventanas y fardos de heno"),
+        TORRE("Torre", "Toda de piedra, con ventanas estrechas de reja"),
+        CAPILLA("Capilla", "Piedra clara con vidrieras altas y campana"),
+        MERCADO("Puesto de mercado", "Planta baja abierta con mostradores, barriles y toldos");
+
+        public final String nombre, descripcion;
+
+        TipoEdificio(String nombre, String descripcion) {
+            this.nombre = nombre;
+            this.descripcion = descripcion;
+        }
+    }
+
     /** Un rectángulo de la planta (coordenadas de bloque, ambos extremos incluidos) con sus pisos. */
     public record Rect(int x0, int z0, int x1, int z1, int pisos) {
         public static Rect de(int ax, int az, int bx, int bz, int pisos) {
@@ -115,6 +134,12 @@ public final class GeneradorCasas {
         }
     }
 
+    /** Cumbrera a lo largo de x: el lado largo; si es cuadrado, según hacia dónde esté girada la casa. */
+    static boolean cumbreraX(Rect r, Plano p) {
+        if (r.ancho() != r.largo()) return r.ancho() > r.largo();
+        return p.puerta == 0 || p.puerta == 2;
+    }
+
     /** Planta de una casa. */
     public static final class Plano {
         public final List<Rect> rects = new ArrayList<>();
@@ -124,6 +149,7 @@ public final class GeneradorCasas {
         public int puerta = 2;
         public long semilla = 1;
         public Tejado tejado = Tejado.AZAR;
+        public TipoEdificio tipo = TipoEdificio.AZAR;
 
         public Plano copia() {
             Plano p = new Plano();
@@ -134,6 +160,7 @@ public final class GeneradorCasas {
             p.puerta = puerta;
             p.semilla = semilla;
             p.tejado = tejado;
+            p.tipo = tipo;
             return p;
         }
     }
@@ -149,6 +176,7 @@ public final class GeneradorCasas {
     static final class Estilo {
         String poste, viga, madera, panel, bajo, zocalo;
         Tejado tejado;
+        TipoEdificio tipo;
         boolean contraventanas, flores, pinaculos, buhardillas, ventanaDoble;
 
         static final String[][] MADERAS = {
@@ -162,7 +190,7 @@ public final class GeneradorCasas {
                 "minecraft:smooth_sandstone", "minecraft:birch_planks", "minecraft:mushroom_stem", "minecraft:white_concrete"};
         static final String[] BAJOS = {"piedra", "adoquin", "andesita", "tablas", "tablas", "toba"};
 
-        static Estilo de(long semilla, Tejado elegido) {
+        static Estilo de(long semilla, Tejado elegido, TipoEdificio tipoElegido) {
             Random r = new Random(semilla ^ 0x2545F4914F6CDD1DL);
             Estilo e = new Estilo();
             String[] m = MADERAS[r.nextInt(MADERAS.length)];
@@ -180,15 +208,51 @@ public final class GeneradorCasas {
             e.pinaculos = r.nextInt(100) < 70;
             e.buhardillas = r.nextInt(100) < 60;
             e.ventanaDoble = r.nextBoolean();
+            // tipo de edificio (al azar: sobre todo casas)
+            TipoEdificio t = tipoElegido;
+            if (t == null || t == TipoEdificio.AZAR) {
+                int q = r.nextInt(100);
+                t = q < 40 ? TipoEdificio.CASA : q < 52 ? TipoEdificio.TABERNA : q < 62 ? TipoEdificio.HERRERIA : q < 74 ? TipoEdificio.GRANERO
+                        : q < 84 ? TipoEdificio.TORRE : q < 92 ? TipoEdificio.CAPILLA : TipoEdificio.MERCADO;
+            }
+            e.tipo = t;
+            switch (t) {
+                case TABERNA -> { e.bajo = r.nextBoolean() ? "piedra" : "adoquin"; e.ventanaDoble = true; }
+                case HERRERIA -> { e.bajo = r.nextBoolean() ? "adoquin" : "andesita"; e.flores = false; }
+                case GRANERO -> { e.bajo = "tablas"; e.panel = e.tablas(); e.flores = false; e.contraventanas = r.nextBoolean(); e.buhardillas = false; }
+                case TORRE -> {
+                    e.bajo = r.nextBoolean() ? "piedra" : "toba";
+                    e.panel = null; e.poste = e.bajo.equals("toba") ? "minecraft:tuff_bricks" : "minecraft:stone_bricks";
+                    e.flores = false; e.contraventanas = false; e.buhardillas = false;
+                    if (elegido == null || elegido == Tejado.AZAR) e.tejado = r.nextBoolean() ? Tejado.PIZARRA : Tejado.PIEDRA;
+                }
+                case CAPILLA -> {
+                    e.bajo = "andesita"; e.panel = null; e.poste = "minecraft:polished_andesite";
+                    e.flores = false; e.contraventanas = false; e.buhardillas = false;
+                }
+                case MERCADO -> { e.buhardillas = false; }
+                default -> { }
+            }
             return e;
         }
 
+        /** ¿Los postes son troncos? (en la torre y la capilla son de piedra) */
+        boolean posteTronco() {
+            return poste.endsWith("_log");
+        }
+
+        /** Panel de los pisos altos (en la torre y la capilla, la misma piedra de abajo). */
+        String panel(int x, int y, int z) {
+            return panel != null ? panel : paredBaja(x, y, z);
+        }
+
         String posteY() {
-            return poste + "[axis=y]";
+            return posteTronco() ? poste + "[axis=y]" : poste;
         }
 
         /** Viga tumbada a lo largo de un muro que mira hacia d. */
         String viga(int d) {
+            if (!posteTronco()) return poste;
             return viga + "[axis=" + (DX[d] != 0 ? "z" : "x") + "]";
         }
 
@@ -308,7 +372,7 @@ public final class GeneradorCasas {
                         int idx = idx(x, z);
                         boolean dentro = r.contiene(x, z);
                         int dist, mira;
-                        if (r.cumbreraX()) {
+                        if (cumbreraX(r, p)) {
                             int a = z - (r.z0 - 1), b = (r.z1 + 1) - z;
                             dist = Math.min(a, b);
                             mira = a < b ? 2 : a > b ? 0 : -1;
@@ -426,7 +490,7 @@ public final class GeneradorCasas {
     // ------------------------------------------------------------------------------------------------
     public static Resultado generar(Plano p) {
         Resultado res = new Resultado();
-        Estilo e = Estilo.de(p.semilla, p.tejado);
+        Estilo e = Estilo.de(p.semilla, p.tejado, p.tipo);
         if (p.rects.isEmpty()) {
             Lienzo L = new Lienzo();
             porches(null, e, L, p, res);
@@ -471,8 +535,13 @@ public final class GeneradorCasas {
                     for (int dy = 1; dy < ALTO_PISO; dy++) {
                         String s;
                         if (poste) s = e.posteY();
+                        else if (k == 0 && e.tipo == TipoEdificio.MERCADO) {
+                            // puesto abierto: mostrador bajo y hueco hasta la viga
+                            s = dy == 1 ? (Ruido.azar(x, z, 17) < 0.5 ? "minecraft:barrel[facing=up,open=false]" : e.esc(cara, true))
+                                    : dy == ALTO_PISO - 1 ? e.viga(cara) : "minecraft:air";
+                        }
                         else if (k == 0) s = e.paredBaja(x, y0 + dy, z);
-                        else s = e.panel;
+                        else s = e.panel(x, y0 + dy, z);
                         L.pon(x, y0 + dy, z, s);
                     }
                 }
@@ -487,7 +556,8 @@ public final class GeneradorCasas {
         for (List<Tramo> ts : porPiso) for (Tramo t : ts) ventanas(m, e, L, t, puerta);
 
         // 4) puerta
-        if (puerta != null) puerta(m, e, L, puerta, res);
+        if (puerta != null && e.tipo != TipoEdificio.MERCADO) puerta(m, e, L, puerta, res);
+        if (puerta != null) objetos(m, e, L, puerta, res);
 
         // 5) escalera de mano, faroles, chimenea, buhardillas
         escalera(m, e, L, puerta);
@@ -548,14 +618,15 @@ public final class GeneradorCasas {
         int along = DZ[cara] != 0 ? x : z, linea = DZ[cara] != 0 ? z : x;
         Tramo t = null;
         for (Tramo q : tramos) if (q.dd == cara && q.linea == linea && along >= q.a && along <= q.b) t = q;
-        if (t == null) return e.panel;
+        if (t == null) return e.panel(x, y, z);
         for (int q : t.postes) if (q == along) return e.posteY();
         if (y == top) return e.viga(cara);
         int centro = (t.a + t.b) / 2;
         int dist = Math.abs(along - centro);
         if (dist == 0 && y > top && y < h - 1 && h - top >= 3) return "minecraft:glass_pane";
-        if (e.ventanaDoble && dist == 1 && y == top + 1 && h - top >= 4) return "minecraft:glass_pane";
-        return e.panel;
+        if (e.ventanaDoble && dist == 1 && y == top + 1 && h - top >= 4) return e.tipo == TipoEdificio.CAPILLA ? "minecraft:yellow_stained_glass_pane" : "minecraft:glass_pane";
+        if (dist == 0 && e.tipo == TipoEdificio.CAPILLA && y > top && y < h - 1 && h - top >= 3) return "minecraft:light_blue_stained_glass_pane";
+        return e.panel(x, y, z);
     }
 
     /** Ventanas en cada tramo entre postes, con sus adornos por fuera. */
@@ -567,6 +638,10 @@ public final class GeneradorCasas {
             int ancho = b - a - 1;
             if (ancho < 1) continue;
             int vw = ancho % 2 == 0 ? 2 : (ancho >= 5 ? 3 : 1);
+            if (e.tipo == TipoEdificio.TORRE) vw = 1;
+            if (e.tipo == TipoEdificio.CAPILLA) vw = Math.min(vw, 2);
+            if (e.tipo == TipoEdificio.MERCADO && t.k == 0) continue;
+            if (e.tipo == TipoEdificio.GRANERO && (t.k > 0 || j % 2 == 1)) continue;
             int ini = a + 1 + (ancho - vw) / 2;
             // la puerta ocupa su tramo
             if (puerta != null && t.k == 0 && dd == puerta[2]) {
@@ -587,15 +662,21 @@ public final class GeneradorCasas {
             if (!ok) continue;
             boolean afuera = true;
             for (int q = ini - 1; q <= ini + vw; q++) if (m.f(t.x(q) + DX[dd], t.z(q) + DZ[dd]) > 0) afuera = false;
+            String vidrio = switch (e.tipo) {
+                case TORRE -> "minecraft:iron_bars";
+                case CAPILLA -> "minecraft:light_blue_stained_glass_pane";
+                default -> "minecraft:glass_pane";
+            };
             for (int q = ini; q < ini + vw; q++) {
                 int x = t.x(q), z = t.z(q);
-                L.pon(x, y0 + 2, z, "minecraft:glass_pane");
-                L.pon(x, y0 + 3, z, "minecraft:glass_pane");
-                if (!afuera) continue;
+                if (e.tipo == TipoEdificio.CAPILLA) L.pon(x, y0 + 1, z, "minecraft:yellow_stained_glass_pane"); // vidriera alta
+                L.pon(x, y0 + 2, z, vidrio);
+                L.pon(x, y0 + 3, z, e.tipo == TipoEdificio.GRANERO ? e.paredBaja(x, y0 + 3, z) : vidrio);
+                if (!afuera || e.tipo == TipoEdificio.CAPILLA || e.tipo == TipoEdificio.TORRE) continue;
                 int ox = x + DX[dd], oz = z + DZ[dd];
                 L.pon(ox, y0 + 1, oz, e.flores ? "minecraft:flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]" : e.esc((dd + 2) % 4, true));
             }
-            if (afuera && e.contraventanas) {
+            if (afuera && e.contraventanas && e.tipo != TipoEdificio.GRANERO) {
                 for (int q : new int[]{ini - 1, ini + vw}) {
                     int ox = t.x(q) + DX[dd], oz = t.z(q) + DZ[dd];
                     L.pon(ox, y0 + 2, oz, e.trampilla(dd, true, false));
@@ -674,6 +755,51 @@ public final class GeneradorCasas {
         }
     }
 
+    /** Objetos de cada tipo de edificio junto a la fachada de la puerta. */
+    private static void objetos(Mapa m, Estilo e, Lienzo L, int[] pu, Resultado res) {
+        int x = pu[0], z = pu[1], dd = pu[2], pw = pu[3];
+        int ax = DZ[dd] != 0 ? 1 : 0, az = DX[dd] != 0 ? 1 : 0;
+        int y = m.p.base + 1;
+        String fuera = DIR[dd];
+        String[] lista = switch (e.tipo) {
+            case TABERNA -> new String[]{"minecraft:barrel[facing=up,open=false]", "minecraft:barrel[facing=up,open=false]", e.esc((dd + 1) % 4, false), "minecraft:barrel[facing=" + fuera + ",open=false]"};
+            case HERRERIA -> new String[]{"minecraft:anvil[facing=" + DIR[(dd + 1) % 4] + "]", "minecraft:blast_furnace[facing=" + fuera + ",lit=false]",
+                    "minecraft:grindstone[face=floor,facing=" + fuera + "]", "minecraft:smithing_table", "minecraft:water_cauldron[level=3]"};
+            case GRANERO -> new String[]{"minecraft:hay_block[axis=y]", "minecraft:hay_block[axis=x]", "minecraft:composter[level=0]", "minecraft:hay_block[axis=y]"};
+            case CAPILLA -> new String[]{"minecraft:bell[attachment=floor,facing=" + DIR[(dd + 1) % 4] + ",powered=false]", "minecraft:potted_white_tulip"};
+            case MERCADO -> new String[]{"minecraft:barrel[facing=up,open=false]", "minecraft:hay_block[axis=y]", "minecraft:pumpkin", "minecraft:melon",
+                    "minecraft:barrel[facing=up,open=false]", "minecraft:white_wool"};
+            default -> new String[0];
+        };
+        // a los dos lados de la puerta, pegados a la fachada por fuera (saltando la columna junto a la puerta)
+        int puestos = 0;
+        for (int dist = 2; dist < 12 && puestos < lista.length; dist++) {
+            for (int lado : new int[]{-1, 1}) {
+                if (puestos >= lista.length) break;
+                int i = lado < 0 ? -dist : pw - 1 + dist;
+                int wx = x + ax * i, wz = z + az * i;
+                int ox = wx + DX[dd], oz = wz + DZ[dd];
+                if (!m.frente(wx, wz, 0, dd) || m.f(ox, oz) > 0) continue;
+                if (L.ver(ox, y, oz) != null && !L.ver(ox, y, oz).endsWith("air")) continue;
+                L.pon(ox, y, oz, lista[puestos++]);
+                res.cimientos.add(new int[]{ox, oz});
+                if (L.ver(ox, m.p.base, oz) == null) L.pon(ox, m.p.base, oz, e.zocalo(ox, oz));
+            }
+        }
+        // toldos del mercado: lana encima de los mostradores
+        if (e.tipo == TipoEdificio.MERCADO) {
+            String[] colores = {"white", "yellow", "light_blue", "lime"};
+            String color = colores[(int) Math.floorMod(m.p.semilla, 4L)];
+            for (int dist = -12; dist < 12 + pw; dist++) {
+                int wx = x + ax * dist, wz = z + az * dist;
+                int ox = wx + DX[dd], oz = wz + DZ[dd];
+                if (!m.frente(wx, wz, 0, dd) || m.f(ox, oz) > 0) continue;
+                L.pon(ox, m.p.base + ALTO_PISO - 1, oz, "minecraft:" + color + "_carpet");
+                L.pon(ox, m.p.base + ALTO_PISO - 2, oz, e.trampilla((dd + 2) % 4, false, true));
+            }
+        }
+    }
+
     /** Escalera de mano pegada a un muro exterior, para subir a los pisos altos. */
     private static void escalera(Mapa m, Estilo e, Lienzo L, int[] puerta) {
         for (Rect r : m.p.rects) {
@@ -696,7 +822,7 @@ public final class GeneradorCasas {
                     L.pon(lx, y, lz, "minecraft:ladder[facing=" + DIR[mira] + ",waterlogged=false]");
                     // detrás, muro macizo (sin ventana)
                     String tras = L.ver(wx, y, wz);
-                    if (tras != null && (tras.contains("glass") || tras.contains("air"))) L.pon(wx, y, wz, e.panel);
+                    if (tras != null && (tras.contains("glass") || tras.contains("air") || tras.contains("bars"))) L.pon(wx, y, wz, e.panel(wx, y, wz));
                 }
                 return;
             }
@@ -708,7 +834,7 @@ public final class GeneradorCasas {
         String esc = null;
         for (Rect r : m.p.rects) {
             int top = m.p.base + r.pisos * ALTO_PISO;
-            boolean enX = r.cumbreraX();
+            boolean enX = cumbreraX(r, m.p);
             int largo = enX ? r.ancho() : r.largo();
             int fondo = enX ? r.largo() : r.ancho();
             if (largo < 7 || fondo < 5) continue;
@@ -746,7 +872,7 @@ public final class GeneradorCasas {
                                 L.pon(x, top, z, e.posteY());
                                 L.pon(x, top + 1, z, e.posteY());
                             } else if (prof == 1) {
-                                L.pon(x, top, z, e.panel);
+                                L.pon(x, top, z, e.panel(x, top, z));
                             }
                             int mira = lado < 0 ? haciaMas : (haciaMas + 2) % 4;
                             L.pon(x, top + 2, z, (prof < 0 ? "minecraft:" + e.madera + "_stairs" : esc) + "[facing=" + DIR[mira] + ",half=bottom,shape=straight,waterlogged=false]");
@@ -823,7 +949,7 @@ public final class GeneradorCasas {
         Rect mejor = null;
         for (Rect r : m.p.rects) if (mejor == null || r.pisos > mejor.pisos || (r.pisos == mejor.pisos && r.ancho() * r.largo() > mejor.ancho() * mejor.largo())) mejor = r;
         Rect r = mejor;
-        boolean enX = r.cumbreraX();
+        boolean enX = cumbreraX(r, m.p);
         Random rnd = new Random(m.p.semilla * 7 + 3);
         boolean finalLado = rnd.nextBoolean();
         int x, z;

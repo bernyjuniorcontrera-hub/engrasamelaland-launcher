@@ -9,6 +9,9 @@ displayName = "Pincel Medieval"
 authors = "Bejota Studios"
 description = '''Una sola herramienta, como Axiom: pinta casas medievales casilla a casilla y traza caminos curvos.'''
 
+[[mixins]]
+config = "pincelmedieval.mixins.json"
+
 [[dependencies.pincelmedieval]]
 modId = "neoforge"
 type = "required"

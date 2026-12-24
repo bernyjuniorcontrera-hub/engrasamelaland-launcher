@@ -21,7 +21,7 @@ public class MenuPincel extends Screen {
         Minecraft.getInstance().setScreen(new MenuPincel());
     }
 
-    private int yModos, yTejados, yEstilos, yRadios, yBotones, anchoFichas, panelX, panelW;
+    private int yModos, yEdificios, yTejados, yEstilos, yRadios, yBotones, anchoFichas, panelX, panelW;
 
     /** Fila de fichas centrada en la zona izquierda; devuelve el alto que ocupa. */
     private int fila(int y, int n, int w, int h, java.util.function.IntFunction<BotonIcono> crear) {
@@ -45,15 +45,21 @@ public class MenuPincel extends Screen {
         panelW = ancho ? Math.min(200, this.width / 3) : 0;
         anchoFichas = this.width - panelW - (ancho ? 16 : 0);
         panelX = anchoFichas + 4;
-        int y = Math.max(28, this.height / 2 - 120);
+        int y = Math.max(28, this.height / 2 - 150);
         yModos = y + 12;
         Modo[] ms = Modo.values();
         int h = fila(yModos, ms.length, 54, 38, i -> new BotonIcono(0, 0, 54, 38, Iconos.herramienta(ms[i]), ms[i].nombre, ms[i].ayuda,
                 () -> ClientePincel.modo == ms[i], () -> { ClientePincel.elegir(ms[i], ClientePincel.tejado, ClientePincel.estilo); init(); })
                 .conMuestra(() -> Maqueta.herramienta(ms[i])));
 
+        GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
+        yEdificios = yModos + h + 14;
+        h = fila(yEdificios, tes.length, 54, 38, i -> new BotonIcono(0, 0, 54, 38, Iconos.edificio(tes[i]), tes[i].nombre, tes[i].descripcion,
+                () -> ClientePincel.edificio == tes[i], () -> { ClientePincel.edificio = tes[i]; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
+                .conMuestra(() -> Maqueta.edificio(tes[i])));
+
         GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
-        yTejados = yModos + h + 14;
+        yTejados = yEdificios + h + 14;
         h = fila(yTejados, ts.length, 50, 38, i -> new BotonIcono(0, 0, 50, 38, Iconos.tejado(ts[i]), ts[i].nombre, Iconos.descripcionTejado(ts[i]),
                 () -> ClientePincel.tejado == ts[i], () -> ClientePincel.elegir(ClientePincel.modo, ts[i], ClientePincel.estilo))
                 .conMuestra(() -> Maqueta.tejado(ts[i])));
@@ -85,7 +91,8 @@ public class MenuPincel extends Screen {
         int cx = anchoFichas / 2;
         g.drawCenteredString(this.font, this.title, cx, yModos - 26, 0xFFFFFF);
         g.drawCenteredString(this.font, "Herramienta", cx, yModos - 11, 0xBBBBBB);
-        g.drawCenteredString(this.font, "Tejado de las casas nuevas", cx, yTejados - 11, 0xBBBBBB);
+        g.drawCenteredString(this.font, "Tipo de edificio", cx, yEdificios - 11, 0xBBBBBB);
+        g.drawCenteredString(this.font, "Tejado", cx, yTejados - 11, 0xBBBBBB);
         g.drawCenteredString(this.font, "Estilo de camino", cx, yEstilos - 11, 0xBBBBBB);
         g.drawCenteredString(this.font, "Tamaño del eliminador de maleza y árboles", cx, yRadios - 11, 0xBBBBBB);
         g.drawCenteredString(this.font, ClientePincel.modo.ayuda, cx, yBotones + 28, 0xEEEEEE);

@@ -13,9 +13,24 @@ public final class PlanosCliente {
 
     private static int version;
 
-    static void poner(Map<Integer, Paquetes.CasaInfo> nuevas) {
+    private static Map<Long, Integer> caminoEn = new java.util.HashMap<>();
+    private static Map<Integer, long[]> caminos = new LinkedHashMap<>();
+
+    static void poner(Map<Integer, Paquetes.CasaInfo> nuevas, Map<Integer, long[]> nuevosCaminos) {
         casas = new LinkedHashMap<>(nuevas);
+        caminos = new LinkedHashMap<>(nuevosCaminos);
+        caminoEn = new java.util.HashMap<>();
+        for (Map.Entry<Integer, long[]> e : caminos.entrySet()) for (long p : e.getValue()) caminoEn.put(p, e.getKey());
         version++;
+    }
+
+    /** Camino del pincel que pasa por este bloque, o -1. */
+    public static int caminoEn(long pos) {
+        return caminoEn.getOrDefault(pos, -1);
+    }
+
+    public static long[] camino(int id) {
+        return caminos.get(id);
     }
 
     public static int version() {

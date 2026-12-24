@@ -61,7 +61,7 @@ public final class Caminos {
             antes.putIfAbsent(pos, st);
             level.setBlock(pos, nuevo, Bloques.FLAGS);
         }
-        Obras.guardarCamino(p, antes);
+        Obras.registrarCamino(level, p, antes);
         Bloques.aviso(p, "Camino de " + res.descripcion + " (" + n + " bloques). Ctrl+Z para deshacerlo.", ChatFormatting.GOLD);
     }
 }
