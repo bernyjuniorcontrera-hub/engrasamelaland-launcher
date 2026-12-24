@@ -19,6 +19,7 @@ final class Iconos {
             case BORRADOR -> Items.SHEARS;
             case TEJADO -> Items.DEEPSLATE_TILE_STAIRS;
             case CAMINO -> Items.DIRT_PATH;
+            case LIMPIAR -> Items.IRON_AXE;
         });
     }
 
@@ -37,6 +38,12 @@ final class Iconos {
             case ADOQUIN -> new ItemStack(Items.STONE_BRICKS);
             case SILVESTRE -> new ItemStack(Items.MOSS_BLOCK);
         };
+    }
+
+    static final int[] RADIOS = {4, 8, 12, 16};
+
+    static ItemStack radio(int r) {
+        return new ItemStack(r <= 4 ? Items.SHORT_GRASS : r <= 8 ? Items.FERN : r <= 12 ? Items.OAK_SAPLING : Items.OAK_LOG);
     }
 
     static String descripcionTejado(GeneradorCasas.Tejado t) {

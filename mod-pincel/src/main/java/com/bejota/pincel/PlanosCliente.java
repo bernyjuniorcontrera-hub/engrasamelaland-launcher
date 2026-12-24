@@ -11,8 +11,15 @@ public final class PlanosCliente {
 
     private static Map<Integer, Paquetes.CasaInfo> casas = new LinkedHashMap<>();
 
+    private static int version;
+
     static void poner(Map<Integer, Paquetes.CasaInfo> nuevas) {
         casas = new LinkedHashMap<>(nuevas);
+        version++;
+    }
+
+    public static int version() {
+        return version;
     }
 
     public static Map<Integer, Paquetes.CasaInfo> casas() {

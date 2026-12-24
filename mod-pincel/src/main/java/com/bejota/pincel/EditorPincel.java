@@ -115,7 +115,8 @@ public class EditorPincel extends Screen {
         for (int i = 0; i < ms.length; i++) {
             Modo m = ms[i];
             addRenderableWidget(new BotonIcono(x0 + i * (tw + sep), y, tw, tw, Iconos.herramienta(m), m.nombre + " (" + (i + 1) + ")", m.ayuda,
-                    () -> ClientePincel.modo == m, () -> { ClientePincel.elegir(m, ClientePincel.tejado, ClientePincel.estilo); init(); }));
+                    () -> ClientePincel.modo == m, () -> { ClientePincel.elegir(m, ClientePincel.tejado, ClientePincel.estilo); init(); })
+                    .conMuestra(() -> Maqueta.herramienta(m)));
         }
         // fichas de estilo según la herramienta (encima de la barra)
         int cy = y - 26;
@@ -125,7 +126,8 @@ public class EditorPincel extends Screen {
             for (int i = 0; i < es.length; i++) {
                 GeneradorCaminos.Estilo e = es[i];
                 addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.camino(e), e.nombre, Iconos.descripcionCamino(e),
-                        () -> ClientePincel.estilo == e, () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, e)));
+                        () -> ClientePincel.estilo == e, () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, e))
+                        .conMuestra(() -> Maqueta.camino(e)));
             }
         } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
             GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
@@ -133,7 +135,16 @@ public class EditorPincel extends Screen {
             for (int i = 0; i < ts.length; i++) {
                 GeneradorCasas.Tejado te = ts[i];
                 addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.tejado(te), te.nombre, Iconos.descripcionTejado(te),
-                        () -> ClientePincel.tejado == te, () -> ClientePincel.elegir(ClientePincel.modo, te, ClientePincel.estilo)));
+                        () -> ClientePincel.tejado == te, () -> ClientePincel.elegir(ClientePincel.modo, te, ClientePincel.estilo))
+                        .conMuestra(() -> Maqueta.tejado(te)));
+            }
+        } else if (ClientePincel.modo == Modo.LIMPIAR) {
+            int[] rs = Iconos.RADIOS;
+            int t = rs.length * 22 + (rs.length - 1) * 3, cx = (this.width - t) / 2;
+            for (int i = 0; i < rs.length; i++) {
+                int r = rs[i];
+                addRenderableWidget(new BotonIcono(cx + i * 25, cy, 22, 22, Iconos.radio(r), "Radio " + r, "Círculo de " + r + " bloques",
+                        () -> ClientePincel.radio == r, () -> ClientePincel.radio = r));
             }
         }
         addRenderableWidget(Button.builder(Component.literal("Salir (Esc)"), b -> onClose()).bounds(8, 8, 80, 20).build());
@@ -179,6 +190,14 @@ public class EditorPincel extends Screen {
         g.drawCenteredString(this.font, "Arrastrar: girar · Clic derecho arrastrado: mover · Rueda: acercar · WASD: desplazar",
                 this.width / 2, 20, 0xBBBBBB);
         g.drawCenteredString(this.font, ClientePincel.textoAyuda(), this.width / 2, this.height - 14, 0xFFFFFF);
+        // maqueta 3D de la ficha bajo el ratón: cómo se verá antes de elegirla
+        for (var w : children()) {
+            if (w instanceof BotonIcono b && b.isHovered() && b.muestra != null) {
+                int pw = Math.min(190, this.width / 3), ph = pw + 20;
+                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, this.height - 70 - ph, pw, ph);
+                break;
+            }
+        }
     }
 
     @Override

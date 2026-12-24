@@ -1,6 +1,7 @@
 package com.bejota.pincel;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +17,8 @@ class BotonIcono extends AbstractWidget {
     private final Runnable accion;
     private final BooleanSupplier elegido;
     private final boolean conNombre;
+    /** Maqueta 3D que se enseña al pasar el ratón (puede ser null). */
+    Supplier<Maqueta.Muestra> muestra;
 
     BotonIcono(int x, int y, int w, int h, ItemStack icono, String nombre, String descripcion, BooleanSupplier elegido, Runnable accion) {
         super(x, y, w, h, Component.literal(nombre));
@@ -45,6 +48,11 @@ class BotonIcono extends AbstractWidget {
             while (font.width(n) > w - 4 && n.length() > 3) n = n.substring(0, n.length() - 1);
             g.drawCenteredString(font, n, x + w / 2, y + h - 12, sel ? 0xFFFFFF : 0xD0D0D0);
         }
+    }
+
+    BotonIcono conMuestra(Supplier<Maqueta.Muestra> m) {
+        this.muestra = m;
+        return this;
     }
 
     @Override
