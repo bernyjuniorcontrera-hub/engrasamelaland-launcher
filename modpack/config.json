@@ -412,5 +412,10 @@
   "neoforgeVersion": "21.1.268",
   "skipMods": [
     "fabric-api"
-  ]
+  ],
+  "probarPincel": {
+    "archivos": [
+      "pruebas/pincelmedieval-1.21.1-1.0.0.jar"
+    ]
+  }
 }
