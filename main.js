@@ -15,7 +15,7 @@ const BUNDLED_MRPACK = app.isPackaged
   ? path.join(process.resourcesPath, 'pack.mrpack')
   : path.join(__dirname, 'pack.mrpack');
 const MODPACK_DIR = app.isPackaged ? path.join(process.resourcesPath, 'modpack') : path.join(__dirname, 'modpack');
-const { buildMrpack, derivarConstruccion } = require('./src/packbuilder');
+const { buildMrpack, derivarConstruccion, derivarPincel } = require('./src/packbuilder');
 const { pingServer } = require('./src/serverping');
 const { DiscordPresence } = require('./src/discordrpc');
 const os = require('os');
@@ -169,25 +169,41 @@ async function loadPack() {
 // y si no lo arma aquí mismo desde modpack/config.json con la API de Modrinth.
 const LOCAL_MRPACK = () => path.join(ROOT, 'pack-local.mrpack');
 
-// Modo construcción: receta derivada (solo mods de decoración + WorldEdit), en su propia lista.
-const CONSTRUCCION = {
-  gameDir: 'construccion',
-  stateDir: () => path.join(ROOT, 'construccion-estado'),
-  receta: () => path.join(ROOT, 'modpack-construccion'),
-  mrpack: () => path.join(ROOT, 'pack-construccion.mrpack'),
+// Instancias aparte, cada una con su propia carpeta de juego y su receta derivada de la del pack:
+// - construccion: solo mods de decoración (ya no tiene botón, se deja por si vuelve).
+// - pincel: solo el mod Pincel Medieval, para probarlo sin el resto del pack.
+const MODOS = {
+  construccion: {
+    gameDir: 'construccion',
+    stateDir: () => path.join(ROOT, 'construccion-estado'),
+    receta: () => path.join(ROOT, 'modpack-construccion'),
+    mrpack: () => path.join(ROOT, 'pack-construccion.mrpack'),
+    derivar: (base, dir) => derivarConstruccion(base, dir),
+    texto: 'Preparando el modo construcción…',
+    nombre: 'el modo construcción',
+  },
+  pincel: {
+    gameDir: 'probar-pincel',
+    stateDir: () => path.join(ROOT, 'probar-pincel-estado'),
+    receta: () => path.join(ROOT, 'modpack-probar-pincel'),
+    mrpack: () => path.join(ROOT, 'pack-probar-pincel.mrpack'),
+    derivar: (base, dir) => derivarPincel(base, dir),
+    texto: 'Preparando la prueba del Pincel…',
+    nombre: 'la prueba del Pincel',
+  },
 };
 
-async function getMrpackConstruccion(signal) {
-  const out = CONSTRUCCION.mrpack();
+async function getMrpackModo(modo, signal) {
+  const out = modo.mrpack();
   const stamp = out + '.origen';
   try {
     send('progress', { text: 'Buscando actualizaciones del pack…' });
     const base = await syncModpackSource(signal);
-    const dir = CONSTRUCCION.receta();
-    await derivarConstruccion(base, dir);
+    const dir = modo.receta();
+    await modo.derivar(base, dir);
     const firma = recipeSignature(dir);
     if (fs.existsSync(out) && firma && readText(stamp) === firma) return out;
-    send('progress', { text: 'Preparando el modo construcción…' });
+    send('progress', { text: modo.texto });
     const tmp = out + '.tmp';
     await buildMrpack({ modpackDir: dir, info: readInfo(dir) || bundledInfo, outFile: tmp, onStatus: s => send('progress', s), signal });
     await fsp.rename(tmp, out);
@@ -196,7 +212,7 @@ async function getMrpackConstruccion(signal) {
   } catch (e) {
     if (isCancelled(e, signal)) throw cancelledError();
     if (fs.existsSync(out)) return out;
-    throw new Error('No pude armar el modo construcción: ' + (e.message || e));
+    throw new Error(`No pude armar ${modo.nombre}: ` + (e.message || e));
   }
 }
 
@@ -466,7 +482,7 @@ ipcMain.handle('play:cancel', async () => {
 });
 
 ipcMain.handle('play', async (_e, opciones) => {
-  const construir = !!(opciones && opciones.modo === 'construccion');
+  const modo = (opciones && MODOS[opciones.modo]) || null;
   if (busy || gameProcess) return { ok: false, error: 'El juego ya se está abriendo' };
   busy = true;
   try {
@@ -476,14 +492,14 @@ ipcMain.handle('play', async (_e, opciones) => {
 
     const info = await loadPack();
     send('progress', { text: 'Buscando actualizaciones del pack…' });
-    const installer = construir
-      ? new Installer(ROOT, s => send('progress', s), { gameDir: CONSTRUCCION.gameDir, stateDir: CONSTRUCCION.stateDir() })
+    const installer = modo
+      ? new Installer(ROOT, s => send('progress', s), { gameDir: modo.gameDir, stateDir: modo.stateDir() })
       : new Installer(ROOT, s => send('progress', s));
     currentInstaller = installer;
-    const mr = Installer.readMrpack(construir ? await getMrpackConstruccion(installer.signal) : await getMrpack(installer.signal));
+    const mr = Installer.readMrpack(modo ? await getMrpackModo(modo, installer.signal) : await getMrpack(installer.signal));
     const pack = {
       name: info.name || mr.index.name,
-      server: info.server,
+      server: modo === MODOS.pincel ? null : info.server, // la prueba del Pincel es solo un mundo de un jugador
       packVersion: mr.index.versionId,
       minecraft: mr.minecraft,
       loader: { type: mr.loaderType || 'fabric', version: mr.loader },
@@ -492,7 +508,7 @@ ipcMain.handle('play', async (_e, opciones) => {
     // Releer el store: el jugador pudo cambiar su nombre mientras descargaba
     // y no se debe perder ese cambio al guardar.
     store = await readStore();
-    if (!construir) store.installedPack = pack.packVersion;
+    if (!modo) store.installedPack = pack.packVersion;
     await writeStore(store);
 
     if (store.skin && !store.skin.applied && fs.existsSync(store.skin.file)) {

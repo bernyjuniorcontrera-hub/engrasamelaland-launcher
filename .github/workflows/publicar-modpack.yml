@@ -29,7 +29,8 @@ jobs:
           mkdir -p salida
           cp launcher-info.json modpack/launcher-info.json
           cd modpack
-          zip -qr ../salida/modpack.zip config.json launcher-info.json overrides
+          # pruebas/: jars que solo usan las instancias aparte del launcher (p. ej. «Probar el Pincel»), no el pack
+          zip -qr ../salida/modpack.zip config.json launcher-info.json overrides $( [ -d pruebas ] && echo pruebas )
           cd ..
           echo "VERSION_PACK=$(jq -r .version modpack/config.json)" >> "$GITHUB_ENV"
 

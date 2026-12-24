@@ -1,3 +1,6 @@
+Bejota Studios Launcher v1.5.2
+- Nuevo botón «Probar el Pincel» debajo de Jugar: abre Minecraft aparte, solo con el mod Pincel Medieval (casas medievales y caminos con un pincel), en un mundo tuyo. No toca tu juego normal ni el server.
+
 Bejota Studios Launcher v1.5.1
 - Se quita el botón «Modo construcción».
 

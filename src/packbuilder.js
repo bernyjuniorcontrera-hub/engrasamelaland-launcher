@@ -202,6 +202,45 @@ async function derivarConstruccion(modpackDir, outDir) {
   return nuevo;
 }
 
+// Arma en `outDir` la receta de la prueba del Pincel: el mismo Minecraft y NeoForge del pack, pero
+// solo con los jars que lista config.json → «probarPincel».archivos (rutas dentro del modpack) y las
+// opciones del juego (idioma). Nada más del pack, para probar el mod aparte.
+async function derivarPincel(modpackDir, outDir) {
+  const cfg = JSON.parse(await fsp.readFile(path.join(modpackDir, 'config.json'), 'utf8'));
+  const c = cfg.probarPincel;
+  if (!c || !(c.archivos || []).length) throw new Error('Este pack todavía no trae el mod Pincel para probar');
+  await fsp.rm(outDir, { recursive: true, force: true });
+  await fsp.mkdir(path.join(outDir, 'overrides', 'mods'), { recursive: true });
+  const h = crypto.createHash('sha1');
+  for (const rel of c.archivos) {
+    const src = path.resolve(modpackDir, rel);
+    if (!src.startsWith(path.resolve(modpackDir) + path.sep)) continue; // nada fuera del modpack
+    const buf = await fsp.readFile(src);
+    h.update(buf);
+    await fsp.writeFile(path.join(outDir, 'overrides', 'mods', path.basename(rel)), buf);
+  }
+  const opciones = path.join(modpackDir, 'overrides', 'options.txt');
+  if (fs.existsSync(opciones)) await fsp.copyFile(opciones, path.join(outDir, 'overrides', 'options.txt'));
+  const nuevo = {
+    name: `${cfg.name} (prueba del Pincel)`,
+    // la versión cambia con el jar: así el launcher copia el mod nuevo cada vez que se actualiza
+    version: `${cfg.version}-pincel-${h.digest('hex').slice(0, 8)}`,
+    summary: 'Minecraft solo con el mod Pincel Medieval, para probarlo aparte',
+    minecraft: cfg.minecraft,
+    loader: cfg.loader,
+    neoforgeVersion: cfg.neoforgeVersion,
+    fabricLoader: cfg.fabricLoader,
+    mods: [],
+    localMods: [],
+    datapacks: [],
+    resourcepacks: [],
+  };
+  await fsp.writeFile(path.join(outDir, 'config.json'), JSON.stringify(nuevo, null, 2));
+  const info = path.join(modpackDir, 'launcher-info.json');
+  if (fs.existsSync(info)) await fsp.copyFile(info, path.join(outDir, 'launcher-info.json'));
+  return nuevo;
+}
+
 function reportMarkdown(cfg, report) {
   return [
     `# ${cfg.name} ${cfg.version} — Minecraft ${cfg.minecraft} (${cfg.loader === 'neoforge' ? 'NeoForge ' + cfg.neoforgeVersion : 'Fabric ' + cfg.fabricLoader})`,
@@ -212,4 +251,4 @@ function reportMarkdown(cfg, report) {
   ].join('\n');
 }
 
-module.exports = { buildMrpack, resolveFiles, reportMarkdown, derivarConstruccion };
+module.exports = { buildMrpack, resolveFiles, reportMarkdown, derivarConstruccion, derivarPincel };

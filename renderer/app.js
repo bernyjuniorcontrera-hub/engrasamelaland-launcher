@@ -190,6 +190,7 @@ $('login-form').addEventListener('submit', async e => {
 // ---------- jugar ----------
 function setPlaying(mode) {
   const btn = $('btn-play');
+  $('btn-pincel').disabled = mode !== 'idle';
   if (mode === 'idle') {
     btn.disabled = false;
     btn.textContent = 'Jugar';
@@ -234,6 +235,7 @@ async function jugar(modo) {
 }
 
 $('btn-play').addEventListener('click', () => jugar());
+$('btn-pincel').addEventListener('click', () => jugar('pincel'));
 
 function setProgress({ text, done, total }) {
   $('progress-label').textContent = text || '';
