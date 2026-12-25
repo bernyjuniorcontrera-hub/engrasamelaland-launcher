@@ -84,6 +84,9 @@ public final class GeneradorCasas {
         }
     }
 
+    /** Formas de tejado: cambian la silueta de verdad, no solo el material. */
+    public enum FormaTejado { DOS_AGUAS, CUATRO_AGUAS, MEDIA_CADERA, MANSARDA, CONO }
+
     /** Tipos de edificio: cambian paredes, ventanas y los objetos de alrededor. */
     public enum TipoEdificio {
         AZAR("Al azar", "Cada edificio sale de un tipo distinto"),
@@ -177,6 +180,8 @@ public final class GeneradorCasas {
         String poste, viga, madera, panel, bajo, zocalo;
         Tejado tejado;
         TipoEdificio tipo;
+        FormaTejado forma = FormaTejado.DOS_AGUAS;
+        boolean voladizo, chimeneaExterior, balcon, puertaLateral, ritmoAlterno, octogono;
         boolean contraventanas, flores, pinaculos, buhardillas, ventanaDoble;
 
         static final String[][] MADERAS = {
@@ -233,6 +238,24 @@ public final class GeneradorCasas {
                 case MERCADO -> { e.buhardillas = false; }
                 default -> { }
             }
+            // silueta y fachada: lo que de verdad hace que dos casas no se parezcan
+            int q = r.nextInt(100);
+            e.forma = switch (t) {
+                case TORRE -> FormaTejado.CONO;
+                case CAPILLA -> q < 80 ? FormaTejado.DOS_AGUAS : FormaTejado.MEDIA_CADERA;
+                case GRANERO -> q < 60 ? FormaTejado.MANSARDA : FormaTejado.DOS_AGUAS;
+                case TABERNA -> q < 40 ? FormaTejado.CUATRO_AGUAS : q < 75 ? FormaTejado.DOS_AGUAS : FormaTejado.MEDIA_CADERA;
+                case MERCADO -> q < 50 ? FormaTejado.CUATRO_AGUAS : FormaTejado.DOS_AGUAS;
+                case HERRERIA -> q < 60 ? FormaTejado.DOS_AGUAS : FormaTejado.MEDIA_CADERA;
+                default -> q < 40 ? FormaTejado.DOS_AGUAS : q < 65 ? FormaTejado.CUATRO_AGUAS : q < 88 ? FormaTejado.MEDIA_CADERA : FormaTejado.MANSARDA;
+            };
+            e.voladizo = switch (t) { case CASA -> r.nextInt(100) < 50; case TABERNA -> r.nextInt(100) < 65; case MERCADO -> r.nextInt(100) < 30; default -> false; };
+            e.chimeneaExterior = switch (t) { case CASA -> r.nextInt(100) < 35; case TABERNA -> r.nextInt(100) < 50; case HERRERIA -> r.nextInt(100) < 75; default -> false; };
+            e.balcon = (t == TipoEdificio.CASA || t == TipoEdificio.TABERNA) && r.nextInt(100) < 40;
+            e.puertaLateral = r.nextInt(100) < 35;
+            e.ritmoAlterno = t != TipoEdificio.CAPILLA && r.nextInt(100) < 30;
+            e.octogono = t == TipoEdificio.TORRE && r.nextInt(100) < 75;
+            if (e.forma != FormaTejado.DOS_AGUAS && e.forma != FormaTejado.MEDIA_CADERA) e.buhardillas = e.buhardillas && e.forma == FormaTejado.MANSARDA;
             return e;
         }
 
@@ -345,7 +368,14 @@ public final class GeneradorCasas {
         final int[] rectPropio;
         static final int NADA = Integer.MIN_VALUE;
 
+        /** Columnas bajo un piso volado (en la planta baja quedan fuera; arriba, dentro). */
+        final boolean[] volado;
+
         Mapa(Plano p) {
+            this(p, null);
+        }
+
+        Mapa(Plano p, Estilo est) {
             this.p = p;
             int ax = Integer.MAX_VALUE, az = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, bz = Integer.MIN_VALUE;
             for (Rect r : p.rects) {
@@ -361,26 +391,53 @@ public final class GeneradorCasas {
             miraPropio = new int[w * d];
             miraAlero = new int[w * d];
             rectPropio = new int[w * d];
+            volado = new boolean[w * d];
+            FormaTejado forma = est == null ? FormaTejado.DOS_AGUAS : est.forma;
             java.util.Arrays.fill(tejadoPropio, NADA);
             java.util.Arrays.fill(alero, NADA);
             java.util.Arrays.fill(rectPropio, -1);
+            // torre octogonal: sin las esquinas
+            java.util.Set<Long> recorte = new java.util.HashSet<>();
+            if (est != null && est.octogono) {
+                for (Rect r : p.rects) {
+                    if (r.ancho() < 5 || r.largo() < 5) continue;
+                    int[][] esq = {{r.x0, r.z0, 1, 1}, {r.x1, r.z0, -1, 1}, {r.x0, r.z1, 1, -1}, {r.x1, r.z1, -1, -1}};
+                    for (int[] c : esq) {
+                        recorte.add(clave(c[0], c[1]));
+                        recorte.add(clave(c[0] + c[2], c[1]));
+                        recorte.add(clave(c[0], c[1] + c[3]));
+                    }
+                }
+            }
             for (int i = 0; i < p.rects.size(); i++) {
                 Rect r = p.rects.get(i);
                 int top = p.base + r.pisos * ALTO_PISO;
+                boolean enX = cumbreraX(r, p);
+                int mediaAncho = ((enX ? r.largo() : r.ancho()) + 1) / 2;
                 for (int x = r.x0 - 1; x <= r.x1 + 1; x++) {
                     for (int z = r.z0 - 1; z <= r.z1 + 1; z++) {
                         int idx = idx(x, z);
-                        boolean dentro = r.contiene(x, z);
-                        int dist, mira;
-                        if (cumbreraX(r, p)) {
+                        boolean dentro = r.contiene(x, z) && !recorte.contains(clave(x, z));
+                        // distancia al alero (a lo ancho) y a los extremos (a lo largo)
+                        int dc, da, mira;
+                        if (enX) {
                             int a = z - (r.z0 - 1), b = (r.z1 + 1) - z;
-                            dist = Math.min(a, b);
+                            dc = Math.min(a, b);
                             mira = a < b ? 2 : a > b ? 0 : -1;
+                            da = Math.min(x - (r.x0 - 1), (r.x1 + 1) - x);
                         } else {
                             int a = x - (r.x0 - 1), b = (r.x1 + 1) - x;
-                            dist = Math.min(a, b);
+                            dc = Math.min(a, b);
                             mira = a < b ? 1 : a > b ? 3 : -1;
+                            da = Math.min(z - (r.z0 - 1), (r.z1 + 1) - z);
                         }
+                        int dist = switch (forma) {
+                            case CUATRO_AGUAS -> Math.min(dc, da);
+                            case MEDIA_CADERA -> Math.min(dc, da + Math.max(1, mediaAncho - 2));
+                            case MANSARDA -> dc <= 2 ? dc * 2 : 4 + (dc - 2) / 2;
+                            case CONO -> Math.min(dc, da) * 2;
+                            default -> dc;
+                        };
                         int h = top - 1 + dist;
                         if (dentro) {
                             if (r.pisos > pisos[idx]) { pisos[idx] = r.pisos; techo[idx] = top; }
@@ -392,6 +449,28 @@ public final class GeneradorCasas {
                     }
                 }
             }
+            // pisos volados: en los lados largos, la planta baja va un bloque hacia dentro
+            if (est != null && est.voladizo) {
+                for (Rect r : p.rects) {
+                    if (r.pisos < 2 || r.ancho() < 5 || r.largo() < 5) continue;
+                    boolean enX = cumbreraX(r, p);
+                    for (int x = r.x0; x <= r.x1; x++) for (int z = r.z0; z <= r.z1; z++) {
+                        boolean borde = enX ? (z == r.z0 || z == r.z1) : (x == r.x0 || x == r.x1);
+                        if (!borde) continue;
+                        int ox = enX ? x : (x == r.x0 ? x - 1 : x + 1), oz = enX ? (z == r.z0 ? z - 1 : z + 1) : z;
+                        if (f(ox, oz) == 0 && f(x, z) >= 2) volado[idx(x, z)] = true;
+                    }
+                }
+            }
+        }
+
+        boolean volado(int x, int z) {
+            return en(x, z) && volado[idx(x, z)];
+        }
+
+        /** Pisos de la columna vistos desde el piso k (en la planta baja, lo volado cuenta como fuera). */
+        int fk(int x, int z, int k) {
+            return k == 0 && volado(x, z) ? 0 : f(x, z);
         }
 
         int idx(int x, int z) {
@@ -427,9 +506,9 @@ public final class GeneradorCasas {
 
         /** Esquina hacia dentro (en L): no da afuera por ningún lado, pero sí por una diagonal. */
         boolean concavo(int x, int z, int k) {
-            if (f(x, z) <= k) return false;
+            if (fk(x, z, k) <= k) return false;
             for (int dd = 0; dd < 4; dd++) if (frente(x, z, k, dd)) return false;
-            for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) if (f(x + a, z + b) <= k) return true;
+            for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) if (fk(x + a, z + b, k) <= k) return true;
             return false;
         }
 
@@ -438,12 +517,12 @@ public final class GeneradorCasas {
             if (frente(x, z, k, dd)) return true;
             if (!concavo(x, z, k)) return false;
             int lx = DZ[dd] != 0 ? 1 : 0, lz = DX[dd] != 0 ? 1 : 0;
-            for (int s = -1; s <= 1; s += 2) if (f(x + DX[dd] + lx * s, z + DZ[dd] + lz * s) <= k) return true;
+            for (int s = -1; s <= 1; s += 2) if (fk(x + DX[dd] + lx * s, z + DZ[dd] + lz * s, k) <= k) return true;
             return false;
         }
 
         boolean frente(int x, int z, int k, int dd) {
-            return f(x, z) > k && f(x + DX[dd], z + DZ[dd]) <= k;
+            return fk(x, z, k) > k && fk(x + DX[dd], z + DZ[dd], k) <= k;
         }
     }
 
@@ -497,7 +576,7 @@ public final class GeneradorCasas {
             L.volcar(res.bloques);
             return res;
         }
-        Mapa m = new Mapa(p);
+        Mapa m = new Mapa(p, e);
         Lienzo L = new Lienzo();
         int maxPisos = 0;
         for (Rect r : p.rects) maxPisos = Math.max(maxPisos, r.pisos);
@@ -519,6 +598,11 @@ public final class GeneradorCasas {
                 res.cimientos.add(new int[]{x, z});
                 for (int k = 0; k < F; k++) {
                     int y0 = p.base + k * ALTO_PISO;
+                    if (k == 0 && m.volado(x, z)) {
+                        // bajo el piso volado: hueco abierto (el piso de arriba hace de techo)
+                        for (int dy = 1; dy < ALTO_PISO; dy++) L.pon(x, y0 + dy, z, "minecraft:air");
+                        continue;
+                    }
                     int cara = -1;
                     for (int dd = 0; dd < 4; dd++) if (m.lado(x, z, k, dd)) { cara = cara < 0 ? dd : cara; }
                     if (cara < 0) {
@@ -552,7 +636,7 @@ public final class GeneradorCasas {
         tejado(m, e, L, porPiso);
 
         // 3) ventanas, contraventanas, jardineras y ménsulas
-        int[] puerta = elegirPuerta(m, porPiso.get(0));
+        int[] puerta = elegirPuerta(m, porPiso.get(0), e.puertaLateral);
         for (List<Tramo> ts : porPiso) for (Tramo t : ts) ventanas(m, e, L, t, puerta);
 
         // 4) puerta
@@ -569,7 +653,8 @@ public final class GeneradorCasas {
             }
         }
         if (e.buhardillas) buhardillas(m, e, L);
-        chimenea(m, e, L, puerta);
+        if (e.chimeneaExterior) chimeneaExterior(m, e, L, puerta, res);
+        else chimenea(m, e, L, puerta);
         porches(m, e, L, p, res);
 
         L.volcar(res.bloques);
@@ -578,10 +663,22 @@ public final class GeneradorCasas {
 
     private static void tejado(Mapa m, Estilo e, Lienzo L, List<List<Tramo>> porPiso) {
         Plano p = m.p;
+        boolean dosAguas = e.forma == FormaTejado.DOS_AGUAS;
         for (int x = m.minX; x < m.minX + m.w; x++) {
             for (int z = m.minZ; z < m.minZ + m.d; z++) {
                 int i = m.idx(x, z);
                 int F = m.f(x, z);
+                int h0 = m.cubierta(x, z);
+                if (h0 == Mapa.NADA) continue;
+                // escalera mirando hacia el vecino más alto (sirve para cualquier forma de tejado)
+                int miraGen = -1, mejor = h0;
+                int minVecino = Integer.MAX_VALUE;
+                for (int dd = 0; dd < 4; dd++) {
+                    int hv = m.cubierta(x + DX[dd], z + DZ[dd]);
+                    if (hv == Mapa.NADA) hv = h0 - 1;
+                    if (hv > mejor) { mejor = hv; miraGen = dd; }
+                    minVecino = Math.min(minVecino, hv);
+                }
                 if (F > 0) {
                     int top = m.techo[i], h = m.tejadoPropio[i];
                     // desván / hastial bajo el tejado
@@ -595,15 +692,19 @@ public final class GeneradorCasas {
                         L.pon(x, y, z, s);
                     }
                     String[] v = e.tejado.variante(x, z, p.semilla);
-                    int mira = m.miraPropio[i];
+                    int mira = dosAguas ? m.miraPropio[i] : (h == h0 ? miraGen : -1);
                     L.pon(x, h, z, mira < 0 ? "minecraft:" + v[1] : escalera(v[0], mira));
-                    // cumbrera: pináculos en los extremos los pone el vuelo; aquí nada más
+                    // tejado empinado (mansarda, cono): rellenar el escalón hasta el vecino más bajo
+                    if (h == h0) for (int y = Math.max(minVecino + 1, top); y < h; y++) L.pon(x, y, z, "minecraft:" + v[1]);
+                    // pináculo en la punta de los tejados a cuatro aguas y conos
+                    if (!dosAguas && mira < 0 && h == h0 && minVecino < h && e.pinaculos) L.pon(x, h + 1, z, e.valla());
                 }
                 int a = m.alero[i];
                 if (a != Mapa.NADA && (F == 0 || a > m.tejadoPropio[i])) {
-                    int mira = m.miraAlero[i];
+                    int mira = dosAguas ? m.miraAlero[i] : (a == h0 ? miraGen : -1);
                     L.pon(x, a, z, mira < 0 ? e.tablas() : e.esc(mira, false));
-                    if (mira < 0 && F == 0 && e.pinaculos) L.pon(x, a + 1, z, e.valla());
+                    if (F == 0 && a == h0) for (int y = minVecino + 1; y < a; y++) L.pon(x, y, z, e.tablas());
+                    if (dosAguas && mira < 0 && F == 0 && e.pinaculos) L.pon(x, a + 1, z, e.valla());
                 }
             }
         }
@@ -656,12 +757,17 @@ public final class GeneradorCasas {
                 int ox = x + DX[dd], oz = z + DZ[dd];
                 int cub = m.cubierta(ox, oz);
                 // delante no puede haber un tejado vecino que tape la ventana
-                if (m.f(ox, oz) > 0 && cub >= y0 + 1) ok = false;
-                if (m.f(ox, oz) == 0 && cub != Mapa.NADA && cub >= y0 + 1 && cub <= y0 + 3) ok = false;
+                if (m.fk(ox, oz, t.k) > 0 && cub >= y0 + 1) ok = false;
+                if (m.fk(ox, oz, t.k) == 0 && cub != Mapa.NADA && cub >= y0 + 1 && cub <= y0 + 3) ok = false;
             }
             if (!ok) continue;
             boolean afuera = true;
-            for (int q = ini - 1; q <= ini + vw; q++) if (m.f(t.x(q) + DX[dd], t.z(q) + DZ[dd]) > 0) afuera = false;
+            for (int q = ini - 1; q <= ini + vw; q++) if (m.fk(t.x(q) + DX[dd], t.z(q) + DZ[dd], t.k) > 0) afuera = false;
+            // balcón en el primer piso, en el tramo central de la fachada de la puerta
+            int central = (t.postes.length - 1) / 2;
+            if (e.balcon && t.k == 1 && puerta != null && dd == puerta[2] && j == central && afuera && balcon(m, e, L, t, a, b)) continue;
+            // ritmo alterno: un tramo sí y otro no (dejando al menos una ventana por muro)
+            if (e.ritmoAlterno && t.postes.length > 2 && j % 2 == 1) continue;
             String vidrio = switch (e.tipo) {
                 case TORRE -> "minecraft:iron_bars";
                 case CAPILLA -> "minecraft:light_blue_stained_glass_pane";
@@ -688,16 +794,40 @@ public final class GeneradorCasas {
         for (int q : t.postes) {
             int x = t.x(q), z = t.z(q);
             int ox = x + DX[dd], oz = z + DZ[dd];
-            if (m.f(ox, oz) > 0 || !m.frente(x, z, t.k, dd)) continue;
+            if (m.fk(ox, oz, t.k) > 0 || !m.frente(x, z, t.k, dd)) continue;
             int top = m.top(x, z);
             boolean ultimo = top == y0 + ALTO_PISO;
             if (ultimo && m.alero(ox, oz) == top - 1) L.pon(ox, top - 2, oz, e.esc((dd + 2) % 4, true));
             if (t.k > 0) L.pon(ox, y0, oz, e.esc((dd + 2) % 4, true));
+            // bajo el piso volado: jabalcón que lo sostiene
+            if (t.k == 0 && m.volado(ox, oz)) L.pon(ox, y0 + ALTO_PISO - 1, oz, e.esc((dd + 2) % 4, true));
         }
     }
 
+    /** Balcón de madera de un bloque de fondo en el tramo (a, b): tarima, barandilla, puerta y jabalcones. */
+    private static boolean balcon(Mapa m, Estilo e, Lienzo L, Tramo t, int a, int b) {
+        int dd = t.dd, y0 = m.p.base + t.k * ALTO_PISO;
+        for (int q = a; q <= b; q++) {
+            int ox = t.x(q) + DX[dd], oz = t.z(q) + DZ[dd];
+            if (m.f(ox, oz) > 0 || m.cubierta(ox, oz) != Mapa.NADA && m.cubierta(ox, oz) <= y0 + 2 && m.cubierta(ox, oz) >= y0) return false;
+        }
+        int centro = (a + b) / 2;
+        for (int q = a; q <= b; q++) {
+            int ox = t.x(q) + DX[dd], oz = t.z(q) + DZ[dd];
+            L.pon(ox, y0, oz, e.tablas());
+            boolean extremo = q == a || q == b;
+            L.pon(ox, y0 + 1, oz, extremo ? e.posteY() : (e.flores && q % 3 == 0 ? "minecraft:flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]" : e.valla()));
+            if (extremo) L.pon(ox, y0 + 2, oz, "minecraft:lantern[hanging=false,waterlogged=false]");
+            L.pon(ox, y0 - 1, oz, e.esc((dd + 2) % 4, true));
+        }
+        int px = t.x(centro), pz = t.z(centro);
+        L.pon(px, y0 + 1, pz, e.puerta(dd, false, false));
+        L.pon(px, y0 + 2, pz, e.puerta(dd, true, false));
+        return true;
+    }
+
     /** Puerta: {x, z, dirección, ancho}. En la cara pedida; si no hay, en la más larga. */
-    private static int[] elegirPuerta(Mapa m, List<Tramo> bajos) {
+    private static int[] elegirPuerta(Mapa m, List<Tramo> bajos, boolean lateral) {
         Tramo mejor = null;
         int mejorScore = Integer.MIN_VALUE;
         Rect r0 = m.p.rects.get(0);
@@ -722,10 +852,11 @@ public final class GeneradorCasas {
             boolean ok = true;
             for (int q = ini; q < ini + pw; q++) {
                 if (!m.frente(mejor.x(q), mejor.z(q), 0, mejor.dd)) ok = false;
-                if (m.f(mejor.x(q) + DX[mejor.dd], mejor.z(q) + DZ[mejor.dd]) > 0) ok = false;
+                if (m.fk(mejor.x(q) + DX[mejor.dd], mejor.z(q) + DZ[mejor.dd], 0) > 0) ok = false;
             }
             if (!ok) continue;
             int dist = Math.abs(ini - centro);
+            if (lateral) dist = Math.min(Math.abs(ini - mejor.a), Math.abs(ini - mejor.b)); // puerta hacia un extremo
             if (dist < bestD) { bestD = dist; best = new int[]{mejor.x(ini), mejor.z(ini), mejor.dd, pw}; }
         }
         return best;
@@ -749,7 +880,7 @@ public final class GeneradorCasas {
         // tejadillo de losas sobre la puerta, con faroles colgados en los lados
         for (int i = -1; i <= pw; i++) {
             int sx = x + ax * i + DX[dd], sz = z + az * i + DZ[dd];
-            if (m.f(sx, sz) > 0) continue;
+            if (m.fk(sx, sz, 0) > 0) continue;
             L.pon(sx, base + 4, sz, e.losa());
             if (i == -1 || i == pw) L.pon(sx, base + 3, sz, "minecraft:lantern[hanging=true,waterlogged=false]");
         }
@@ -779,7 +910,7 @@ public final class GeneradorCasas {
                 int i = lado < 0 ? -dist : pw - 1 + dist;
                 int wx = x + ax * i, wz = z + az * i;
                 int ox = wx + DX[dd], oz = wz + DZ[dd];
-                if (!m.frente(wx, wz, 0, dd) || m.f(ox, oz) > 0) continue;
+                if (!m.frente(wx, wz, 0, dd) || m.fk(ox, oz, 0) > 0) continue;
                 if (L.ver(ox, y, oz) != null && !L.ver(ox, y, oz).endsWith("air")) continue;
                 L.pon(ox, y, oz, lista[puestos++]);
                 res.cimientos.add(new int[]{ox, oz});
@@ -793,7 +924,7 @@ public final class GeneradorCasas {
             for (int dist = -12; dist < 12 + pw; dist++) {
                 int wx = x + ax * dist, wz = z + az * dist;
                 int ox = wx + DX[dd], oz = wz + DZ[dd];
-                if (!m.frente(wx, wz, 0, dd) || m.f(ox, oz) > 0) continue;
+                if (!m.frente(wx, wz, 0, dd) || m.fk(ox, oz, 0) > 0) continue;
                 L.pon(ox, m.p.base + ALTO_PISO - 1, oz, "minecraft:" + color + "_carpet");
                 L.pon(ox, m.p.base + ALTO_PISO - 2, oz, e.trampilla((dd + 2) % 4, false, true));
             }
@@ -943,6 +1074,39 @@ public final class GeneradorCasas {
             }
             L.pon((r.x0() + r.x1()) / 2, y + 4, (r.z0() + r.z1()) / 2, "minecraft:lantern[hanging=true,waterlogged=false]");
         }
+    }
+
+    /** Chimenea de piedra adosada por fuera a un muro de los extremos, con base más ancha. */
+    private static void chimeneaExterior(Mapa m, Estilo e, Lienzo L, int[] puerta, Resultado res) {
+        Rect r = m.p.rects.get(0);
+        for (Rect q : m.p.rects) if (q.pisos > r.pisos) r = q;
+        boolean enX = cumbreraX(r, m.p);
+        int[] lados = enX ? new int[]{3, 1} : new int[]{0, 2};
+        for (int lado : lados) {
+            if (puerta != null && puerta[2] == lado) continue;
+            int cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+            int wx = lado == 1 ? r.x1 : lado == 3 ? r.x0 : cx, wz = lado == 2 ? r.z1 : lado == 0 ? r.z0 : cz;
+            int x = wx + DX[lado], z = wz + DZ[lado];
+            if (m.f(x, z) > 0) continue;
+            int cima = Math.max(m.propio(wx - DX[lado] * ((enX ? r.ancho() : r.largo()) / 2), wz - DZ[lado] * ((enX ? r.ancho() : r.largo()) / 2)), m.p.base + r.pisos * ALTO_PISO) + 2;
+            int ax = DZ[lado] != 0 ? 1 : 0, az = DX[lado] != 0 ? 1 : 0;
+            for (int y = m.p.base; y <= cima; y++) {
+                L.pon(x, y, z, Ruido.azar(x, y, 11) < 0.25 ? "minecraft:mossy_cobblestone" : y % 3 == 0 ? "minecraft:stone_bricks" : "minecraft:cobblestone");
+                // base ancha (3 bloques) en los dos primeros pisos, con remate de escalones
+                if (y < m.p.base + ALTO_PISO + 2) {
+                    for (int s = -1; s <= 1; s += 2) L.pon(x + ax * s, y, z + az * s, "minecraft:cobblestone");
+                } else if (y == m.p.base + ALTO_PISO + 2) {
+                    for (int s = -1; s <= 1; s += 2) L.pon(x + ax * s, y, z + az * s, "minecraft:cobblestone_stairs[facing=" + DIR[s < 0 ? (az != 0 ? 2 : 1) : (az != 0 ? 0 : 3)] + ",half=bottom,shape=straight,waterlogged=false]");
+                }
+            }
+            res.cimientos.add(new int[]{x, z});
+            for (int s = -1; s <= 1; s += 2) res.cimientos.add(new int[]{x + ax * s, z + az * s});
+            L.pon(x, cima + 1, z, "minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]");
+            // hogar por dentro
+            L.pon(wx - DX[lado], m.p.base + 1, wz - DZ[lado], "minecraft:furnace[facing=" + DIR[(lado + 2) % 4] + ",lit=false]");
+            return;
+        }
+        chimenea(m, e, L, puerta);
     }
 
     private static void chimenea(Mapa m, Estilo e, Lienzo L, int[] puerta) {
