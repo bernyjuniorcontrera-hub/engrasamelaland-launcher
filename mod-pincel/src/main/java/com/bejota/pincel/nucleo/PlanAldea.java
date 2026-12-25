@@ -30,7 +30,7 @@ public final class PlanAldea {
 
         /** Radio aproximado en bloques. */
         public int radio() {
-            return (anillos + 1) * Casillas.LADO;
+            return (int) ((anillos * 1.7 + 1) * Casillas.LADO);
         }
     }
 
@@ -71,16 +71,20 @@ public final class PlanAldea {
 
         Set<Long> usado = new HashSet<>();
         List<Edificio> out = new ArrayList<>();
+        int nCasa = 0;
         for (GeneradorCasas.TipoEdificio tipo : tipos) {
-            boolean afueras = tipo == GeneradorCasas.TipoEdificio.GRANERO;
+            boolean granja = tipo == GeneradorCasas.TipoEdificio.GRANERO;
             boolean centro = tipo == GeneradorCasas.TipoEdificio.TABERNA || tipo == GeneradorCasas.TipoEdificio.CAPILLA || tipo == GeneradorCasas.TipoEdificio.MERCADO;
-            int dMin = afueras ? Math.max(2, t.anillos - 1) : 2;
-            int dMax = centro ? Math.min(t.anillos, 3) : t.anillos;
+            // no todo junto: un núcleo apretado junto a la plaza y casas sueltas y granjas por las afueras
+            boolean suelta = granja || (tipo == GeneradorCasas.TipoEdificio.CASA && (nCasa++ % 5 >= 3)) || (tipo == GeneradorCasas.TipoEdificio.TORRE && r.nextBoolean());
+            double dMin = suelta ? t.anillos * 0.9 : 2;
+            double dMax = centro ? Math.min(t.anillos * 0.6, 3) : suelta ? t.anillos * 1.7 : Math.max(3, t.anillos * 0.7);
+            int sep = suelta ? 2 : 1;
             List<int[]> forma = forma(tipo, r);
             Edificio hecho = null;
             for (int intento = 0; intento < 140 && hecho == null; intento++) {
                 double ang = r.nextDouble() * Math.PI * 2;
-                double d = dMin + r.nextDouble() * (dMax - dMin + 0.99);
+                double d = dMin + r.nextDouble() * (dMax - dMin);
                 int ox = cmx + (int) Math.round(Math.cos(ang) * d), oz = cmz + (int) Math.round(Math.sin(ang) * d);
                 // girar la forma al azar
                 int giro = r.nextInt(4);
@@ -90,7 +94,7 @@ public final class PlanAldea {
                     for (int g = 0; g < giro; g++) { int tt = fx; fx = -fz; fz = tt; }
                     celdas.add(new int[]{ox + fx, oz + fz, f[2], f[3]});
                 }
-                if (!cabe(celdas, reservado, usado, mundo)) continue;
+                if (!cabe(celdas, reservado, usado, mundo, sep)) continue;
                 Map<Long, int[]> cs = new LinkedHashMap<>();
                 double sx = 0, sz = 0;
                 for (int[] c : celdas) { cs.put(GeneradorCasas.clave(c[0], c[1]), new int[]{c[2], c[3]}); sx += c[0]; sz += c[1]; }
@@ -161,12 +165,12 @@ public final class PlanAldea {
         return max - min <= 3;
     }
 
-    private static boolean cabe(List<int[]> celdas, Set<Long> reservado, Set<Long> usado, Mundo m) {
+    private static boolean cabe(List<int[]> celdas, Set<Long> reservado, Set<Long> usado, Mundo m, int sep) {
         for (int[] c : celdas) {
             long k = GeneradorCasas.clave(c[0], c[1]);
             if (reservado.contains(k) || m.ocupada(c[0], c[1]) || !llano(c[0], c[1], m)) return false;
             // una casilla de separación con lo ya planeado (deja sitio al entorno y a los caminos)
-            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+            for (int a = -sep; a <= sep; a++) for (int b = -sep; b <= sep; b++) {
                 long kv = GeneradorCasas.clave(c[0] + a, c[1] + b);
                 if (usado.contains(kv) || m.ocupada(c[0] + a, c[1] + b)) return false;
             }
