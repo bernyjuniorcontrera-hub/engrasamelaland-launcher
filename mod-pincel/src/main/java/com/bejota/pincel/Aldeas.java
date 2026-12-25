@@ -237,9 +237,10 @@ public final class Aldeas {
                 Caminos.cambiar(level, antes, new BlockPos(x, y, z), Bloques.estado(level, s2));
                 calles.add(clave(x, z));
             }
-        } calles principales: salen de la plaza hacia el campo, con faroles
+        }
+        // 3c) calles principales: salen de la plaza hacia el campo, con faroles
         Set<Long> principales = new HashSet<>();
-        GeneradorCaminos.Estilo estiloPrincipal = estilo == GeneradorCaminos.Estilo.TIERRA || estilo == GeneradorCaminos.Estilo.SILVESTRE || estilo == GeneradorCaminos.Estilo.SENDERO ? estilo : GeneradorCaminos.Estilo.CALZADA;
+        GeneradorCaminos.Estilo estiloPrincipal = estilo == GeneradorCaminos.Estilo.TIERRA || estilo == GeneradorCaminos.Estilo.SILVESTRE || estilo == GeneradorCaminos.Estilo.SENDERO || estilo == GeneradorCaminos.Estilo.BARRO ? estilo : GeneradorCaminos.Estilo.CALZADA;
         for (int[] sa : plan.salidas()) {
             double vx = sa[0] - pcx, vz = sa[1] - pcz, l = Math.max(1, Math.hypot(vx, vz));
             int sx = pcx + (int) Math.round(vx / l * (R - 1)), sz = pcz + (int) Math.round(vz / l * (R - 1));
