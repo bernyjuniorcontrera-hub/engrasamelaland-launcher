@@ -19,7 +19,8 @@ import java.util.TreeSet;
  * papel por su nombre (idle/quieto, walk/andar, run/correr, sit/sentado).
  */
 public final class Biblioteca {
-    public static final String QUIETO = "quieto", ANDAR = "andar", CORRER = "correr", SENTADO = "sentado";
+    public static final String QUIETO = "quieto", ANDAR = "andar", CORRER = "correr", SENTADO = "sentado",
+            AGACHADO = "agachado", AGACHADO_ANDAR = "agachado_andar", SALTO = "salto";
 
     public static volatile Biblioteca ACTUAL = new Biblioteca();
 
@@ -30,6 +31,10 @@ public final class Biblioteca {
         int p = s.lastIndexOf('.');
         String ultimo = p >= 0 ? s.substring(p + 1) : s;
         for (String t : new String[]{ultimo, s}) {
+            boolean agacha = t.contains("sneak") || t.contains("crouch") || t.contains("agach");
+            if (agacha && (t.contains("walk") || t.contains("andar") || t.contains("move") || t.contains("camin"))) return AGACHADO_ANDAR;
+            if (agacha) return AGACHADO;
+            if (t.contains("jump") || t.contains("salt") || t.contains("fall") || t.contains("caer")) return SALTO;
             if (t.contains("sit") || t.contains("sent") || t.contains("ride") || t.contains("montar")) return SENTADO;
             if (t.contains("run") || t.contains("sprint") || t.contains("corr")) return CORRER;
             if (t.contains("walk") || t.contains("andar") || t.contains("camin")) return ANDAR;

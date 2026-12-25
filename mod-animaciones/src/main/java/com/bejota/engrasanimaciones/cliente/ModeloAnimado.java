@@ -33,6 +33,7 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         Map<String, float[]> anterior;
         Map<String, float[]> ultima;
         float ultimaEdad;
+        float enSueloEdad;
     }
 
     public ModeloAnimado(ModelPart raiz, boolean fino) {
@@ -52,31 +53,49 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         if (edad == 0f) return; // brazo en primera persona: no se toca
         String conjunto = Estado.conjunto(p.getUUID());
         if (Estado.NINGUNO.equals(conjunto)) return;
-        if (crouching || swimAmount > 0f || p.isSleeping() || p.isFallFlying() || p.isAutoSpinAttack() || p.isVisuallySwimming()) {
-            Mezcla m = mezclas.get(p.getUUID());
-            if (m != null) m.estado = "minecraft";
+        Biblioteca b = Biblioteca.ACTUAL;
+        Mezcla m = mezclas.computeIfAbsent(p.getUUID(), k -> new Mezcla());
+        if (edad < m.ultimaEdad - 40f) { m.estado = ""; m.enSueloEdad = edad; }
+        boolean vuela = p.getAbilities().flying;
+        boolean enSuelo = p.onGround() || p.isInWater() || p.onClimbable() || riding || vuela;
+        if (enSuelo) m.enSueloEdad = edad;
+        Animacion agachado = b.buscar(conjunto, Biblioteca.AGACHADO);
+        if (swimAmount > 0f || p.isSleeping() || p.isFallFlying() || p.isAutoSpinAttack() || p.isVisuallySwimming()
+                || (crouching && agachado == null)) {
+            m.estado = "minecraft";
+            m.ultima = null;
             return;
         }
-        Biblioteca b = Biblioteca.ACTUAL;
         float seg = edad / 20f;
         String estado;
         Map<String, float[]> pose = new HashMap<>();
+        Animacion salto = b.buscar(conjunto, Biblioteca.SALTO);
+        float enAire = edad - m.enSueloEdad;
         if (riding) {
             estado = Biblioteca.SENTADO;
             Animacion a = b.buscar(conjunto, Biblioteca.SENTADO);
             if (a == null) return;
             a.muestrear(seg, 1f, pose);
+        } else if (crouching) {
+            estado = Biblioteca.AGACHADO;
+            Animacion andarAg = b.buscar(conjunto, Biblioteca.AGACHADO_ANDAR);
+            float w = andarAg == null ? 0f : Math.min(1f, cantidad * 2.2f);
+            agachado.muestrear(seg, 1f - w, pose);
+            if (w > 0f) andarAg.muestrear(paso / CICLO * Math.max(0.05f, andarAg.largo), w, pose);
+        } else if (salto != null && !enSuelo && enAire > 3f) {
+            estado = Biblioteca.SALTO;
+            salto.muestrear((enAire - 3f) / 20f, 1f, pose);
         } else {
             Animacion quieto = b.buscar(conjunto, Biblioteca.QUIETO);
             Animacion andar = b.buscar(conjunto, Biblioteca.ANDAR);
             Animacion correr = b.buscar(conjunto, Biblioteca.CORRER);
             if (correr == null) correr = andar;
-            boolean corre = p.isSprinting() && cantidad > 0.25f && correr != null;
+            boolean corre = !vuela && p.isSprinting() && cantidad > 0.25f && correr != null;
             estado = corre ? Biblioteca.CORRER : Biblioteca.ANDAR;
             if (corre) {
                 correr.muestrear(paso / CICLO * Math.max(0.05f, correr.largo) * 0.8f, 1f, pose);
             } else {
-                float w = andar == null ? 0f : Math.min(1f, cantidad * 1.6f);
+                float w = andar == null || vuela ? 0f : Math.min(1f, cantidad * 1.6f);
                 if (quieto != null) quieto.muestrear(seg, 1f - w, pose);
                 if (andar != null && w > 0f) andar.muestrear(paso / CICLO * Math.max(0.05f, andar.largo), w, pose);
                 if (quieto == null && w == 0f) return;
@@ -84,8 +103,6 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         }
 
         // transición suave al cambiar de estado (andar -> correr, de pie -> sentado...)
-        Mezcla m = mezclas.computeIfAbsent(p.getUUID(), k -> new Mezcla());
-        if (edad < m.ultimaEdad - 40f) m.estado = ""; // volvió a entrar o se reinició el contador
         if (!estado.equals(m.estado)) {
             m.anterior = m.ultima;
             m.desde = edad;
