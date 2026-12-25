@@ -82,6 +82,17 @@ public final class Animacion {
         if (s.equals("head") || s.equals("cabeza")) return "head";
         if (s.equals("body") || s.equals("torso") || s.equals("cuerpo") || s.equals("chest")) return "body";
         boolean der = s.contains("right") || s.contains("der");
+        boolean izq0 = s.contains("left") || s.contains("izq");
+        boolean bajo = s.contains("lower") || s.contains("knee") || s.contains("shin") || s.contains("calf") || s.contains("espinilla")
+                || s.contains("rodilla") || s.contains("forearm") || s.contains("elbow") || s.contains("antebrazo") || s.contains("codo")
+                || s.contains("bottom") || s.endsWith("2");
+        boolean esPierna = s.contains("leg") || s.contains("pierna") || s.contains("knee") || s.contains("shin") || s.contains("calf")
+                || s.contains("espinilla") || s.contains("rodilla");
+        boolean esBrazo = s.contains("arm") || s.contains("brazo") || s.contains("elbow") || s.contains("codo");
+        if (bajo && esPierna && der) return "rightshin";
+        if (bajo && esPierna && izq0) return "leftshin";
+        if (bajo && esBrazo && der) return "rightforearm";
+        if (bajo && esBrazo && izq0) return "leftforearm";
         boolean izq = s.contains("left") || s.contains("izq");
         boolean brazo = s.contains("arm") || s.contains("brazo");
         boolean pierna = s.contains("leg") || s.contains("pierna");

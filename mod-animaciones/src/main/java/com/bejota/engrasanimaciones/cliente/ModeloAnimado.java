@@ -44,11 +44,28 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         partes.put("leftarm", leftArm);
         partes.put("rightleg", rightLeg);
         partes.put("leftleg", leftLeg);
+        partes.put("rightshin", rightLeg.getChild(Malla.ESPINILLA));
+        partes.put("leftshin", leftLeg.getChild(Malla.ESPINILLA));
+        partes.put("rightforearm", rightArm.getChild(Malla.ANTEBRAZO));
+        partes.put("leftforearm", leftArm.getChild(Malla.ANTEBRAZO));
+    }
+
+    private void enderezar() {
+        for (String k : new String[]{"rightshin", "leftshin", "rightforearm", "leftforearm"}) partes.get(k).resetPose();
+        copiarCapas();
+    }
+
+    private void copiarCapas() {
+        rightPants.getChild(Malla.ESPINILLA).copyFrom(rightLeg.getChild(Malla.ESPINILLA));
+        leftPants.getChild(Malla.ESPINILLA).copyFrom(leftLeg.getChild(Malla.ESPINILLA));
+        rightSleeve.getChild(Malla.ANTEBRAZO).copyFrom(rightArm.getChild(Malla.ANTEBRAZO));
+        leftSleeve.getChild(Malla.ANTEBRAZO).copyFrom(leftArm.getChild(Malla.ANTEBRAZO));
     }
 
     @Override
     public void setupAnim(T ent, float paso, float cantidad, float edad, float yaw, float pitch) {
         super.setupAnim(ent, paso, cantidad, edad, yaw, pitch);
+        enderezar(); // rodillas y codos rectos salvo que una animación los doble
         if (!(ent instanceof AbstractClientPlayer p)) return;
         if (edad == 0f) return; // brazo en primera persona: no se toca
         String conjunto = Estado.conjunto(p.getUUID());
@@ -133,7 +150,10 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         // la cabeza sigue mirando hacia donde miras
         head.yRot += yaw * ((float) Math.PI / 180f);
         head.xRot += pitch * ((float) Math.PI / 180f);
-        if (der != null) { poner(rightArm, der); poner(leftArm, izq); }
+        if (der != null) {
+            poner(rightArm, der); poner(leftArm, izq);
+            partes.get("rightforearm").resetPose(); partes.get("leftforearm").resetPose();
+        }
         // brazo con objeto en la mano: un poco hacia delante, como en Minecraft
         if (!brazosMc) {
             if (rightArmPose == HumanoidModel.ArmPose.ITEM) rightArm.xRot -= 0.3f;
@@ -146,11 +166,12 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         leftSleeve.copyFrom(leftArm);
         rightPants.copyFrom(rightLeg);
         leftPants.copyFrom(leftLeg);
+        copiarCapas();
     }
 
     private static Map<String, float[]> mezclar(Map<String, float[]> a, Map<String, float[]> b, float f) {
         Map<String, float[]> r = new HashMap<>();
-        for (String k : new String[]{"head", "body", "rightarm", "leftarm", "rightleg", "leftleg"}) {
+        for (String k : new String[]{"head", "body", "rightarm", "leftarm", "rightleg", "leftleg", "rightshin", "leftshin", "rightforearm", "leftforearm"}) {
             float[] va = a.get(k), vb = b.get(k);
             if (va == null && vb == null) continue;
             float[] o = new float[6];

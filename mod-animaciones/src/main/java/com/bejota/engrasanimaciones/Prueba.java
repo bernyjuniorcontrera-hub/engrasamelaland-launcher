@@ -34,7 +34,7 @@ final class Prueba {
                     }
                 }
                 // nombres de huesos de otros modelos
-                String[][] casos = {{"RightArm", "rightarm"}, {"bipedLeftLeg", "leftleg"}, {"right_leg", "rightleg"}, {"Head", "head"}, {"armLeft", "leftarm"}, {"Body", "body"}, {"hat", null}};
+                String[][] casos = {{"RightArm", "rightarm"}, {"bipedLeftLeg", "leftleg"}, {"right_leg", "rightleg"}, {"Head", "head"}, {"armLeft", "leftarm"}, {"Body", "body"}, {"hat", null}, {"right_lower_leg", "rightshin"}, {"LeftForearm", "leftforearm"}, {"right_lower_arm", "rightforearm"}, {"leftKnee", "leftshin"}};
                 for (String[] c : casos) {
                     String r = Animacion.hueso(c[0]);
                     if (c[1] == null ? r != null : !c[1].equals(r)) { bien = false; EngrasaAnimaciones.LOG.error("PRUEBA hueso {} -> {}", c[0], r); }

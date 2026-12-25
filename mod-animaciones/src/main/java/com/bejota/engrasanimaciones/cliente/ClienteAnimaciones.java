@@ -5,7 +5,6 @@ import com.bejota.engrasanimaciones.EngrasaAnimaciones;
 import com.bejota.engrasanimaciones.Estado;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.commands.Commands;
@@ -40,12 +39,18 @@ public final class ClienteAnimaciones {
     private ClienteAnimaciones() {}
 
     @SubscribeEvent
+    static void mallas(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(Malla.ANCHO, () -> Malla.crear(false));
+        e.registerLayerDefinition(Malla.FINO, () -> Malla.crear(true));
+    }
+
+    @SubscribeEvent
     static void capas(EntityRenderersEvent.AddLayers e) {
         for (PlayerSkin.Model tipo : e.getSkins()) {
             var r = e.getSkin(tipo);
             if (!(r instanceof LivingEntityRenderer<?, ?> lr)) continue;
             boolean fino = tipo == PlayerSkin.Model.SLIM;
-            var modelo = new ModeloAnimado<>(e.getContext().bakeLayer(fino ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), fino);
+            var modelo = new ModeloAnimado<>(e.getContext().bakeLayer(fino ? Malla.FINO : Malla.ANCHO), fino);
             try {
                 cambiarModelo(lr, modelo);
                 EngrasaAnimaciones.LOG.info("Animaciones: modelo animado puesto para skins {}", tipo.id());
