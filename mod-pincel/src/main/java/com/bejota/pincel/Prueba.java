@@ -33,7 +33,8 @@ public final class Prueba {
             for (com.bejota.pincel.nucleo.PlanAldea.Tamano t : com.bejota.pincel.nucleo.PlanAldea.Tamano.values()) {
                 int x = spawn.getX() + i * 400, z = spawn.getZ();
                 i++;
-                for (int cx = (x >> 4) - 12; cx <= (x >> 4) + 12; cx++) for (int cz = (z >> 4) - 12; cz <= (z >> 4) + 12; cz++) level.getChunk(cx, cz);
+                for (int cx = (x >> 4) - 10; cx <= (x >> 4) + 10; cx++) for (int cz = (z >> 4) - 10; cz <= (z >> 4) + 10; cz++) level.getChunk(cx, cz);
+                LOG.info("PRUEBA terreno cargado para la aldea {}", t.nombre);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 long t0 = System.nanoTime();
                 int casasAntes = DatosObras.de(level).casas.size();
