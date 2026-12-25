@@ -15,7 +15,6 @@ public final class Cliente {
     public static void capasHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
                 HudMonedas::dibujar);
-        event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "aviso_region"), AvisoRegion::dibujar);
     }
 
     @SubscribeEvent

@@ -81,30 +81,7 @@ public final class Servidor {
         }
     }
 
-    @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
-        MinecraftServer s = e.getServer();
-        if (s.getTickCount() % 10 != 0) return;
-        if (s.getTickCount() - leidoEn >= 200) { leidoEn = s.getTickCount(); leerAldeas(s); }
-        if (aldeas.isEmpty()) return;
-        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
-            String dim = p.level().dimension().location().toString();
-            int cual = -1;
-            for (int i = 0; i < aldeas.size(); i++) {
-                Aldea a = aldeas.get(i);
-                if (!a.dim.equals(dim)) continue;
-                double dx = p.getX() - a.x, dz = p.getZ() - a.z;
-                if (dx * dx + dz * dz <= (double) a.radio * a.radio) { cual = i; break; }
-            }
-            Integer antes = dentro.get(p.getUUID());
-            if (cual >= 0 && (antes == null || antes != cual)) {
-                PacketDistributor.sendToPlayer(p, new Red.Region(aldeas.get(cual).nombre, true));
-            } else if (cual < 0 && antes != null) {
-                PacketDistributor.sendToPlayer(p, new Red.Region(aldeas.get(Math.min(antes, aldeas.size() - 1)).nombre, false));
-            }
-            if (cual >= 0) dentro.put(p.getUUID(), cual); else dentro.remove(p.getUUID());
-        }
-    }
+    // (el aviso en pantalla al entrar a la aldea se quitó)
 
     // ----------------------------------------------------------------------------------------- banco
     /** Una línea en engrasamelaland/banco.log por cada movimiento (por si alguien reclama). */
