@@ -43,10 +43,12 @@ public final class PlanAldea {
         boolean ocupada(int mx, int mz);
     }
 
-    public record Edificio(Map<Long, int[]> casillas, int puerta, GeneradorCasas.TipoEdificio tipo, long semilla) {
+    /** suelta: está en las afueras (barrio rústico, tejados de paja o madera). */
+    public record Edificio(Map<Long, int[]> casillas, int puerta, GeneradorCasas.TipoEdificio tipo, long semilla, boolean suelta) {
     }
 
-    public record Plan(int cx, int cz, int radioPlaza, boolean fuente, List<Edificio> edificios, List<int[]> arboles) {
+    /** salidas: calles principales que salen de la plaza hacia fuera {x, z}. alcance: radio que ocupa de verdad. */
+    public record Plan(int cx, int cz, int radioPlaza, boolean fuente, List<Edificio> edificios, List<int[]> arboles, List<int[]> salidas, int alcance) {
     }
 
     public static Plan planificar(int x, int z, Tamano t, long semilla, Mundo mundo) {
@@ -110,7 +112,7 @@ public final class PlanAldea {
                         cs.put(kp, new int[]{1, Casillas.PORCHE});
                 }
                 for (long k : cs.keySet()) usado.add(k);
-                hecho = new Edificio(cs, puerta, tipo, r.nextLong());
+                hecho = new Edificio(cs, puerta, tipo, r.nextLong(), suelta);
             }
             if (hecho != null) out.add(hecho);
         }
@@ -128,7 +130,20 @@ public final class PlanAldea {
             }
             if (ok) arboles.add(new int[]{ax, az, r.nextInt(1 << 20)});
         }
-        return new Plan(pcx, pcz, t.ordinal() >= 2 ? 9 : 7, t.ordinal() >= 1, out, arboles);
+        // alcance real (para la muralla y las salidas)
+        int alcance = 20;
+        for (Edificio e : out) for (long k : e.casillas().keySet()) {
+            int bx = GeneradorCasas.cx(k) * Casillas.LADO + 3, bz = GeneradorCasas.cz(k) * Casillas.LADO + 3;
+            alcance = Math.max(alcance, (int) Math.hypot(bx - pcx, bz - pcz) + 6);
+        }
+        List<int[]> salidas = new ArrayList<>();
+        int ns = t.ordinal() >= 2 ? 3 : 2;
+        double a0 = r.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < ns; i++) {
+            double ang = a0 + i * Math.PI * 2 / ns + (r.nextDouble() - 0.5) * 0.6;
+            salidas.add(new int[]{pcx + (int) (Math.cos(ang) * (alcance + 16)), pcz + (int) (Math.sin(ang) * (alcance + 16))});
+        }
+        return new Plan(pcx, pcz, t.ordinal() >= 2 ? 9 : 7, t.ordinal() >= 1, out, arboles, salidas, alcance);
     }
 
     /** Casillas de cada tipo {dx, dz, pisos, tipo}: así no salen todas cuadradas. */

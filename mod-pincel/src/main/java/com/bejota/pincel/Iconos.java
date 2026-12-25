@@ -22,6 +22,8 @@ final class Iconos {
             case DECORAR -> Items.LANTERN;
             case TRAZADO -> Items.STONE_BRICK_WALL;
             case ALDEA -> Items.BELL;
+            case TERRENO -> Items.IRON_SHOVEL;
+            case BOSQUE -> Items.OAK_SAPLING;
         });
     }
 
@@ -73,6 +75,9 @@ final class Iconos {
             case CEMENTERIO -> Items.CANDLE;
             case MACIZO -> Items.POPPY;
             case MESA -> Items.OAK_PRESSURE_PLATE;
+            case MOLINO -> Items.WHITE_WOOL;
+            case MUELLE -> Items.OAK_BOAT;
+            case TENDEDERO -> Items.CHAIN;
         });
     }
 

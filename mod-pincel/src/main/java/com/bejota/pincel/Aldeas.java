@@ -36,7 +36,10 @@ public final class Aldeas {
         };
     }
 
-    public static void crear(ServerLevel level, ServerPlayer p, BlockPos centro, int tamanoN, int estiloN, int tejadoN, long semilla) {
+    /** opciones: bit 0 = rodearla de muralla (empalizada en las pequeñas). */
+    public static final int MURALLA = 1;
+
+    public static void crear(ServerLevel level, ServerPlayer p, BlockPos centro, int tamanoN, int estiloN, int tejadoN, long semilla, int opciones) {
         if (!Bloques.permitido(p)) return;
         if (centro.distToCenterSqr(p.position()) > 220 * 220) return;
         DatosObras d = DatosObras.de(level);
@@ -71,7 +74,11 @@ public final class Aldeas {
             c.base = Terreno.baseCasa(level, x0, z0, x1, z1);
             c.puerta = e.puerta();
             c.semilla = e.semilla();
-            c.tejado = tejado;
+            // barrios: el núcleo con el tejado elegido; las afueras, rústicas (paja o madera)
+            if (e.suelta()) {
+                GeneradorCasas.Tejado[] rust = {GeneradorCasas.Tejado.BAMBU, GeneradorCasas.Tejado.PINO, GeneradorCasas.Tejado.ROBLE, GeneradorCasas.Tejado.BAMBU};
+                c.tejado = rust[r.nextInt(rust.length)];
+            } else c.tejado = tejado;
             c.tipo = e.tipo();
             for (Map.Entry<Long, int[]> k : e.casillas().entrySet()) c.casillas.put(k.getKey(), k.getValue().clone());
             int id = d.siguiente++;
@@ -153,6 +160,89 @@ public final class Aldeas {
                 Adornos.poner(level, Piezas.generar(Piezas.Pieza.FAROLA, lx, Terreno.superficie(level, lx, lz) + 1, lz, (pu[2] + 1) % 4, r.nextLong()), antes);
         }
 
+        // 3b) calles entre vecinos: cada puerta se une con la más cercana (sin repetir)
+        Set<Long> unidas = new HashSet<>();
+        for (int i = 0; i < puertas.size(); i++) {
+            int[] a = puertas.get(i);
+            int ax = a[0] + GeneradorCasas.DX[a[2]] * 2, az = a[1] + GeneradorCasas.DZ[a[2]] * 2;
+            int mejor = -1;
+            double mejorD = 46;
+            for (int j = 0; j < puertas.size(); j++) {
+                if (j == i) continue;
+                int[] b = puertas.get(j);
+                double dd = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                if (dd > 8 && dd < mejorD) { mejorD = dd; mejor = j; }
+            }
+            if (mejor < 0 || !unidas.add((long) Math.min(i, mejor) * 1000 + Math.max(i, mejor))) continue;
+            int[] b = puertas.get(mejor);
+            int bx = b[0] + GeneradorCasas.DX[b[2]] * 2, bz = b[1] + GeneradorCasas.DZ[b[2]] * 2;
+            double l = Math.max(1, Math.hypot(bx - ax, bz - az)), j = (r.nextDouble() - 0.5) * l * 0.3;
+            int mx2 = (ax + bx) / 2 + (int) Math.round(-(bz - az) / l * j), mz2 = (az + bz) / 2 + (int) Math.round((bx - ax) / l * j);
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(List.of(new int[]{ax, az}, new int[]{mx2, mz2}, new int[]{bx, bz}),
+                    estilo == GeneradorCaminos.Estilo.CALZADA ? GeneradorCaminos.Estilo.ADOQUIN : estilo, terreno, r.nextLong());
+            res.adornos.removeIf(x -> x.estado().contains("lantern") || x.estado().contains("fence") || x.estado().contains("wall"));
+            Caminos.poner(level, res, antes);
+            for (GeneradorCaminos.Columna c : res.columnas) calles.add(clave(c.x(), c.z()));
+        }
+        // 3c) calles principales: salen de la plaza hacia el campo, con faroles
+        Set<Long> principales = new HashSet<>();
+        GeneradorCaminos.Estilo estiloPrincipal = estilo == GeneradorCaminos.Estilo.TIERRA || estilo == GeneradorCaminos.Estilo.SILVESTRE || estilo == GeneradorCaminos.Estilo.SENDERO ? estilo : GeneradorCaminos.Estilo.CALZADA;
+        for (int[] sa : plan.salidas()) {
+            double vx = sa[0] - pcx, vz = sa[1] - pcz, l = Math.max(1, Math.hypot(vx, vz));
+            int sx = pcx + (int) Math.round(vx / l * (R - 1)), sz = pcz + (int) Math.round(vz / l * (R - 1));
+            int mx2 = (sx + sa[0]) / 2 + (int) Math.round(-vz / l * (r.nextDouble() - 0.5) * 14), mz2 = (sz + sa[1]) / 2 + (int) Math.round(vx / l * (r.nextDouble() - 0.5) * 14);
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(List.of(new int[]{sx, sz}, new int[]{mx2, mz2}, new int[]{sa[0], sa[1]}), estiloPrincipal, terreno, r.nextLong());
+            Caminos.poner(level, res, antes);
+            for (GeneradorCaminos.Columna c : res.columnas) { calles.add(clave(c.x(), c.z())); principales.add(clave(c.x(), c.z())); }
+        }
+        // 3d) molino junto a las granjas (aldeas medianas o más)
+        if (tamano.ordinal() >= 1) {
+            for (PlanAldea.Edificio e : plan.edificios()) {
+                if (e.tipo() != GeneradorCasas.TipoEdificio.GRANERO) continue;
+                long k0 = e.casillas().keySet().iterator().next();
+                int gx = GeneradorCasas.cx(k0) * Casillas.LADO + 3, gz = GeneradorCasas.cz(k0) * Casillas.LADO + 3;
+                double vx = gx - pcx, vz = gz - pcz, l = Math.max(1, Math.hypot(vx, vz));
+                boolean puesto = false;
+                for (int intento = 0; intento < 12 && !puesto; intento++) {
+                    double ang = Math.atan2(vz, vx) + (intento - 6) * 0.35;
+                    int mx3 = gx + (int) (Math.cos(ang) * 18), mz3 = gz + (int) (Math.sin(ang) * 18);
+                    boolean ok = true;
+                    for (int a = -6; a <= 6 && ok; a++) for (int b = -6; b <= 6 && ok; b++) {
+                        long kk = clave(mx3 + a, mz3 + b);
+                        if (calles.contains(kk) || pisadas.contains(kk) || casasYa.contains(clave(Casillas.casilla(mx3 + a), Casillas.casilla(mz3 + b)))) ok = false;
+                    }
+                    if (!ok || !level.getFluidState(new BlockPos(mx3, Terreno.superficie(level, mx3, mz3), mz3)).isEmpty()) continue;
+                    int giro = Math.abs(vx) > Math.abs(vz) ? (vx > 0 ? 1 : 3) : (vz > 0 ? 2 : 0);
+                    Adornos.despejar(level, mx3 - 5, mz3 - 5, mx3 + 5, mz3 + 5, antes);
+                    Adornos.poner(level, Piezas.generar(Piezas.Pieza.MOLINO, mx3, Terreno.superficie(level, mx3, mz3) + 1, mz3, giro, r.nextLong()), antes);
+                    for (int a = -6; a <= 6; a++) for (int b = -6; b <= 6; b++) pisadas.add(clave(mx3 + a, mz3 + b));
+                    puesto = true;
+                }
+                break;
+            }
+        }
+        // 3e) muralla alrededor, con puertas donde pasan las calles principales
+        if ((opciones & MURALLA) != 0) {
+            int rm = plan.alcance() + 8;
+            List<int[]> anillo = new ArrayList<>();
+            int lados = 18;
+            for (int i = 0; i <= lados; i++) {
+                double ang = i * Math.PI * 2 / lados;
+                double ondula = 1 + 0.06 * Math.sin(ang * 3 + semilla % 7);
+                anillo.add(new int[]{pcx + (int) Math.round(Math.cos(ang) * rm * ondula), pcz + (int) Math.round(Math.sin(ang) * rm * ondula)});
+            }
+            com.bejota.pincel.nucleo.Trazados.Estilo em = tamano.ordinal() >= 2 ? com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA : com.bejota.pincel.nucleo.Trazados.Estilo.EMPALIZADA;
+            List<com.bejota.pincel.nucleo.Bloque> muro = new ArrayList<>();
+            for (com.bejota.pincel.nucleo.Bloque b : com.bejota.pincel.nucleo.Trazados.generar(anillo, em, (x, z) -> Terreno.superficie(level, x, z), semilla)) {
+                if (casasYa.contains(clave(Casillas.casilla(b.x()), Casillas.casilla(b.z())))) continue;
+                boolean puerta = false;
+                for (int a = -2; a <= 2 && !puerta; a++) for (int c = -2; c <= 2 && !puerta; c++) if (principales.contains(clave(b.x() + a, b.z() + c))) puerta = true;
+                if (puerta) continue;
+                muro.add(b);
+            }
+            Adornos.poner(level, muro, antes);
+        }
+
         // 4) árboles sueltos, lejos de las calles
         int arboles = 0;
         for (int[] a : plan.arboles()) {
@@ -168,7 +258,7 @@ public final class Aldeas {
         }
 
         Obras.registrarAldea(level, p, casasAntes, antes);
-        Bloques.aviso(p, "Aldea " + tamano.nombre.toLowerCase() + ": " + nuevas.size() + " edificios, plaza, calles y " + arboles + " árboles. Ctrl+Z la quita entera.", ChatFormatting.GOLD);
+        Bloques.aviso(p, "Aldea " + tamano.nombre.toLowerCase() + ((opciones & MURALLA) != 0 ? " amurallada" : "") + ": " + nuevas.size() + " edificios, plaza, calles y " + arboles + " árboles. Ctrl+Z la quita entera.", ChatFormatting.GOLD);
     }
 
     private static boolean near(int x, int z, int cx, int cz, int r) {

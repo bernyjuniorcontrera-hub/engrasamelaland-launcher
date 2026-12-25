@@ -26,7 +26,10 @@ public final class Piezas {
         ARBOL("Árbol", "Árbol pequeño de hojas fijas"),
         CEMENTERIO("Cementerio", "Lápidas, velas y verja junto a la capilla"),
         MACIZO("Macizo", "Arriate de flores con borde de madera"),
-        MESA("Mesa", "Mesa con sillas y sombrilla para la terraza");
+        MESA("Mesa", "Mesa con sillas y sombrilla para la terraza"),
+        MOLINO("Molino", "Molino de viento de piedra con aspas"),
+        MUELLE("Muelle", "Embarcadero de madera hacia el agua (clic en la orilla, mirando al agua)"),
+        TENDEDERO("Tendedero", "Ropa tendida entre dos postes");
 
         public final String nombre, descripcion;
 
@@ -235,6 +238,71 @@ public final class Piezas {
             for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) d.pon(a, 3, b, a == 0 && b == 0 ? "minecraft:" + mad + "_slab[type=bottom,waterlogged=false]" : lana);
             d.pon(0, 1, 1, "minecraft:air");
         }
+        if (pieza == Pieza.MOLINO) {
+            for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+                if (Math.abs(a) == 2 && Math.abs(b) == 2) continue;
+                boolean borde = Math.abs(a) == 2 || Math.abs(b) == 2;
+                d.pon(a, -1, b, "minecraft:cobblestone");
+                for (int dy = 0; dy <= 8; dy++) {
+                    String st;
+                    if (!borde) st = dy == 0 || dy == 4 ? tabla : "minecraft:air";
+                    else {
+                        double q = Ruido.azar(a * 5 + dy, b, semilla);
+                        st = q < 0.2 ? "minecraft:mossy_cobblestone" : q < 0.35 ? "minecraft:stone" : dy < 2 ? "minecraft:cobblestone" : (q < 0.7 ? "minecraft:stone_bricks" : "minecraft:cobblestone");
+                        if ((dy == 2 || dy == 6) && (a == 0 || b == 0) && !(b == -2 && a == 0 && dy == 6)) st = "minecraft:glass_pane";
+                    }
+                    d.pon(a, dy, b, st);
+                }
+            }
+            d.pon(0, 0, -2, "minecraft:" + mad + "_door[facing={F2},half=lower,hinge=left,open=false,powered=false]");
+            d.pon(0, 1, -2, "minecraft:" + mad + "_door[facing={F2},half=upper,hinge=left,open=false,powered=false]");
+                        for (int dy = 1; dy <= 7; dy++) d.pon(0, dy, 1, "minecraft:ladder[facing={F0},waterlogged=false]");
+            // tejado cónico
+            for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) {
+                int m = Math.max(Math.abs(a), Math.abs(b));
+                if (m == 3 && Math.abs(a) == 3 && Math.abs(b) == 3) continue;
+                if (m == 3) d.pon(a, 9, b, "minecraft:" + mad + "_slab[type=bottom,waterlogged=false]");
+                else if (m == 2) d.pon(a, 9, b, tabla);
+                if (m <= 2 && m >= 1) d.pon(a, 10, b, m == 2 ? "minecraft:" + mad + "_slab[type=bottom,waterlogged=false]" : tabla);
+                if (m <= 1) d.pon(a, 11, b, m == 1 ? "minecraft:" + mad + "_slab[type=bottom,waterlogged=false]" : tabla);
+            }
+            d.pon(0, 12, 0, valla);
+            // eje y aspas delante (al norte)
+            d.pon(0, 7, -3, "minecraft:" + mad + "_log[axis={AZ}]");
+            d.pon(0, 7, -4, "minecraft:" + mad + "_log[axis={AZ}]");
+            for (int k = 1; k <= 5; k++) {
+                d.pon(k, 7, -4, valla);
+                d.pon(-k, 7, -4, valla);
+                d.pon(0, 7 + k, -4, valla);
+                if (7 - k > 0) d.pon(0, 7 - k, -4, valla);
+                if (k >= 2) {
+                    d.pon(k, 8, -4, "minecraft:white_wool");
+                    d.pon(-k, 6, -4, "minecraft:white_wool");
+                    d.pon(-1, 7 + k, -4, "minecraft:white_wool");
+                    if (7 - k > 0) d.pon(1, 7 - k, -4, "minecraft:white_wool");
+                }
+            }
+            d.pon(2, 0, -3, "minecraft:hay_block[axis=y]");
+            d.pon(-2, 0, -3, "minecraft:barrel[facing=up,open=false]");
+        } else if (pieza == Pieza.MUELLE) {
+            for (int b = 0; b >= -9; b--) for (int a = -1; a <= 1; a++) {
+                d.pon(a, -1, b, tabla);
+                d.pon(a, 0, b, "minecraft:air");
+                if (Math.abs(a) == 1 && b % 3 == 0) for (int dy = -2; dy >= -5; dy--) d.pon(a, dy, b, "minecraft:" + mad + "_log[axis=y]");
+            }
+            for (int b = -2; b >= -9; b--) { d.pon(-2, 0, b, valla); d.pon(2, 0, b, valla); }
+            for (int a = -2; a <= 2; a++) d.pon(a, 0, -10, valla);
+            d.pon(-2, 1, -9, "minecraft:lantern[hanging=false,waterlogged=false]");
+            d.pon(2, 1, -9, "minecraft:lantern[hanging=false,waterlogged=false]");
+            d.pon(1, 0, -8, "minecraft:barrel[facing=up,open=false]");
+            d.pon(-1, 0, -1, "minecraft:barrel[facing=up,open=false]");
+        } else if (pieza == Pieza.TENDEDERO) {
+            for (int dy = 0; dy <= 2; dy++) { d.pon(-3, dy, 0, valla); d.pon(3, dy, 0, valla); }
+            for (int a = -2; a <= 2; a++) d.pon(a, 2, 0, "minecraft:chain[axis={AX},waterlogged=false]");
+            String[] ropa = {"white", "light_blue", "yellow", "white", "brown", "lime", "light_gray"};
+            for (int a = -2; a <= 2; a++) if (r.nextInt(4) != 0) d.pon(a, 1, 0, "minecraft:" + ropa[r.nextInt(ropa.length)] + "_wool");
+            d.pon(-3, 0, 1, "minecraft:barrel[facing=up,open=false]");
+        }
         List<Bloque> out = new ArrayList<>(pos.size());
         for (int i = 0; i < pos.size(); i++) {
             int[] p = pos.get(i);
@@ -253,6 +321,9 @@ public final class Piezas {
             case FUENTE, PUESTO, ARBOL -> 2;
             case HUERTO, CORRAL, CEMENTERIO, MACIZO -> 3;
             case MESA -> 1;
+            case MOLINO -> 5;
+            case MUELLE -> 4;
+            case TENDEDERO -> 3;
         };
     }
 
@@ -268,6 +339,9 @@ public final class Piezas {
             case ESPANTAPAJAROS -> new int[]{1, 0};
             case MACIZO -> new int[]{3, 1};
             case MESA -> new int[]{1, 1};
+            case MOLINO -> new int[]{5, 4};
+            case MUELLE -> new int[]{2, 5};
+            case TENDEDERO -> new int[]{3, 1};
         };
     }
 

@@ -37,16 +37,23 @@ public final class Obras {
     public static final int MAX_CASILLAS = 40;
 
     /** Lo que había antes de un cambio: las casas tocadas (null = no existía) o los bloques de un camino. */
-    private record Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino, Runnable extra) {
+    /** extra: lo que hay que hacer en los datos al deshacer; inverso: lo contrario (para rehacer). */
+    private record Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino, Runnable extra, Runnable inverso) {
         Paso(Map<Integer, DatosObras.Casa> casas, Map<BlockPos, BlockState> camino) {
-            this(casas, camino, null);
+            this(casas, camino, null, null);
         }
     }
 
     private static final Map<UUID, Deque<Paso>> HISTORIAL = new HashMap<>();
+    private static final Map<UUID, Deque<Paso>> REHECHOS = new HashMap<>();
 
     private static void guardarPaso(ServerPlayer p, Paso paso) {
-        Deque<Paso> h = HISTORIAL.computeIfAbsent(p.getUUID(), u -> new ArrayDeque<>());
+        meter(HISTORIAL, p, paso);
+        REHECHOS.remove(p.getUUID()); // un cambio nuevo borra lo que se podía rehacer
+    }
+
+    private static void meter(Map<UUID, Deque<Paso>> pila, ServerPlayer p, Paso paso) {
+        Deque<Paso> h = pila.computeIfAbsent(p.getUUID(), u -> new ArrayDeque<>());
         h.push(paso);
         while (h.size() > 30) h.removeLast();
     }
@@ -63,7 +70,7 @@ public final class Obras {
         for (Map.Entry<BlockPos, BlockState> e : antes.entrySet()) ori.put(e.getKey().asLong(), e.getValue());
         d.caminos.put(id, ori);
         d.setDirty();
-        guardarPaso(p, new Paso(null, antes, () -> { d.caminos.remove(id); d.setDirty(); }));
+        guardarPaso(p, new Paso(null, antes, () -> { d.caminos.remove(id); d.setDirty(); }, () -> { d.caminos.put(id, ori); d.setDirty(); }));
         sincronizar(level);
     }
 
@@ -80,7 +87,7 @@ public final class Obras {
             level.setBlock(pos, e.getValue(), Bloques.FLAGS);
         }
         d.setDirty();
-        guardarPaso(p, new Paso(null, ahora, () -> { d.caminos.put(id, ori); d.setDirty(); }));
+        guardarPaso(p, new Paso(null, ahora, () -> { d.caminos.put(id, ori); d.setDirty(); }, () -> { d.caminos.remove(id); d.setDirty(); }));
         Bloques.aviso(p, "Camino borrado. Ctrl+Z para deshacer.", ChatFormatting.GOLD);
         sincronizar(level);
     }
@@ -273,37 +280,100 @@ public final class Obras {
     }
 
     public static void deshacer(ServerLevel level, ServerPlayer p) {
+        deshacerORehacer(level, p, HISTORIAL, REHECHOS, "Deshecho.", "No hay nada que deshacer.");
+    }
+
+    /** Ctrl+Y: vuelve a hacer lo último que se deshizo. */
+    public static void rehacer(ServerLevel level, ServerPlayer p) {
+        deshacerORehacer(level, p, REHECHOS, HISTORIAL, "Rehecho.", "No hay nada que rehacer.");
+    }
+
+    private static void deshacerORehacer(ServerLevel level, ServerPlayer p, Map<UUID, Deque<Paso>> de, Map<UUID, Deque<Paso>> a, String ok, String nada) {
         if (!Bloques.permitido(p)) return;
-        Deque<Paso> h = HISTORIAL.get(p.getUUID());
+        Deque<Paso> h = de.get(p.getUUID());
         if (h == null || h.isEmpty()) {
-            Bloques.aviso(p, "No hay nada que deshacer.", ChatFormatting.GRAY);
+            Bloques.aviso(p, nada, ChatFormatting.GRAY);
             return;
         }
-        Paso paso = h.pop();
+        Paso inverso = aplicar(level, h.pop());
+        meter(a, p, inverso);
+        Bloques.aviso(p, ok, ChatFormatting.GOLD);
+        sincronizar(level);
+    }
+
+    /** Vuelve al estado guardado en el paso y devuelve el paso contrario (lo que había justo antes). */
+    private static Paso aplicar(ServerLevel level, Paso paso) {
+        DatosObras d = DatosObras.de(level);
+        Map<Integer, DatosObras.Casa> casasAhora = null;
+        if (paso.casas != null) {
+            casasAhora = new LinkedHashMap<>();
+            for (Integer id : paso.casas.keySet()) {
+                DatosObras.Casa c = d.casas.get(id);
+                casasAhora.put(id, c == null ? null : c.copia());
+            }
+        }
+        Map<BlockPos, BlockState> caminoAhora = null;
         if (paso.camino != null) {
+            caminoAhora = new LinkedHashMap<>();
             List<Map.Entry<BlockPos, BlockState>> volver = new ArrayList<>(paso.camino.entrySet());
+            for (Map.Entry<BlockPos, BlockState> e : volver) caminoAhora.put(e.getKey(), level.getBlockState(e.getKey()));
             java.util.Collections.reverse(volver);
             for (Map.Entry<BlockPos, BlockState> e : volver) level.setBlock(e.getKey(), e.getValue(), Bloques.FLAGS);
             if (paso.extra != null) paso.extra.run();
-            if (paso.casas == null) {
-                Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
-                sincronizar(level);
+        }
+        if (paso.casas != null) {
+            List<Integer> rehechas = new ArrayList<>();
+            for (Map.Entry<Integer, DatosObras.Casa> e : paso.casas.entrySet()) {
+                DatosObras.Casa actual = d.casas.get(e.getKey());
+                if (actual != null) restaurar(level, actual);
+                if (e.getValue() == null) d.casas.remove(e.getKey());
+                else {
+                    d.casas.put(e.getKey(), e.getValue().copia());
+                    rehechas.add(e.getKey());
+                }
+            }
+            rehacer(level, d, rehechas, Set.of());
+        }
+        return new Paso(casasAhora, caminoAhora, paso.inverso, paso.extra);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    /** Copiar y pegar: una casa igual (mismas casillas, tipo, tejado y semilla) en otro sitio, girada. */
+    public static void pegar(ServerLevel level, ServerPlayer p, int mx, int mz, int giro, int puerta, long semilla, int tejado, int edificio, Map<Long, int[]> relativas) {
+        if (!Bloques.permitido(p)) return;
+        if (relativas.isEmpty() || relativas.size() > MAX_CASILLAS) return;
+        if (p.distanceToSqr(mx * Casillas.LADO + 3.5, p.getY(), mz * Casillas.LADO + 3.5) > 160 * 160) return;
+        DatosObras d = DatosObras.de(level);
+        Set<Long> ocupadas = new HashSet<>();
+        for (DatosObras.Casa c : d.casas.values()) ocupadas.addAll(c.casillas.keySet());
+        Map<Long, int[]> cs = new LinkedHashMap<>();
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (Map.Entry<Long, int[]> e : relativas.entrySet()) {
+            int rx = cx(e.getKey()), rz = cz(e.getKey());
+            for (int g = 0; g < Math.floorMod(giro, 4); g++) { int t = rx; rx = -rz; rz = t; }
+            int ax = mx + rx, az = mz + rz;
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (ocupadas.contains(clave(ax + a, az + b))) {
+                Bloques.aviso(p, "Ahí no cabe: toca otra casa.", ChatFormatting.GRAY);
                 return;
             }
+            cs.put(clave(ax, az), new int[]{Math.max(1, Math.min(GeneradorCasas.MAX_PISOS, e.getValue()[0])), e.getValue()[1]});
+            x0 = Math.min(x0, ax * Casillas.LADO); z0 = Math.min(z0, az * Casillas.LADO);
+            x1 = Math.max(x1, ax * Casillas.LADO + Casillas.LADO - 1); z1 = Math.max(z1, az * Casillas.LADO + Casillas.LADO - 1);
         }
-        DatosObras d = DatosObras.de(level);
-        List<Integer> rehechas = new ArrayList<>();
-        for (Map.Entry<Integer, DatosObras.Casa> e : paso.casas.entrySet()) {
-            DatosObras.Casa actual = d.casas.get(e.getKey());
-            if (actual != null) restaurar(level, actual);
-            if (e.getValue() == null) d.casas.remove(e.getKey());
-            else {
-                d.casas.put(e.getKey(), e.getValue().copia());
-                rehechas.add(e.getKey());
-            }
-        }
-        rehacer(level, d, rehechas, Set.of());
-        Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
+        DatosObras.Casa c = new DatosObras.Casa();
+        c.base = Terreno.baseCasa(level, x0, z0, x1, z1);
+        c.puerta = Math.floorMod(puerta + giro, 4);
+        c.semilla = semilla;
+        c.tejado = GeneradorCasas.Tejado.values()[Math.floorMod(tejado, GeneradorCasas.Tejado.values().length)];
+        c.tipo = GeneradorCasas.TipoEdificio.values()[Math.floorMod(edificio, GeneradorCasas.TipoEdificio.values().length)];
+        c.casillas.putAll(cs);
+        int id = d.siguiente++;
+        d.casas.put(id, c);
+        Map<Integer, DatosObras.Casa> antes = new LinkedHashMap<>();
+        antes.put(id, null);
+        rehacer(level, d, List.of(id), Set.of());
+        guardarPaso(p, new Paso(antes, null));
+        Bloques.aviso(p, "Casa pegada. Ctrl+Z para deshacer.", ChatFormatting.GOLD);
         sincronizar(level);
     }
 
@@ -421,7 +491,7 @@ public final class Obras {
         for (Map.Entry<BlockPos, BlockState> e : bloquesAntes.entrySet()) ori.put(e.getKey().asLong(), e.getValue());
         d.caminos.put(id, ori);
         d.setDirty();
-        guardarPaso(p, new Paso(casasAntes, bloquesAntes, () -> { d.caminos.remove(id); d.setDirty(); }));
+        guardarPaso(p, new Paso(casasAntes, bloquesAntes, () -> { d.caminos.remove(id); d.setDirty(); }, () -> { d.caminos.put(id, ori); d.setDirty(); }));
         sincronizar(level);
     }
 

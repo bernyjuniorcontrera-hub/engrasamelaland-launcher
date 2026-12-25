@@ -152,6 +152,25 @@ final class Maqueta {
             case DECORAR -> pieza(ClientePincel.pieza);
             case TRAZADO -> trazado(ClientePincel.trazado);
             case ALDEA -> aldea(ClientePincel.tamano);
+            case TERRENO -> new Muestra("terreno", "Allanar con borde suave", () -> {
+                List<Bloque> b = new ArrayList<>();
+                for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) {
+                    double d = Math.sqrt(x * x + z * z) / 8.0;
+                    double natural = 2 + 2 * Math.sin(x * 0.7) * Math.cos(z * 0.5);
+                    double w = d < 0.6 ? 1 : Math.max(0, 1 - (d - 0.6) / 0.4);
+                    int h = (int) Math.round(natural + (2 - natural) * w);
+                    for (int y = 0; y < h; y++) b.add(new Bloque(x, y, z, "minecraft:dirt"));
+                    b.add(new Bloque(x, h, z, "minecraft:grass_block[snowy=false]"));
+                }
+                return b;
+            });
+            case BOSQUE -> new Muestra("bosque", "Bosque", () -> {
+                List<Bloque> b = new ArrayList<>();
+                int[][] pos = {{0, 0}, {5, 2}, {-4, 3}, {2, -5}, {-3, -4}, {6, -3}};
+                for (int i = 0; i < pos.length; i++) b.addAll(com.bejota.pincel.nucleo.Piezas.generar(com.bejota.pincel.nucleo.Piezas.Pieza.ARBOL, pos[i][0], 1, pos[i][1], 0, i * 13 + 1));
+                suelo(b, -8, -8, 9, 7);
+                return b;
+            });
             case BORRADOR -> new Muestra("arbol", "Borrar también quita árboles y maleza", () -> {
                 List<Bloque> b = new ArrayList<>();
                 for (int y = 1; y <= 5; y++) b.add(new Bloque(3, y, 3, "minecraft:oak_log[axis=y]"));

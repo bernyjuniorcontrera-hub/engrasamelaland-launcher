@@ -154,8 +154,15 @@ public class EditorPincel extends Screen {
             com.bejota.pincel.nucleo.Trazados.Estilo[] ts = com.bejota.pincel.nucleo.Trazados.Estilo.values();
             y = fila(y, "Trazado", ts.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.trazado(ts[i]), ts[i].nombre, ts[i].descripcion,
                     () -> ClientePincel.trazado == ts[i], () -> { ClientePincel.trazado = ts[i]; init(); }).conMuestra(() -> Maqueta.trazado(ts[i])));
+        } else if (ClientePincel.modo == Modo.TERRENO || ClientePincel.modo == Modo.BOSQUE) {
+            int[] rs = Iconos.RADIOS;
+            y = fila(y, "Círculo", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
+                    () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
         } else if (ClientePincel.modo == Modo.ALDEA) {
             com.bejota.pincel.nucleo.PlanAldea.Tamano[] ts = com.bejota.pincel.nucleo.PlanAldea.Tamano.values();
+            y = fila(y, "Muralla", 2, i -> new BotonIcono(0, 0, CHIP, CHIP, new net.minecraft.world.item.ItemStack(i == 0 ? net.minecraft.world.item.Items.GRASS_BLOCK : net.minecraft.world.item.Items.STONE_BRICK_WALL),
+                    i == 0 ? "Sin muralla" : "Con muralla", i == 0 ? "Aldea abierta" : "Rodeada de muralla con almenas y torres (empalizada en las pequeñas), con puertas donde salen las calles",
+                    () -> ClientePincel.aldeaMuralla == (i == 1), () -> ClientePincel.aldeaMuralla = i == 1));
             GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
             y = fila(y, "Calles", es.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
                     () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i])));
@@ -323,6 +330,9 @@ public class EditorPincel extends Screen {
     public boolean keyPressed(int key, int scan, int mods) {
         boolean ctrl = (mods & GLFW.GLFW_MOD_CONTROL) != 0;
         if (ctrl && key == GLFW.GLFW_KEY_Z) { ClientePincel.deshacer(); return true; }
+        if (ctrl && key == GLFW.GLFW_KEY_Y) { ClientePincel.rehacer(); return true; }
+        if (ctrl && key == GLFW.GLFW_KEY_C) { ClientePincel.copiar(); return true; }
+        if (ctrl && key == GLFW.GLFW_KEY_V) { ClientePincel.pegar(); return true; }
         if (key == GLFW.GLFW_KEY_R) { ClientePincel.girarPuerta(); return true; }
         if (key == GLFW.GLFW_KEY_N) { ClientePincel.alternarNoclip(); return true; }
         if (key == GLFW.GLFW_KEY_T) { ClientePincel.alternarEstilo(); init(); return true; }

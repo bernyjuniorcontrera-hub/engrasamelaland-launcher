@@ -54,6 +54,9 @@ public final class ClientePincel {
     static final KeyMapping PUERTA = new KeyMapping("key.pincelmedieval.puerta", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
     static final KeyMapping CONSTRUIR = new KeyMapping("key.pincelmedieval.construir", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORIA);
     static final KeyMapping ESTILO = new KeyMapping("key.pincelmedieval.estilo", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORIA);
+    static final KeyMapping REHACER = new KeyMapping("key.pincelmedieval.rehacer", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, CATEGORIA);
+    static final KeyMapping COPIAR = new KeyMapping("key.pincelmedieval.copiar", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORIA);
+    static final KeyMapping PEGAR = new KeyMapping("key.pincelmedieval.pegar", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
     static final KeyMapping DESHACER = new KeyMapping("key.pincelmedieval.deshacer", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORIA);
 
     @EventBusSubscriber(modid = PincelMedieval.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -63,6 +66,9 @@ public final class ClientePincel {
         @SubscribeEvent
         static void teclas(RegisterKeyMappingsEvent e) {
             e.register(ESTILO);
+            e.register(REHACER);
+            e.register(COPIAR);
+            e.register(PEGAR);
             e.register(MENU);
             e.register(EDITOR);
             e.register(NOCLIP);
@@ -95,6 +101,13 @@ public final class ClientePincel {
     static com.bejota.pincel.nucleo.PlanAldea.Tamano tamano = com.bejota.pincel.nucleo.PlanAldea.Tamano.MEDIANA;
     static long semillaAldea = new java.util.Random().nextLong();
     private static String claveAldea = "";
+    static boolean aldeaMuralla = false;
+    static long semillaZona = new java.util.Random().nextLong();
+    /** Casa copiada (Ctrl+C): sus datos y sus casillas relativas. */
+    private static Paquetes.CasaInfo copiada;
+    private static Map<Long, int[]> copiadaRel;
+    /** Último bloque bajo la mira o el ratón (para copiar y pegar). */
+    private static BlockPos ultimoBloque;
     private static com.bejota.pincel.nucleo.PlanAldea.Plan planAldea;
     private static ItemStack ultimoPincel = ItemStack.EMPTY;
 
@@ -166,6 +179,7 @@ public final class ClientePincel {
             return;
         }
         puntoMira = null;
+        ultimoBloque = bh.getBlockPos();
         objetivo = calcular(level, bh, modo, tejado);
         centroLimpieza = modo == Modo.BORRADOR && borrarNaturaleza ? bh.getBlockPos() : null;
         actualizarPrevia(level);
@@ -203,7 +217,19 @@ public final class ClientePincel {
             previa = Fantasmas.de(level, com.bejota.pincel.nucleo.Piezas.generar(pieza, o.mx, o.base + 1, o.mz, giroPieza, semillaPieza));
             return;
         }
-        if (modo == Modo.ALDEA) { previa = List.of(); clavePrevia = ""; return; }
+        if (modo == Modo.ALDEA || modo == Modo.TERRENO) { previa = List.of(); clavePrevia = ""; return; }
+        if (modo == Modo.BOSQUE) {
+            if (o == null || !o.valido) { previa = List.of(); clavePrevia = ""; return; }
+            String clave = "B" + o.mx + "," + o.mz + ":" + radio + ":" + semillaZona;
+            if (clave.equals(clavePrevia)) return;
+            clavePrevia = clave;
+            java.util.Set<Long> cs = new java.util.HashSet<>();
+            for (Paquetes.CasaInfo c : PlanosCliente.casas().values()) cs.addAll(c.casillas().keySet());
+            List<com.bejota.pincel.nucleo.Bloque> todo = new ArrayList<>();
+            for (List<com.bejota.pincel.nucleo.Bloque> a : Zonas.bosque(level, new BlockPos(o.mx, o.base, o.mz), radio, semillaZona, cs)) todo.addAll(a.subList(1, a.size()));
+            previa = Fantasmas.de(level, todo);
+            return;
+        }
         if (o == null || modo == Modo.BORRADOR || (!o.valido && modo != Modo.TEJADO)) {
             previa = List.of();
             clavePrevia = "";
@@ -294,10 +320,18 @@ public final class ClientePincel {
             clavePrevia = "";
             return true;
         }
+        if (modo == Modo.TERRENO || modo == Modo.BOSQUE) {
+            Objetivo o = objetivo;
+            if (o == null || !o.valido) return o != null;
+            PacketDistributor.sendToServer(new Paquetes.Zona(modo == Modo.TERRENO ? Zonas.ALLANAR : Zonas.BOSQUE, new BlockPos(o.mx, o.base, o.mz), radio, semillaZona));
+            semillaZona = new java.util.Random().nextLong();
+            clavePrevia = "";
+            return true;
+        }
         if (modo == Modo.ALDEA) {
             Objetivo o = objetivo;
             if (o == null || !o.valido) return o != null;
-            PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), tamano.ordinal(), estilo.ordinal(), tejado.ordinal(), semillaAldea));
+            PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), tamano.ordinal(), estilo.ordinal(), tejado.ordinal(), semillaAldea, aldeaMuralla ? Aldeas.MURALLA : 0));
             semillaAldea = new java.util.Random().nextLong();
             claveAldea = "";
             return true;
@@ -379,6 +413,37 @@ public final class ClientePincel {
         else { antesDeEstilo = modo == Modo.BORRADOR ? Modo.CASA : modo; elegir(Modo.TEJADO, tejado, estilo); }
     }
 
+    static void rehacer() {
+        PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.REHACER, 0, 0, 0));
+    }
+
+    /** Ctrl+C sobre una casa: la copia (casillas, tipo, tejado y semilla). */
+    static void copiar() {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos b = ultimoBloque;
+        int id = b == null ? -1 : PlanosCliente.casaDe(Casillas.casilla(b.getX()), Casillas.casilla(b.getZ()));
+        if (id < 0) { mc.gui.setOverlayMessage(Component.literal("Apunta a una casa para copiarla."), false); return; }
+        Paquetes.CasaInfo c = PlanosCliente.casas().get(id);
+        int ox = Integer.MAX_VALUE, oz = Integer.MAX_VALUE;
+        for (long k : c.casillas().keySet()) { ox = Math.min(ox, GeneradorCasas.cx(k)); oz = Math.min(oz, GeneradorCasas.cz(k)); }
+        Map<Long, int[]> rel = new java.util.LinkedHashMap<>();
+        for (Map.Entry<Long, int[]> e : c.casillas().entrySet()) rel.put(GeneradorCasas.clave(GeneradorCasas.cx(e.getKey()) - ox, GeneradorCasas.cz(e.getKey()) - oz), e.getValue().clone());
+        copiada = c;
+        copiadaRel = rel;
+        mc.gui.setOverlayMessage(Component.literal("Casa copiada (" + rel.size() + " casillas). Ctrl+V para pegarla donde apuntes."), false);
+    }
+
+    /** Ctrl+V: pega la casa copiada en la casilla apuntada, con la puerta hacia ti. */
+    static void pegar() {
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos b = ultimoBloque;
+        if (copiada == null) { mc.gui.setOverlayMessage(Component.literal("Primero copia una casa con Ctrl+C."), false); return; }
+        if (b == null) return;
+        int mx = Casillas.casilla(b.getX()), mz = Casillas.casilla(b.getZ());
+        int giro = Math.floorMod(puertaHacia(mx, mz) - copiada.puerta(), 4);
+        PacketDistributor.sendToServer(new Paquetes.PegarCasa(mx, mz, giro, copiada.puerta(), copiada.semilla(), copiada.tejado(), copiada.edificio(), copiadaRel));
+    }
+
     static void deshacer() {
         PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.DESHACER, 0, 0, 0));
     }
@@ -433,10 +498,13 @@ public final class ClientePincel {
             puntoMira = null;
             return;
         }
-        while (MENU.consumeClick()) MenuPincel.abrir();
+        while (MENU.consumeClick()) if (!net.minecraft.client.gui.screens.Screen.hasControlDown()) MenuPincel.abrir();
         while (BORRAR.consumeClick()) alternarBorrar();
         while (ESTILO.consumeClick()) alternarEstilo();
         while (DESHACER.consumeClick()) deshacer();
+        while (REHACER.consumeClick()) rehacer();
+        while (COPIAR.consumeClick()) copiar();
+        while (PEGAR.consumeClick()) pegar();
         while (PUERTA.consumeClick()) girarPuerta();
         while (CONSTRUIR.consumeClick()) if (modo.porPuntos()) construirCamino();
 
@@ -471,6 +539,14 @@ public final class ClientePincel {
             boolean ok = casa < 0;
             AABB caja = new AABB(x - rr, y + 1, z - rr, x + rr + 1, y + 1.05, z + rr + 1);
             return new Objetivo(x, z, y, ok, -1, List.of(caja), ok ? "Decorar · " + pieza.nombre + " · Clic: poner · R: girar · Ctrl+Z: deshacer" : "Decorar · encima de una casa no");
+        }
+        if (modo == Modo.TERRENO || modo == Modo.BOSQUE) {
+            int x = pos.getX(), z = pos.getZ(), y = pos.getY();
+            int rr = radio;
+            AABB zona = new AABB(x - rr, y + 1, z - rr, x + rr + 1, y + 1.1, z + rr + 1);
+            String t = modo == Modo.TERRENO ? "Allanar · círculo de " + rr + " a la altura " + y + " · Clic: allanar · Ctrl+Z: deshacer"
+                    : "Bosque · círculo de " + rr + " · Clic: plantar · Borrar lo quita";
+            return new Objetivo(x, z, y, true, -1, List.of(zona), t);
         }
         if (modo == Modo.ALDEA) {
             int x = pos.getX(), z = pos.getZ();

@@ -196,7 +196,7 @@ public final class GeneradorCasas {
         Tejado tejado;
         TipoEdificio tipo;
         FormaTejado forma = FormaTejado.DOS_AGUAS;
-        boolean voladizo, chimeneaExterior, balcon, puertaLateral, ritmoAlterno, octogono, torreon;
+        boolean voladizo, chimeneaExterior, balcon, puertaLateral, ritmoAlterno, octogono, torreon, hiedra;
         boolean contraventanas, flores, pinaculos, buhardillas, ventanaDoble;
 
         static final String[][] MADERAS = {
@@ -270,6 +270,7 @@ public final class GeneradorCasas {
             e.puertaLateral = r.nextInt(100) < 35;
             e.ritmoAlterno = t != TipoEdificio.CAPILLA && r.nextInt(100) < 30;
             e.octogono = t == TipoEdificio.TORRE && r.nextInt(100) < 75;
+            e.hiedra = r.nextInt(100) < 45;
             e.torreon = switch (t) { case CASA -> r.nextInt(100) < 30; case TABERNA -> r.nextInt(100) < 45; case CAPILLA -> true; case MERCADO -> r.nextInt(100) < 25; default -> false; };
             if (e.forma != FormaTejado.DOS_AGUAS && e.forma != FormaTejado.MEDIA_CADERA) e.buhardillas = e.buhardillas && e.forma == FormaTejado.MANSARDA;
             return e;
@@ -674,6 +675,7 @@ public final class GeneradorCasas {
         else chimenea(m, e, L, puerta);
         if (e.torreon) torreon(m, e, L, puerta, res);
         porches(m, e, L, p, res);
+        if (e.hiedra) hiedra(m, L);
         res.puerta = puerta == null ? null : new int[]{puerta[0], puerta[1], puerta[2]};
         entorno(m, e, puerta, res);
 
@@ -1282,6 +1284,28 @@ public final class GeneradorCasas {
         L.pon(cx, cima + 2, cz, "minecraft:" + v[1]);
         L.pon(cx, cima + 3, cz, e.valla());
         L.pon(cx, cima + 4, cz, capilla ? "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]" : "minecraft:lantern[hanging=false,waterlogged=false]");
+    }
+
+    /** Hiedra que trepa por algunos tramos de muro (en manchas, no bloques sueltos). */
+    private static void hiedra(Mapa m, Lienzo L) {
+        Plano p = m.p;
+        for (int x = m.minX - 1; x <= m.minX + m.w; x++) for (int z = m.minZ - 1; z <= m.minZ + m.d; z++) {
+            if (m.f(x, z) > 0) continue;
+            for (int dd = 0; dd < 4; dd++) {
+                int wx = x + DX[dd], wz = z + DZ[dd];
+                if (m.f(wx, wz) == 0) continue;
+                if (Ruido.suave(x * 2 + dd, z * 2, 3, p.semilla + 404) < 0.66) continue;
+                int alto = 2 + (int) (Ruido.azar(x, z, p.semilla + 9) * 7);
+                for (int y = p.base + 1; y <= p.base + alto; y++) {
+                    String muro = L.ver(wx, y, wz);
+                    String aqui = L.ver(x, y, z);
+                    if (muro == null || aqui != null && !aqui.endsWith(":air")) break;
+                    if (muro.contains("glass") || muro.contains("door") || muro.contains("air") || muro.contains("bars") || muro.contains("stairs") || muro.contains("trapdoor") || muro.contains("slab")) break;
+                    L.pon(x, y, z, "minecraft:vine[east=" + (dd == 1) + ",north=" + (dd == 0) + ",south=" + (dd == 2) + ",up=false,west=" + (dd == 3) + "]");
+                }
+                break;
+            }
+        }
     }
 
     /**

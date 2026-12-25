@@ -97,8 +97,16 @@ public class MenuPincel extends Screen {
                 com.bejota.pincel.nucleo.PlanAldea.Tamano[] tm = com.bejota.pincel.nucleo.PlanAldea.Tamano.values();
                 y = seccion(y, "Tamaño de la aldea", tm.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.tamano(tm[i]), tm[i].nombre, "Unos " + tm[i].casas + " edificios en " + tm[i].radio() + " bloques a la redonda",
                         () -> ClientePincel.tamano == tm[i], () -> ClientePincel.tamano = tm[i]).conMuestra(() -> Maqueta.aldea(tm[i])));
-                y = seccion(y, "Tejados de la aldea", ts.length, tejados);
+                y = seccion(y, "Muralla", 2, i -> new BotonIcono(0, 0, 26, 26, new net.minecraft.world.item.ItemStack(i == 0 ? net.minecraft.world.item.Items.GRASS_BLOCK : net.minecraft.world.item.Items.STONE_BRICK_WALL),
+                        i == 0 ? "Sin muralla" : "Con muralla", i == 0 ? "Aldea abierta" : "Rodeada de muralla con torres (empalizada en las pequeñas), con puertas en las calles principales",
+                        () -> ClientePincel.aldeaMuralla == (i == 1), () -> ClientePincel.aldeaMuralla = i == 1));
+                y = seccion(y, "Tejados del núcleo (las afueras salen rústicas)", ts.length, tejados);
                 y = seccion(y, "Calles", es.length, caminos);
+            }
+            case TERRENO, BOSQUE -> {
+                int[] rs = Iconos.RADIOS;
+                y = seccion(y, "Tamaño del círculo", rs.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
+                        () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
             }
             case BORRADOR -> {
                 int[] rs = Iconos.RADIOS;

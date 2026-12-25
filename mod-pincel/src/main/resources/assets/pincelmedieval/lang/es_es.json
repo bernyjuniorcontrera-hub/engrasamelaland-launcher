@@ -8,5 +8,8 @@
   "key.pincelmedieval.deshacer": "Deshacer",
   "key.pincelmedieval.editor": "Modo construcción",
   "key.pincelmedieval.noclip": "Noclip (atravesar bloques)",
-  "key.pincelmedieval.borrar": "Borrar (encender/apagar)"
+  "key.pincelmedieval.borrar": "Borrar (encender/apagar)",
+  "key.pincelmedieval.rehacer": "Rehacer",
+  "key.pincelmedieval.copiar": "Copiar casa",
+  "key.pincelmedieval.pegar": "Pegar casa"
 }

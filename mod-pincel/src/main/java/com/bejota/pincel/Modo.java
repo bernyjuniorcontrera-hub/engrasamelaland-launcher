@@ -12,11 +12,13 @@ public enum Modo {
     TEJADO("Estilo", "Clic en una casa: le pone el tipo de edificio y el tejado elegidos · R: girar la puerta"),
     DECORAR("Decorar", "Clic en el suelo: poner la pieza · R: girarla"),
     TRAZADO("Muralla", "Clic: punto · Clic izquierdo o Retroceso: quitar el último · Enter: construir"),
-    ALDEA("Aldea", "Clic en el suelo: una aldea entera alrededor (plaza, edificios con su entorno, calles y árboles)");
+    ALDEA("Aldea", "Clic en el suelo: una aldea entera alrededor (plaza, edificios con su entorno, calles y árboles)"),
+    TERRENO("Allanar", "Clic: deja el círculo a la altura del bloque apuntado, con el borde suave"),
+    BOSQUE("Bosque", "Clic: planta árboles variados y monte bajo en el círculo");
 
     public final String nombre, ayuda;
 
-    private static final Modo[] FICHAS = {CASA, PORCHE, MARQUESINA, CAMINO, TRAZADO, DECORAR, ALDEA};
+    private static final Modo[] FICHAS = {CASA, PORCHE, MARQUESINA, CAMINO, TRAZADO, DECORAR, ALDEA, TERRENO, BOSQUE};
 
     /** Las herramientas que salen como fichas (Borrar y Estilo van aparte, como botones). */
     public static Modo[] fichas() {

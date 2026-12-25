@@ -24,7 +24,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("6");
+        var r = event.registrar("7");
         r.playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
         r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
         r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
@@ -33,6 +33,8 @@ public final class Paquetes {
         r.playToServer(PonerPieza.TYPE, PonerPieza.CODEC, PonerPieza::recibir);
         r.playToServer(ConstruirTrazado.TYPE, ConstruirTrazado.CODEC, ConstruirTrazado::recibir);
         r.playToServer(CrearAldea.TYPE, CrearAldea.CODEC, CrearAldea::recibir);
+        r.playToServer(PegarCasa.TYPE, PegarCasa.CODEC, PegarCasa::recibir);
+        r.playToServer(Zona.TYPE, Zona.CODEC, Zona::recibir);
         r.playToClient(Casas.TYPE, Casas.CODEC, Casas::recibir);
     }
 
@@ -64,7 +66,7 @@ public final class Paquetes {
     /** Acciones sobre casas ya hechas, y deshacer. */
     public record AccionCasa(int tipo, int a, int b, long c) implements CustomPacketPayload {
         /** BORRAR: a, b = casilla. TEJADO: a = casa, b = tejado. PUERTA: a = casa. */
-        public static final int BORRAR = 1, TEJADO = 2, DESHACER = 3, PUERTA = 4, BORRAR_CAMINO = 5, NOCLIP = 6;
+        public static final int BORRAR = 1, TEJADO = 2, DESHACER = 3, PUERTA = 4, BORRAR_CAMINO = 5, NOCLIP = 6, REHACER = 7;
         public static final Type<AccionCasa> TYPE = new Type<>(id("accion_casa"));
         public static final StreamCodec<FriendlyByteBuf, AccionCasa> CODEC = CustomPacketPayload.codec(AccionCasa::escribir, AccionCasa::new);
 
@@ -88,6 +90,7 @@ public final class Paquetes {
                     case BORRAR -> Obras.borrar(sl, p, m.a, m.b);
                     case TEJADO -> Obras.cambiarTejado(sl, p, m.a, m.b, m.c);
                     case DESHACER -> Obras.deshacer(sl, p);
+                    case REHACER -> Obras.rehacer(sl, p);
                     case PUERTA -> Obras.girarPuerta(sl, p, m.a);
                     case BORRAR_CAMINO -> Obras.borrarCamino(sl, p, m.a);
                     case NOCLIP -> {
@@ -217,16 +220,16 @@ public final class Paquetes {
     }
 
     /** Crear una aldea entera alrededor de un punto. */
-    public record CrearAldea(BlockPos centro, int tamano, int estiloCamino, int tejado, long semilla) implements CustomPacketPayload {
+    public record CrearAldea(BlockPos centro, int tamano, int estiloCamino, int tejado, long semilla, int opciones) implements CustomPacketPayload {
         public static final Type<CrearAldea> TYPE = new Type<>(id("crear_aldea"));
         public static final StreamCodec<FriendlyByteBuf, CrearAldea> CODEC = CustomPacketPayload.codec(CrearAldea::escribir, CrearAldea::new);
 
         CrearAldea(FriendlyByteBuf b) {
-            this(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong());
+            this(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(), b.readVarInt());
         }
 
         void escribir(FriendlyByteBuf b) {
-            b.writeBlockPos(centro); b.writeVarInt(tamano); b.writeVarInt(estiloCamino); b.writeVarInt(tejado); b.writeLong(semilla);
+            b.writeBlockPos(centro); b.writeVarInt(tamano); b.writeVarInt(estiloCamino); b.writeVarInt(tejado); b.writeLong(semilla); b.writeVarInt(opciones);
         }
 
         @Override
@@ -236,7 +239,66 @@ public final class Paquetes {
 
         static void recibir(CrearAldea m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Aldeas.crear(sl, p, m.centro, m.tamano, m.estiloCamino, m.tejado, m.semilla);
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Aldeas.crear(sl, p, m.centro, m.tamano, m.estiloCamino, m.tejado, m.semilla, m.opciones);
+            });
+        }
+    }
+
+    /** Pegar una casa copiada: casillas relativas, girada. */
+    public record PegarCasa(int mx, int mz, int giro, int puerta, long semilla, int tejado, int edificio, Map<Long, int[]> casillas) implements CustomPacketPayload {
+        public static final Type<PegarCasa> TYPE = new Type<>(id("pegar_casa"));
+        public static final StreamCodec<FriendlyByteBuf, PegarCasa> CODEC = CustomPacketPayload.codec(PegarCasa::escribir, PegarCasa::new);
+
+        PegarCasa(FriendlyByteBuf b) {
+            this(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(), b.readVarInt(), b.readVarInt(), leerCasillas(b));
+        }
+
+        private static Map<Long, int[]> leerCasillas(FriendlyByteBuf b) {
+            int n = Math.min(b.readVarInt(), 64);
+            Map<Long, int[]> m = new LinkedHashMap<>();
+            for (int i = 0; i < n; i++) m.put(b.readLong(), new int[]{b.readVarInt(), b.readVarInt()});
+            return m;
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(mx); b.writeVarInt(mz); b.writeVarInt(giro); b.writeVarInt(puerta); b.writeLong(semilla); b.writeVarInt(tejado); b.writeVarInt(edificio);
+            b.writeVarInt(casillas.size());
+            for (Map.Entry<Long, int[]> e : casillas.entrySet()) { b.writeLong(e.getKey()); b.writeVarInt(e.getValue()[0]); b.writeVarInt(e.getValue()[1]); }
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(PegarCasa m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Obras.pegar(sl, p, m.mx, m.mz, m.giro, m.puerta, m.semilla, m.tejado, m.edificio, m.casillas);
+            });
+        }
+    }
+
+    /** Pinceles de zona: allanar terreno o plantar bosque. */
+    public record Zona(int tipo, BlockPos centro, int radio, long semilla) implements CustomPacketPayload {
+        public static final Type<Zona> TYPE = new Type<>(id("zona"));
+        public static final StreamCodec<FriendlyByteBuf, Zona> CODEC = CustomPacketPayload.codec(Zona::escribir, Zona::new);
+
+        Zona(FriendlyByteBuf b) {
+            this(b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readLong());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(tipo); b.writeBlockPos(centro); b.writeVarInt(radio); b.writeLong(semilla);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(Zona m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Zonas.usar(sl, p, m.tipo, m.centro, m.radio, m.semilla);
             });
         }
     }
