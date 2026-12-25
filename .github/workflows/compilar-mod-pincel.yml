@@ -30,7 +30,7 @@ jobs:
       - name: Probar en un servidor de verdad (construye aldeas de cada tamaño)
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
-          printf "level-seed=engrasamelaland\nspawn-protection=0\n" > run/server.properties
+          printf "level-seed=engrasamelaland\nspawn-protection=0\nmax-tick-time=-1\n" > run/server.properties
           timeout 900 gradle runServer --no-daemon > prueba.log 2>&1 || true
           grep -E "PRUEBA|Bloque no válido|Exception|ERROR" prueba.log | head -80 || true
           grep -q "PRUEBA PINCEL OK" prueba.log
