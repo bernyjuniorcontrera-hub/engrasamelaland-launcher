@@ -24,10 +24,20 @@ public final class GeneradorCaminos {
             return true;
         }
 
+        /** ¿Hay agua en la superficie? (ahí el camino hace puente) */
+        default boolean agua(int x, int z) {
+            return false;
+        }
+
         static Terreno con(Terreno alto, java.util.function.BiPredicate<Integer, Integer> libre) {
+            return con(alto, libre, (x, z) -> false);
+        }
+
+        static Terreno con(Terreno alto, java.util.function.BiPredicate<Integer, Integer> libre, java.util.function.BiPredicate<Integer, Integer> agua) {
             return new Terreno() {
                 public int alto(int x, int z) { return alto.alto(x, z); }
                 public boolean libre(int x, int z) { return libre.test(x, z); }
+                public boolean agua(int x, int z) { return agua.test(x, z); }
             };
         }
     }
@@ -82,9 +92,14 @@ public final class GeneradorCaminos {
     }
 
     /** Columna del camino: el bloque nuevo va en (x, y, z), con y = superficie del terreno. */
-    public record Columna(int x, int y, int z, String estado, boolean borde, String losa, int suelo) {
+    /** puente: va sobre el agua (no se rellena por debajo); pilar: bloque del pilar que baja hasta el fondo, o null. */
+    public record Columna(int x, int y, int z, String estado, boolean borde, String losa, int suelo, boolean puente, String pilar) {
         public Columna(int x, int y, int z, String estado, boolean borde) {
-            this(x, y, z, estado, borde, null, y);
+            this(x, y, z, estado, borde, null, y, false, null);
+        }
+
+        public Columna(int x, int y, int z, String estado, boolean borde, String losa, int suelo) {
+            this(x, y, z, estado, borde, losa, suelo, false, null);
         }
     }
 
@@ -185,6 +200,57 @@ public final class GeneradorCaminos {
             }
             alto = s2;
         }
+        // puentes: tramos de la curva sobre agua; el tablero sube en arco y las orillas hacen rampa
+        int nC = curva.size();
+        boolean[] sobreAgua = new boolean[nC];
+        for (int i = 0; i < nC; i++) sobreAgua[i] = terreno.agua((int) Math.floor(curva.get(i)[0]), (int) Math.floor(curva.get(i)[1]));
+        // unir huecos cortos (una piedra en medio del río no corta el puente)
+        for (int i = 1; i < nC - 1; i++) if (!sobreAgua[i]) {
+            int j = i;
+            while (j < nC && !sobreAgua[j]) j++;
+            if (j < nC && j - i <= 6 && i > 0 && sobreAgua[i - 1]) for (int k = i; k < j; k++) sobreAgua[k] = true;
+            i = j;
+        }
+        int[] tramo = new int[nC];
+        java.util.Arrays.fill(tramo, -1);
+        List<int[]> puentes = new ArrayList<>();
+        for (int i = 0; i < nC; i++) {
+            if (!sobreAgua[i]) continue;
+            int a = i;
+            while (i + 1 < nC && sobreAgua[i + 1]) i++;
+            int b = i;
+            if (b - a < 2) continue;
+            int agua = Integer.MIN_VALUE;
+            for (int k = a; k <= b; k++) agua = Math.max(agua, terreno.alto((int) Math.floor(curva.get(k)[0]), (int) Math.floor(curva.get(k)[1])));
+            double ha = a > 0 ? alto[a - 1] : agua + 1, hb = b + 1 < nC ? alto[b + 1] : agua + 1;
+            double largo = (b - a) / 4.0;
+            double arco = largo >= 10 ? 3 : largo >= 6 ? 2 : largo >= 3 ? 1 : 0.5;
+            double[] tablero = new double[b - a + 1];
+            for (int k = a; k <= b; k++) {
+                double t = (k - a) / (double) Math.max(1, b - a);
+                tablero[k - a] = Math.max(agua + 1, ha + (hb - ha) * t) + arco * Math.sin(Math.PI * t);
+                alto[k] = tablero[k - a];
+                tramo[k] = puentes.size();
+            }
+            // rampas de 3 bloques en cada orilla
+            int R = 12;
+            for (int k = Math.max(0, a - R); k < a; k++) {
+                double t = (k - (a - R)) / (double) R;
+                alto[k] = Math.max(alto[k], alto[k] + (tablero[0] - alto[k]) * t);
+            }
+            for (int k = b + 1; k <= Math.min(nC - 1, b + R); k++) {
+                double t = 1 - (k - b) / (double) R;
+                alto[k] = Math.max(alto[k], alto[k] + (tablero[tablero.length - 1] - alto[k]) * t);
+            }
+            puentes.add(new int[]{a, b});
+        }
+        boolean puenteMadera = estilo == Estilo.TIERRA || estilo == Estilo.SILVESTRE || estilo == Estilo.SENDERO || estilo == Estilo.BARRO;
+        String tablaPuente = puenteMadera ? "minecraft:spruce_planks" : "minecraft:stone_bricks";
+        String losaPuente = puenteMadera ? "minecraft:spruce_slab" : "minecraft:stone_brick_slab";
+        String barandilla = puenteMadera ? "minecraft:spruce_fence" : "minecraft:stone_brick_wall";
+        String postePuente = puenteMadera ? "minecraft:spruce_log[axis=y]" : "minecraft:chiseled_stone_bricks";
+        String pilarPuente = puenteMadera ? "minecraft:spruce_log[axis=y]" : "minecraft:stone_bricks";
+
         // distancia de cada columna al borde del camino (negativa = dentro); el ancho ondula
         double radio = Math.max(0.6, ancho / 2.0);
         Map<Long, Double> dist = new LinkedHashMap<>();
@@ -207,6 +273,27 @@ public final class GeneradorCaminos {
             double dd = e.getValue();
             if (!terreno.libre(x, z)) continue;
             double az = azar01(x, z, semilla);
+            int ic = cerca.get(e.getKey());
+            if (dd <= 0 && tramo[ic] >= 0) {
+                // tablero del puente, barandilla en los bordes, postes con farol en las puntas y pilares cada 4 bloques
+                boolean borde = dd > -0.9;
+                int suelo = terreno.alto(x, z);
+                double h = alto[ic];
+                int y = (int) Math.floor(h);
+                String losa = null;
+                if (h - y >= 0.5) { if (borde) y++; else losa = losaPuente + "[type=bottom,waterlogged=false]"; }
+                int[] pz = puentes.get(tramo[ic]);
+                boolean punta = Math.abs(ic - pz[0]) <= 1 || Math.abs(ic - pz[1]) <= 1;
+                String pilar = borde && (ic - pz[0]) % 16 == 8 && ic < pz[1] - 4 ? pilarPuente : null;
+                out.columnas.add(new Columna(x, y, z, tablaPuente, borde, losa, suelo, true, pilar));
+                if (borde) {
+                    if (punta) {
+                        out.adornos.add(new Adorno(x, y + 1, z, postePuente));
+                        out.adornos.add(new Adorno(x, y + 2, z, "minecraft:lantern[hanging=false,waterlogged=false]"));
+                    } else out.adornos.add(new Adorno(x, y + 1, z, barandilla));
+                }
+                continue;
+            }
             if (dd <= 0) {
                 boolean borde = dd > -0.9;
                 if (borde && !bordillo && az * 100 < roto) continue; // bordes irregulares: dejar el terreno
@@ -225,6 +312,8 @@ public final class GeneradorCaminos {
                     else y++;
                 }
                 out.columnas.add(new Columna(x, y, z, b, borde, losa, suelo));
+            } else if (terreno.agua(x, z)) {
+                continue; // nada de flores flotando junto al puente
             } else if (lados == 1 && dd < 1.6) {
                 double h = azar01(x, z, semilla + 99);
                 boolean muchas = estilo == Estilo.BARRO;

@@ -172,7 +172,8 @@ public final class Aldeas {
         // 3) calles: de la plaza a cada puerta, con una curva suave
         Set<Long> calles = new HashSet<>();
         GeneradorCaminos.Terreno terreno = GeneradorCaminos.Terreno.con((x, z) -> Terreno.superficie(level, x, z),
-                (x, z) -> !casasYa.contains(clave(Casillas.casilla(x), Casillas.casilla(z))) && (!pisadas.contains(clave(x, z)) || near(x, z, pcx, pcz, R + 1)) && !plaza.contains(clave(x, z)));
+                (x, z) -> !casasYa.contains(clave(Casillas.casilla(x), Casillas.casilla(z))) && (!pisadas.contains(clave(x, z)) || near(x, z, pcx, pcz, R + 1)) && !plaza.contains(clave(x, z)),
+                (x, z) -> Caminos.esAgua(level, x, z));
         for (int[] pu : puertas) {
             int ex = pu[0] + GeneradorCasas.DX[pu[2]] * 2, ez = pu[1] + GeneradorCasas.DZ[pu[2]] * 2;
             double vx = ex - pcx, vz = ez - pcz, l = Math.max(1, Math.hypot(vx, vz));

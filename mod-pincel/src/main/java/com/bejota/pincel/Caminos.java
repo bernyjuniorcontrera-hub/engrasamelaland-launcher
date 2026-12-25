@@ -24,7 +24,13 @@ public final class Caminos {
         java.util.Set<Long> casas = new java.util.HashSet<>();
         for (DatosObras.Casa c : DatosObras.de(level).casas.values()) casas.addAll(c.casillas.keySet());
         return GeneradorCaminos.Terreno.con((x, z) -> Terreno.superficie(level, x, z),
-                (x, z) -> !casas.contains(com.bejota.pincel.nucleo.GeneradorCasas.clave(com.bejota.pincel.nucleo.Casillas.casilla(x), com.bejota.pincel.nucleo.Casillas.casilla(z))));
+                (x, z) -> !casas.contains(com.bejota.pincel.nucleo.GeneradorCasas.clave(com.bejota.pincel.nucleo.Casillas.casilla(x), com.bejota.pincel.nucleo.Casillas.casilla(z))),
+                (x, z) -> esAgua(level, x, z));
+    }
+
+    /** ¿Hay agua (o lava) en la superficie de esa columna? */
+    static boolean esAgua(net.minecraft.world.level.Level level, int x, int z) {
+        return !level.getFluidState(new BlockPos(x, Terreno.superficie(level, x, z), z)).isEmpty();
     }
 
     /** Pone el camino: terraplén o desmonte hasta su altura suavizada, losas en las cuestas, puente con barandilla sobre el agua. */
@@ -36,6 +42,28 @@ public final class Caminos {
         int n = 0;
         java.util.List<BlockPos> ajustar = new ArrayList<>();
         for (GeneradorCaminos.Columna c : res.columnas) {
+            if (c.puente()) {
+                // puente: tablero en el aire sobre el agua, pilares hasta el fondo
+                BlockPos pos = new BlockPos(c.x(), c.y(), c.z());
+                cambiar(level, antes, pos, Bloques.estado(level, c.estado()));
+                n++;
+                if (c.losa() != null) cambiar(level, antes, pos.above(), Bloques.estado(level, c.losa()));
+                for (int dy = c.losa() != null ? 2 : 1; dy <= 3; dy++) {
+                    BlockPos q = pos.above(dy);
+                    BlockState st = level.getBlockState(q);
+                    if (!st.isAir() && (st.canBeReplaced() || st.is(net.minecraft.tags.BlockTags.LEAVES))) cambiar(level, antes, q, Blocks.AIR.defaultBlockState());
+                }
+                if (c.pilar() != null) {
+                    BlockState pilar = Bloques.estado(level, c.pilar());
+                    for (int y = c.y() - 1; y > c.y() - 24 && y > level.getMinBuildHeight(); y--) {
+                        BlockPos q = new BlockPos(c.x(), y, c.z());
+                        BlockState st = level.getBlockState(q);
+                        if (!(st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty())) break;
+                        cambiar(level, antes, q, pilar);
+                    }
+                }
+                continue;
+            }
             BlockPos suelo = new BlockPos(c.x(), c.suelo(), c.z());
             boolean agua = !level.getBlockState(suelo).getFluidState().isEmpty();
             int y = agua ? Math.max(c.y(), c.suelo()) : c.y();

@@ -709,11 +709,12 @@ public final class ClientePincel {
             return;
         }
         GeneradorCaminos.Resultado res = GeneradorCaminos.generar(xz, estilo, GeneradorCaminos.Terreno.con((x, z) -> Terreno.superficie(level, x, z),
-                (x, z) -> PlanosCliente.casaDe(Casillas.casilla(x), Casillas.casilla(z)) < 0), semillaCamino);
+                (x, z) -> PlanosCliente.casaDe(Casillas.casilla(x), Casillas.casilla(z)) < 0, (x, z) -> Caminos.esAgua(level, x, z)), semillaCamino);
         List<com.bejota.pincel.nucleo.Bloque> bl = new ArrayList<>();
         for (GeneradorCaminos.Columna c : res.columnas) {
             bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), c.y(), c.z(), c.estado()));
             if (c.losa() != null) bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), c.y() + 1, c.z(), c.losa()));
+            if (c.pilar() != null) for (int y = c.y() - 1; y >= c.suelo() - 1; y--) bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), y, c.z(), c.pilar()));
         }
         for (GeneradorCaminos.Adorno a : res.adornos) bl.add(new com.bejota.pincel.nucleo.Bloque(a.x(), a.y(), a.z(), a.estado()));
         previa = Fantasmas.de(level, bl);
