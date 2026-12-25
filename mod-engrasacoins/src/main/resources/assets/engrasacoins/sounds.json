@@ -1,6 +1,38 @@
 {
-  "moneda": {
+  "oro_a": {
     "subtitle": "subtitulo.engrasacoins.moneda",
-    "sounds": ["engrasacoins:moneda1", "engrasacoins:moneda2", "engrasacoins:moneda3"]
+    "sounds": [
+      "engrasacoins:oro_a"
+    ]
+  },
+  "oro_b": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": [
+      "engrasacoins:oro_b"
+    ]
+  },
+  "oro_c": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": [
+      "engrasacoins:oro_c"
+    ]
+  },
+  "oro_d": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": [
+      "engrasacoins:oro_d"
+    ]
+  },
+  "oro_e": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": [
+      "engrasacoins:oro_e"
+    ]
+  },
+  "oro_f": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": [
+      "engrasacoins:oro_f"
+    ]
   }
 }
