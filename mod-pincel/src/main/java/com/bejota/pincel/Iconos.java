@@ -43,6 +43,7 @@ final class Iconos {
             case SILVESTRE -> new ItemStack(Items.MOSS_BLOCK);
             case CALZADA -> new ItemStack(Items.POLISHED_ANDESITE);
             case SENDERO -> new ItemStack(Items.GRAVEL);
+            case BARRO -> new ItemStack(Items.MUD_BRICKS);
         };
     }
 
@@ -79,6 +80,11 @@ final class Iconos {
             case MOLINO -> Items.WHITE_WOOL;
             case MUELLE -> Items.OAK_BOAT;
             case TENDEDERO -> Items.CHAIN;
+            case ARBOL_GRANDE -> Items.CHERRY_SAPLING;
+            case FLORES -> Items.LILAC;
+            case MANTA -> Items.WHITE_CARPET;
+            case CAMPO -> Items.WHEAT_SEEDS;
+            case ESTANQUE -> Items.LILY_PAD;
         });
     }
 

@@ -47,7 +47,10 @@ public final class GeneradorCaminos {
                 new int[]{40, 25, 12, 13, 10}, new String[]{"minecraft:polished_andesite", "minecraft:smooth_stone"}, 5, "minecraft:stone_brick_slab"),
         /** Sendero estrecho de piedras sueltas entre la hierba. */
         SENDERO("Sendero", new String[]{"minecraft:dirt_path", "minecraft:gravel", "minecraft:cobblestone", "minecraft:moss_block", "minecraft:coarse_dirt"},
-                new int[]{40, 20, 15, 10, 15}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 2, null);
+                new int[]{40, 20, 15, 10, 15}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 2, null),
+        /** Calle de barro y ladrillo, como las aldeas acogedoras: tierra apisonada, ladrillo de barro y gravilla, con flores a los lados. */
+        BARRO("Barro y ladrillo", new String[]{"minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:rooted_dirt", "minecraft:gravel"},
+                new int[]{30, 25, 15, 15, 10, 5}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 4, "minecraft:mud_brick_slab");
 
         public final String nombre;
         final String[] bloques, bordillo;
@@ -144,7 +147,8 @@ public final class GeneradorCaminos {
         boolean bordillo = !fijo && (estilo == Estilo.CALZADA || r.nextInt(100) < 35);
         int lados = fijo ? 0 : estilo == Estilo.CALZADA ? 2 : r.nextInt(4);        // 0 nada, 1 hierba y flores, 2 faroles, 3 arbustos y piedras
         if (estilo == Estilo.SENDERO) { roto = 35 + r.nextInt(20); bordillo = false; if (lados == 2) lados = 1; }
-        int celda = 3 + r.nextInt(4);
+        if (estilo == Estilo.BARRO) { bordillo = false; roto = 25 + r.nextInt(15); lados = 1; }
+        int celda = estilo == Estilo.BARRO ? 2 + r.nextInt(2) : 3 + r.nextInt(4);
         out.descripcion = estilo.nombre.toLowerCase() + ", " + Math.round(Math.max(2, ancho)) + " de ancho"
                 + (bordillo ? ", con bordillo" : "") + (lados == 1 ? ", con flores a los lados" : lados == 2 ? ", con faroles" : lados == 3 ? ", con arbustos y piedras" : "");
         if (puntos.size() < 2) return out;
@@ -223,9 +227,14 @@ public final class GeneradorCaminos {
                 out.columnas.add(new Columna(x, y, z, b, borde, losa, suelo));
             } else if (lados == 1 && dd < 1.6) {
                 double h = azar01(x, z, semilla + 99);
+                boolean muchas = estilo == Estilo.BARRO;
                 String planta = h < 0.20 ? "minecraft:short_grass" : h < 0.27 ? "minecraft:fern" : h < 0.31 ? "minecraft:oxeye_daisy"
-                        : h < 0.35 ? "minecraft:cornflower" : h < 0.38 ? "minecraft:dandelion" : null;
-                if (planta != null) out.adornos.add(new Adorno(x, terreno.alto(x, z) + 1, z, planta));
+                        : h < 0.35 ? "minecraft:cornflower" : h < 0.38 ? "minecraft:dandelion"
+                        : muchas && h < 0.42 ? "minecraft:pink_tulip" : muchas && h < 0.46 ? "minecraft:allium" : muchas && h < 0.49 ? "minecraft:poppy" : null;
+                int y = terreno.alto(x, z) + 1;
+                String alta = muchas && h > 0.49 && h < 0.53 ? (h < 0.51 ? "minecraft:lilac" : "minecraft:rose_bush") : null;
+                if (alta != null) { out.adornos.add(new Adorno(x, y, z, alta + "[half=lower]")); out.adornos.add(new Adorno(x, y + 1, z, alta + "[half=upper]")); }
+                else if (planta != null) out.adornos.add(new Adorno(x, y, z, planta));
             } else if (lados == 3 && dd < 1.8) {
                 double h = azar01(x, z, semilla + 77);
                 int y = terreno.alto(x, z) + 1;

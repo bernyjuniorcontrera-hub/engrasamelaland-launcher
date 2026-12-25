@@ -29,7 +29,12 @@ public final class Piezas {
         MESA("Mesa", "Mesa con sillas y sombrilla para la terraza"),
         MOLINO("Molino", "Molino de viento de piedra con aspas"),
         MUELLE("Muelle", "Embarcadero de madera hacia el agua (clic en la orilla, mirando al agua)"),
-        TENDEDERO("Tendedero", "Ropa tendida entre dos postes");
+        TENDEDERO("Tendedero", "Ropa tendida entre dos postes"),
+        ARBOL_GRANDE("Árbol grande", "Árbol de copa ancha y colorida (cerezo, azalea o roble) para plazas y cruces"),
+        FLORES("Flores", "Macizo silvestre de flores altas y bajas, como en las aldeas acogedoras"),
+        MANTA("Manta de picnic", "Manta a cuadros con cesta y velas"),
+        CAMPO("Campo de trigo", "Bancal grande de trigo con acequia y bordes"),
+        ESTANQUE("Estanque", "Charca con nenúfares, juncos y orilla de arena");
 
         public final String nombre, descripcion;
 
@@ -303,6 +308,79 @@ public final class Piezas {
             for (int a = -2; a <= 2; a++) if (r.nextInt(4) != 0) d.pon(a, 1, 0, "minecraft:" + ropa[r.nextInt(ropa.length)] + "_wool");
             d.pon(-3, 0, 1, "minecraft:barrel[facing=up,open=false]");
         }
+        if (pieza == Pieza.ARBOL_GRANDE) {
+            String[][] especies = {{"cherry_log", "cherry_leaves"}, {"cherry_log", "cherry_leaves"}, {"oak_log", "flowering_azalea_leaves"}, {"oak_log", "oak_leaves"}, {"birch_log", "azalea_leaves"}};
+            String[] es = especies[r.nextInt(especies.length)];
+            int alto = 5 + r.nextInt(2);
+            for (int dy = 0; dy < alto; dy++) d.pon(0, dy, 0, "minecraft:" + es[0] + "[axis=y]");
+            // ramas
+            for (int k = 0; k < 4; k++) if (r.nextBoolean()) d.pon(DXd(k), alto - 2, DZd(k), "minecraft:" + es[0] + "[axis=" + (k % 2 == 0 ? "z" : "x") + "]");
+            String hoja = "minecraft:" + es[1] + "[distance=1,persistent=true,waterlogged=false]";
+            for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) for (int dy = alto - 3; dy <= alto + 2; dy++) {
+                double nx = a / 4.2, nz = b / 4.2, ny = (dy - alto) / 2.6;
+                double dd = nx * nx + nz * nz + ny * ny;
+                if (dd > 1 || (a == 0 && b == 0 && dy < alto)) continue;
+                if (dd > 0.75 && Ruido.azar(a * 7 + dy, b, semilla) < 0.35) continue; // borde irregular
+                d.pon(a, dy, b, hoja);
+            }
+            if (es[1].equals("cherry_leaves")) for (int k = 0; k < 14; k++) {
+                int a = r.nextInt(9) - 4, b = r.nextInt(9) - 4;
+                if (Math.abs(a) + Math.abs(b) > 1) d.pon(a, 0, b, "minecraft:pink_petals[facing=north,flower_amount=" + (1 + r.nextInt(4)) + "]");
+            }
+        } else if (pieza == Pieza.FLORES) {
+            String[] bajas = {"minecraft:poppy", "minecraft:oxeye_daisy", "minecraft:cornflower", "minecraft:allium", "minecraft:azure_bluet", "minecraft:pink_tulip", "minecraft:white_tulip", "minecraft:dandelion", "minecraft:lily_of_the_valley", "minecraft:short_grass", "minecraft:short_grass"};
+            String[] altas = {"minecraft:lilac", "minecraft:rose_bush", "minecraft:peony", "minecraft:sunflower"};
+            for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+                if (a * a + b * b > 5 || r.nextInt(100) < 18) continue;
+                int q = r.nextInt(100);
+                if (q < 22) {
+                    String alta = altas[r.nextInt(altas.length)];
+                    d.pon(a, 0, b, alta + "[half=lower]");
+                    d.pon(a, 1, b, alta + "[half=upper]");
+                } else if (q < 30) d.pon(a, 0, b, "minecraft:flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]");
+                else d.pon(a, 0, b, bajas[r.nextInt(bajas.length)]);
+            }
+        } else if (pieza == Pieza.MANTA) {
+            String[] c2 = {"light_blue", "yellow", "lime", "cyan"};
+            String otro = c2[r.nextInt(c2.length)];
+            for (int a = -2; a <= 2; a++) for (int b = -1; b <= 1; b++) d.pon(a, 0, b, "minecraft:" + ((a + b) % 2 == 0 ? "white" : otro) + "_carpet");
+            d.pon(1, 1, 0, "minecraft:decorated_pot");
+            d.pon(-1, 1, 0, "minecraft:candle[candles=3,lit=false,waterlogged=false]");
+            d.pon(1, 0, 0, "minecraft:white_carpet");
+        } else if (pieza == Pieza.CAMPO) {
+            for (int a = -5; a <= 5; a++) for (int b = -3; b <= 3; b++) {
+                boolean borde = Math.abs(a) == 5 || Math.abs(b) == 3;
+                if (borde) {
+                    d.pon(a, -1, b, r.nextInt(4) == 0 ? "minecraft:coarse_dirt" : "minecraft:dirt_path");
+                    d.pon(a, 0, b, "minecraft:air");
+                } else if (b == 0) {
+                    d.pon(a, -1, b, "minecraft:water[level=0]");
+                    d.pon(a, 0, b, "minecraft:air");
+                } else {
+                    d.pon(a, -1, b, "minecraft:farmland[moisture=7]");
+                    d.pon(a, 0, b, (r.nextInt(12) == 0 ? "minecraft:carrots[age=" : "minecraft:wheat[age=") + (5 + r.nextInt(3)) + "]");
+                }
+            }
+            d.pon(-5, 0, -3, "minecraft:hay_block[axis=y]");
+            d.pon(5, 0, 3, "minecraft:composter[level=0]");
+        } else if (pieza == Pieza.ESTANQUE) {
+            for (int a = -6; a <= 6; a++) for (int b = -4; b <= 4; b++) {
+                double e = (a * a) / 30.0 + (b * b) / 13.0;
+                if (e > 1.25) continue;
+                if (e <= 0.75) {
+                    d.pon(a, -1, b, "minecraft:water[level=0]");
+                    d.pon(a, -2, b, e < 0.4 ? "minecraft:water[level=0]" : "minecraft:clay");
+                    if (e < 0.4) d.pon(a, -3, b, "minecraft:clay");
+                    d.pon(a, 0, b, r.nextInt(9) == 0 ? "minecraft:lily_pad" : "minecraft:air");
+                } else {
+                    d.pon(a, -1, b, r.nextInt(3) == 0 ? "minecraft:sand" : r.nextInt(2) == 0 ? "minecraft:mud" : "minecraft:grass_block[snowy=false]");
+                    int q = r.nextInt(10);
+                    d.pon(a, 0, b, q == 0 ? "minecraft:sugar_cane[age=0]" : q == 1 ? "minecraft:tall_grass[half=lower]" : q == 2 ? "minecraft:blue_orchid" : "minecraft:air");
+                    if (q == 0) d.pon(a, 1, b, "minecraft:sugar_cane[age=0]");
+                    if (q == 1) d.pon(a, 1, b, "minecraft:tall_grass[half=upper]");
+                }
+            }
+        }
         List<Bloque> out = new ArrayList<>(pos.size());
         for (int i = 0; i < pos.size(); i++) {
             int[] p = pos.get(i);
@@ -324,6 +402,10 @@ public final class Piezas {
             case MOLINO -> 5;
             case MUELLE -> 4;
             case TENDEDERO -> 3;
+            case ARBOL_GRANDE -> 4;
+            case FLORES, MANTA -> 2;
+            case CAMPO -> 5;
+            case ESTANQUE -> 6;
         };
     }
 
@@ -342,8 +424,17 @@ public final class Piezas {
             case MOLINO -> new int[]{5, 4};
             case MUELLE -> new int[]{2, 5};
             case TENDEDERO -> new int[]{3, 1};
+            case ARBOL_GRANDE -> new int[]{4, 4};
+            case FLORES -> new int[]{2, 2};
+            case MANTA -> new int[]{2, 1};
+            case CAMPO -> new int[]{5, 3};
+            case ESTANQUE -> new int[]{6, 4};
         };
     }
+
+    private static int DXd(int k) { return k == 1 ? 1 : k == 3 ? -1 : 0; }
+
+    private static int DZd(int k) { return k == 0 ? -1 : k == 2 ? 1 : 0; }
 
     private static String girar(String s, int giro) {
         int g = Math.floorMod(giro, 4);
