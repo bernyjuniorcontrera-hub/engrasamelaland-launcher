@@ -76,7 +76,7 @@ public final class Adornos {
         java.util.Set<Long> casas = new java.util.HashSet<>();
         for (DatosObras.Casa c : DatosObras.de(level).casas.values()) casas.addAll(c.casillas.keySet());
         List<Bloque> bl = new ArrayList<>();
-        for (Bloque b : Trazados.generar(pts, estilo, (x, z) -> Terreno.superficie(level, x, z), semilla))
+        for (Bloque b : Trazados.generar(pts, estilo, Trazados.Terreno.con((x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z)), semilla))
             if (!casas.contains(GeneradorCasas.clave(Casillas.casilla(b.x()), Casillas.casilla(b.z())))) bl.add(b);
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
         poner(level, bl, antes);

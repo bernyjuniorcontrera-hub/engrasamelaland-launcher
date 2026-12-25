@@ -33,6 +33,24 @@ public final class Caminos {
         return !level.getFluidState(new BlockPos(x, Terreno.superficie(level, x, z), z)).isEmpty();
     }
 
+    private static final java.util.Set<String> SUELO_CAMINO = java.util.Set.of(
+            "dirt_path", "packed_mud", "mud_bricks", "stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks",
+            "polished_andesite", "cobblestone", "mossy_cobblestone", "smooth_stone", "spruce_planks", "oak_planks",
+            "spruce_slab", "stone_brick_slab", "mud_brick_slab", "cobblestone_slab", "mossy_cobblestone_slab");
+
+    /** ¿Hay un camino (o un puente) en esa columna? Para dejar puerta en murallas y cercas. */
+    public static boolean esCamino(net.minecraft.world.level.Level level, int x, int z) {
+        int y = Terreno.superficie(level, x, z);
+        for (int dy = 1; dy >= 0; dy--) {
+            BlockState st = level.getBlockState(new BlockPos(x, y + dy, z));
+            if (st.isAir()) continue;
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+            if (id.getNamespace().equals("minecraft") && SUELO_CAMINO.contains(id.getPath())) return true;
+            if (dy == 0) return false;
+        }
+        return false;
+    }
+
     /** Pone el camino: terraplén o desmonte hasta su altura suavizada, losas en las cuestas, puente con barandilla sobre el agua. */
     static int poner(ServerLevel level, GeneradorCaminos.Resultado res, Map<BlockPos, BlockState> antes) {
         BlockState puente = Blocks.SPRUCE_PLANKS.defaultBlockState();

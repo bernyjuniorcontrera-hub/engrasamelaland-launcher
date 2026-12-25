@@ -703,7 +703,7 @@ public final class ClientePincel {
         for (BlockPos b : pts) xz.add(new int[]{b.getX(), b.getZ()});
         if (modo == Modo.TRAZADO) {
             List<com.bejota.pincel.nucleo.Bloque> bl = new ArrayList<>();
-            for (com.bejota.pincel.nucleo.Bloque b : com.bejota.pincel.nucleo.Trazados.generar(xz, trazado, (x, z) -> Terreno.superficie(level, x, z), semillaCamino))
+            for (com.bejota.pincel.nucleo.Bloque b : com.bejota.pincel.nucleo.Trazados.generar(xz, trazado, com.bejota.pincel.nucleo.Trazados.Terreno.con((x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z)), semillaCamino))
                 if (PlanosCliente.casaDe(Casillas.casilla(b.x()), Casillas.casilla(b.z())) < 0) bl.add(b);
             previa = Fantasmas.de(level, bl);
             return;
