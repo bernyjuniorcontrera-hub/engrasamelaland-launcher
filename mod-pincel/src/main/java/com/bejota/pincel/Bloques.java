@@ -28,6 +28,8 @@ public final class Bloques {
             try {
                 return BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), t, false).blockState();
             } catch (Exception e) {
+                // bloques de otros mods del pack (como el mostrador del banco de Engrasacoins) si no están instalados
+                if (t.startsWith("engrasacoins:banco")) return Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
                 org.slf4j.LoggerFactory.getLogger("pincelmedieval").warn("Bloque no válido en el pincel: {}", t);
                 return Blocks.AIR.defaultBlockState();
             }

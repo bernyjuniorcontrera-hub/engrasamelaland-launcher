@@ -1,0 +1,66 @@
+package com.bejota.pincel;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import com.bejota.pincel.nucleo.GeneradorCasas;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.LevelResource;
+
+/**
+ * Sitios de los NPC: cada edificio del pincel deja apuntado dónde va su NPC (banquero, tabernero, herrero...).
+ * Se guardan en el mundo, en engrasamelaland/npcs.json, para que el mod de NPC del server solo tenga que leerlos.
+ */
+public final class Npcs {
+    private Npcs() {}
+
+    /** Los sitios de una casa (se calculan otra vez con su plano: salen igual siempre). */
+    public static List<GeneradorCasas.Npc> de(DatosObras.Casa c) {
+        return GeneradorCasas.generar(c.plano()).npcs;
+    }
+
+    public static void escribir(ServerLevel level) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            sb.append("{\n  \"dimension\": \"").append(level.dimension().location()).append("\",\n  \"npcs\": [\n");
+            boolean primero = true;
+            for (Map.Entry<Integer, DatosObras.Casa> e : DatosObras.de(level).casas.entrySet()) {
+                DatosObras.Casa c = e.getValue();
+                int n = 0;
+                for (GeneradorCasas.Npc npc : de(c)) {
+                    if (!primero) sb.append(",\n");
+                    primero = false;
+                    sb.append("    {\"id\": \"").append(npc.oficio()).append('_').append(e.getKey()).append(n > 0 ? "_" + n : "").append("\", ")
+                            .append("\"oficio\": \"").append(npc.oficio()).append("\", ")
+                            .append("\"edificio\": \"").append(c.tipo.name().toLowerCase()).append("\", ")
+                            .append("\"casa\": ").append(e.getKey()).append(", ")
+                            .append("\"x\": ").append(npc.x()).append(", \"y\": ").append(npc.y()).append(", \"z\": ").append(npc.z()).append(", ")
+                            .append("\"mira\": \"").append(GeneradorCasas.DIR[Math.floorMod(npc.mira(), 4)]).append("\"}");
+                    n++;
+                }
+            }
+            sb.append("\n  ]\n}\n");
+            Path dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("engrasamelaland");
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("npcs.json"), sb.toString(), StandardCharsets.UTF_8);
+        } catch (IOException ex) {
+            org.slf4j.LoggerFactory.getLogger("pincelmedieval").warn("No se pudo guardar npcs.json", ex);
+        }
+    }
+
+    /** Para el cliente: todos los sitios a partir de las casas que manda el servidor. */
+    public static List<GeneradorCasas.Npc> deCliente() {
+        List<GeneradorCasas.Npc> out = new ArrayList<>();
+        for (Paquetes.CasaInfo c : PlanosCliente.casas().values()) {
+            GeneradorCasas.Tejado t = GeneradorCasas.Tejado.values()[Math.floorMod(c.tejado(), GeneradorCasas.Tejado.values().length)];
+            GeneradorCasas.TipoEdificio te = GeneradorCasas.TipoEdificio.values()[Math.floorMod(c.edificio(), GeneradorCasas.TipoEdificio.values().length)];
+            out.addAll(GeneradorCasas.generar(com.bejota.pincel.nucleo.Casillas.plano(c.casillas(), c.base(), c.puerta(), c.semilla(), t, te)).npcs);
+        }
+        return out;
+    }
+}

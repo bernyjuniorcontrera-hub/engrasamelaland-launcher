@@ -96,7 +96,22 @@ public final class GeneradorCasas {
         GRANERO("Granero", "Todo de tablas, pocas ventanas y fardos de heno"),
         TORRE("Torre", "Toda de piedra, con ventanas estrechas de reja"),
         CAPILLA("Capilla", "Piedra clara con vidrieras altas y campana"),
-        MERCADO("Puesto de mercado", "Planta baja abierta con mostradores, barriles y toldos");
+        MERCADO("Puesto de mercado", "Planta baja abierta con mostradores, barriles y toldos"),
+        BANCO("Banco", "Casa de la moneda de piedra: mostrador para depositar y retirar Engrasacoins, cámara con oro y rejas");
+
+        /** Oficio del NPC que va en cada tipo (para programarlos luego). */
+        public String oficio() {
+            return switch (this) {
+                case BANCO -> "banquero";
+                case TABERNA -> "tabernero";
+                case HERRERIA -> "herrero";
+                case GRANERO -> "granjero";
+                case TORRE -> "guardia";
+                case CAPILLA -> "sacerdote";
+                case MERCADO -> "comerciante";
+                default -> "aldeano";
+            };
+        }
 
         public final String nombre, descripcion;
 
@@ -176,6 +191,12 @@ public final class GeneradorCasas {
         public final List<Entorno> entorno = new ArrayList<>();
         /** Puerta elegida: {x, z, dirección}, o null. */
         public int[] puerta;
+        /** Sitios donde van los NPC (de pie en (x, y, z), mirando a 'mira'). */
+        public final List<Npc> npcs = new ArrayList<>();
+    }
+
+    /** Sitio de un NPC: oficio, posición de los pies y hacia dónde mira (0 norte, 1 este, 2 sur, 3 oeste). */
+    public record Npc(String oficio, int x, int y, int z, int mira) {
     }
 
     /** Una pieza del entorno: centro (x, z), giro y semilla. */
@@ -251,12 +272,18 @@ public final class GeneradorCasas {
                     e.flores = false; e.contraventanas = false; e.buhardillas = false;
                 }
                 case MERCADO -> { e.buhardillas = false; }
+                case BANCO -> {
+                    e.bajo = "piedra"; e.panel = null; e.poste = "minecraft:chiseled_stone_bricks";
+                    e.flores = false; e.contraventanas = false; e.buhardillas = false;
+                    if (elegido == null || elegido == Tejado.AZAR) e.tejado = r.nextBoolean() ? Tejado.PIZARRA : Tejado.AZUL;
+                }
                 default -> { }
             }
             // silueta y fachada: lo que de verdad hace que dos casas no se parezcan
             int q = r.nextInt(100);
             e.forma = switch (t) {
                 case TORRE -> FormaTejado.CONO;
+                case BANCO -> FormaTejado.CUATRO_AGUAS;
                 case CAPILLA -> q < 80 ? FormaTejado.DOS_AGUAS : FormaTejado.MEDIA_CADERA;
                 case GRANERO -> q < 60 ? FormaTejado.MANSARDA : FormaTejado.DOS_AGUAS;
                 case TABERNA -> q < 40 ? FormaTejado.CUATRO_AGUAS : q < 75 ? FormaTejado.DOS_AGUAS : FormaTejado.MEDIA_CADERA;
@@ -271,7 +298,7 @@ public final class GeneradorCasas {
             e.ritmoAlterno = t != TipoEdificio.CAPILLA && r.nextInt(100) < 30;
             e.octogono = t == TipoEdificio.TORRE && r.nextInt(100) < 75;
             e.hiedra = r.nextInt(100) < 45;
-            e.torreon = switch (t) { case CASA -> r.nextInt(100) < 30; case TABERNA -> r.nextInt(100) < 45; case CAPILLA -> true; case MERCADO -> r.nextInt(100) < 25; default -> false; };
+            e.torreon = switch (t) { case CASA -> r.nextInt(100) < 30; case TABERNA -> r.nextInt(100) < 45; case CAPILLA -> true; case MERCADO -> r.nextInt(100) < 25; case BANCO -> r.nextInt(100) < 50; default -> false; };
             if (e.forma != FormaTejado.DOS_AGUAS && e.forma != FormaTejado.MEDIA_CADERA) e.buhardillas = e.buhardillas && e.forma == FormaTejado.MANSARDA;
             return e;
         }
@@ -662,7 +689,8 @@ public final class GeneradorCasas {
 
         // 5) escalera de mano, faroles, chimenea, buhardillas
         escalera(m, e, L, puerta);
-        interior(m, e, L, puerta);
+        interior(m, e, L, puerta, res);
+        if (res.npcs.isEmpty()) npcCentro(m, e, L, res);
         for (Rect r : p.rects) {
             int cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
             for (int k = 0; k < r.pisos; k++) {
@@ -791,7 +819,7 @@ public final class GeneradorCasas {
             // ritmo alterno: un tramo sí y otro no (dejando al menos una ventana por muro)
             if (e.ritmoAlterno && t.postes.length > 2 && j % 2 == 1) continue;
             String vidrio = switch (e.tipo) {
-                case TORRE -> "minecraft:iron_bars";
+                case TORRE, BANCO -> "minecraft:iron_bars";
                 case CAPILLA -> "minecraft:light_blue_stained_glass_pane";
                 default -> "minecraft:glass_pane";
             };
@@ -920,6 +948,7 @@ public final class GeneradorCasas {
                     "minecraft:grindstone[face=floor,facing=" + fuera + "]", "minecraft:smithing_table", "minecraft:water_cauldron[level=3]"};
             case GRANERO -> new String[]{"minecraft:hay_block[axis=y]", "minecraft:hay_block[axis=x]", "minecraft:composter[level=0]", "minecraft:hay_block[axis=y]"};
             case CAPILLA -> new String[]{"minecraft:bell[attachment=floor,facing=" + DIR[(dd + 1) % 4] + ",powered=false]", "minecraft:potted_white_tulip"};
+            case BANCO -> new String[]{"minecraft:chiseled_stone_bricks", "minecraft:chiseled_stone_bricks", "minecraft:potted_azalea_bush", "minecraft:potted_azalea_bush"};
             case MERCADO -> new String[]{"minecraft:barrel[facing=up,open=false]", "minecraft:hay_block[axis=y]", "minecraft:pumpkin", "minecraft:melon",
                     "minecraft:barrel[facing=up,open=false]", "minecraft:white_wool"};
             default -> new String[0];
@@ -986,7 +1015,23 @@ public final class GeneradorCasas {
      * Muebles según el tipo: camas y bloques de oficio pegados a los muros, para que los aldeanos
      * se muden (cama + bloque de trabajo) y la casa no esté vacía por dentro.
      */
-    private static void interior(Mapa m, Estilo e, Lienzo L, int[] puerta) {
+    /** Si no hubo bloque de oficio: el NPC en el centro de la planta baja, mirando a la puerta. */
+    private static void npcCentro(Mapa m, Estilo e, Lienzo L, Resultado res) {
+        Rect r = m.p.rects.get(0);
+        int y = m.p.base + 1;
+        int cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+        for (int a = 0; a <= 2; a++) for (int b = 0; b <= 2; b++) for (int sa : new int[]{1, -1}) for (int sb : new int[]{1, -1}) {
+            int x = cx + a * sa, z = cz + b * sb;
+            if (!r.contiene(x, z)) continue;
+            String v = L.ver(x, y, z), v2 = L.ver(x, y + 1, z);
+            boolean libre = (v == null || v.endsWith(":air") || v.contains("carpet")) && (v2 == null || v2.endsWith(":air"));
+            if (!libre) continue;
+            res.npcs.add(new Npc(e.tipo.oficio(), x, y, z, m.p.puerta));
+            return;
+        }
+    }
+
+    private static void interior(Mapa m, Estilo e, Lienzo L, int[] puerta, Resultado res) {
         Plano p = m.p;
         String[] colores = {"white", "light_gray", "brown", "blue", "green", "cyan", "yellow"};
         String color = colores[(int) Math.floorMod(p.semilla, colores.length)];
@@ -1028,6 +1073,10 @@ public final class GeneradorCasas {
                 case GRANERO -> { cosas.addAll(List.of("composter", "hay", "hay", "hay", "barrel", "hay", "chest")); if (ultimo) camas = 1; }
                 case CAPILLA -> { cosas.addAll(List.of("brewing_stand", "lectern", "candle", "candle", "candle", "banco", "banco", "banco", "banco")); if (ultimo && k > 0) camas = 1; }
                 case TORRE -> { cosas.addAll(k == 0 ? List.of("fletching_table", "chest", "barrel", "grindstone") : List.of("cartography_table", "chest", "candle")); if (ultimo) camas = 1; }
+                case BANCO -> {
+                    if (k == 0) cosas.addAll(List.of("mostrador", "mostrador", "mostrador", "gold_block", "chest", "chest", "iron_block", "lectern", "barrel", "gold_block"));
+                    else { camas = 1; cosas.addAll(List.of("chest", "chest", "bookshelf", "lectern", "gold_block", "candle")); }
+                }
                 case MERCADO -> { if (k > 0) { camas = 1; cosas.addAll(List.of("cartography_table", "loom", "barrel", "chest")); } }
                 default -> {
                     if (k == 0) cosas.addAll(List.of("crafting_table", "furnace", "barrel", "chest", "mesa", "maceta", "bookshelf"));
@@ -1059,6 +1108,11 @@ public final class GeneradorCasas {
                 }
                 camas--;
             }
+            String clave = switch (e.tipo) {
+                case BANCO -> "mostrador"; case TABERNA -> "brewing_stand"; case HERRERIA -> "smithing_table"; case GRANERO -> "composter";
+                case TORRE -> k == 0 ? "fletching_table" : "-"; case CAPILLA -> "lectern"; case MERCADO -> "-";
+                default -> "crafting_table";
+            };
             int i = 0;
             for (int[] c : libres) {
                 if (i >= cosas.size()) break;
@@ -1080,9 +1134,16 @@ public final class GeneradorCasas {
                     case "maceta" -> "minecraft:potted_fern";
                     case "banco" -> e.esc(c[2], false);
                     case "mesa" -> e.valla();
+                    case "mostrador" -> "engrasacoins:banco[facing=" + fuera + "]";
                     default -> "minecraft:" + cosa;
                 };
                 L.pon(c[0], y, c[1], s);
+                if (cosa.equals(clave) && res.npcs.isEmpty()) {
+                    // el NPC se pone delante de su bloque de oficio, mirándolo
+                    int nx = c[0] - DX[c[2]], nz = c[1] - DZ[c[2]];
+                    res.npcs.add(new Npc(e.tipo.oficio(), nx, y, nz, c[2]));
+                    usados.add(clave(nx, nz));
+                }
                 if (cosa.equals("mesa")) L.pon(c[0], y + 1, c[1], "minecraft:" + e.madera + "_pressure_plate[powered=false]");
                 if (cosa.equals("hay") && r.nextBoolean()) L.pon(c[0], y + 1, c[1], "minecraft:hay_block[axis=y]");
                 if (cosa.equals("candle") && e.tipo == TipoEdificio.CAPILLA) L.pon(c[0], y, c[1], "minecraft:candle[candles=4,lit=false,waterlogged=false]");
@@ -1327,6 +1388,7 @@ public final class GeneradorCasas {
             case CAPILLA -> { lado.addAll(List.of(Piezas.Pieza.CEMENTERIO, Piezas.Pieza.ARBOL)); frente.addAll(List.of(Piezas.Pieza.MACIZO, Piezas.Pieza.FAROLA, Piezas.Pieza.BANCO)); }
             case MERCADO -> { frente.addAll(List.of(Piezas.Pieza.PUESTO, Piezas.Pieza.PUESTO, Piezas.Pieza.CARRETA)); lado.add(Piezas.Pieza.FAROLA); }
             case TORRE -> { frente.add(Piezas.Pieza.FAROLA); lado.addAll(List.of(Piezas.Pieza.LENA, Piezas.Pieza.ARBOL)); }
+            case BANCO -> { frente.addAll(List.of(Piezas.Pieza.FAROLA, Piezas.Pieza.MACIZO, Piezas.Pieza.FAROLA)); lado.addAll(List.of(Piezas.Pieza.BANCO, Piezas.Pieza.ARBOL)); }
             default -> {
                 frente.add(r.nextBoolean() ? Piezas.Pieza.MACIZO : Piezas.Pieza.FAROLA);
                 Piezas.Pieza[] op = {Piezas.Pieza.HUERTO, Piezas.Pieza.LENA, Piezas.Pieza.ARBOL, Piezas.Pieza.BANCO, Piezas.Pieza.POZO, Piezas.Pieza.ARBOL};

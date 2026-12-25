@@ -498,6 +498,7 @@ public final class Obras {
     /** Manda a los jugadores de esta dimensión las casas (para el contorno y la vista previa). */
     public static void sincronizar(ServerLevel level) {
         PacketDistributor.sendToPlayersInDimension(level, paquete(level));
+        Npcs.escribir(level);
     }
 
     public static Paquetes.Casas paquete(ServerLevel level) {

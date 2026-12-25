@@ -61,6 +61,7 @@ public final class PlanAldea {
 
         // qué se construye: primero lo especial
         List<GeneradorCasas.TipoEdificio> tipos = new ArrayList<>();
+        tipos.add(GeneradorCasas.TipoEdificio.BANCO);
         tipos.add(GeneradorCasas.TipoEdificio.TABERNA);
         if (t.ordinal() >= 1) tipos.add(GeneradorCasas.TipoEdificio.CAPILLA);
         tipos.add(GeneradorCasas.TipoEdificio.HERRERIA);
@@ -76,7 +77,7 @@ public final class PlanAldea {
         int nCasa = 0;
         for (GeneradorCasas.TipoEdificio tipo : tipos) {
             boolean granja = tipo == GeneradorCasas.TipoEdificio.GRANERO;
-            boolean centro = tipo == GeneradorCasas.TipoEdificio.TABERNA || tipo == GeneradorCasas.TipoEdificio.CAPILLA || tipo == GeneradorCasas.TipoEdificio.MERCADO;
+            boolean centro = tipo == GeneradorCasas.TipoEdificio.TABERNA || tipo == GeneradorCasas.TipoEdificio.CAPILLA || tipo == GeneradorCasas.TipoEdificio.MERCADO || tipo == GeneradorCasas.TipoEdificio.BANCO;
             // no todo junto: un núcleo apretado junto a la plaza y casas sueltas y granjas por las afueras
             boolean suelta = granja || (tipo == GeneradorCasas.TipoEdificio.CASA && (nCasa++ % 5 >= 3)) || (tipo == GeneradorCasas.TipoEdificio.TORRE && r.nextBoolean());
             double dMin = suelta ? t.anillos * 0.9 : 2;
@@ -153,6 +154,7 @@ public final class PlanAldea {
             case TABERNA -> r.nextBoolean() ? List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{0, 1, 1, E})
                     : List.of(new int[]{0, 0, 3, E}, new int[]{1, 0, 2, E});
             case CAPILLA -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{2, 0, 2, E});
+            case BANCO -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E});
             case HERRERIA -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E});
             case MERCADO -> List.of(new int[]{0, 0, 1, E}, new int[]{1, 0, 1, E}, new int[]{0, 1, 1, Casillas.MARQUESINA});
             case TORRE -> List.of(new int[]{0, 0, 3 + r.nextInt(2), E});

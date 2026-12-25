@@ -56,6 +56,7 @@ final class Iconos {
             case TORRE -> new ItemStack(Items.STONE_BRICKS);
             case CAPILLA -> new ItemStack(Items.BELL);
             case MERCADO -> new ItemStack(Items.PUMPKIN);
+            case BANCO -> new ItemStack(Items.GOLD_BLOCK);
         };
     }
 

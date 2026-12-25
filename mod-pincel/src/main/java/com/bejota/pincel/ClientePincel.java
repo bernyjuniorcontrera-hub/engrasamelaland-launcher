@@ -301,7 +301,29 @@ public final class ClientePincel {
         return false;
     }
 
+    /** Sitios de los NPC (se recalculan cuando cambian las casas). */
+    private static List<GeneradorCasas.Npc> npcs = List.of();
+    private static int versionNpcs = -1;
+
+    private static List<GeneradorCasas.Npc> npcs() {
+        if (versionNpcs != PlanosCliente.version()) {
+            versionNpcs = PlanosCliente.version();
+            npcs = Npcs.deCliente();
+        }
+        return npcs;
+    }
+
+    /** El NPC junto al bloque apuntado (para decir de quién es el sitio). */
+    private static GeneradorCasas.Npc npcCerca() {
+        BlockPos b = ultimoBloque;
+        if (b == null) return null;
+        for (GeneradorCasas.Npc n : npcs()) if (Math.abs(n.x() - b.getX()) <= 1 && Math.abs(n.z() - b.getZ()) <= 1 && Math.abs(n.y() - b.getY()) <= 2) return n;
+        return null;
+    }
+
     static String textoAyuda() {
+        GeneradorCasas.Npc cerca = npcCerca();
+        if (cerca != null && (modo == Modo.CASA || modo == Modo.TEJADO)) return "Sitio del NPC: " + cerca.oficio() + " · mira al " + new String[]{"norte", "este", "sur", "oeste"}[Math.floorMod(cerca.mira(), 4)];
         if (modo == Modo.CAMINO) return "Camino · " + puntos.size() + " puntos · Clic: punto · Retroceso/clic izq.: quitar · Enter: construir";
         if (modo == Modo.TRAZADO) return trazado.nombre + " · " + puntos.size() + " puntos · Clic: punto · Retroceso/clic izq.: quitar · Enter: construir";
         if (modo == Modo.BORRADOR && borrarNaturaleza) return "Borrar · círculo de " + radio + " · " + previaLimpieza.size() + " bloques de maleza y árboles · Clic: quitar · Ctrl+Z: deshacer";
@@ -699,7 +721,7 @@ public final class ClientePincel {
         if (!activo(mc)) return;
         Objetivo o = objetivo;
         boolean camino = modo.porPuntos() && (puntoMira != null || !puntos.isEmpty());
-        if (o == null && !camino && previa.isEmpty() && caminoApuntado < 0) return;
+        if (o == null && !camino && previa.isEmpty() && caminoApuntado < 0 && npcs().isEmpty()) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
@@ -739,6 +761,14 @@ public final class ClientePincel {
                 LevelRenderer.renderLineBox(ps, lineas, new AABB(p.getX(), p.getY() + 1, p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1),
                         1f, provisional ? 0.85f : 1f, provisional ? 0.4f : 1f, 1f);
             }
+        }
+        // sitios de los NPC: una silueta de 1x2 donde irá cada uno, con una marca hacia donde mira
+        for (GeneradorCasas.Npc n : npcs()) {
+            if (n.x() < cam.x - 96 || n.x() > cam.x + 96 || n.z() < cam.z - 96 || n.z() > cam.z + 96) continue;
+            AABB cuerpo = new AABB(n.x() + 0.2, n.y(), n.z() + 0.2, n.x() + 0.8, n.y() + 1.85, n.z() + 0.8);
+            LevelRenderer.renderLineBox(ps, lineas, cuerpo, 1f, 0.85f, 0.35f, 0.9f);
+            double fx = n.x() + 0.5 + GeneradorCasas.DX[Math.floorMod(n.mira(), 4)] * 0.45, fz = n.z() + 0.5 + GeneradorCasas.DZ[Math.floorMod(n.mira(), 4)] * 0.45;
+            LevelRenderer.renderLineBox(ps, lineas, new AABB(fx - 0.08, n.y() + 1.5, fz - 0.08, fx + 0.08, n.y() + 1.66, fz + 0.08), 1f, 1f, 1f, 1f);
         }
         buf.endBatch(RenderType.lines());
         ps.popPose();
