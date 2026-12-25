@@ -31,7 +31,8 @@ public final class Rangos {
 
     public enum Rango {
         MIEMBRO("miembro", "\ue001", ChatFormatting.WHITE),
-        ADMIN("admin", "\ue002", ChatFormatting.WHITE);
+        ADMIN("admin", "\ue002", ChatFormatting.WHITE),
+        CREADOR("creador", "\ue003", ChatFormatting.WHITE);
 
         final String equipo, letra;
         final ChatFormatting color;

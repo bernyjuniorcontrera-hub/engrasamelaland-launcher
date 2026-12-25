@@ -83,6 +83,8 @@ public class MenuBanco extends AbstractContainerMenu {
         long nuevo = Math.min(Integer.MAX_VALUE >> 1, (long) c.de(tipo) + n);
         p.setData(Registro.CUENTA, c.con(tipo, (int) nuevo));
         sonido(p, 1.4f);
+        Red.saldo(p);
+        Servidor.registro(p.getServer(), "DEPOSITO " + p.getScoreboardName() + ": " + n + " " + Monedas.NOMBRES[tipo].toLowerCase());
     }
 
     private static void sonido(ServerPlayer p, float tono) {
@@ -109,6 +111,8 @@ public class MenuBanco extends AbstractContainerMenu {
         sp.setData(Registro.CUENTA, c.con(t, c.de(t) - n));
         Monedas.dar(sp, t, n);
         sonido(sp, 1.1f);
+        Red.saldo(sp);
+        Servidor.registro(sp.getServer(), "RETIRO " + sp.getScoreboardName() + ": " + n + " " + Monedas.NOMBRES[t].toLowerCase());
         return true;
     }
 

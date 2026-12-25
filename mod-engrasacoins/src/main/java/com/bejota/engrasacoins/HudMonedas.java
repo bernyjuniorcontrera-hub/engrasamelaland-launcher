@@ -69,7 +69,8 @@ public final class HudMonedas {
                 }
             }
         }
-        if (!tieneMonedero) {
+        boolean banco = SaldoCliente.conocido && SaldoCliente.valor() > 0;
+        if (!tieneMonedero && !banco) {
             return;
         }
         // Solo para mostrar: se juntan a 9 por 1 (las monedas reales del monedero no cambian).
@@ -100,6 +101,7 @@ public final class HudMonedas {
         for (int t = TIPOS.length - 1; t >= 0; t--) {
             if (vacio ? t == TIPOS.length - 1 : cuenta[t] > 0) mostrar.add(t);
         }
+        if (!tieneMonedero) mostrar.clear();
         // Numero del tamano normal del texto y moneda pequena (9 px), como el contador de referencia.
         final float escalaTexto = 1.0f;
         final float escalaMoneda = 9f / 16f;
@@ -126,6 +128,15 @@ public final class HudMonedas {
             g.renderItem(icono[t], 0, 0);
             g.pose().popPose();
             x += lado + 6;
+        }
+        // debajo, lo que tienes en el banco (en gris), juntado igual 9 por 1
+        if (banco) {
+            long v = SaldoCliente.valor();
+            String linea = "Banco: " + (v / 81 > 0 ? (v / 81) + " oro " : "") + ((v % 81) / 9 > 0 ? ((v % 81) / 9) + " plata " : "") + (v % 9 > 0 || v == 0 ? (v % 9) + " cobre" : "");
+            linea = linea.trim();
+            int yb = tieneMonedero ? y + 12 : y + 1;
+            int xb = derecha ? g.guiWidth() - 4 - font.width(linea) : 4;
+            g.drawString(font, linea, xb, yb, 0xBFBFBF, true);
         }
     }
 }
