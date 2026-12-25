@@ -934,6 +934,26 @@ public final class GeneradorCasas {
             L.pon(sx, base + 4, sz, e.losa());
             if (i == -1 || i == pw) L.pon(sx, base + 3, sz, "minecraft:lantern[hanging=true,waterlogged=false]");
         }
+        // cartel colgante de la tienda, saliendo del muro junto a la puerta (como en las aldeas acogedoras)
+        String nombre = nombreTienda(e.tipo, m.p.semilla);
+        if (nombre != null) {
+            int sx = x + ax * (pw + 1) + DX[dd], sz = z + az * (pw + 1) + DZ[dd];
+            if (m.fk(sx, sz, 0) == 0 && m.fk(x + ax * (pw + 1), z + az * (pw + 1), 0) > 0)
+                L.pon(sx, base + 3, sz, "minecraft:" + e.madera + "_wall_hanging_sign[facing=" + DIR[(dd + 1) % 4] + ",waterlogged=false]|texto=" + nombre + "|detras=" + nombre);
+        }
+    }
+
+    /** Nombre del cartel de cada negocio (null si no lleva). Cuatro líneas separadas por "/". */
+    static String nombreTienda(TipoEdificio t, long semilla) {
+        int q = (int) Math.floorMod(semilla >> 7, 4L);
+        return switch (t) {
+            case TABERNA -> new String[]{"La Taberna/del/Barril Feliz", "Taberna/La Jarra/de Oro", "Taberna/del Ciervo/Dormido", "La Posada/de la/Luna"}[q];
+            case BANCO -> "/Banco/Engrasacoins";
+            case HERRERIA -> new String[]{"/Herrería", "Herrería/Yunque/y Fuego", "/Herrería/del Martillo", "/La Fragua"}[q];
+            case MERCADO -> new String[]{"/Mercado", "Mercado/de la/Plaza", "/Puesto/de Frutas", "/Mercado/del Granjero"}[q];
+            case GRANERO -> "/Granero";
+            default -> null;
+        };
     }
 
     /** Objetos de cada tipo de edificio junto a la fachada de la puerta. */
@@ -1079,8 +1099,8 @@ public final class GeneradorCasas {
                 }
                 case MERCADO -> { if (k > 0) { camas = 1; cosas.addAll(List.of("cartography_table", "loom", "barrel", "chest")); } }
                 default -> {
-                    if (k == 0) cosas.addAll(List.of("crafting_table", "furnace", "barrel", "chest", "mesa", "maceta", "bookshelf"));
-                    else cosas.addAll(List.of("chest", "bookshelf", "lectern", "maceta", "loom"));
+                    if (k == 0) cosas.addAll(List.of("crafting_table", "furnace", "barrel", "chest", "mesa", "maceta", "bookshelf", "decorated_pot", "smoker", "maceta2", "bookshelf"));
+                    else cosas.addAll(List.of("chest", "bookshelf", "lectern", "maceta", "loom", "decorated_pot", "maceta2", "bookshelf"));
                     camas = (k > 0 || maxPisos == 1) ? 1 + r.nextInt(2) : 0;
                 }
             }
@@ -1131,7 +1151,8 @@ public final class GeneradorCasas {
                     case "composter" -> "minecraft:composter[level=0]";
                     case "hay" -> "minecraft:hay_block[axis=y]";
                     case "candle" -> "minecraft:candle[candles=3,lit=false,waterlogged=false]";
-                    case "maceta" -> "minecraft:potted_fern";
+                    case "maceta" -> new String[]{"minecraft:potted_fern", "minecraft:potted_azalea_bush", "minecraft:potted_dandelion", "minecraft:potted_oxeye_daisy"}[r.nextInt(4)];
+                    case "maceta2" -> new String[]{"minecraft:potted_flowering_azalea_bush", "minecraft:potted_cornflower", "minecraft:potted_lily_of_the_valley", "minecraft:potted_spruce_sapling"}[r.nextInt(4)];
                     case "banco" -> e.esc(c[2], false);
                     case "mesa" -> e.valla();
                     case "mostrador" -> "engrasacoins:banco[facing=" + fuera + "]";
@@ -1159,7 +1180,8 @@ public final class GeneradorCasas {
                     if (usados.contains(clave(x, z)) || !"minecraft:air".equals(L.ver(x, y, z))) continue;
                     String bajo = L.ver(x, y - 1, z);
                     if (bajo == null || bajo.contains("ladder")) continue;
-                    L.pon(x, y, z, "minecraft:" + color + "_carpet");
+                    String[] segundos = {"white", "light_gray", "brown", "yellow"};
+                    L.pon(x, y, z, "minecraft:" + ((a + b) % 2 == 0 ? color : segundos[(int) Math.floorMod(p.semilla >> 3, 4L)]) + "_carpet");
                 }
             }
         }

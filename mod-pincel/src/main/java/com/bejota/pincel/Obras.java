@@ -49,10 +49,11 @@ public final class Obras {
 
     private static void guardarPaso(ServerPlayer p, Paso paso) {
         meter(HISTORIAL, p, paso);
-        REHECHOS.remove(p.getUUID()); // un cambio nuevo borra lo que se podía rehacer
+        if (p != null) REHECHOS.remove(p.getUUID()); // un cambio nuevo borra lo que se podía rehacer
     }
 
     private static void meter(Map<UUID, Deque<Paso>> pila, ServerPlayer p, Paso paso) {
+        if (p == null) return;
         Deque<Paso> h = pila.computeIfAbsent(p.getUUID(), u -> new ArrayDeque<>());
         h.push(paso);
         while (h.size() > 30) h.removeLast();
@@ -421,7 +422,8 @@ public final class Obras {
         List<BlockPos> puestos = new ArrayList<>();
         // limpiar el terreno que quede dentro de la casa por encima del suelo (lomas, árboles bajos, hierba)
         for (int[] col : r.cimientos) {
-            for (int y = c.base + 1; y <= c.base + 4; y++) {
+            int hasta = Math.min(c.base + 14, Math.max(c.base + 4, Terreno.superficie(level, col[0], col[1]) + 2));
+            for (int y = c.base + 1; y <= hasta; y++) {
                 BlockPos pos = new BlockPos(col[0], y, col[1]);
                 BlockState st = level.getBlockState(pos);
                 if (!st.isAir()) {
@@ -433,7 +435,7 @@ public final class Obras {
         for (Bloque b : r.bloques) {
             BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
             c.originales.putIfAbsent(pos.asLong(), level.getBlockState(pos));
-            level.setBlock(pos, Bloques.estado(level, b.estado()), Bloques.FLAGS);
+            Bloques.poner(level, pos, b.estado());
             puestos.add(pos);
         }
         // cimientos: rellenar hacia abajo hasta tocar suelo firme
@@ -460,7 +462,7 @@ public final class Obras {
                 min = Math.min(min, hy);
                 max = Math.max(max, hy);
             }
-            if (max - min > 3) continue; // cuesta demasiado empinada
+            if (max - min > 4) continue; // cuesta demasiado empinada
             for (int x = h[0]; x <= h[2]; x++) for (int z = h[1]; z <= h[3]; z++) {
                 // la hierba alta y las flores de la huella se quitan para que no tapen la pieza
                 for (int dy = 1; dy <= 2; dy++) {
@@ -475,7 +477,7 @@ public final class Obras {
             for (Bloque b : com.bejota.pincel.nucleo.Piezas.generar(en.pieza(), en.x(), y + 1, en.z(), en.giro(), en.semilla())) {
                 BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
                 c.originales.putIfAbsent(pos.asLong(), level.getBlockState(pos));
-                level.setBlock(pos, Bloques.estado(level, b.estado()), Bloques.FLAGS);
+                Bloques.poner(level, pos, b.estado());
                 puestos.add(pos);
             }
         }
@@ -484,9 +486,10 @@ public final class Obras {
     }
 
     /** Una aldea entera es un solo paso: Ctrl+Z quita las casas y la plaza con sus caminos de una vez. */
-    static void registrarAldea(ServerLevel level, ServerPlayer p, Map<Integer, DatosObras.Casa> casasAntes, Map<BlockPos, BlockState> bloquesAntes) {
+    static void registrarAldea(ServerLevel level, ServerPlayer p, Map<Integer, DatosObras.Casa> casasAntes, Map<BlockPos, BlockState> bloquesAntes, int[] zona) {
         DatosObras d = DatosObras.de(level);
         int id = d.siguienteCamino++;
+        if (zona != null) d.aldeas.put(id, zona);
         Map<Long, BlockState> ori = new LinkedHashMap<>();
         for (Map.Entry<BlockPos, BlockState> e : bloquesAntes.entrySet()) ori.put(e.getKey().asLong(), e.getValue());
         d.caminos.put(id, ori);

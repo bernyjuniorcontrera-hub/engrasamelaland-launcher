@@ -48,6 +48,20 @@ public final class Npcs {
             Path dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("engrasamelaland");
             Files.createDirectories(dir);
             Files.writeString(dir.resolve("npcs.json"), sb.toString(), StandardCharsets.UTF_8);
+            // zonas de las aldeas: el mod Engrasacoins avisa "Entrando a la aldea" al cruzar el borde
+            DatosObras d = DatosObras.de(level);
+            StringBuilder al = new StringBuilder("{\n  \"aldeas\": [\n");
+            boolean pr = true;
+            for (Map.Entry<Integer, int[]> e : d.aldeas.entrySet()) {
+                if (!d.caminos.containsKey(e.getKey())) continue; // deshecha o borrada
+                int[] z = e.getValue();
+                if (!pr) al.append(",\n");
+                pr = false;
+                al.append("    {\"id\": ").append(e.getKey()).append(", \"nombre\": \"la aldea\", \"dimension\": \"").append(level.dimension().location())
+                        .append("\", \"x\": ").append(z[0]).append(", \"z\": ").append(z[1]).append(", \"radio\": ").append(z[2]).append("}");
+            }
+            al.append("\n  ]\n}\n");
+            Files.writeString(dir.resolve("aldeas.json"), al.toString(), StandardCharsets.UTF_8);
         } catch (IOException ex) {
             org.slf4j.LoggerFactory.getLogger("pincelmedieval").warn("No se pudo guardar npcs.json", ex);
         }

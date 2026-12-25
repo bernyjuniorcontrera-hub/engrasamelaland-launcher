@@ -41,7 +41,7 @@ public final class Aldeas {
 
     public static void crear(ServerLevel level, ServerPlayer p, BlockPos centro, int tamanoN, int estiloN, int tejadoN, long semilla, int opciones) {
         if (!Bloques.permitido(p)) return;
-        if (centro.distToCenterSqr(p.position()) > 220 * 220) return;
+        if (p != null && centro.distToCenterSqr(p.position()) > 220 * 220) return;
         DatosObras d = DatosObras.de(level);
         PlanAldea.Tamano tamano = PlanAldea.Tamano.values()[Math.floorMod(tamanoN, PlanAldea.Tamano.values().length)];
         Set<Long> ocupadas = new HashSet<>();
@@ -240,6 +240,7 @@ public final class Aldeas {
         }
         // 3c) calles principales: salen de la plaza hacia el campo, con faroles
         Set<Long> principales = new HashSet<>();
+        List<GeneradorCaminos.Resultado> entradas = new ArrayList<>();
         GeneradorCaminos.Estilo estiloPrincipal = estilo == GeneradorCaminos.Estilo.TIERRA || estilo == GeneradorCaminos.Estilo.SILVESTRE || estilo == GeneradorCaminos.Estilo.SENDERO || estilo == GeneradorCaminos.Estilo.BARRO ? estilo : GeneradorCaminos.Estilo.CALZADA;
         for (int[] sa : plan.salidas()) {
             double vx = sa[0] - pcx, vz = sa[1] - pcz, l = Math.max(1, Math.hypot(vx, vz));
@@ -248,7 +249,11 @@ public final class Aldeas {
             GeneradorCaminos.Resultado res = GeneradorCaminos.generar(List.of(new int[]{sx, sz}, new int[]{mx2, mz2}, new int[]{sa[0], sa[1]}), estiloPrincipal, terreno, r.nextLong());
             Caminos.poner(level, res, antes);
             for (GeneradorCaminos.Columna c : res.columnas) { calles.add(clave(c.x(), c.z())); principales.add(clave(c.x(), c.z())); }
+            entradas.add(res);
         }
+        // 3c2) arco de entrada en cada calle principal, en el borde de la aldea: "Entrando a la aldea"
+        int radioArco = plan.alcance() + ((opciones & MURALLA) != 0 ? 4 : 8);
+        for (GeneradorCaminos.Resultado res : entradas) arco(level, res, pcx, pcz, radioArco, casasYa, antes);
         // 3d) molino junto a las granjas (aldeas medianas o más)
         if (tamano.ordinal() >= 1) {
             for (PlanAldea.Edificio e : plan.edificios()) {
@@ -364,8 +369,50 @@ public final class Aldeas {
             arboles++;
         }
 
-        Obras.registrarAldea(level, p, casasAntes, antes);
+        Obras.registrarAldea(level, p, casasAntes, antes, new int[]{pcx, pcz, plan.alcance() + ((opciones & MURALLA) != 0 ? 8 : 10)});
         Bloques.aviso(p, "Aldea " + tamano.nombre.toLowerCase() + ((opciones & MURALLA) != 0 ? " amurallada" : "") + ": " + nuevas.size() + " edificios, plaza, calles y " + arboles + " árboles. Ctrl+Z la quita entera.", ChatFormatting.GOLD);
+    }
+
+    /** Dos postes con viga, faroles y un cartel colgante: "Entrando a la aldea" por fuera y "Saliendo de la aldea" por dentro. */
+    private static void arco(ServerLevel level, GeneradorCaminos.Resultado calle, int cx, int cz, int radio, Set<Long> casas, Map<BlockPos, BlockState> antes) {
+        double sx = 0, sz = 0;
+        int n = 0;
+        for (GeneradorCaminos.Columna c : calle.columnas) {
+            double d = Math.hypot(c.x() - cx, c.z() - cz);
+            if (Math.abs(d - radio) < 1.5) { sx += c.x(); sz += c.z(); n++; }
+        }
+        if (n == 0) return;
+        int x = (int) Math.round(sx / n), z = (int) Math.round(sz / n);
+        double vx = x - cx, vz = z - cz, l = Math.max(1, Math.hypot(vx, vz));
+        vx /= l; vz /= l;
+        // eje del arco: perpendicular a la calle, redondeado a x o z
+        boolean ejeX = Math.abs(vz) > Math.abs(vx);
+        int ax = ejeX ? 1 : 0, az = ejeX ? 0 : 1;
+        int y = Terreno.superficie(level, x, z) + 1;
+        int ancho = 3;
+        List<BlockPos> ajustar = new ArrayList<>();
+        for (int s = -1; s <= 1; s += 2) {
+            int px = x + ax * ancho * s, pz = z + az * ancho * s;
+            if (casas.contains(clave(Casillas.casilla(px), Casillas.casilla(pz)))) return;
+            int py = Terreno.superficie(level, px, pz) + 1;
+            for (int yy = py; yy < y + 5; yy++) Caminos.cambiar(level, antes, new BlockPos(px, yy, pz), Blocks.SPRUCE_LOG.defaultBlockState());
+            Caminos.cambiar(level, antes, new BlockPos(px, py - 1, pz), Blocks.COBBLESTONE.defaultBlockState());
+            BlockPos farol = new BlockPos(px, y + 5, pz);
+            Caminos.cambiar(level, antes, farol, Blocks.LANTERN.defaultBlockState());
+        }
+        for (int k = -ancho; k <= ancho; k++) {
+            BlockPos viga = new BlockPos(x + ax * k, y + 4, z + az * k);
+            Caminos.cambiar(level, antes, viga, Bloques.estado(level, "minecraft:spruce_log[axis=" + (ejeX ? "x" : "z") + "]"));
+        }
+        // cartel colgante en medio, mirando hacia fuera (lo lee quien llega)
+        int rot = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-vx, vz)) / 22.5), 16);
+        BlockPos pc = new BlockPos(x, y + 3, z);
+        antes.putIfAbsent(pc, level.getBlockState(pc));
+        Bloques.poner(level, pc, "minecraft:spruce_hanging_sign[attached=false,rotation=" + rot + ",waterlogged=false]|texto=/Entrando a/la aldea|detras=/Saliendo de/la aldea");
+        for (int s = -1; s <= 1; s += 2) {
+            BlockPos lh = new BlockPos(x + ax * 2 * s, y + 3, z + az * 2 * s);
+            Caminos.cambiar(level, antes, lh, Bloques.estado(level, "minecraft:lantern[hanging=true,waterlogged=false]"));
+        }
     }
 
     /** ¿Está libre la zona (sin casas, sin piezas puestas y sin agua en el centro)? */

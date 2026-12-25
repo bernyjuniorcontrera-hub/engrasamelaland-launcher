@@ -46,6 +46,8 @@ public class DatosObras extends SavedData {
     /** Caminos hechos con el pincel: lo que había antes en cada bloque que tocaron. */
     public final Map<Integer, Map<Long, BlockState>> caminos = new LinkedHashMap<>();
     public int siguienteCamino = 1;
+    /** Aldeas hechas con la herramienta Aldea: id del camino de la plaza → {centro x, centro z, radio}. */
+    public final Map<Integer, int[]> aldeas = new LinkedHashMap<>();
 
     public static final Factory<DatosObras> FACTORY = new Factory<>(DatosObras::new, DatosObras::cargar, null);
 
@@ -57,6 +59,10 @@ public class DatosObras extends SavedData {
         DatosObras d = new DatosObras();
         d.siguiente = Math.max(1, tag.getInt("siguiente"));
         d.siguienteCamino = Math.max(1, tag.getInt("siguienteCamino"));
+        for (Tag t : tag.getList("aldeas", Tag.TAG_COMPOUND)) {
+            CompoundTag a = (CompoundTag) t;
+            d.aldeas.put(a.getInt("id"), a.getIntArray("zona"));
+        }
         var bloques = reg.lookupOrThrow(Registries.BLOCK);
         for (Tag t : tag.getList("casas", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
@@ -139,6 +145,14 @@ public class DatosObras extends SavedData {
             cs.add(c);
         }
         tag.put("caminos", cs);
+        ListTag al = new ListTag();
+        for (Map.Entry<Integer, int[]> e : aldeas.entrySet()) {
+            CompoundTag a = new CompoundTag();
+            a.putInt("id", e.getKey());
+            a.putIntArray("zona", e.getValue());
+            al.add(a);
+        }
+        tag.put("aldeas", al);
         return tag;
     }
 }

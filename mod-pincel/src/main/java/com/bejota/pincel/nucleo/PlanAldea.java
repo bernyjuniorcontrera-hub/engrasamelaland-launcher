@@ -151,20 +151,26 @@ public final class PlanAldea {
     private static List<int[]> forma(GeneradorCasas.TipoEdificio tipo, Random r) {
         int E = Casillas.EDIFICIO;
         return switch (tipo) {
-            case TABERNA -> r.nextBoolean() ? List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{0, 1, 1, E})
-                    : List.of(new int[]{0, 0, 3, E}, new int[]{1, 0, 2, E});
+            case TABERNA -> switch (r.nextInt(3)) {
+                case 0 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{0, 1, 1, E});
+                case 1 -> List.of(new int[]{0, 0, 3, E}, new int[]{1, 0, 2, E});
+                default -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{2, 0, 2, E}, new int[]{0, 1, 2, E}, new int[]{2, 1, 2, E}); // posada con patio
+            };
             case CAPILLA -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{2, 0, 2, E});
             case BANCO -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E});
             case HERRERIA -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E});
             case MERCADO -> List.of(new int[]{0, 0, 1, E}, new int[]{1, 0, 1, E}, new int[]{0, 1, 1, Casillas.MARQUESINA});
             case TORRE -> List.of(new int[]{0, 0, 3 + r.nextInt(2), E});
             case GRANERO -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E});
-            default -> switch (r.nextInt(6)) {
+            default -> switch (r.nextInt(9)) {
                 case 0 -> List.of(new int[]{0, 0, 2, E});
                 case 1 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E});
                 case 2 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E});
                 case 3 -> List.of(new int[]{0, 0, 3, E}, new int[]{1, 0, 2, E}, new int[]{0, 1, 1, E});
                 case 4 -> List.of(new int[]{0, 0, 1, E}, new int[]{1, 0, 2, E});
+                case 5 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E}, new int[]{2, 0, 2, E});                                  // dos alas unidas
+                case 6 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 1, E}, new int[]{2, 0, 2, E}, new int[]{0, 1, 2, E}, new int[]{2, 1, 2, E}); // en U con patio
+                case 7 -> List.of(new int[]{0, 0, 2, E}, new int[]{1, 0, 2, E}, new int[]{1, 1, 1, E});                                  // en L
                 default -> List.of(new int[]{0, 0, 3, E});
             };
         };
@@ -179,7 +185,7 @@ public final class PlanAldea {
             min = Math.min(min, h);
             max = Math.max(max, h);
         }
-        return max - min <= 3;
+        return max - min <= 5;
     }
 
     private static boolean cabe(List<int[]> celdas, Set<Long> reservado, Set<Long> usado, Mundo m, int sep) {

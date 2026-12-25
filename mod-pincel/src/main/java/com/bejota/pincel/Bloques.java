@@ -24,6 +24,8 @@ public final class Bloques {
     private static final Map<String, BlockState> CACHE = new HashMap<>();
 
     public static BlockState estado(net.minecraft.world.level.Level level, String texto) {
+        int barra = texto.indexOf('|');
+        if (barra >= 0) texto = texto.substring(0, barra); // "|texto=..." es para los carteles
         return CACHE.computeIfAbsent(texto, t -> {
             try {
                 return BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), t, false).blockState();
@@ -36,6 +38,32 @@ public final class Bloques {
         });
     }
 
+    /**
+     * Pone el bloque y, si es un cartel con "|texto=Línea 1/Línea 2" (y opcional "|detras=..."), le escribe el texto.
+     */
+    public static void poner(ServerLevel level, BlockPos pos, String texto) {
+        level.setBlock(pos, estado(level, texto), FLAGS);
+        int barra = texto.indexOf('|');
+        if (barra < 0) return;
+        if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity cartel)) return;
+        String delante = null, detras = null;
+        for (String parte : texto.substring(barra + 1).split("\\|")) {
+            if (parte.startsWith("texto=")) delante = parte.substring(6);
+            else if (parte.startsWith("detras=")) detras = parte.substring(7);
+        }
+        if (delante != null) cartel.setText(lineas(cartel.getFrontText(), delante), true);
+        cartel.setText(lineas(cartel.getBackText(), detras != null ? detras : delante != null ? delante : ""), false);
+        cartel.setWaxed(true);
+        cartel.setChanged();
+        level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), Block.UPDATE_CLIENTS);
+    }
+
+    private static net.minecraft.world.level.block.entity.SignText lineas(net.minecraft.world.level.block.entity.SignText t, String texto) {
+        String[] ls = texto.split("/");
+        for (int i = 0; i < 4; i++) t = t.setMessage(i, Component.literal(i < ls.length ? ls[i] : ""));
+        return t;
+    }
+
     /** Ajusta escaleras, cristales y vallas a sus vecinos (esquinas del tejado, uniones de los paneles). */
     public static void ajustarForma(ServerLevel level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
@@ -44,12 +72,14 @@ public final class Bloques {
     }
 
     public static boolean permitido(ServerPlayer p) {
+        if (p == null) return true; // prueba automática del servidor
         if (p.isCreative() || p.hasPermissions(2)) return true;
         aviso(p, "Solo en creativo o siendo OP.", ChatFormatting.GRAY);
         return false;
     }
 
     public static void aviso(ServerPlayer p, String texto, ChatFormatting color) {
+        if (p == null) { org.slf4j.LoggerFactory.getLogger("pincelmedieval").info("[aviso] {}", texto); return; }
         p.displayClientMessage(Component.literal(texto).withStyle(color), true);
     }
 }

@@ -27,7 +27,7 @@ public final class Adornos {
         for (Bloque b : bloques) {
             BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
             antes.putIfAbsent(pos, level.getBlockState(pos));
-            level.setBlock(pos, Bloques.estado(level, b.estado()), Bloques.FLAGS);
+            Bloques.poner(level, pos, b.estado());
             puestos.add(pos);
         }
         for (BlockPos p : puestos) Bloques.ajustarForma(level, p);

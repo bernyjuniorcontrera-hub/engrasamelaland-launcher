@@ -199,6 +199,28 @@ public final class ClientePincel {
 
     /** Vista previa 3D: cómo quedará la casa (o el tejado) si se hace clic, o qué va a quitar el eliminador. */
     private static void actualizarPrevia(Level level) {
+        // con una casa copiada y Ctrl pulsado: se ve dónde quedaría al pegarla (Ctrl+V)
+        if (copiada != null && net.minecraft.client.gui.screens.Screen.hasControlDown() && ultimoBloque != null) {
+            int mx = Casillas.casilla(ultimoBloque.getX()), mz = Casillas.casilla(ultimoBloque.getZ());
+            int giro = Math.floorMod(puertaHacia(mx, mz) - copiada.puerta(), 4);
+            String clave = "P" + mx + "," + mz + ":" + giro + ":" + copiada.semilla();
+            if (clave.equals(clavePrevia)) return;
+            clavePrevia = clave;
+            Map<Long, int[]> cs = new java.util.LinkedHashMap<>();
+            int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+            for (Map.Entry<Long, int[]> e : copiadaRel.entrySet()) {
+                int rx = GeneradorCasas.cx(e.getKey()), rz = GeneradorCasas.cz(e.getKey());
+                for (int g = 0; g < giro; g++) { int t = rx; rx = -rz; rz = t; }
+                cs.put(GeneradorCasas.clave(mx + rx, mz + rz), e.getValue());
+                x0 = Math.min(x0, (mx + rx) * L); z0 = Math.min(z0, (mz + rz) * L);
+                x1 = Math.max(x1, (mx + rx) * L + L - 1); z1 = Math.max(z1, (mz + rz) * L + L - 1);
+            }
+            int base = Terreno.baseCasa(level, x0, z0, x1, z1);
+            GeneradorCasas.Tejado t = GeneradorCasas.Tejado.values()[Math.floorMod(copiada.tejado(), GeneradorCasas.Tejado.values().length)];
+            GeneradorCasas.TipoEdificio te = GeneradorCasas.TipoEdificio.values()[Math.floorMod(copiada.edificio(), GeneradorCasas.TipoEdificio.values().length)];
+            previa = Fantasmas.de(level, GeneradorCasas.generar(Casillas.plano(cs, base, Math.floorMod(copiada.puerta() + giro, 4), copiada.semilla(), t, te)).bloques);
+            return;
+        }
         Objetivo o = objetivo;
         if (modo == Modo.BORRADOR && borrarNaturaleza) {
             previa = List.of();
