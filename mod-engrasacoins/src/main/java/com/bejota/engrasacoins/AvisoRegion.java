@@ -25,7 +25,7 @@ public final class AvisoRegion {
         entrando = e;
         inicio = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
-        if (e) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 0.9f, 0.6f));
+        if (e) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.9f, 0.6f));
     }
 
     public static void dibujar(GuiGraphics g, DeltaTracker delta) {
