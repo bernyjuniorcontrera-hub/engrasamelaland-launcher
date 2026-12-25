@@ -37,9 +37,35 @@ public final class Red {
         }
     }
 
+    /** Al cruzar el borde de una aldea: su nombre y si entras o sales. */
+    public record Region(String nombre, boolean entrando) implements CustomPacketPayload {
+        public static final Type<Region> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "region"));
+        public static final StreamCodec<FriendlyByteBuf, Region> CODEC = CustomPacketPayload.codec(Region::escribir, Region::new);
+
+        Region(FriendlyByteBuf b) {
+            this(b.readUtf(64), b.readBoolean());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeUtf(nombre, 64);
+            b.writeBoolean(entrando);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(Region r, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> AvisoRegion.mostrar(r.nombre, r.entrando));
+        }
+    }
+
     static void registrar(RegisterPayloadHandlersEvent e) {
         // opcional: un cliente sin esta versión del mod puede seguir entrando
-        e.registrar("1").optional().playToClient(Saldo.TYPE, Saldo.CODEC, Saldo::recibir);
+        var r = e.registrar("1").optional();
+        r.playToClient(Saldo.TYPE, Saldo.CODEC, Saldo::recibir);
+        r.playToClient(Region.TYPE, Region.CODEC, Region::recibir);
     }
 
     /** Manda al jugador su saldo actual. */

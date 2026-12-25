@@ -37,6 +37,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Lo del servidor: aviso "Entrando a la aldea" al cruzar el borde (zonas de aldeas.json que escribe el pincel),
@@ -69,7 +70,7 @@ public final class Servidor {
                 JsonArray arr = JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("aldeas");
                 for (JsonElement el : arr) {
                     JsonObject o = el.getAsJsonObject();
-                    lista.add(new Aldea(o.has("nombre") ? o.get("nombre").getAsString() : "la aldea",
+                    lista.add(new Aldea(o.has("nombre") && !o.get("nombre").getAsString().equals("la aldea") ? o.get("nombre").getAsString() : "Villa Engrasa",
                             o.has("dimension") ? o.get("dimension").getAsString() : "minecraft:overworld",
                             o.get("x").getAsInt(), o.get("z").getAsInt(), o.get("radio").getAsInt()));
                 }
@@ -97,11 +98,9 @@ public final class Servidor {
             }
             Integer antes = dentro.get(p.getUUID());
             if (cual >= 0 && (antes == null || antes != cual)) {
-                p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
-                p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Engrasamelaland").withStyle(ChatFormatting.GRAY)));
-                p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("Entrando a " + aldeas.get(cual).nombre).withStyle(ChatFormatting.WHITE)));
+                PacketDistributor.sendToPlayer(p, new Red.Region(aldeas.get(cual).nombre, true));
             } else if (cual < 0 && antes != null) {
-                p.displayClientMessage(Component.literal("Saliendo de " + aldeas.get(Math.min(antes, aldeas.size() - 1)).nombre).withStyle(ChatFormatting.GRAY), true);
+                PacketDistributor.sendToPlayer(p, new Red.Region(aldeas.get(Math.min(antes, aldeas.size() - 1)).nombre, false));
             }
             if (cual >= 0) dentro.put(p.getUUID(), cual); else dentro.remove(p.getUUID());
         }
