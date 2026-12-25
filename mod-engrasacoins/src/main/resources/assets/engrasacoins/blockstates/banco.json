@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "engrasacoins:block/banco"},
+    "facing=east": {"model": "engrasacoins:block/banco", "y": 90},
+    "facing=south": {"model": "engrasacoins:block/banco", "y": 180},
+    "facing=west": {"model": "engrasacoins:block/banco", "y": 270}
+  }
+}
