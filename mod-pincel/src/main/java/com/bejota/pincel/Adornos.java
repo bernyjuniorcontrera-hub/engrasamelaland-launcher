@@ -50,7 +50,7 @@ public final class Adornos {
 
     public static void pieza(ServerLevel level, ServerPlayer p, BlockPos centro, int piezaN, int giro, long semilla) {
         if (!Bloques.permitido(p)) return;
-        if (centro.distToCenterSqr(p.position()) > 200 * 200) return;
+        if (p != null && centro.distToCenterSqr(p.position()) > 200 * 200) return;
         Piezas.Pieza pieza = Piezas.Pieza.values()[Math.floorMod(piezaN, Piezas.Pieza.values().length)];
         int y = Terreno.superficie(level, centro.getX(), centro.getZ()) + 1;
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
@@ -69,7 +69,7 @@ public final class Adornos {
         }
         if (puntos.size() > Caminos.MAX_PUNTOS) puntos = puntos.subList(0, Caminos.MAX_PUNTOS);
         for (int i = 1; i < puntos.size(); i++) if (puntos.get(i).distManhattan(puntos.get(i - 1)) > 128) return;
-        if (puntos.get(0).distToCenterSqr(p.position()) > 200 * 200) return;
+        if (p != null && puntos.get(0).distToCenterSqr(p.position()) > 200 * 200) return;
         Trazados.Estilo estilo = Trazados.Estilo.values()[Math.floorMod(estiloN, Trazados.Estilo.values().length)];
         List<int[]> pts = new ArrayList<>();
         for (BlockPos b : puntos) pts.add(new int[]{b.getX(), b.getZ()});

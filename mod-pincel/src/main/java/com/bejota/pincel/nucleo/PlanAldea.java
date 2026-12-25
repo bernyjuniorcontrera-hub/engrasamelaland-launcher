@@ -85,7 +85,7 @@ public final class PlanAldea {
             int sep = suelta ? 2 : 1;
             List<int[]> forma = forma(tipo, r);
             Edificio hecho = null;
-            for (int intento = 0; intento < 140 && hecho == null; intento++) {
+            for (int intento = 0; intento < 400 && hecho == null; intento++) {
                 double ang = r.nextDouble() * Math.PI * 2;
                 double d = dMin + r.nextDouble() * (dMax - dMin);
                 int ox = cmx + (int) Math.round(Math.cos(ang) * d), oz = cmz + (int) Math.round(Math.sin(ang) * d);
@@ -114,6 +114,22 @@ public final class PlanAldea {
                 }
                 for (long k : cs.keySet()) usado.add(k);
                 hecho = new Edificio(cs, puerta, tipo, r.nextLong(), suelta);
+            }
+            if (hecho == null && forma.size() > 1) {
+                // no cupo con su forma: probar con una sola casilla antes de rendirse
+                List<int[]> una = List.of(new int[]{0, 0, Math.max(2, forma.get(0)[2]), Casillas.EDIFICIO});
+                for (int intento = 0; intento < 200 && hecho == null; intento++) {
+                    double ang = r.nextDouble() * Math.PI * 2, d = dMin + r.nextDouble() * (dMax - dMin);
+                    int ox = cmx + (int) Math.round(Math.cos(ang) * d), oz = cmz + (int) Math.round(Math.sin(ang) * d);
+                    List<int[]> celdas = List.of(new int[]{ox, oz, una.get(0)[2], una.get(0)[3]});
+                    if (!cabe(celdas, reservado, usado, mundo, sep)) continue;
+                    Map<Long, int[]> cs = new LinkedHashMap<>();
+                    cs.put(GeneradorCasas.clave(ox, oz), new int[]{una.get(0)[2], una.get(0)[3]});
+                    double dx = cmx - ox, dz = cmz - oz;
+                    int puerta = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : (dz > 0 ? 2 : 0);
+                    usado.add(GeneradorCasas.clave(ox, oz));
+                    hecho = new Edificio(cs, puerta, tipo, r.nextLong(), suelta);
+                }
             }
             if (hecho != null) out.add(hecho);
         }

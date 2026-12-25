@@ -34,7 +34,7 @@ public final class Zonas {
 
     public static void usar(ServerLevel level, ServerPlayer p, int tipo, BlockPos centro, int radio, long semilla) {
         if (!Bloques.permitido(p)) return;
-        if (centro.distToCenterSqr(p.position()) > 200 * 200) return;
+        if (p != null && centro.distToCenterSqr(p.position()) > 200 * 200) return;
         radio = Math.max(2, Math.min(24, radio));
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
         Set<Long> casas = casas(level);

@@ -83,7 +83,7 @@ public final class Caminos {
             return;
         }
         for (int i = 1; i < puntos.size(); i++) if (puntos.get(i).distManhattan(puntos.get(i - 1)) > 128) return;
-        if (puntos.get(0).distToCenterSqr(p.position()) > 200 * 200) return;
+        if (p != null && puntos.get(0).distToCenterSqr(p.position()) > 200 * 200) return;
         GeneradorCaminos.Estilo estilo = GeneradorCaminos.Estilo.values()[Math.floorMod(estiloN, GeneradorCaminos.Estilo.values().length)];
         List<int[]> pts = new ArrayList<>();
         for (BlockPos b : puntos) pts.add(new int[]{b.getX(), b.getZ()});

@@ -43,6 +43,21 @@ public final class Prueba {
                 int hechas = DatosObras.de(level).casas.size() - casasAntes;
                 LOG.info("PRUEBA aldea {}: {} edificios en {} ms", t.nombre, hechas, ms);
             }
+            // el resto de herramientas, junto al punto de aparición
+            int bx = spawn.getX() - 300, bz = spawn.getZ();
+            for (int cx = (bx >> 4) - 6; cx <= (bx >> 4) + 6; cx++) for (int cz = (bz >> 4) - 6; cz <= (bz >> 4) + 6; cz++) level.getChunk(cx, cz);
+            int k = 0;
+            for (com.bejota.pincel.nucleo.Piezas.Pieza pz : com.bejota.pincel.nucleo.Piezas.Pieza.values()) {
+                Adornos.pieza(level, null, new BlockPos(bx + (k % 6) * 14, 0, bz + (k / 6) * 14), pz.ordinal(), k % 4, 99L + k);
+                k++;
+            }
+            for (com.bejota.pincel.nucleo.Trazados.Estilo es : com.bejota.pincel.nucleo.Trazados.Estilo.values())
+                Adornos.trazado(level, null, java.util.List.of(new BlockPos(bx, 0, bz + 60 + es.ordinal() * 8), new BlockPos(bx + 40, 0, bz + 64 + es.ordinal() * 8)), es.ordinal(), 7L);
+            for (com.bejota.pincel.nucleo.GeneradorCaminos.Estilo es : com.bejota.pincel.nucleo.GeneradorCaminos.Estilo.values())
+                Caminos.construir(level, null, java.util.List.of(new BlockPos(bx - 60, 0, bz + es.ordinal() * 9), new BlockPos(bx - 20, 0, bz + 4 + es.ordinal() * 9)), es.ordinal(), 3L);
+            Zonas.usar(level, null, Zonas.ALLANAR, new BlockPos(bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz - 50), bz - 50), 12, 5L);
+            Zonas.usar(level, null, Zonas.BOSQUE, new BlockPos(bx + 40, 0, bz - 50), 16, 6L);
+            LOG.info("PRUEBA piezas, trazados, caminos, allanar y bosque hechos");
             Obras.sincronizar(level);
             LOG.info("PRUEBA npcs.json y aldeas.json escritos en {}", server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("engrasamelaland"));
         } catch (Throwable ex) {
