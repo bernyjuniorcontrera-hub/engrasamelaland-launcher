@@ -62,30 +62,28 @@ public final class EngrasaAnimaciones {
     }
 
     private static void comandos(RegisterCommandsEvent e) {
-        registrar(e.getDispatcher(), "animaciones");
-        registrar(e.getDispatcher(), "morpher"); // mismo comando con el nombre del video
-    }
-
-    private static void registrar(CommandDispatcher<CommandSourceStack> d, String raiz) {
-        d.register(Commands.literal(raiz).requires(s -> s.hasPermission(2))
-                .then(Commands.argument("jugadores", EntityArgument.players())
-                        // /animaciones @a player   |   /morpher @a set anim player
-                        .then(Commands.argument("conjunto", StringArgumentType.word())
-                                .executes(c -> responder(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), StringArgumentType.getString(c, "conjunto"))))
-                        .then(Commands.literal("set").then(Commands.literal("anim")
+        CommandDispatcher<CommandSourceStack> d = e.getDispatcher();
+        // /animacionengrasa si | no                      -> a ti mismo (cualquier jugador)
+        // /animacionengrasa si | no <jugadores>          -> a otros (solo admins)
+        // /animacionengrasa si <jugadores> <conjunto>    -> un conjunto propio de morpher/animations
+        d.register(Commands.literal("animacionengrasa")
+                .then(Commands.literal("si")
+                        .executes(c -> responder(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), Estado.POR_DEFECTO))
+                        .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2))
+                                .executes(c -> responder(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), Estado.POR_DEFECTO))
                                 .then(Commands.argument("conjunto", StringArgumentType.word())
                                         .executes(c -> responder(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), StringArgumentType.getString(c, "conjunto"))))))
-                        .then(Commands.literal("forceModel")
-                                .executes(c -> responder(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), Estado.POR_DEFECTO)))
-                        .then(Commands.literal("quitar")
+                .then(Commands.literal("no")
+                        .executes(c -> responder(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), Estado.NINGUNO))
+                        .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2))
                                 .executes(c -> responder(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), Estado.NINGUNO)))));
     }
 
     private static int responder(CommandSourceStack s, Collection<ServerPlayer> js, String conjunto) {
         int n = poner(js, conjunto.toLowerCase());
         s.sendSuccess(() -> Component.literal(Estado.NINGUNO.equals(conjunto)
-                ? "Animaciones quitadas a " + n + " jugador(es)."
-                : "Animaciones '" + conjunto + "' puestas a " + n + " jugador(es)."), true);
+                ? "Animaciones Engrasa desactivadas (" + n + " jugador(es))."
+                : "Animaciones Engrasa activadas (" + n + " jugador(es))" + (Estado.POR_DEFECTO.equals(conjunto) ? "." : ": " + conjunto + ".")), true);
         return n;
     }
 }

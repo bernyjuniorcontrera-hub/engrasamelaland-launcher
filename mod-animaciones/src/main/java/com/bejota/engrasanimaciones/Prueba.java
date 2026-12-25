@@ -43,7 +43,7 @@ final class Prueba {
                 String[][] papeles = {{"animation.player.idle", "quieto"}, {"animation.model.walk", "andar"}, {"sprint", "correr"}, {"animation.player.sitting", "sentado"}};
                 for (String[] c : papeles) if (!c[1].equals(Biblioteca.papel(c[0]))) { bien = false; EngrasaAnimaciones.LOG.error("PRUEBA papel {}", c[0]); }
                 var d = e.getServer().getCommands().getDispatcher();
-                for (String cmd : new String[]{"morpher @a set anim player", "animaciones @a quitar", "morpher @a forceModel", "animaciones @a player"}) {
+                for (String cmd : new String[]{"animacionengrasa si @a", "animacionengrasa no @a", "animacionengrasa si @a player"}) {
                     var res = d.parse(cmd, e.getServer().createCommandSourceStack());
                     boolean ok = !res.getReader().canRead() && res.getExceptions().isEmpty() && res.getContext().getCommand() != null;
                     EngrasaAnimaciones.LOG.info("PRUEBA comando '{}': {}", cmd, ok ? "bien" : "MAL");

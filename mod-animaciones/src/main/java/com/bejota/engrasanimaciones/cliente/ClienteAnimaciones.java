@@ -98,7 +98,7 @@ public final class ClienteAnimaciones {
 
         @SubscribeEvent
         static void comandos(RegisterClientCommandsEvent e) {
-            e.getDispatcher().register(Commands.literal("animaciones-recargar").executes(c -> {
+            e.getDispatcher().register(Commands.literal("animacionengrasa-recargar").executes(c -> {
                 cargar(Minecraft.getInstance().getResourceManager());
                 c.getSource().sendSuccess(() -> Component.literal("Animaciones recargadas: " + Biblioteca.ACTUAL.nombres()), false);
                 return 1;
