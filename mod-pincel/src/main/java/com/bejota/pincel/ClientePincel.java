@@ -488,10 +488,10 @@ public final class ClientePincel {
             cajas.add(new AABB(pl.cx() - rp, y + 1, pl.cz() - rp, pl.cx() + rp + 1, y + 1.1, pl.cz() + rp + 1));
             for (com.bejota.pincel.nucleo.PlanAldea.Edificio e : pl.edificios()) {
                 for (Map.Entry<Long, int[]> c : e.casillas().entrySet()) {
-                    int mx = GeneradorCasas.cx(c.getKey()), mz = GeneradorCasas.cz(c.getKey());
-                    int b0 = Terreno.superficie(level, mx * L + 3, mz * L + 3);
+                    int ex = GeneradorCasas.cx(c.getKey()), ez = GeneradorCasas.cz(c.getKey());
+                    int b0 = Terreno.superficie(level, ex * L + 3, ez * L + 3);
                     int alto2 = c.getValue()[1] == Casillas.EDIFICIO ? c.getValue()[0] * GeneradorCasas.ALTO_PISO : 2;
-                    cajas.add(caja(mx, mz, b0 + 1, b0 + 1 + alto2));
+                    cajas.add(caja(ex, ez, b0 + 1, b0 + 1 + alto2));
                 }
             }
             boolean ok = !pl.edificios().isEmpty();
