@@ -405,11 +405,7 @@ public final class Aldeas {
             BlockPos viga = new BlockPos(x + ax * k, y + 4, z + az * k);
             Caminos.cambiar(level, antes, viga, Bloques.estado(level, "minecraft:spruce_log[axis=" + (ejeX ? "x" : "z") + "]"));
         }
-        // cartel colgante en medio, mirando hacia fuera (lo lee quien llega)
-        int rot = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-vx, vz)) / 22.5), 16);
-        BlockPos pc = new BlockPos(x, y + 3, z);
-        antes.putIfAbsent(pc, level.getBlockState(pc));
-        Bloques.poner(level, pc, "minecraft:spruce_hanging_sign[attached=false,rotation=" + rot + ",waterlogged=false]|texto=/Entrando a/Villa Engrasa|detras=/Saliendo de/Villa Engrasa");
+        // (sin cartel: el letrero de entrada se quitó)
         for (int s = -1; s <= 1; s += 2) {
             BlockPos lh = new BlockPos(x + ax * 2 * s, y + 3, z + az * 2 * s);
             Caminos.cambiar(level, antes, lh, Bloques.estado(level, "minecraft:lantern[hanging=true,waterlogged=false]"));

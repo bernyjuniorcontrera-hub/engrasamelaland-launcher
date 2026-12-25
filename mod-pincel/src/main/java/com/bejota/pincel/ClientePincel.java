@@ -47,7 +47,6 @@ public final class ClientePincel {
     private ClientePincel() {}
 
     private static final String CATEGORIA = "key.categories.pincelmedieval";
-    static final KeyMapping MENU = new KeyMapping("key.pincelmedieval.menu", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
     static final KeyMapping EDITOR = new KeyMapping("key.pincelmedieval.editor", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORIA);
     static final KeyMapping NOCLIP = new KeyMapping("key.pincelmedieval.noclip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
     static final KeyMapping BORRAR = new KeyMapping("key.pincelmedieval.borrar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORIA);
@@ -69,7 +68,6 @@ public final class ClientePincel {
             e.register(REHACER);
             e.register(COPIAR);
             e.register(PEGAR);
-            e.register(MENU);
             e.register(EDITOR);
             e.register(NOCLIP);
             e.register(BORRAR);
@@ -109,7 +107,6 @@ public final class ClientePincel {
     /** Último bloque bajo la mira o el ratón (para copiar y pegar). */
     private static BlockPos ultimoBloque;
     private static com.bejota.pincel.nucleo.PlanAldea.Plan planAldea;
-    private static ItemStack ultimoPincel = ItemStack.EMPTY;
 
     /** Cambia la selección y, si el jugador lleva el pincel, la guarda en el ítem (para el tooltip). */
     static void elegir(Modo m, GeneradorCasas.Tejado t, GeneradorCaminos.Estilo e) {
@@ -121,9 +118,6 @@ public final class ClientePincel {
         tejado = t;
         estilo = e;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.getMainHandItem().is(PincelMedieval.PINCEL.get())) {
-            PacketDistributor.sendToServer(new Seleccion(m.ordinal(), t.ordinal(), e.ordinal(), Seleccion.NADA));
-        }
     }
 
     // ------------------------------------------------------------------ lo que hay bajo la mira o el ratón
@@ -143,7 +137,7 @@ public final class ClientePincel {
     private static int espera;
 
     private static boolean llevaPincel(Minecraft mc) {
-        return mc.player != null && mc.player.getMainHandItem().is(PincelMedieval.PINCEL.get());
+        return false; // ya no hay ítem: todo se hace en el modo construcción (B)
     }
 
     /** ¿Se dibuja el contorno? Con el pincel en la mano o dentro del modo construcción. */
@@ -524,14 +518,6 @@ public final class ClientePincel {
         Minecraft mc = Minecraft.getInstance();
         if (espera > 0) espera--;
         if (mc.player == null || mc.level == null) return;
-        ItemStack mano = mc.player.getMainHandItem();
-        if (mano.is(PincelMedieval.PINCEL.get()) && mano != ultimoPincel) {
-            // al tomar el pincel, partir de lo que tiene guardado
-            ultimoPincel = mano;
-            modo = ItemPincel.modo(mano);
-            tejado = ItemPincel.tejado(mano);
-            estilo = ItemPincel.estilo(mano);
-        }
         if (mc.screen == null) {
             while (EDITOR.consumeClick()) EditorPincel.abrir();
             while (NOCLIP.consumeClick()) alternarNoclip();
@@ -542,7 +528,6 @@ public final class ClientePincel {
             puntoMira = null;
             return;
         }
-        while (MENU.consumeClick()) if (!net.minecraft.client.gui.screens.Screen.hasControlDown()) MenuPincel.abrir();
         while (BORRAR.consumeClick()) alternarBorrar();
         while (ESTILO.consumeClick()) alternarEstilo();
         while (DESHACER.consumeClick()) deshacer();
@@ -733,7 +718,7 @@ public final class ClientePincel {
             if (modo.porPuntos()) quitarPunto();
             return;
         }
-        if (e.isUseItem() && !usar()) MenuPincel.abrir();
+        if (e.isUseItem()) usar();
     }
 
     // ----------------------------------------------------------------------------------- dibujo

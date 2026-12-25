@@ -29,14 +29,14 @@ final class Iconos {
 
     static ItemStack tejado(GeneradorCasas.Tejado t) {
         String base = t.principal();
-        if (base == null) return new ItemStack(PincelMedieval.PINCEL.get());
+        if (base == null) return new ItemStack(Items.BRUSH);
         var item = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(base + "_stairs"));
         return new ItemStack(item == Items.AIR ? Items.OAK_STAIRS : item);
     }
 
     static ItemStack camino(GeneradorCaminos.Estilo e) {
         return switch (e) {
-            case AZAR -> new ItemStack(PincelMedieval.PINCEL.get());
+            case AZAR -> new ItemStack(Items.BRUSH);
             case TIERRA -> new ItemStack(Items.DIRT_PATH);
             case PIEDRA -> new ItemStack(Items.COBBLESTONE);
             case ADOQUIN -> new ItemStack(Items.STONE_BRICKS);
@@ -49,7 +49,7 @@ final class Iconos {
 
     static ItemStack edificio(com.bejota.pincel.nucleo.GeneradorCasas.TipoEdificio t) {
         return switch (t) {
-            case AZAR -> new ItemStack(PincelMedieval.PINCEL.get());
+            case AZAR -> new ItemStack(Items.BRUSH);
             case CASA -> new ItemStack(Items.WHITE_BED);
             case TABERNA -> new ItemStack(Items.BARREL);
             case HERRERIA -> new ItemStack(Items.ANVIL);

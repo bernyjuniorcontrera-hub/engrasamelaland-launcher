@@ -24,8 +24,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("7");
-        r.playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
+        var r = event.registrar("8");
         r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
         r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
         r.playToServer(Limpiar.TYPE, Limpiar.CODEC, Limpiar::recibir);
