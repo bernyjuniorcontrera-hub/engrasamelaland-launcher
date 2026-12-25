@@ -1,0 +1,53 @@
+package com.bejota.engrasacoins;
+
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Bloque del banco, su menú y la cuenta de cada jugador. */
+public final class Registro {
+    private Registro() {}
+
+    public static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(EngrasaCoins.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EngrasaCoins.MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, EngrasaCoins.MODID);
+    public static final DeferredRegister<AttachmentType<?>> ADJUNTOS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EngrasaCoins.MODID);
+
+    /** Irrompible en supervivencia (como la roca madre): solo se quita en creativo. */
+    public static final DeferredBlock<BloqueBanco> BANCO = BLOQUES.register("banco",
+            () -> new BloqueBanco(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).sound(SoundType.STONE)));
+    public static final DeferredItem<BlockItem> BANCO_ITEM = ITEMS.register("banco", () -> new BlockItem(BANCO.get(), new Item.Properties()));
+
+    public static final Supplier<MenuType<MenuBanco>> MENU_BANCO = MENUS.register("banco", () -> new MenuType<>(MenuBanco::new, FeatureFlags.DEFAULT_FLAGS));
+
+    /** Se guarda con el jugador y no se pierde al morir. */
+    public static final Supplier<AttachmentType<Cuenta>> CUENTA = ADJUNTOS.register("cuenta",
+            () -> AttachmentType.builder(() -> Cuenta.VACIA).serialize(Cuenta.CODEC).copyOnDeath().build());
+
+    public static void registrar(IEventBus bus) {
+        BLOQUES.register(bus);
+        ITEMS.register(bus);
+        MENUS.register(bus);
+        ADJUNTOS.register(bus);
+        bus.addListener(Registro::pestana);
+    }
+
+    private static void pestana(BuildCreativeModeTabContentsEvent e) {
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(BANCO_ITEM.get());
+    }
+}

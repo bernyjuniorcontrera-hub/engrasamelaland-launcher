@@ -5,5 +5,5 @@
     "treasure2:gold_coin",
     "treasure2:pouch"
   ],
-  "soundEvent": "sounds:item.ingots.dynamic"
+  "soundEvent": "minecraft:block.metal.break"
 }
