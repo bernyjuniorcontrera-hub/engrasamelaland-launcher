@@ -24,12 +24,15 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("5");
+        var r = event.registrar("6");
         r.playToServer(Seleccion.TYPE, Seleccion.CODEC, Seleccion::recibir);
         r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
         r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
         r.playToServer(Limpiar.TYPE, Limpiar.CODEC, Limpiar::recibir);
         r.playToServer(ConstruirCamino.TYPE, ConstruirCamino.CODEC, ConstruirCamino::recibir);
+        r.playToServer(PonerPieza.TYPE, PonerPieza.CODEC, PonerPieza::recibir);
+        r.playToServer(ConstruirTrazado.TYPE, ConstruirTrazado.CODEC, ConstruirTrazado::recibir);
+        r.playToServer(CrearAldea.TYPE, CrearAldea.CODEC, CrearAldea::recibir);
         r.playToClient(Casas.TYPE, Casas.CODEC, Casas::recibir);
     }
 
@@ -134,7 +137,7 @@ public final class Paquetes {
             this(leer(b), b.readVarInt(), b.readLong());
         }
 
-        private static List<BlockPos> leer(FriendlyByteBuf b) {
+        static List<BlockPos> leer(FriendlyByteBuf b) {
             int n = Math.min(b.readVarInt(), 64);
             List<BlockPos> l = new ArrayList<>();
             for (int i = 0; i < n; i++) l.add(b.readBlockPos());
@@ -156,6 +159,84 @@ public final class Paquetes {
         static void recibir(ConstruirCamino m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Caminos.construir(sl, p, m.puntos, m.estilo, m.semilla);
+            });
+        }
+    }
+
+    /** Poner una pieza de Decorar (pozo, farola, huerto...). */
+    public record PonerPieza(BlockPos centro, int pieza, int giro, long semilla) implements CustomPacketPayload {
+        public static final Type<PonerPieza> TYPE = new Type<>(id("poner_pieza"));
+        public static final StreamCodec<FriendlyByteBuf, PonerPieza> CODEC = CustomPacketPayload.codec(PonerPieza::escribir, PonerPieza::new);
+
+        PonerPieza(FriendlyByteBuf b) {
+            this(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readLong());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeBlockPos(centro); b.writeVarInt(pieza); b.writeVarInt(giro); b.writeLong(semilla);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(PonerPieza m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Adornos.pieza(sl, p, m.centro, m.pieza, m.giro, m.semilla);
+            });
+        }
+    }
+
+    /** Muralla, empalizada, cerca o seto por los puntos marcados. */
+    public record ConstruirTrazado(List<BlockPos> puntos, int estilo, long semilla) implements CustomPacketPayload {
+        public static final Type<ConstruirTrazado> TYPE = new Type<>(id("construir_trazado"));
+        public static final StreamCodec<FriendlyByteBuf, ConstruirTrazado> CODEC = CustomPacketPayload.codec(ConstruirTrazado::escribir, ConstruirTrazado::new);
+
+        ConstruirTrazado(FriendlyByteBuf b) {
+            this(ConstruirCamino.leer(b), b.readVarInt(), b.readLong());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeVarInt(puntos.size());
+            for (BlockPos p : puntos) b.writeBlockPos(p);
+            b.writeVarInt(estilo);
+            b.writeLong(semilla);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(ConstruirTrazado m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Adornos.trazado(sl, p, new ArrayList<>(m.puntos), m.estilo, m.semilla);
+            });
+        }
+    }
+
+    /** Crear una aldea entera alrededor de un punto. */
+    public record CrearAldea(BlockPos centro, int tamano, int estiloCamino, int tejado, long semilla) implements CustomPacketPayload {
+        public static final Type<CrearAldea> TYPE = new Type<>(id("crear_aldea"));
+        public static final StreamCodec<FriendlyByteBuf, CrearAldea> CODEC = CustomPacketPayload.codec(CrearAldea::escribir, CrearAldea::new);
+
+        CrearAldea(FriendlyByteBuf b) {
+            this(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong());
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeBlockPos(centro); b.writeVarInt(tamano); b.writeVarInt(estiloCamino); b.writeVarInt(tejado); b.writeLong(semilla);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(CrearAldea m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Aldeas.crear(sl, p, m.centro, m.tamano, m.estiloCamino, m.tejado, m.semilla);
             });
         }
     }

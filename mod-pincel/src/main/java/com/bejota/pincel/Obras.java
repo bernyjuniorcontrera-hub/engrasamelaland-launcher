@@ -281,11 +281,15 @@ public final class Obras {
         }
         Paso paso = h.pop();
         if (paso.camino != null) {
-            for (Map.Entry<BlockPos, BlockState> e : paso.camino.entrySet()) level.setBlock(e.getKey(), e.getValue(), Bloques.FLAGS);
+            List<Map.Entry<BlockPos, BlockState>> volver = new ArrayList<>(paso.camino.entrySet());
+            java.util.Collections.reverse(volver);
+            for (Map.Entry<BlockPos, BlockState> e : volver) level.setBlock(e.getKey(), e.getValue(), Bloques.FLAGS);
             if (paso.extra != null) paso.extra.run();
-            Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
-            sincronizar(level);
-            return;
+            if (paso.casas == null) {
+                Bloques.aviso(p, "Deshecho.", ChatFormatting.GOLD);
+                sincronizar(level);
+                return;
+            }
         }
         DatosObras d = DatosObras.de(level);
         List<Integer> rehechas = new ArrayList<>();
@@ -322,12 +326,27 @@ public final class Obras {
             DatosObras.Casa c = d.casas.get(id);
             if (c == null) continue;
             restaurar(level, c);
-            construir(level, c);
+            construir(level, d, c);
         }
         d.setDirty();
     }
 
-    private static void construir(ServerLevel level, DatosObras.Casa c) {
+    /** Casillas de las otras casas (el entorno de esta no las pisa). */
+    static Set<Long> casillasOtras(DatosObras d, DatosObras.Casa c) {
+        Set<Long> s = new HashSet<>();
+        for (DatosObras.Casa o : d.casas.values()) if (o != c) s.addAll(o.casillas.keySet());
+        return s;
+    }
+
+    /** ¿La huella {x0, z0, x1, z1} toca alguna de esas casillas? */
+    static boolean pisa(int[] h, Set<Long> casillas) {
+        for (int mx = Casillas.casilla(h[0] - 1); mx <= Casillas.casilla(h[2] + 1); mx++)
+            for (int mz = Casillas.casilla(h[1] - 1); mz <= Casillas.casilla(h[3] + 1); mz++)
+                if (casillas.contains(clave(mx, mz))) return true;
+        return false;
+    }
+
+    static GeneradorCasas.Resultado construir(ServerLevel level, DatosObras d, DatosObras.Casa c) {
         GeneradorCasas.Resultado r = GeneradorCasas.generar(c.plano());
         List<BlockPos> puestos = new ArrayList<>();
         // limpiar el terreno que quede dentro de la casa por encima del suelo (lomas, árboles bajos, hierba)
@@ -358,7 +377,52 @@ public final class Obras {
                 level.setBlock(pos, (musgo ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), Bloques.FLAGS);
             }
         }
+        // entorno: el huerto del granero, la leña de la herrería, la terraza de la taberna...
+        Set<Long> otras = casillasOtras(d, c);
+        for (GeneradorCasas.Entorno en : r.entorno) {
+            int[] h = en.huella();
+            if (pisa(h, otras)) continue;
+            int y = Terreno.superficie(level, en.x(), en.z());
+            if (!level.getFluidState(new BlockPos(en.x(), y, en.z())).isEmpty()) continue;
+            int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+            for (int[] q : new int[][]{{h[0], h[1]}, {h[2], h[1]}, {h[0], h[3]}, {h[2], h[3]}}) {
+                int hy = Terreno.superficie(level, q[0], q[1]);
+                min = Math.min(min, hy);
+                max = Math.max(max, hy);
+            }
+            if (max - min > 3) continue; // cuesta demasiado empinada
+            for (int x = h[0]; x <= h[2]; x++) for (int z = h[1]; z <= h[3]; z++) {
+                // la hierba alta y las flores de la huella se quitan para que no tapen la pieza
+                for (int dy = 1; dy <= 2; dy++) {
+                    BlockPos pos = new BlockPos(x, y + dy, z);
+                    BlockState st = level.getBlockState(pos);
+                    if (!st.isAir() && st.canBeReplaced() && st.getFluidState().isEmpty()) {
+                        c.originales.putIfAbsent(pos.asLong(), st);
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Bloques.FLAGS);
+                    }
+                }
+            }
+            for (Bloque b : com.bejota.pincel.nucleo.Piezas.generar(en.pieza(), en.x(), y + 1, en.z(), en.giro(), en.semilla())) {
+                BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+                c.originales.putIfAbsent(pos.asLong(), level.getBlockState(pos));
+                level.setBlock(pos, Bloques.estado(level, b.estado()), Bloques.FLAGS);
+                puestos.add(pos);
+            }
+        }
         for (BlockPos pos : puestos) Bloques.ajustarForma(level, pos);
+        return r;
+    }
+
+    /** Una aldea entera es un solo paso: Ctrl+Z quita las casas y la plaza con sus caminos de una vez. */
+    static void registrarAldea(ServerLevel level, ServerPlayer p, Map<Integer, DatosObras.Casa> casasAntes, Map<BlockPos, BlockState> bloquesAntes) {
+        DatosObras d = DatosObras.de(level);
+        int id = d.siguienteCamino++;
+        Map<Long, BlockState> ori = new LinkedHashMap<>();
+        for (Map.Entry<BlockPos, BlockState> e : bloquesAntes.entrySet()) ori.put(e.getKey().asLong(), e.getValue());
+        d.caminos.put(id, ori);
+        d.setDirty();
+        guardarPaso(p, new Paso(casasAntes, bloquesAntes, () -> { d.caminos.remove(id); d.setDirty(); }));
+        sincronizar(level);
     }
 
     /** Manda a los jugadores de esta dimensión las casas (para el contorno y la vista previa). */

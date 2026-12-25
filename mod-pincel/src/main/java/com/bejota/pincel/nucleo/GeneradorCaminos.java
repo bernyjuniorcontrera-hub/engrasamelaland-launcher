@@ -18,25 +18,46 @@ public final class GeneradorCaminos {
     /** Altura del bloque de la superficie en (x, z). */
     public interface Terreno {
         int alto(int x, int z);
+
+        /** false donde no se puede pisar (dentro de una casa del pincel). */
+        default boolean libre(int x, int z) {
+            return true;
+        }
+
+        static Terreno con(Terreno alto, java.util.function.BiPredicate<Integer, Integer> libre) {
+            return new Terreno() {
+                public int alto(int x, int z) { return alto.alto(x, z); }
+                public boolean libre(int x, int z) { return libre.test(x, z); }
+            };
+        }
     }
 
     public enum Estilo {
-        AZAR("Al azar", null, null, null, 0),
+        AZAR("Al azar", null, null, null, 0, null),
         TIERRA("Tierra", new String[]{"minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:gravel", "minecraft:rooted_dirt", "minecraft:packed_mud"},
-                new int[]{50, 20, 12, 8, 10}, new String[]{"minecraft:coarse_dirt", "minecraft:gravel"}, 3),
+                new int[]{50, 20, 12, 8, 10}, new String[]{"minecraft:coarse_dirt", "minecraft:gravel"}, 3, null),
         PIEDRA("Piedra", new String[]{"minecraft:cobblestone", "minecraft:gravel", "minecraft:andesite", "minecraft:mossy_cobblestone", "minecraft:stone"},
-                new int[]{40, 20, 15, 15, 10}, new String[]{"minecraft:mossy_cobblestone", "minecraft:cobblestone"}, 4),
+                new int[]{40, 20, 15, 15, 10}, new String[]{"minecraft:mossy_cobblestone", "minecraft:cobblestone"}, 4, "minecraft:cobblestone_slab"),
         ADOQUIN("Adoquín", new String[]{"minecraft:stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cobblestone", "minecraft:andesite"},
-                new int[]{45, 15, 15, 15, 10}, new String[]{"minecraft:polished_andesite", "minecraft:stone_bricks"}, 4),
+                new int[]{45, 15, 15, 15, 10}, new String[]{"minecraft:polished_andesite", "minecraft:stone_bricks"}, 4, "minecraft:stone_brick_slab"),
         SILVESTRE("Silvestre", new String[]{"minecraft:dirt_path", "minecraft:moss_block", "minecraft:coarse_dirt", "minecraft:grass_block"},
-                new int[]{45, 20, 15, 20}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 3);
+                new int[]{45, 20, 15, 20}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 3, null),
+        /** Calzada: centro de andesita pulida, losas a los lados, bordillo y faroles siempre. */
+        CALZADA("Calzada", new String[]{"minecraft:stone_bricks", "minecraft:polished_andesite", "minecraft:cracked_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:andesite"},
+                new int[]{40, 25, 12, 13, 10}, new String[]{"minecraft:polished_andesite", "minecraft:smooth_stone"}, 5, "minecraft:stone_brick_slab"),
+        /** Sendero estrecho de piedras sueltas entre la hierba. */
+        SENDERO("Sendero", new String[]{"minecraft:dirt_path", "minecraft:gravel", "minecraft:cobblestone", "minecraft:moss_block", "minecraft:coarse_dirt"},
+                new int[]{40, 20, 15, 10, 15}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 2, null);
 
         public final String nombre;
         final String[] bloques, bordillo;
         final int[] pesos;
         final int ancho;
+        /** Losa para suavizar las cuestas (null: el camino sube a escalones de bloque). */
+        final String losa;
 
-        Estilo(String nombre, String[] bloques, int[] pesos, String[] bordillo, int ancho) {
+        Estilo(String nombre, String[] bloques, int[] pesos, String[] bordillo, int ancho, String losa) {
+            this.losa = losa;
             this.nombre = nombre;
             this.bloques = bloques;
             this.pesos = pesos;
@@ -58,7 +79,10 @@ public final class GeneradorCaminos {
     }
 
     /** Columna del camino: el bloque nuevo va en (x, y, z), con y = superficie del terreno. */
-    public record Columna(int x, int y, int z, String estado, boolean borde) {
+    public record Columna(int x, int y, int z, String estado, boolean borde, String losa, int suelo) {
+        public Columna(int x, int y, int z, String estado, boolean borde) {
+            this(x, y, z, estado, borde, null, y);
+        }
     }
 
     /** Adorno sobre el terreno (en y = superficie + 1 o más): hierba, flores, postes y faroles. */
@@ -117,11 +141,12 @@ public final class GeneradorCaminos {
         double onda = fijo ? 0 : 0.25 + r.nextDouble() * 0.7;                       // cuánto cambia el ancho
         double frec = 0.05 + r.nextDouble() * 0.12;
         int roto = 10 + r.nextInt(25);                                              // % de borde sin pisar
-        boolean bordillo = !fijo && r.nextInt(100) < 35;
-        int lados = fijo ? 0 : r.nextInt(3);                                        // 0 nada, 1 hierba y flores, 2 faroles
+        boolean bordillo = !fijo && (estilo == Estilo.CALZADA || r.nextInt(100) < 35);
+        int lados = fijo ? 0 : estilo == Estilo.CALZADA ? 2 : r.nextInt(4);        // 0 nada, 1 hierba y flores, 2 faroles, 3 arbustos y piedras
+        if (estilo == Estilo.SENDERO) { roto = 35 + r.nextInt(20); bordillo = false; if (lados == 2) lados = 1; }
         int celda = 3 + r.nextInt(4);
         out.descripcion = estilo.nombre.toLowerCase() + ", " + Math.round(Math.max(2, ancho)) + " de ancho"
-                + (bordillo ? ", con bordillo" : "") + (lados == 1 ? ", con flores a los lados" : lados == 2 ? ", con faroles" : "");
+                + (bordillo ? ", con bordillo" : "") + (lados == 1 ? ", con flores a los lados" : lados == 2 ? ", con faroles" : lados == 3 ? ", con arbustos y piedras" : "");
         if (puntos.size() < 2) return out;
 
         // curva por los puntos (repite los extremos para que pase por todos)
@@ -143,9 +168,23 @@ public final class GeneradorCaminos {
         }
         curva.add(p.get(p.size() - 2));
 
+        // altura suavizada a lo largo de la curva: el camino no copia cada bache del terreno
+        double[] alto = new double[curva.size()];
+        for (int i = 0; i < curva.size(); i++) alto[i] = terreno.alto((int) Math.floor(curva.get(i)[0]), (int) Math.floor(curva.get(i)[1]));
+        for (int pasada = 0; pasada < 3; pasada++) {
+            double[] s2 = new double[alto.length];
+            int ventana = 10; // ~2,5 bloques a cada lado (la curva va a 4 puntos por bloque)
+            for (int i = 0; i < alto.length; i++) {
+                double suma = 0; int n = 0;
+                for (int j = Math.max(0, i - ventana); j <= Math.min(alto.length - 1, i + ventana); j++) { suma += alto[j]; n++; }
+                s2[i] = suma / n;
+            }
+            alto = s2;
+        }
         // distancia de cada columna al borde del camino (negativa = dentro); el ancho ondula
         double radio = Math.max(0.6, ancho / 2.0);
         Map<Long, Double> dist = new LinkedHashMap<>();
+        Map<Long, Integer> cerca = new java.util.HashMap<>();
         for (int i = 0; i < curva.size(); i++) {
             double[] c = curva.get(i);
             double rr = radio + onda * Math.sin(i * frec + (semilla % 13));
@@ -155,26 +194,46 @@ public final class GeneradorCaminos {
                     int x = (int) Math.floor(c[0]) + dx, z = (int) Math.floor(c[1]) + dz;
                     double dd = Math.hypot(x + .5 - c[0], z + .5 - c[1]) - rr;
                     long k = GeneradorCasas.clave(x, z);
-                    if (dd <= 2.5 && (!dist.containsKey(k) || dist.get(k) > dd)) dist.put(k, dd);
+                    if (dd <= 2.5 && (!dist.containsKey(k) || dist.get(k) > dd)) { dist.put(k, dd); cerca.put(k, i); }
                 }
             }
         }
         for (Map.Entry<Long, Double> e : dist.entrySet()) {
             int x = GeneradorCasas.cx(e.getKey()), z = GeneradorCasas.cz(e.getKey());
             double dd = e.getValue();
+            if (!terreno.libre(x, z)) continue;
             double az = azar01(x, z, semilla);
             if (dd <= 0) {
                 boolean borde = dd > -0.9;
                 if (borde && !bordillo && az * 100 < roto) continue; // bordes irregulares: dejar el terreno
                 String b;
                 if (borde && bordillo) b = estilo.bordillo[az < 0.75 ? 0 : 1];
+                else if (estilo == Estilo.CALZADA && dd < -radio + 1.1) b = "minecraft:polished_andesite"; // línea central
                 else b = estilo.elegir(Math.min(0.999, ruido(x, z, celda, semilla) * 0.75 + az * 0.25));
-                out.columnas.add(new Columna(x, terreno.alto(x, z), z, b, borde));
+                int suelo = terreno.alto(x, z);
+                double h = fijo ? suelo : alto[cerca.get(e.getKey())];
+                // sin terraplenes ni zanjas enormes: como mucho 3 bloques
+                if (Math.abs(h - suelo) > 3) h = suelo;
+                int y = (int) Math.floor(h);
+                String losa = null;
+                if (h - y >= 0.5) {
+                    if (estilo.losa != null && !borde) losa = estilo.losa + "[type=bottom,waterlogged=false]";
+                    else y++;
+                }
+                out.columnas.add(new Columna(x, y, z, b, borde, losa, suelo));
             } else if (lados == 1 && dd < 1.6) {
                 double h = azar01(x, z, semilla + 99);
                 String planta = h < 0.20 ? "minecraft:short_grass" : h < 0.27 ? "minecraft:fern" : h < 0.31 ? "minecraft:oxeye_daisy"
                         : h < 0.35 ? "minecraft:cornflower" : h < 0.38 ? "minecraft:dandelion" : null;
                 if (planta != null) out.adornos.add(new Adorno(x, terreno.alto(x, z) + 1, z, planta));
+            } else if (lados == 3 && dd < 1.8) {
+                double h = azar01(x, z, semilla + 77);
+                int y = terreno.alto(x, z) + 1;
+                if (h < 0.07) out.adornos.add(new Adorno(x, y, z, "minecraft:azalea_leaves[distance=1,persistent=true,waterlogged=false]"));
+                else if (h < 0.10) out.adornos.add(new Adorno(x, y, z, "minecraft:flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]"));
+                else if (h < 0.125) out.adornos.add(new Adorno(x, y, z, "minecraft:mossy_cobblestone"));
+                else if (h < 0.14) out.adornos.add(new Adorno(x, y, z, "minecraft:cobblestone_slab[type=bottom,waterlogged=false]"));
+                else if (h < 0.22) out.adornos.add(new Adorno(x, y, z, "minecraft:short_grass"));
             }
         }
         // faroles sobre postes, alternando el lado, cada ~10 bloques
@@ -188,10 +247,15 @@ public final class GeneradorCaminos {
                 int x = (int) Math.floor(a[0] - tz / l * sep * lado), z = (int) Math.floor(a[1] + tx / l * sep * lado);
                 Double dd = dist.get(GeneradorCasas.clave(x, z));
                 if (dd != null && dd <= 0) continue;
+                if (!terreno.libre(x, z)) continue;
                 int y = terreno.alto(x, z) + 1;
-                out.adornos.add(new Adorno(x, y, z, "minecraft:spruce_fence"));
-                out.adornos.add(new Adorno(x, y + 1, z, "minecraft:spruce_fence"));
-                out.adornos.add(new Adorno(x, y + 2, z, "minecraft:lantern[hanging=false,waterlogged=false]"));
+                // poste con brazo hacia el camino y el farol colgado
+                int ax = (int) Math.round(tz / l * lado), az2 = (int) Math.round(-tx / l * lado);
+                if (Math.abs(ax) + Math.abs(az2) != 1) { ax = Math.abs(tx) > Math.abs(tz) ? 0 : 1; az2 = ax == 0 ? 1 : 0; }
+                out.adornos.add(new Adorno(x, y, z, "minecraft:cobblestone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"));
+                for (int dy = 1; dy <= 3; dy++) out.adornos.add(new Adorno(x, y + dy, z, "minecraft:spruce_fence"));
+                out.adornos.add(new Adorno(x + ax, y + 3, z + az2, "minecraft:spruce_fence"));
+                out.adornos.add(new Adorno(x + ax, y + 2, z + az2, "minecraft:lantern[hanging=true,waterlogged=false]"));
             }
         }
         return out;

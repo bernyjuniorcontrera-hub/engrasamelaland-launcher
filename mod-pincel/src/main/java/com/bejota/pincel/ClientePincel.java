@@ -53,6 +53,7 @@ public final class ClientePincel {
     static final KeyMapping BORRAR = new KeyMapping("key.pincelmedieval.borrar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORIA);
     static final KeyMapping PUERTA = new KeyMapping("key.pincelmedieval.puerta", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
     static final KeyMapping CONSTRUIR = new KeyMapping("key.pincelmedieval.construir", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORIA);
+    static final KeyMapping ESTILO = new KeyMapping("key.pincelmedieval.estilo", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_T, CATEGORIA);
     static final KeyMapping DESHACER = new KeyMapping("key.pincelmedieval.deshacer", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORIA);
 
     @EventBusSubscriber(modid = PincelMedieval.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -61,6 +62,7 @@ public final class ClientePincel {
 
         @SubscribeEvent
         static void teclas(RegisterKeyMappingsEvent e) {
+            e.register(ESTILO);
             e.register(MENU);
             e.register(EDITOR);
             e.register(NOCLIP);
@@ -84,11 +86,21 @@ public final class ClientePincel {
     static GeneradorCasas.TipoEdificio edificio = GeneradorCasas.TipoEdificio.AZAR;
     /** Semilla de la próxima casa nueva (o del próximo «Al azar»): la vista previa y el servidor usan la misma. */
     static long semillaNueva = new java.util.Random().nextLong();
+    /** Decorar: pieza elegida, su giro (R) y la semilla de la próxima. */
+    static com.bejota.pincel.nucleo.Piezas.Pieza pieza = com.bejota.pincel.nucleo.Piezas.Pieza.POZO;
+    static int giroPieza = 0;
+    static long semillaPieza = new java.util.Random().nextLong();
+    /** Muralla: estilo del trazado. Aldea: tamaño y semilla. */
+    static com.bejota.pincel.nucleo.Trazados.Estilo trazado = com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA;
+    static com.bejota.pincel.nucleo.PlanAldea.Tamano tamano = com.bejota.pincel.nucleo.PlanAldea.Tamano.MEDIANA;
+    static long semillaAldea = new java.util.Random().nextLong();
+    private static String claveAldea = "";
+    private static com.bejota.pincel.nucleo.PlanAldea.Plan planAldea;
     private static ItemStack ultimoPincel = ItemStack.EMPTY;
 
     /** Cambia la selección y, si el jugador lleva el pincel, la guarda en el ítem (para el tooltip). */
     static void elegir(Modo m, GeneradorCasas.Tejado t, GeneradorCaminos.Estilo e) {
-        if (m != modo && m != Modo.CAMINO) puntos.clear();
+        if (m != modo) puntos.clear();
         clavePrevia = "";
         claveCamino = "";
         previa = List.of();
@@ -144,10 +156,10 @@ public final class ClientePincel {
             previa = List.of();
             previaLimpieza = List.of();
             clavePrevia = "";
-            if (modo == Modo.CAMINO) actualizarCamino(level);
+            if (modo.porPuntos()) actualizarCamino(level);
             return;
         }
-        if (modo == Modo.CAMINO) {
+        if (modo.porPuntos()) {
             objetivo = null;
             puntoMira = bh.getBlockPos();
             actualizarCamino(level);
@@ -183,6 +195,15 @@ public final class ClientePincel {
             return;
         }
         previaLimpieza = List.of();
+        if (modo == Modo.DECORAR) {
+            if (o == null || !o.valido) { previa = List.of(); clavePrevia = ""; return; }
+            String clave = "D" + o.mx + "," + o.mz + ":" + o.base + ":" + pieza + ":" + giroPieza + ":" + semillaPieza;
+            if (clave.equals(clavePrevia)) return;
+            clavePrevia = clave;
+            previa = Fantasmas.de(level, com.bejota.pincel.nucleo.Piezas.generar(pieza, o.mx, o.base + 1, o.mz, giroPieza, semillaPieza));
+            return;
+        }
+        if (modo == Modo.ALDEA) { previa = List.of(); clavePrevia = ""; return; }
         if (o == null || modo == Modo.BORRADOR || (!o.valido && modo != Modo.TEJADO)) {
             previa = List.of();
             clavePrevia = "";
@@ -232,7 +253,18 @@ public final class ClientePincel {
             casillas.put(k, new int[]{1, tipoActual()});
         }
         GeneradorCasas.Resultado r = GeneradorCasas.generar(Casillas.plano(casillas, base, pu, semilla, te, tipoEd));
-        previa = Fantasmas.de(level, r.bloques);
+        List<com.bejota.pincel.nucleo.Bloque> todo = new ArrayList<>(r.bloques);
+        // y su entorno (huerto, leña, terraza...), como lo pondrá el servidor
+        for (GeneradorCasas.Entorno en : r.entorno) {
+            int[] h = en.huella();
+            boolean pisa = false;
+            for (int mx = Casillas.casilla(h[0] - 1); mx <= Casillas.casilla(h[2] + 1) && !pisa; mx++)
+                for (int mz = Casillas.casilla(h[1] - 1); mz <= Casillas.casilla(h[3] + 1) && !pisa; mz++)
+                    if (!casillas.containsKey(GeneradorCasas.clave(mx, mz)) && PlanosCliente.casaDe(mx, mz) >= 0) pisa = true;
+            if (pisa) continue;
+            todo.addAll(com.bejota.pincel.nucleo.Piezas.generar(en.pieza(), en.x(), Terreno.superficie(level, en.x(), en.z()) + 1, en.z(), en.giro(), en.semilla()));
+        }
+        previa = Fantasmas.de(level, todo);
     }
 
     /** Columnas que el eliminador no toca (casas del pincel y un bloque alrededor). */
@@ -245,6 +277,7 @@ public final class ClientePincel {
 
     static String textoAyuda() {
         if (modo == Modo.CAMINO) return "Camino · " + puntos.size() + " puntos · Clic: punto · Retroceso/clic izq.: quitar · Enter: construir";
+        if (modo == Modo.TRAZADO) return trazado.nombre + " · " + puntos.size() + " puntos · Clic: punto · Retroceso/clic izq.: quitar · Enter: construir";
         if (modo == Modo.BORRADOR && borrarNaturaleza) return "Borrar · círculo de " + radio + " · " + previaLimpieza.size() + " bloques de maleza y árboles · Clic: quitar · Ctrl+Z: deshacer";
         return objetivo != null ? objetivo.texto : modo.nombre + " · " + modo.ayuda;
     }
@@ -253,7 +286,23 @@ public final class ClientePincel {
     /** La acción principal de la herramienta sobre lo apuntado. Devuelve false si no había nada que hacer. */
     static boolean usar() {
         Minecraft mc = Minecraft.getInstance();
-        if (modo == Modo.CAMINO) {
+        if (modo == Modo.DECORAR) {
+            Objetivo o = objetivo;
+            if (o == null || !o.valido) return o != null;
+            PacketDistributor.sendToServer(new Paquetes.PonerPieza(new BlockPos(o.mx, o.base, o.mz), pieza.ordinal(), giroPieza, semillaPieza));
+            semillaPieza = new java.util.Random().nextLong();
+            clavePrevia = "";
+            return true;
+        }
+        if (modo == Modo.ALDEA) {
+            Objetivo o = objetivo;
+            if (o == null || !o.valido) return o != null;
+            PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), tamano.ordinal(), estilo.ordinal(), tejado.ordinal(), semillaAldea));
+            semillaAldea = new java.util.Random().nextLong();
+            claveAldea = "";
+            return true;
+        }
+        if (modo.porPuntos()) {
             if (puntoMira == null) return false;
             if (puntos.size() < Caminos.MAX_PUNTOS) puntos.add(puntoMira);
             return true;
@@ -290,7 +339,8 @@ public final class ClientePincel {
 
     static void construirCamino() {
         if (puntos.size() < 2) return;
-        PacketDistributor.sendToServer(new Paquetes.ConstruirCamino(new ArrayList<>(puntos), estilo.ordinal(), semillaCamino));
+        if (modo == Modo.TRAZADO) PacketDistributor.sendToServer(new Paquetes.ConstruirTrazado(new ArrayList<>(puntos), trazado.ordinal(), semillaCamino));
+        else PacketDistributor.sendToServer(new Paquetes.ConstruirCamino(new ArrayList<>(puntos), estilo.ordinal(), semillaCamino));
         puntos.clear();
         semillaCamino = System.nanoTime();
     }
@@ -321,12 +371,32 @@ public final class ClientePincel {
         else { antesDeBorrar = modo; elegir(Modo.BORRADOR, tejado, estilo); }
     }
 
+    private static Modo antesDeEstilo = Modo.CASA;
+
+    /** Botón Estilo (T): aplicar el tipo y el tejado elegidos a una casa ya hecha; otra vez T para volver. */
+    static void alternarEstilo() {
+        if (modo == Modo.TEJADO) elegir(antesDeEstilo, tejado, estilo);
+        else { antesDeEstilo = modo == Modo.BORRADOR ? Modo.CASA : modo; elegir(Modo.TEJADO, tejado, estilo); }
+    }
+
     static void deshacer() {
         PacketDistributor.sendToServer(new Paquetes.AccionCasa(Paquetes.AccionCasa.DESHACER, 0, 0, 0));
     }
 
     /** R: gira el edificio apuntado; si es una casilla nueva, gira el que se va a poner (se ve en la vista previa). */
     static void girarPuerta() {
+        if (modo == Modo.DECORAR) {
+            giroPieza = (giroPieza + 1) % 4;
+            clavePrevia = "";
+            Minecraft.getInstance().gui.setOverlayMessage(Component.literal(pieza.nombre + " girado: mira al " + new String[]{"norte", "este", "sur", "oeste"}[giroPieza]), false);
+            return;
+        }
+        if (modo == Modo.ALDEA) {
+            semillaAldea = new java.util.Random().nextLong();
+            claveAldea = "";
+            Minecraft.getInstance().gui.setOverlayMessage(Component.literal("Otra distribución de la aldea"), false);
+            return;
+        }
         Objetivo o = objetivo;
         boolean nueva = o != null && o.casa < 0 && (modo == Modo.CASA || modo == Modo.PORCHE || modo == Modo.MARQUESINA);
         if (o != null && o.casa >= 0) {
@@ -365,9 +435,10 @@ public final class ClientePincel {
         }
         while (MENU.consumeClick()) MenuPincel.abrir();
         while (BORRAR.consumeClick()) alternarBorrar();
+        while (ESTILO.consumeClick()) alternarEstilo();
         while (DESHACER.consumeClick()) deshacer();
         while (PUERTA.consumeClick()) girarPuerta();
-        while (CONSTRUIR.consumeClick()) if (modo == Modo.CAMINO) construirCamino();
+        while (CONSTRUIR.consumeClick()) if (modo.porPuntos()) construirCamino();
 
         HitResult hit = mc.player.pick(ALCANCE, 1f, false);
         apuntar(mc.level, hit);
@@ -393,6 +464,41 @@ public final class ClientePincel {
 
         caminoApuntado = -1;
         borrarNaturaleza = false;
+        if (modo == Modo.DECORAR) {
+            int x = pos.getX(), z = pos.getZ();
+            int y = Terreno.superficie(level, x, z);
+            int rr = com.bejota.pincel.nucleo.Piezas.radio(pieza);
+            boolean ok = casa < 0;
+            AABB caja = new AABB(x - rr, y + 1, z - rr, x + rr + 1, y + 1.05, z + rr + 1);
+            return new Objetivo(x, z, y, ok, -1, List.of(caja), ok ? "Decorar · " + pieza.nombre + " · Clic: poner · R: girar · Ctrl+Z: deshacer" : "Decorar · encima de una casa no");
+        }
+        if (modo == Modo.ALDEA) {
+            int x = pos.getX(), z = pos.getZ();
+            String clave = Casillas.casilla(x) + "," + Casillas.casilla(z) + ":" + tamano + ":" + semillaAldea + ":" + PlanosCliente.version();
+            if (!clave.equals(claveAldea)) {
+                claveAldea = clave;
+                java.util.Set<Long> ocupadas = new java.util.HashSet<>();
+                for (Paquetes.CasaInfo c : PlanosCliente.casas().values()) ocupadas.addAll(c.casillas().keySet());
+                planAldea = com.bejota.pincel.nucleo.PlanAldea.planificar(x, z, tamano, semillaAldea, Aldeas.mundo(level, ocupadas));
+            }
+            com.bejota.pincel.nucleo.PlanAldea.Plan pl = planAldea;
+            List<AABB> cajas = new ArrayList<>();
+            int y = Terreno.superficie(level, x, z);
+            int rp = pl.radioPlaza();
+            cajas.add(new AABB(pl.cx() - rp, y + 1, pl.cz() - rp, pl.cx() + rp + 1, y + 1.1, pl.cz() + rp + 1));
+            for (com.bejota.pincel.nucleo.PlanAldea.Edificio e : pl.edificios()) {
+                for (Map.Entry<Long, int[]> c : e.casillas().entrySet()) {
+                    int mx = GeneradorCasas.cx(c.getKey()), mz = GeneradorCasas.cz(c.getKey());
+                    int b0 = Terreno.superficie(level, mx * L + 3, mz * L + 3);
+                    int alto2 = c.getValue()[1] == Casillas.EDIFICIO ? c.getValue()[0] * GeneradorCasas.ALTO_PISO : 2;
+                    cajas.add(caja(mx, mz, b0 + 1, b0 + 1 + alto2));
+                }
+            }
+            boolean ok = !pl.edificios().isEmpty();
+            return new Objetivo(Casillas.casilla(x) * L + 3, Casillas.casilla(z) * L + 3, y, ok, -1, cajas,
+                    ok ? "Aldea " + tamano.nombre.toLowerCase() + " · " + pl.edificios().size() + " edificios · Clic: construirla · R: otra distribución · Ctrl+Z la quita entera"
+                       : "Aldea · aquí no hay sitio llano");
+        }
         if (modo == Modo.BORRADOR) {
             int cam = PlanosCliente.caminoEn(pos.asLong());
             if (cam < 0) cam = PlanosCliente.caminoEn(pos.above().asLong());
@@ -466,7 +572,7 @@ public final class ClientePincel {
     private static void actualizarCamino(Level level) {
         List<BlockPos> pts = new ArrayList<>(puntos);
         if (puntoMira != null) pts.add(puntoMira);
-        String clave = pts + "|" + estilo + "|" + semillaCamino;
+        String clave = pts + "|" + estilo + "|" + semillaCamino + "|" + modo + "|" + trazado;
         if (clave.equals(claveCamino)) return;
         claveCamino = clave;
         if (pts.size() < 2) {
@@ -475,9 +581,20 @@ public final class ClientePincel {
         }
         List<int[]> xz = new ArrayList<>();
         for (BlockPos b : pts) xz.add(new int[]{b.getX(), b.getZ()});
-        GeneradorCaminos.Resultado res = GeneradorCaminos.generar(xz, estilo, (x, z) -> Terreno.superficie(level, x, z), semillaCamino);
+        if (modo == Modo.TRAZADO) {
+            List<com.bejota.pincel.nucleo.Bloque> bl = new ArrayList<>();
+            for (com.bejota.pincel.nucleo.Bloque b : com.bejota.pincel.nucleo.Trazados.generar(xz, trazado, (x, z) -> Terreno.superficie(level, x, z), semillaCamino))
+                if (PlanosCliente.casaDe(Casillas.casilla(b.x()), Casillas.casilla(b.z())) < 0) bl.add(b);
+            previa = Fantasmas.de(level, bl);
+            return;
+        }
+        GeneradorCaminos.Resultado res = GeneradorCaminos.generar(xz, estilo, GeneradorCaminos.Terreno.con((x, z) -> Terreno.superficie(level, x, z),
+                (x, z) -> PlanosCliente.casaDe(Casillas.casilla(x), Casillas.casilla(z)) < 0), semillaCamino);
         List<com.bejota.pincel.nucleo.Bloque> bl = new ArrayList<>();
-        for (GeneradorCaminos.Columna c : res.columnas) bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), c.y(), c.z(), c.estado()));
+        for (GeneradorCaminos.Columna c : res.columnas) {
+            bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), c.y(), c.z(), c.estado()));
+            if (c.losa() != null) bl.add(new com.bejota.pincel.nucleo.Bloque(c.x(), c.y() + 1, c.z(), c.losa()));
+        }
         for (GeneradorCaminos.Adorno a : res.adornos) bl.add(new com.bejota.pincel.nucleo.Bloque(a.x(), a.y(), a.z(), a.estado()));
         previa = Fantasmas.de(level, bl);
     }
@@ -492,7 +609,7 @@ public final class ClientePincel {
         if (espera > 0) return;
         espera = 5;
         if (e.isAttack()) {
-            if (modo == Modo.CAMINO) quitarPunto();
+            if (modo.porPuntos()) quitarPunto();
             return;
         }
         if (e.isUseItem() && !usar()) MenuPincel.abrir();
@@ -505,7 +622,7 @@ public final class ClientePincel {
         Minecraft mc = Minecraft.getInstance();
         if (!activo(mc)) return;
         Objetivo o = objetivo;
-        boolean camino = modo == Modo.CAMINO && (puntoMira != null || !puntos.isEmpty());
+        boolean camino = modo.porPuntos() && (puntoMira != null || !puntos.isEmpty());
         if (o == null && !camino && previa.isEmpty() && caminoApuntado < 0) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
@@ -517,10 +634,10 @@ public final class ClientePincel {
         if (modo == Modo.TEJADO) { g = 0.85f; b = 0.4f; }
 
         // vista previa 3D (bloques fantasma)
-        if (mc.level != null && (modo == Modo.CAMINO ? camino : true)) Fantasmas.dibujar(ps, buf, mc.level, previa, 150);
+        if (mc.level != null && (modo.porPuntos() ? camino : true)) Fantasmas.dibujar(ps, buf, mc.level, previa, 150);
 
         VertexConsumer relleno = buf.getBuffer(RenderType.debugFilledBox());
-        if (o != null && previa.isEmpty() && !(modo == Modo.BORRADOR && borrarNaturaleza)) for (AABB c : o.cajas) LevelRenderer.addChainedFilledBoxVertices(ps, relleno, c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, r, g, b, 0.14f);
+        if (o != null && (previa.isEmpty() || modo == Modo.DECORAR) && !(modo == Modo.BORRADOR && borrarNaturaleza)) for (AABB c : o.cajas) LevelRenderer.addChainedFilledBoxVertices(ps, relleno, c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, r, g, b, 0.14f);
         if (modo == Modo.BORRADOR && caminoApuntado >= 0 && PlanosCliente.camino(caminoApuntado) != null) {
             for (long lp : PlanosCliente.camino(caminoApuntado)) {
                 BlockPos p = BlockPos.of(lp);

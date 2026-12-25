@@ -19,6 +19,9 @@ final class Iconos {
             case BORRADOR -> Items.SHEARS;
             case TEJADO -> Items.DEEPSLATE_TILE_STAIRS;
             case CAMINO -> Items.DIRT_PATH;
+            case DECORAR -> Items.LANTERN;
+            case TRAZADO -> Items.STONE_BRICK_WALL;
+            case ALDEA -> Items.BELL;
         });
     }
 
@@ -36,6 +39,8 @@ final class Iconos {
             case PIEDRA -> new ItemStack(Items.COBBLESTONE);
             case ADOQUIN -> new ItemStack(Items.STONE_BRICKS);
             case SILVESTRE -> new ItemStack(Items.MOSS_BLOCK);
+            case CALZADA -> new ItemStack(Items.POLISHED_ANDESITE);
+            case SENDERO -> new ItemStack(Items.GRAVEL);
         };
     }
 
@@ -50,6 +55,43 @@ final class Iconos {
             case CAPILLA -> new ItemStack(Items.BELL);
             case MERCADO -> new ItemStack(Items.PUMPKIN);
         };
+    }
+
+    static ItemStack pieza(com.bejota.pincel.nucleo.Piezas.Pieza p) {
+        return new ItemStack(switch (p) {
+            case POZO -> Items.CAULDRON;
+            case FUENTE -> Items.WATER_BUCKET;
+            case FAROLA -> Items.LANTERN;
+            case BANCO -> Items.SPRUCE_STAIRS;
+            case CARRETA -> Items.HAY_BLOCK;
+            case HUERTO -> Items.WHEAT;
+            case CORRAL -> Items.SPRUCE_FENCE_GATE;
+            case LENA -> Items.SPRUCE_LOG;
+            case ESPANTAPAJAROS -> Items.CARVED_PUMPKIN;
+            case PUESTO -> Items.YELLOW_WOOL;
+            case ARBOL -> Items.OAK_SAPLING;
+            case CEMENTERIO -> Items.CANDLE;
+            case MACIZO -> Items.POPPY;
+            case MESA -> Items.OAK_PRESSURE_PLATE;
+        });
+    }
+
+    static ItemStack trazado(com.bejota.pincel.nucleo.Trazados.Estilo e) {
+        return new ItemStack(switch (e) {
+            case MURALLA -> Items.STONE_BRICK_WALL;
+            case EMPALIZADA -> Items.SPRUCE_LOG;
+            case CERCA -> Items.SPRUCE_FENCE;
+            case SETO -> Items.OAK_LEAVES;
+        });
+    }
+
+    static ItemStack tamano(com.bejota.pincel.nucleo.PlanAldea.Tamano t) {
+        return new ItemStack(switch (t) {
+            case PEQUENA -> Items.OAK_SAPLING;
+            case MEDIANA -> Items.SPRUCE_DOOR;
+            case GRANDE -> Items.BELL;
+            case PUEBLO -> Items.STONE_BRICKS;
+        });
     }
 
     static final int[] RADIOS = {4, 8, 12, 16};

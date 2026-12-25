@@ -83,9 +83,58 @@ final class Maqueta {
             List<Bloque> b = new ArrayList<>();
             GeneradorCaminos.Resultado r = GeneradorCaminos.generar(List.of(new int[]{0, 2}, new int[]{7, 6}, new int[]{14, 3}, new int[]{20, 7}),
                     e, (x, z) -> 0, semilla);
-            for (GeneradorCaminos.Columna c : r.columnas) b.add(new Bloque(c.x(), 0, c.z(), c.estado()));
+            for (GeneradorCaminos.Columna c : r.columnas) {
+                b.add(new Bloque(c.x(), 0, c.z(), c.estado()));
+                if (c.losa() != null) b.add(new Bloque(c.x(), 1, c.z(), c.losa()));
+            }
             for (GeneradorCaminos.Adorno a : r.adornos) b.add(new Bloque(a.x(), a.y(), a.z(), a.estado()));
             suelo(b, -3, -3, 23, 12);
+            return b;
+        });
+    }
+
+    static Muestra pieza(com.bejota.pincel.nucleo.Piezas.Pieza p) {
+        return new Muestra("pieza:" + p, p.nombre, () -> {
+            List<Bloque> b = new ArrayList<>(com.bejota.pincel.nucleo.Piezas.generar(p, 0, 1, 0, 0, 31));
+            b.removeIf(q -> q.y() <= 0 && !q.estado().contains("water") && !q.estado().contains("farmland"));
+            int r = com.bejota.pincel.nucleo.Piezas.radio(p) + 1;
+            suelo(b, -r, -r, r, r);
+            return b;
+        });
+    }
+
+    static Muestra trazado(com.bejota.pincel.nucleo.Trazados.Estilo e) {
+        return new Muestra("trazado:" + e, e.nombre, () -> {
+            List<Bloque> b = new ArrayList<>(com.bejota.pincel.nucleo.Trazados.generar(List.of(new int[]{0, 0}, new int[]{14, 0}, new int[]{20, 8}), e, (x, z) -> 0, 3));
+            b.removeIf(q -> q.y() <= 0);
+            suelo(b, -3, -3, 23, 11);
+            return b;
+        });
+    }
+
+    static Muestra aldea(com.bejota.pincel.nucleo.PlanAldea.Tamano t) {
+        return new Muestra("aldea:" + t, "Aldea " + t.nombre.toLowerCase(), () -> {
+            // plano llano: cajas de cada edificio a escala, con la plaza
+            com.bejota.pincel.nucleo.PlanAldea.Plan pl = com.bejota.pincel.nucleo.PlanAldea.planificar(0, 0, t, 7, new com.bejota.pincel.nucleo.PlanAldea.Mundo() {
+                public int alto(int x, int z) { return 0; }
+                public boolean agua(int x, int z) { return false; }
+                public boolean ocupada(int mx, int mz) { return false; }
+            });
+            List<Bloque> b = new ArrayList<>();
+            for (com.bejota.pincel.nucleo.PlanAldea.Edificio e : pl.edificios()) {
+                for (Map.Entry<Long, int[]> c : e.casillas().entrySet()) {
+                    int mx = GeneradorCasas.cx(c.getKey()), mz = GeneradorCasas.cz(c.getKey());
+                    int h = c.getValue()[1] == Casillas.EDIFICIO ? c.getValue()[0] : 0;
+                    String muro = e.tipo() == GeneradorCasas.TipoEdificio.CAPILLA ? "minecraft:stone_bricks" : e.tipo() == GeneradorCasas.TipoEdificio.GRANERO ? "minecraft:spruce_planks" : "minecraft:white_terracotta";
+                    for (int dy = 1; dy <= h; dy++) b.add(new Bloque(mx, dy, mz, dy == h ? "minecraft:dark_oak_planks" : muro));
+                }
+            }
+            int rr = (t.anillos + 1);
+            for (int x = -rr; x <= rr; x++) for (int z = -rr; z <= rr; z++) {
+                boolean plaza = Math.abs(x) <= 1 && Math.abs(z) <= 1;
+                b.add(new Bloque(x, 0, z, plaza ? "minecraft:stone_bricks" : "minecraft:grass_block[snowy=false]"));
+            }
+            b.add(new Bloque(0, 1, 0, "minecraft:water_cauldron[level=3]"));
             return b;
         });
     }
@@ -100,6 +149,9 @@ final class Maqueta {
                 return b;
             });
             case CAMINO -> camino(ClientePincel.estilo);
+            case DECORAR -> pieza(ClientePincel.pieza);
+            case TRAZADO -> trazado(ClientePincel.trazado);
+            case ALDEA -> aldea(ClientePincel.tamano);
             case BORRADOR -> new Muestra("arbol", "Borrar también quita árboles y maleza", () -> {
                 List<Bloque> b = new ArrayList<>();
                 for (int y = 1; y <= 5; y++) b.add(new Bloque(3, y, 3, "minecraft:oak_log[axis=y]"));

@@ -19,6 +19,62 @@ public final class Caminos {
 
     public static final int MAX_PUNTOS = 40;
 
+    /** Terreno para el generador: la superficie, sin pisar las casas del pincel (ni un bloque alrededor). */
+    static GeneradorCaminos.Terreno terreno(ServerLevel level) {
+        java.util.Set<Long> casas = new java.util.HashSet<>();
+        for (DatosObras.Casa c : DatosObras.de(level).casas.values()) casas.addAll(c.casillas.keySet());
+        return GeneradorCaminos.Terreno.con((x, z) -> Terreno.superficie(level, x, z),
+                (x, z) -> !casas.contains(com.bejota.pincel.nucleo.GeneradorCasas.clave(com.bejota.pincel.nucleo.Casillas.casilla(x), com.bejota.pincel.nucleo.Casillas.casilla(z))));
+    }
+
+    /** Pone el camino: terraplén o desmonte hasta su altura suavizada, losas en las cuestas, puente con barandilla sobre el agua. */
+    static int poner(ServerLevel level, GeneradorCaminos.Resultado res, Map<BlockPos, BlockState> antes) {
+        BlockState puente = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        BlockState baranda = Blocks.SPRUCE_FENCE.defaultBlockState();
+        boolean piedra = res.estilo != GeneradorCaminos.Estilo.TIERRA && res.estilo != GeneradorCaminos.Estilo.SILVESTRE && res.estilo != GeneradorCaminos.Estilo.SENDERO;
+        BlockState relleno = (piedra ? Blocks.COBBLESTONE : Blocks.DIRT).defaultBlockState();
+        int n = 0;
+        java.util.List<BlockPos> ajustar = new ArrayList<>();
+        for (GeneradorCaminos.Columna c : res.columnas) {
+            BlockPos suelo = new BlockPos(c.x(), c.suelo(), c.z());
+            boolean agua = !level.getBlockState(suelo).getFluidState().isEmpty();
+            int y = agua ? Math.max(c.y(), c.suelo()) : c.y();
+            // desmonte: quitar lo que sobra encima de la altura del camino
+            for (int yy = y + 1; yy <= c.suelo(); yy++) cambiar(level, antes, new BlockPos(c.x(), yy, c.z()), Blocks.AIR.defaultBlockState());
+            // terraplén: rellenar hasta la altura del camino
+            for (int yy = c.suelo() + 1; yy < y; yy++) cambiar(level, antes, new BlockPos(c.x(), yy, c.z()), relleno);
+            BlockPos pos = new BlockPos(c.x(), y, c.z());
+            cambiar(level, antes, pos, agua ? puente : Bloques.estado(level, c.estado()));
+            n++;
+            int libreDesde = 1;
+            if (c.losa() != null && !agua) { cambiar(level, antes, pos.above(), Bloques.estado(level, c.losa())); libreDesde = 2; }
+            if (agua && c.borde()) { cambiar(level, antes, pos.above(), baranda); ajustar.add(pos.above()); libreDesde = 2; }
+            for (int dy = libreDesde; dy <= libreDesde + 1; dy++) {
+                BlockPos arriba = pos.above(dy);
+                BlockState st = level.getBlockState(arriba);
+                if (!st.isAir() && st.canBeReplaced() && st.getFluidState().isEmpty()) cambiar(level, antes, arriba, Blocks.AIR.defaultBlockState());
+            }
+        }
+        // adornos a los lados (hierba, flores, arbustos, faroles): solo donde hay aire o plantas
+        for (GeneradorCaminos.Adorno a : res.adornos) {
+            BlockPos pos = new BlockPos(a.x(), a.y(), a.z());
+            BlockState st = level.getBlockState(pos);
+            if (!(st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) continue;
+            BlockState nuevo = Bloques.estado(level, a.estado());
+            boolean fijo = a.estado().contains("fence") || a.estado().contains("lantern") || a.estado().contains("wall") || a.estado().contains("leaves") || a.estado().contains("cobble");
+            if (!fijo && !nuevo.canSurvive(level, pos)) continue;
+            cambiar(level, antes, pos, nuevo);
+            if (a.estado().contains("fence") || a.estado().contains("wall")) ajustar.add(pos);
+        }
+        for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
+        return n;
+    }
+
+    static void cambiar(ServerLevel level, Map<BlockPos, BlockState> antes, BlockPos pos, BlockState nuevo) {
+        antes.putIfAbsent(pos, level.getBlockState(pos));
+        level.setBlock(pos, nuevo, Bloques.FLAGS);
+    }
+
     public static void construir(ServerLevel level, ServerPlayer p, List<BlockPos> puntosRecibidos, int estiloN, long semilla) {
         if (!Bloques.permitido(p)) return;
         List<BlockPos> puntos = puntosRecibidos.size() > MAX_PUNTOS ? puntosRecibidos.subList(0, MAX_PUNTOS) : puntosRecibidos;
@@ -32,35 +88,8 @@ public final class Caminos {
         List<int[]> pts = new ArrayList<>();
         for (BlockPos b : puntos) pts.add(new int[]{b.getX(), b.getZ()});
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
-        BlockState puente = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        int n = 0;
-        GeneradorCaminos.Resultado res = GeneradorCaminos.generar(pts, estilo, (x, z) -> Terreno.superficie(level, x, z), semilla);
-        for (GeneradorCaminos.Columna c : res.columnas) {
-            BlockPos pos = new BlockPos(c.x(), c.y(), c.z());
-            BlockState actual = level.getBlockState(pos);
-            BlockState nuevo = actual.getFluidState().isEmpty() ? Bloques.estado(level, c.estado()) : puente;
-            antes.putIfAbsent(pos, actual);
-            level.setBlock(pos, nuevo, Bloques.FLAGS);
-            n++;
-            for (int dy = 1; dy <= 2; dy++) {
-                BlockPos arriba = pos.above(dy);
-                BlockState st = level.getBlockState(arriba);
-                if (!st.isAir() && st.canBeReplaced() && st.getFluidState().isEmpty()) {
-                    antes.putIfAbsent(arriba, st);
-                    level.setBlock(arriba, Blocks.AIR.defaultBlockState(), Bloques.FLAGS);
-                }
-            }
-        }
-        // adornos a los lados (hierba, flores, faroles): solo donde hay aire o plantas
-        for (GeneradorCaminos.Adorno a : res.adornos) {
-            BlockPos pos = new BlockPos(a.x(), a.y(), a.z());
-            BlockState st = level.getBlockState(pos);
-            if (!(st.isAir() || (st.canBeReplaced() && st.getFluidState().isEmpty()))) continue;
-            BlockState nuevo = Bloques.estado(level, a.estado());
-            if (!a.estado().contains("fence") && !a.estado().contains("lantern") && !nuevo.canSurvive(level, pos)) continue;
-            antes.putIfAbsent(pos, st);
-            level.setBlock(pos, nuevo, Bloques.FLAGS);
-        }
+        GeneradorCaminos.Resultado res = GeneradorCaminos.generar(pts, estilo, terreno(level), semilla);
+        int n = poner(level, res, antes);
         Obras.registrarCamino(level, p, antes);
         Bloques.aviso(p, "Camino de " + res.descripcion + " (" + n + " bloques). Ctrl+Z para deshacerlo.", ChatFormatting.GOLD);
     }

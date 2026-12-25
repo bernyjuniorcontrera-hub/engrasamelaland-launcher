@@ -21,8 +21,9 @@ public class MenuPincel extends Screen {
         Minecraft.getInstance().setScreen(new MenuPincel());
     }
 
-    private int yModos, yEdificios, yTejados, yEstilos, yRadios, yBotones, anchoFichas, panelX, panelW;
+    private int yModos, yBotones, anchoFichas, panelX, panelW;
     private final java.util.List<int[]> secciones = new java.util.ArrayList<>(); // {y, alto}
+    private final java.util.List<Object[]> titulos = new java.util.ArrayList<>(); // {texto, y}
 
     /** Fila de fichas centrada en la zona izquierda; devuelve el alto que ocupa. */
     private int fila(int y, int n, int w, int h, java.util.function.IntFunction<BotonIcono> crear) {
@@ -41,60 +42,84 @@ public class MenuPincel extends Screen {
         return alto;
     }
 
+    /** Sección con título y fichas de 26 px; devuelve la y de la siguiente. */
+    private int seccion(int y, String titulo, int n, java.util.function.IntFunction<BotonIcono> crear) {
+        titulos.add(new Object[]{titulo, y});
+        return y + fila(y, n, 26, 26, crear) + 22;
+    }
+
     @Override
     protected void init() {
         clearWidgets();
         secciones.clear();
+        titulos.clear();
         boolean ancho = this.width >= 560;
         panelW = ancho ? Math.min(200, this.width / 3) : 0;
         anchoFichas = this.width - panelW - (ancho ? 16 : 0);
         panelX = anchoFichas + 4;
-        int y = Math.max(30, this.height / 2 - 150);
+        int y = Math.max(30, this.height / 2 - 130);
         yModos = y + 16;
         Modo[] ms = Modo.fichas();
+        titulos.add(new Object[]{"Herramienta", yModos});
         int h = fila(yModos, ms.length, 54, 36, i -> new BotonIcono(0, 0, 54, 36, Iconos.herramienta(ms[i]), ms[i].nombre, ms[i].ayuda,
                 () -> ClientePincel.modo == ms[i], () -> { ClientePincel.elegir(ms[i], ClientePincel.tejado, ClientePincel.estilo); init(); })
                 .conMuestra(() -> Maqueta.herramienta(ms[i])));
+        y = yModos + h + 22;
 
-        GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
-        yEdificios = yModos + h + 22;
-        h = fila(yEdificios, tes.length, 26, 26, i -> new BotonIcono(0, 0, 26, 26, Iconos.edificio(tes[i]), tes[i].nombre, tes[i].descripcion,
-                () -> ClientePincel.edificio == tes[i], () -> { ClientePincel.edificio = tes[i]; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
-                .conMuestra(() -> Maqueta.edificio(tes[i])));
-
+        // solo las opciones de la herramienta elegida (nada repetido)
+        Modo modo = ClientePincel.modo;
         GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
-        yTejados = yEdificios + h + 22;
-        h = fila(yTejados, ts.length, 26, 26, i -> new BotonIcono(0, 0, 26, 26, Iconos.tejado(ts[i]), ts[i].nombre, Iconos.descripcionTejado(ts[i]),
-                () -> ClientePincel.tejado == ts[i], () -> ClientePincel.elegir(ClientePincel.modo, ts[i], ClientePincel.estilo))
-                .conMuestra(() -> Maqueta.tejado(ts[i])));
-
         GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
-        yEstilos = yTejados + h + 22;
-        h = fila(yEstilos, es.length, 26, 26, i -> new BotonIcono(0, 0, 26, 26, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
-                () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i]))
-                .conMuestra(() -> Maqueta.camino(es[i])));
+        java.util.function.IntFunction<BotonIcono> tejados = i -> new BotonIcono(0, 0, 26, 26, Iconos.tejado(ts[i]), ts[i].nombre, Iconos.descripcionTejado(ts[i]),
+                () -> ClientePincel.tejado == ts[i], () -> ClientePincel.elegir(ClientePincel.modo, ts[i], ClientePincel.estilo)).conMuestra(() -> Maqueta.tejado(ts[i]));
+        java.util.function.IntFunction<BotonIcono> caminos = i -> new BotonIcono(0, 0, 26, 26, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
+                () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i]));
+        switch (modo) {
+            case CASA, TEJADO -> {
+                GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
+                y = seccion(y, "Tipo de edificio", tes.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.edificio(tes[i]), tes[i].nombre, tes[i].descripcion,
+                        () -> ClientePincel.edificio == tes[i], () -> { ClientePincel.edificio = tes[i]; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
+                        .conMuestra(() -> Maqueta.edificio(tes[i])));
+                y = seccion(y, "Tejado", ts.length, tejados);
+            }
+            case CAMINO -> y = seccion(y, "Estilo de camino", es.length, caminos);
+            case TRAZADO -> {
+                com.bejota.pincel.nucleo.Trazados.Estilo[] tr = com.bejota.pincel.nucleo.Trazados.Estilo.values();
+                y = seccion(y, "Trazado", tr.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.trazado(tr[i]), tr[i].nombre, tr[i].descripcion,
+                        () -> ClientePincel.trazado == tr[i], () -> ClientePincel.trazado = tr[i]).conMuestra(() -> Maqueta.trazado(tr[i])));
+            }
+            case DECORAR -> {
+                com.bejota.pincel.nucleo.Piezas.Pieza[] ps = com.bejota.pincel.nucleo.Piezas.Pieza.values();
+                y = seccion(y, "Pieza (R: girarla)", ps.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.pieza(ps[i]), ps[i].nombre, ps[i].descripcion,
+                        () -> ClientePincel.pieza == ps[i], () -> ClientePincel.pieza = ps[i]).conMuestra(() -> Maqueta.pieza(ps[i])));
+            }
+            case ALDEA -> {
+                com.bejota.pincel.nucleo.PlanAldea.Tamano[] tm = com.bejota.pincel.nucleo.PlanAldea.Tamano.values();
+                y = seccion(y, "Tamaño de la aldea", tm.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.tamano(tm[i]), tm[i].nombre, "Unos " + tm[i].casas + " edificios en " + tm[i].radio() + " bloques a la redonda",
+                        () -> ClientePincel.tamano == tm[i], () -> ClientePincel.tamano = tm[i]).conMuestra(() -> Maqueta.aldea(tm[i])));
+                y = seccion(y, "Tejados de la aldea", ts.length, tejados);
+                y = seccion(y, "Calles", es.length, caminos);
+            }
+            case BORRADOR -> {
+                int[] rs = Iconos.RADIOS;
+                y = seccion(y, "Borrar maleza y árboles: tamaño del círculo", rs.length, i -> new BotonIcono(0, 0, 26, 26, Iconos.radio(rs[i]), "Radio " + rs[i], "El eliminador quita la maleza y los árboles en un círculo de " + rs[i] + " bloques",
+                        () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]).conMuestra(() -> Maqueta.herramienta(Modo.BORRADOR)));
+            }
+            default -> { }
+        }
 
-        int[] rs = Iconos.RADIOS;
-        yRadios = yEstilos + h + 22;
-        h = fila(yRadios, rs.length, 26, 26, i -> new BotonIcono(0, 0, 26, 26, Iconos.radio(rs[i]), "Radio " + rs[i], "El eliminador quita la maleza y los árboles en un círculo de " + rs[i] + " bloques",
-                () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]).conMuestra(() -> Maqueta.herramienta(Modo.BORRADOR)));
-
-        yBotones = yRadios + h + 10;
+        yBotones = y - 12;
         int cx = anchoFichas / 2;
         BotonTexto editor = new BotonTexto(0, yBotones, "Modo construcción", "B", null, EditorPincel::abrir);
-        BotonTexto deshacer = new BotonTexto(0, yBotones, "Deshacer", "Ctrl+Z", null, ClientePincel::deshacer);
         BotonTexto borrar = new BotonTexto(0, yBotones, "Borrar", "X", () -> ClientePincel.modo == Modo.BORRADOR, () -> { ClientePincel.alternarBorrar(); init(); });
+        BotonTexto estiloB = new BotonTexto(0, yBotones, "Estilo", "T", () -> ClientePincel.modo == Modo.TEJADO, () -> { ClientePincel.alternarEstilo(); init(); });
+        BotonTexto deshacer = new BotonTexto(0, yBotones, "Deshacer", "Ctrl+Z", null, ClientePincel::deshacer);
         BotonTexto listo = new BotonTexto(0, yBotones, "Listo", "Esc", () -> true, this::onClose);
-        int total = editor.getWidth() + borrar.getWidth() + deshacer.getWidth() + listo.getWidth() + 3 * Tema.SEP * 2;
+        BotonTexto[] bs = {editor, borrar, estiloB, deshacer, listo};
+        int total = -Tema.SEP * 2;
+        for (BotonTexto b : bs) total += b.getWidth() + Tema.SEP * 2;
         int x = cx - total / 2;
-        editor.setX(x); x += editor.getWidth() + Tema.SEP * 2;
-        borrar.setX(x); x += borrar.getWidth() + Tema.SEP * 2;
-        addRenderableWidget(borrar);
-        deshacer.setX(x); x += deshacer.getWidth() + Tema.SEP * 2;
-        listo.setX(x);
-        addRenderableWidget(editor);
-        addRenderableWidget(deshacer);
-        addRenderableWidget(listo);
+        for (BotonTexto b : bs) { b.setX(x); x += b.getWidth() + Tema.SEP * 2; addRenderableWidget(b); }
     }
 
     @Override
@@ -105,9 +130,7 @@ public class MenuPincel extends Screen {
         for (int[] sec : secciones) Tema.tarjeta(g, sx, sec[0], sw, sec[1]);
         for (var w : this.renderables) w.render(g, mx, my, delta);
         g.drawCenteredString(this.font, this.title, cx, yModos - 30, Tema.TEXTO);
-        String[] titulos = {"Herramienta", "Tipo de edificio", "Tejado", "Estilo de camino", "Borrar maleza y árboles: tamaño del círculo"};
-        int[] ys = {yModos, yEdificios, yTejados, yEstilos, yRadios};
-        for (int i = 0; i < titulos.length; i++) g.drawString(this.font, titulos[i], sx + 8, ys[i] - 12, Tema.TEXTO_2, false);
+        for (Object[] t : titulos) g.drawString(this.font, (String) t[0], sx + 8, (int) t[1] - 12, Tema.TEXTO_2, false);
         Tema.pildora(g, ClientePincel.modo.nombre + " · " + ClientePincel.modo.ayuda, cx, yBotones + 26, Tema.TEXTO);
         if (panelW > 0) {
             Maqueta.Muestra m = null;

@@ -172,6 +172,21 @@ public final class GeneradorCasas {
         public final List<Bloque> bloques = new ArrayList<>();
         /** Columnas que llevan cimientos (rellenar hacia abajo hasta el suelo). */
         public final List<int[]> cimientos = new ArrayList<>();
+        /** Lo que va alrededor según el tipo (huerto del granero, leñera de la herrería...). y = la del terreno en su centro. */
+        public final List<Entorno> entorno = new ArrayList<>();
+        /** Puerta elegida: {x, z, dirección}, o null. */
+        public int[] puerta;
+    }
+
+    /** Una pieza del entorno: centro (x, z), giro y semilla. */
+    public record Entorno(Piezas.Pieza pieza, int x, int z, int giro, long semilla) {
+        /** Rectángulo que ocupa en el mundo {x0, z0, x1, z1}. */
+        public int[] huella() {
+            int[] e = Piezas.extension(pieza);
+            boolean impar = Math.floorMod(giro, 2) == 1;
+            int hx = impar ? e[1] : e[0], hz = impar ? e[0] : e[1];
+            return new int[]{x - hx, z - hz, x + hx, z + hz};
+        }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -181,7 +196,7 @@ public final class GeneradorCasas {
         Tejado tejado;
         TipoEdificio tipo;
         FormaTejado forma = FormaTejado.DOS_AGUAS;
-        boolean voladizo, chimeneaExterior, balcon, puertaLateral, ritmoAlterno, octogono;
+        boolean voladizo, chimeneaExterior, balcon, puertaLateral, ritmoAlterno, octogono, torreon;
         boolean contraventanas, flores, pinaculos, buhardillas, ventanaDoble;
 
         static final String[][] MADERAS = {
@@ -255,6 +270,7 @@ public final class GeneradorCasas {
             e.puertaLateral = r.nextInt(100) < 35;
             e.ritmoAlterno = t != TipoEdificio.CAPILLA && r.nextInt(100) < 30;
             e.octogono = t == TipoEdificio.TORRE && r.nextInt(100) < 75;
+            e.torreon = switch (t) { case CASA -> r.nextInt(100) < 30; case TABERNA -> r.nextInt(100) < 45; case CAPILLA -> true; case MERCADO -> r.nextInt(100) < 25; default -> false; };
             if (e.forma != FormaTejado.DOS_AGUAS && e.forma != FormaTejado.MEDIA_CADERA) e.buhardillas = e.buhardillas && e.forma == FormaTejado.MANSARDA;
             return e;
         }
@@ -645,6 +661,7 @@ public final class GeneradorCasas {
 
         // 5) escalera de mano, faroles, chimenea, buhardillas
         escalera(m, e, L, puerta);
+        interior(m, e, L, puerta);
         for (Rect r : p.rects) {
             int cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
             for (int k = 0; k < r.pisos; k++) {
@@ -655,7 +672,10 @@ public final class GeneradorCasas {
         if (e.buhardillas) buhardillas(m, e, L);
         if (e.chimeneaExterior) chimeneaExterior(m, e, L, puerta, res);
         else chimenea(m, e, L, puerta);
+        if (e.torreon) torreon(m, e, L, puerta, res);
         porches(m, e, L, p, res);
+        res.puerta = puerta == null ? null : new int[]{puerta[0], puerta[1], puerta[2]};
+        entorno(m, e, puerta, res);
 
         L.volcar(res.bloques);
         return res;
@@ -960,6 +980,128 @@ public final class GeneradorCasas {
         }
     }
 
+    /**
+     * Muebles según el tipo: camas y bloques de oficio pegados a los muros, para que los aldeanos
+     * se muden (cama + bloque de trabajo) y la casa no esté vacía por dentro.
+     */
+    private static void interior(Mapa m, Estilo e, Lienzo L, int[] puerta) {
+        Plano p = m.p;
+        String[] colores = {"white", "light_gray", "brown", "blue", "green", "cyan", "yellow"};
+        String color = colores[(int) Math.floorMod(p.semilla, colores.length)];
+        int maxPisos = 0;
+        for (Rect r : p.rects) maxPisos = Math.max(maxPisos, r.pisos);
+        int pdx = 0, pdz = 0;
+        if (puerta != null) { pdx = puerta[0] - DX[puerta[2]]; pdz = puerta[1] - DZ[puerta[2]]; }
+        for (int k = 0; k < maxPisos; k++) {
+            int y = p.base + k * ALTO_PISO + 1;
+            boolean ultimo = k == maxPisos - 1;
+            // huecos libres junto a un muro, con el muro en la dirección w
+            List<int[]> libres = new ArrayList<>();
+            for (int x = m.minX; x < m.minX + m.w; x++) for (int z = m.minZ; z < m.minZ + m.d; z++) {
+                if (m.fk(x, z, k) <= k) continue;
+                boolean muro = false;
+                for (int dd = 0; dd < 4; dd++) if (m.lado(x, z, k, dd)) muro = true;
+                if (muro || !"minecraft:air".equals(L.ver(x, y, z)) || !"minecraft:air".equals(L.ver(x, y + 1, z))) continue;
+                if (k == 0 && puerta != null && Math.abs(x - pdx) + Math.abs(z - pdz) <= 2) continue;
+                boolean escala = false;
+                for (int dd = 0; dd < 4; dd++) { String v = L.ver(x + DX[dd], y, z + DZ[dd]); if (v != null && v.contains("ladder")) escala = true; }
+                String bajo = L.ver(x, y - 1, z);
+                if (escala || bajo == null || bajo.contains("ladder")) continue;
+                for (int dd = 0; dd < 4; dd++) {
+                    int nx = x + DX[dd], nz = z + DZ[dd];
+                    boolean esMuro = false;
+                    for (int d2 = 0; d2 < 4; d2++) if (m.lado(nx, nz, k, d2)) esMuro = true;
+                    if (esMuro && m.fk(nx, nz, k) > k) { libres.add(new int[]{x, z, dd}); break; }
+                }
+            }
+            if (libres.isEmpty()) continue;
+            java.util.Random r = new java.util.Random(p.semilla * 31 + k);
+            java.util.Collections.shuffle(libres, r);
+            // qué va en este piso
+            List<String> cosas = new ArrayList<>();
+            int camas = 0;
+            switch (e.tipo) {
+                case HERRERIA -> { if (k == 0) cosas.addAll(List.of("smithing_table", "blast_furnace", "anvil", "grindstone", "chest", "barrel")); else { camas = 1; cosas.addAll(List.of("chest", "barrel")); } }
+                case TABERNA -> { if (k == 0) cosas.addAll(List.of("barrel", "barrel", "brewing_stand", "smoker", "cauldron", "barrel", "mesa", "mesa")); else { camas = 3; cosas.addAll(List.of("chest", "candle")); } }
+                case GRANERO -> { cosas.addAll(List.of("composter", "hay", "hay", "hay", "barrel", "hay", "chest")); if (ultimo) camas = 1; }
+                case CAPILLA -> { cosas.addAll(List.of("brewing_stand", "lectern", "candle", "candle", "candle", "banco", "banco", "banco", "banco")); if (ultimo && k > 0) camas = 1; }
+                case TORRE -> { cosas.addAll(k == 0 ? List.of("fletching_table", "chest", "barrel", "grindstone") : List.of("cartography_table", "chest", "candle")); if (ultimo) camas = 1; }
+                case MERCADO -> { if (k > 0) { camas = 1; cosas.addAll(List.of("cartography_table", "loom", "barrel", "chest")); } }
+                default -> {
+                    if (k == 0) cosas.addAll(List.of("crafting_table", "furnace", "barrel", "chest", "mesa", "maceta", "bookshelf"));
+                    else cosas.addAll(List.of("chest", "bookshelf", "lectern", "maceta", "loom"));
+                    camas = (k > 0 || maxPisos == 1) ? 1 + r.nextInt(2) : 0;
+                }
+            }
+            Set<Long> usados = new HashSet<>();
+            // camas primero (necesitan dos huecos)
+            for (int[] c : libres) {
+                if (camas == 0) break;
+                int w = c[2], fx = c[0] - DX[w], fz = c[1] - DZ[w];
+                if (usados.contains(clave(c[0], c[1])) || usados.contains(clave(fx, fz))) continue;
+                if (m.fk(fx, fz, k) <= k || !"minecraft:air".equals(L.ver(fx, y, fz))) continue;
+                boolean muroPie = false;
+                for (int dd = 0; dd < 4; dd++) if (m.lado(fx, fz, k, dd)) muroPie = true;
+                String bajo = L.ver(fx, y - 1, fz);
+                if (muroPie || bajo == null || bajo.contains("ladder")) continue;
+                L.pon(c[0], y, c[1], "minecraft:" + color + "_bed[facing=" + DIR[w] + ",occupied=false,part=head]");
+                L.pon(fx, y, fz, "minecraft:" + color + "_bed[facing=" + DIR[w] + ",occupied=false,part=foot]");
+                usados.add(clave(c[0], c[1]));
+                usados.add(clave(fx, fz));
+                // mesita al lado
+                int sx = c[0] + DZ[w], sz = c[1] + DX[w];
+                if ("minecraft:air".equals(L.ver(sx, y, sz)) && m.fk(sx, sz, k) > k && !usados.contains(clave(sx, sz))) {
+                    boolean muroLado = false;
+                    for (int dd = 0; dd < 4; dd++) if (m.lado(sx, sz, k, dd)) muroLado = true;
+                    if (!muroLado) { L.pon(sx, y, sz, "minecraft:barrel[facing=up,open=false]"); L.pon(sx, y + 1, sz, "minecraft:candle[candles=1,lit=false,waterlogged=false]"); usados.add(clave(sx, sz)); }
+                }
+                camas--;
+            }
+            int i = 0;
+            for (int[] c : libres) {
+                if (i >= cosas.size()) break;
+                if (usados.contains(clave(c[0], c[1]))) continue;
+                String fuera = DIR[(c[2] + 2) % 4];
+                String cosa = cosas.get(i++);
+                String s = switch (cosa) {
+                    case "furnace", "smoker", "blast_furnace" -> "minecraft:" + cosa + "[facing=" + fuera + ",lit=false]";
+                    case "chest" -> "minecraft:chest[facing=" + fuera + ",type=single,waterlogged=false]";
+                    case "barrel" -> "minecraft:barrel[facing=up,open=false]";
+                    case "lectern" -> "minecraft:lectern[facing=" + fuera + ",has_book=false,powered=false]";
+                    case "anvil" -> "minecraft:anvil[facing=" + DIR[(c[2] + 1) % 4] + "]";
+                    case "grindstone" -> "minecraft:grindstone[face=floor,facing=" + fuera + "]";
+                    case "loom" -> "minecraft:loom[facing=" + fuera + "]";
+                    case "brewing_stand" -> "minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]";
+                    case "composter" -> "minecraft:composter[level=0]";
+                    case "hay" -> "minecraft:hay_block[axis=y]";
+                    case "candle" -> "minecraft:candle[candles=3,lit=false,waterlogged=false]";
+                    case "maceta" -> "minecraft:potted_fern";
+                    case "banco" -> e.esc(c[2], false);
+                    case "mesa" -> e.valla();
+                    default -> "minecraft:" + cosa;
+                };
+                L.pon(c[0], y, c[1], s);
+                if (cosa.equals("mesa")) L.pon(c[0], y + 1, c[1], "minecraft:" + e.madera + "_pressure_plate[powered=false]");
+                if (cosa.equals("hay") && r.nextBoolean()) L.pon(c[0], y + 1, c[1], "minecraft:hay_block[axis=y]");
+                if (cosa.equals("candle") && e.tipo == TipoEdificio.CAPILLA) L.pon(c[0], y, c[1], "minecraft:candle[candles=4,lit=false,waterlogged=false]");
+                usados.add(clave(c[0], c[1]));
+            }
+            // alfombra en el centro de cada rectángulo
+            for (Rect q : p.rects) {
+                if (q.pisos <= k) continue;
+                int cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2;
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                    int x = cx + a, z = cz + b;
+                    if (q.ancho() < 5 && a != 0 || q.largo() < 5 && b != 0) continue;
+                    if (usados.contains(clave(x, z)) || !"minecraft:air".equals(L.ver(x, y, z))) continue;
+                    String bajo = L.ver(x, y - 1, z);
+                    if (bajo == null || bajo.contains("ladder")) continue;
+                    L.pon(x, y, z, "minecraft:" + color + "_carpet");
+                }
+            }
+        }
+    }
+
     /** Buhardillas en los faldones largos que dan afuera. */
     private static void buhardillas(Mapa m, Estilo e, Lienzo L) {
         String esc = null;
@@ -1073,6 +1215,139 @@ public final class GeneradorCasas {
                 }
             }
             L.pon((r.x0() + r.x1()) / 2, y + 4, (r.z0() + r.z1()) / 2, "minecraft:lantern[hanging=true,waterlogged=false]");
+        }
+    }
+
+    /**
+     * Torreón de piedra en una esquina (campanario en la capilla): sube por encima del alero,
+     * con ventanas en cada piso y tejado de aguja. Es lo que quita el aire de "aldea normal".
+     */
+    private static void torreon(Mapa m, Estilo e, Lienzo L, int[] puerta, Resultado res) {
+        Rect r = null;
+        for (Rect q : m.p.rects) if (q.ancho() >= 5 && q.largo() >= 5 && (r == null || q.pisos > r.pisos || q.pisos == r.pisos && q.ancho() * q.largo() > r.ancho() * r.largo())) r = q;
+        if (r == null) return;
+        boolean capilla = e.tipo == TipoEdificio.CAPILLA;
+        if (!capilla && r.pisos < 2) return;
+        // esquina: en la capilla, junto a la fachada de la puerta; si no, la más alejada de la puerta
+        int[][] esquinas = {{r.x0, r.z0, -1, -1}, {r.x1, r.z0, 1, -1}, {r.x1, r.z1, 1, 1}, {r.x0, r.z1, -1, 1}};
+        int[] mejor = null;
+        int mejorD = capilla ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+        for (int[] c : esquinas) {
+            int tx = c[0] + c[2], tz = c[1] + c[3];
+            if (m.f(tx, tz) > 0 || m.f(c[0] + c[2] * 2, c[1] + c[3] * 2) > 0 || m.f(c[0] + c[2], c[1]) > 0 || m.f(c[0], c[1] + c[3]) > 0) continue;
+            int d = puerta == null ? 0 : Math.abs(c[0] - puerta[0]) + Math.abs(c[1] - puerta[1]);
+            if (capilla ? d < mejorD : d > mejorD) { mejorD = d; mejor = c; }
+        }
+        if (mejor == null) return;
+        int cx = mejor[0] + mejor[2], cz = mejor[1] + mejor[3]; // centro del torreón, en diagonal fuera de la esquina
+        int base = m.p.base;
+        int alto = r.pisos * ALTO_PISO + (capilla ? 7 : 3);
+        int cima = base + alto;
+        String piedra = e.zocalo;
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+            int x = cx + a, z = cz + b;
+            res.cimientos.add(new int[]{x, z});
+            boolean centro = a == 0 && b == 0;
+            for (int y = base; y <= cima; y++) {
+                String s;
+                if (centro) s = y == base ? e.tablas() : (y % ALTO_PISO == base % ALTO_PISO ? e.tablas() : "minecraft:air");
+                else {
+                    boolean esquina = a != 0 && b != 0;
+                    double q = Ruido.azar(x * 3 + y, z, 21);
+                    s = esquina ? (q < 0.3 ? "minecraft:mossy_stone_bricks" : "minecraft:stone_bricks") : (q < 0.2 ? "minecraft:cracked_stone_bricks" : piedra);
+                    // ventanas estrechas en el centro de cada cara, a media altura de cada piso
+                    int dy = Math.floorMod(y - base, ALTO_PISO);
+                    if (!esquina && dy == 2 && y > base + 1) s = capilla ? "minecraft:light_blue_stained_glass_pane" : "minecraft:glass_pane";
+                    if (!esquina && capilla && y >= cima - 3 && y <= cima - 1) s = "minecraft:air"; // arcos del campanario
+                }
+                L.pon(x, y, z, s);
+            }
+        }
+        if (capilla) L.pon(cx, cima - 2, cz, "minecraft:bell[attachment=ceiling,facing=north,powered=false]");
+        // cornisa y aguja
+        for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+            if (Math.abs(a) < 2 && Math.abs(b) < 2) continue;
+            int dd = Math.abs(a) == 2 && Math.abs(b) != 2 ? (a < 0 ? 3 : 1) : (b < 0 ? 0 : 2);
+            if (Math.abs(a) == 2 && Math.abs(b) == 2) continue;
+            L.pon(cx + a, cima, cz + b, "minecraft:stone_brick_stairs[facing=" + DIR[(dd + 2) % 4] + ",half=top,shape=straight,waterlogged=false]");
+        }
+        String[] v = e.tejado.variante(cx, cz, m.p.semilla);
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+            if (a == 0 && b == 0) { L.pon(cx, cima + 1, cz, "minecraft:" + v[1]); continue; }
+            int dd = Math.abs(a) >= Math.abs(b) ? (a < 0 ? 3 : 1) : (b < 0 ? 0 : 2);
+            if (a != 0 && b != 0) { L.pon(cx + a, cima + 1, cz + b, "minecraft:" + v[1].replace("_stairs", "")); continue; }
+            L.pon(cx + a, cima + 1, cz + b, escalera(v[0], (dd + 2) % 4));
+        }
+        L.pon(cx, cima + 2, cz, escalera(v[0], 0));
+        L.pon(cx, cima + 2, cz, "minecraft:" + v[1]);
+        L.pon(cx, cima + 3, cz, e.valla());
+        L.pon(cx, cima + 4, cz, capilla ? "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]" : "minecraft:lantern[hanging=false,waterlogged=false]");
+    }
+
+    /**
+     * Alrededor de cada edificio, lo que le da sentido: el granero con su sembradío y espantapájaros, la herrería
+     * con leña, la taberna con terraza, la capilla con cementerio, el mercado con puestos y la casa con huerto o jardín.
+     */
+    private static void entorno(Mapa m, Estilo e, int[] puerta, Resultado res) {
+        if (m.p.rects.isEmpty()) return;
+        java.util.Random r = new java.util.Random(m.p.semilla * 7919 + 13);
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (Rect q : m.p.rects) { x0 = Math.min(x0, q.x0); z0 = Math.min(z0, q.z0); x1 = Math.max(x1, q.x1); z1 = Math.max(z1, q.z1); }
+        for (int[] c : res.cimientos) { x0 = Math.min(x0, c[0]); z0 = Math.min(z0, c[1]); x1 = Math.max(x1, c[0]); z1 = Math.max(z1, c[1]); }
+        int pd = puerta == null ? 2 : puerta[2];
+        List<Piezas.Pieza> frente = new ArrayList<>(), lado = new ArrayList<>();
+        switch (e.tipo) {
+            case GRANERO -> { lado.addAll(List.of(Piezas.Pieza.HUERTO, Piezas.Pieza.HUERTO, Piezas.Pieza.ESPANTAPAJAROS, Piezas.Pieza.CORRAL)); frente.add(Piezas.Pieza.CARRETA); }
+            case HERRERIA -> { lado.addAll(List.of(Piezas.Pieza.LENA, Piezas.Pieza.CARRETA)); frente.add(Piezas.Pieza.FAROLA); }
+            case TABERNA -> { frente.addAll(List.of(Piezas.Pieza.MESA, Piezas.Pieza.MESA, Piezas.Pieza.FAROLA)); lado.addAll(List.of(Piezas.Pieza.CARRETA, Piezas.Pieza.LENA)); }
+            case CAPILLA -> { lado.addAll(List.of(Piezas.Pieza.CEMENTERIO, Piezas.Pieza.ARBOL)); frente.addAll(List.of(Piezas.Pieza.MACIZO, Piezas.Pieza.FAROLA, Piezas.Pieza.BANCO)); }
+            case MERCADO -> { frente.addAll(List.of(Piezas.Pieza.PUESTO, Piezas.Pieza.PUESTO, Piezas.Pieza.CARRETA)); lado.add(Piezas.Pieza.FAROLA); }
+            case TORRE -> { frente.add(Piezas.Pieza.FAROLA); lado.addAll(List.of(Piezas.Pieza.LENA, Piezas.Pieza.ARBOL)); }
+            default -> {
+                frente.add(r.nextBoolean() ? Piezas.Pieza.MACIZO : Piezas.Pieza.FAROLA);
+                Piezas.Pieza[] op = {Piezas.Pieza.HUERTO, Piezas.Pieza.LENA, Piezas.Pieza.ARBOL, Piezas.Pieza.BANCO, Piezas.Pieza.POZO, Piezas.Pieza.ARBOL};
+                lado.add(op[r.nextInt(op.length)]);
+                if (r.nextBoolean()) lado.add(op[r.nextInt(op.length)]);
+            }
+        }
+        List<int[]> ocupado = new ArrayList<>();
+        ocupado.add(new int[]{x0 - 1, z0 - 1, x1 + 1, z1 + 1});
+        // delante de la puerta queda libre un pasillo
+        if (puerta != null) {
+            int fx = puerta[0] + DX[pd] * 3, fz = puerta[1] + DZ[pd] * 3;
+            ocupado.add(new int[]{Math.min(puerta[0], fx) - 1, Math.min(puerta[1], fz) - 1, Math.max(puerta[0], fx) + 1, Math.max(puerta[1], fz) + 1});
+        }
+        int[] bb = {x0, z0, x1, z1};
+        for (Piezas.Pieza pz : frente) colocar(pz, new int[]{pd}, bb, ocupado, puerta, r, res);
+        for (Piezas.Pieza pz : lado) colocar(pz, new int[]{(pd + 1) % 4, (pd + 3) % 4, (pd + 2) % 4}, bb, ocupado, puerta, r, res);
+    }
+
+    private static void colocar(Piezas.Pieza pz, int[] lados, int[] bb, List<int[]> ocupado, int[] puerta, java.util.Random r, Resultado res) {
+        int[] ext = Piezas.extension(pz);
+        for (int s : lados) {
+            // a lo largo del muro s, empezando cerca de la puerta (o del centro) y alejándose
+            boolean enX = DZ[s] != 0;                    // el muro corre a lo largo de x
+            int lo = enX ? bb[0] : bb[1], hi = enX ? bb[2] : bb[3];
+            int linea = s == 0 ? bb[1] : s == 1 ? bb[2] : s == 2 ? bb[3] : bb[0];
+            int fondo = ext[1] + 2 + (pz == Piezas.Pieza.FAROLA ? -1 : 0);
+            int centroLinea = linea + (DX[s] + DZ[s]) * fondo;
+            int ini = puerta != null && lados.length == 1 ? (enX ? puerta[0] : puerta[1]) : (lo + hi) / 2;
+            int giro = pz == Piezas.Pieza.HUERTO || pz == Piezas.Pieza.CORRAL ? s : s;
+            for (int paso = 0; paso <= (hi - lo) / 2 + 6; paso++) {
+                for (int signo : new int[]{1, -1}) {
+                    int t = ini + signo * paso + (signo > 0 ? ext[0] + 2 : -(ext[0] + 2)) * (lados.length == 1 ? 1 : 0);
+                    int x = enX ? t : centroLinea, z = enX ? centroLinea : t;
+                    Entorno en = new Entorno(pz, x, z, giro, r.nextLong());
+                    int[] h = en.huella();
+                    int[] hm = {h[0] - 1, h[1] - 1, h[2] + 1, h[3] + 1};
+                    boolean libre = true;
+                    for (int[] o : ocupado) if (hm[0] <= o[2] && hm[2] >= o[0] && hm[1] <= o[3] && hm[3] >= o[1]) { libre = false; break; }
+                    if (!libre) continue;
+                    ocupado.add(h);
+                    res.entorno.add(en);
+                    return;
+                }
+            }
         }
     }
 
