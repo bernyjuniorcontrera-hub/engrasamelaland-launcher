@@ -37,10 +37,26 @@ public final class Red {
         }
     }
 
+    /** Qué sonido de oro eligió el admin (para que el cliente lo toque al recibir monedas). */
+    public record SonidoMoneda(int indice) implements CustomPacketPayload {
+        public static final Type<SonidoMoneda> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "sonido_moneda"));
+        public static final StreamCodec<FriendlyByteBuf, SonidoMoneda> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(m.indice), b -> new SonidoMoneda(b.readVarInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(SonidoMoneda m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> HudMonedas.sonido = m.indice);
+        }
+    }
+
     static void registrar(RegisterPayloadHandlersEvent e) {
         // opcional: un cliente sin esta versión del mod puede seguir entrando
-        var r = e.registrar("2").optional();
+        var r = e.registrar("3").optional();
         r.playToClient(Saldo.TYPE, Saldo.CODEC, Saldo::recibir);
+        r.playToClient(SonidoMoneda.TYPE, SonidoMoneda.CODEC, SonidoMoneda::recibir);
     }
 
     /** Manda al jugador su saldo actual. */

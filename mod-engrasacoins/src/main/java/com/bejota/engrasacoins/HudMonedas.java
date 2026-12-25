@@ -25,6 +25,59 @@ public final class HudMonedas {
     private static final ResourceLocation BOLSA = ResourceLocation.fromNamespaceAndPath("treasure2", "pouch");
     private static final ResourceLocation BOLSA_INVENTARIO = ResourceLocation.fromNamespaceAndPath("treasure2", "pouch_inventory");
     private static ItemStack[] iconos;
+    /** Sonido de oro elegido en el servidor (índice de Sonidos.ORO). */
+    static volatile int sonido = 0;
+    private static long valorAnterior = -1;
+    private static long cambioEn = 0;
+    private static final long VISIBLE_MS = 5000, FUNDIDO_MS = 1200;
+
+    /** Valor en cobre de todas las monedas que llevas (sueltas y en bolsas). */
+    static long valorLlevado(Player player) {
+        DataComponentType<?> tipoInv = BuiltInRegistries.DATA_COMPONENT_TYPE.get(BOLSA_INVENTARIO);
+        long v = 0;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            v += valorMoneda(stack);
+            if (BOLSA.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())) && tipoInv != null && stack.get(tipoInv) instanceof ItemContainerContents c)
+                for (ItemStack m : c.nonEmptyItems()) v += valorMoneda(m);
+        }
+        return v;
+    }
+
+    private static long valorMoneda(ItemStack s) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(s.getItem());
+        if (!"treasure2".equals(id.getNamespace())) return 0;
+        return switch (id.getPath()) {
+            case "gold_coin" -> 81L * s.getCount();
+            case "silver_coin" -> 9L * s.getCount();
+            case "copper_coin" -> s.getCount();
+            default -> 0;
+        };
+    }
+
+    /** Cada tick: si subieron tus monedas, suena el oro; si cambiaron, el contador vuelve a verse un rato. */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) { valorAnterior = -1; return; }
+        long v = valorLlevado(mc.player);
+        if (valorAnterior >= 0 && v != valorAnterior) {
+            cambioEn = net.minecraft.Util.getMillis();
+            if (v > valorAnterior) {
+                var ev = Sonidos.ORO.get(Math.floorMod(sonido, Sonidos.ORO.size())).get();
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 0.97f + mc.player.getRandom().nextFloat() * 0.06f, 0.8f));
+            }
+        }
+        if (valorAnterior < 0) cambioEn = net.minecraft.Util.getMillis(); // al entrar se ve un momento
+        valorAnterior = v;
+    }
+
+    /** Opacidad del contador: entero al cambiar y se va apagando. */
+    private static float opacidad() {
+        long t = net.minecraft.Util.getMillis() - cambioEn;
+        if (t < VISIBLE_MS) return 1f;
+        return Math.max(0f, 1f - (t - VISIBLE_MS) / (float) FUNDIDO_MS);
+    }
 
     private static ItemStack[] iconos() {
         if (iconos == null) {
@@ -43,6 +96,9 @@ public final class HudMonedas {
         if (player == null || !Config.MOSTRAR.get() || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
+        float alfa = opacidad();
+        if (alfa <= 0.02f) return;
+        int a = Math.max(4, (int) (alfa * 255)) << 24;
 
         long[] cuenta = new long[TIPOS.length];
         boolean tieneMonedero = false;
@@ -118,14 +174,14 @@ public final class HudMonedas {
             g.pose().pushPose();
             g.pose().translate(x, y + 1, 0);
             g.pose().scale(escalaTexto, escalaTexto, 1f);
-            g.drawString(font, texto, 0, 0, 0xFFFFFF, true);
+            g.drawString(font, texto, 0, 0, a | 0xFFFFFF, true);
             g.pose().popPose();
             x += Math.round(font.width(texto) * escalaTexto) + 3;
 
             g.pose().pushPose();
             g.pose().translate(x, y, 0);
             g.pose().scale(escalaMoneda, escalaMoneda, 1f);
-            g.renderItem(icono[t], 0, 0);
+            if (alfa > 0.45f) g.renderItem(icono[t], 0, 0);
             g.pose().popPose();
             x += lado + 6;
         }
@@ -136,7 +192,7 @@ public final class HudMonedas {
             linea = linea.trim();
             int yb = tieneMonedero ? y + 12 : y + 1;
             int xb = derecha ? g.guiWidth() - 4 - font.width(linea) : 4;
-            g.drawString(font, linea, xb, yb, 0xBFBFBF, true);
+            g.drawString(font, linea, xb, yb, a | 0xBFBFBF, true);
         }
     }
 }

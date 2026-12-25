@@ -22,7 +22,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -79,13 +78,13 @@ public final class Sonidos {
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), ORO.get(elegido).get(), SoundSource.PLAYERS, volumen, tono);
     }
 
+    static void avisar(ServerPlayer p) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Red.SonidoMoneda(elegido));
+    }
+
     @SubscribeEvent
-    static void recoger(ItemEntityPickupEvent.Post e) {
-        if (!(e.getPlayer() instanceof ServerPlayer p)) return;
-        ItemStack antes = e.getOriginalStack();
-        if (!esMoneda(antes)) return;
-        if (e.getCurrentStack().getCount() >= antes.getCount()) return; // no recogió nada
-        tocar(p, 0.7f);
+    static void entra(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) avisar(p);
     }
 
     private static String lista() {
@@ -120,6 +119,7 @@ public final class Sonidos {
                             int i = List.of(LETRAS).indexOf(StringArgumentType.getString(c, "sonido").toLowerCase());
                             if (i < 0) { c.getSource().sendFailure(Component.literal("Elige uno de: " + lista())); return 0; }
                             elegido = i;
+                            for (ServerPlayer o : c.getSource().getServer().getPlayerList().getPlayers()) avisar(o);
                             try {
                                 Path f = archivo(c.getSource().getServer());
                                 Files.createDirectories(f.getParent());

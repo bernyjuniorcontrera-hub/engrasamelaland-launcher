@@ -17,6 +17,17 @@ public final class Cliente {
                 HudMonedas::dibujar);
     }
 
+    /** Eventos del juego en el cliente: cada tick mira si cambiaron tus monedas. */
+    @EventBusSubscriber(modid = EngrasaCoins.MODID, value = Dist.CLIENT)
+    public static final class Juego {
+        private Juego() {}
+
+        @SubscribeEvent
+        static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
+            HudMonedas.tick();
+        }
+    }
+
     @SubscribeEvent
     public static void pantallas(RegisterMenuScreensEvent event) {
         event.register(Registro.MENU_BANCO.get(), PantallaBanco::new);
