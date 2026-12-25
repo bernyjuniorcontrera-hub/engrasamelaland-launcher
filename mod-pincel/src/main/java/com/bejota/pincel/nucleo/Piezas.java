@@ -185,27 +185,7 @@ public final class Piezas {
                 d.pon(0, 0, 2, "minecraft:chest[facing={F0},type=single,waterlogged=false]");
             }
             case ARBOL -> {
-                String[] especies = {"oak", "birch", "spruce", "cherry", "dark_oak"};
-                String esp = especies[r.nextInt(especies.length)];
-                int alto = 3 + r.nextInt(3);
-                for (int dy = 0; dy < alto; dy++) d.pon(0, dy, 0, "minecraft:" + esp + "_log[axis=y]");
-                String hoja = "minecraft:" + esp + "_leaves[distance=1,persistent=true,waterlogged=false]";
-                if (esp.equals("spruce")) {
-                    for (int dy = 1; dy <= alto + 1; dy++) {
-                        int rad = Math.max(0, (alto + 1 - dy) / 2 + (dy % 2 == 0 ? 1 : 0));
-                        for (int a = -rad; a <= rad; a++) for (int b = -rad; b <= rad; b++)
-                            if ((a != 0 || b != 0 || dy >= alto) && Math.abs(a) + Math.abs(b) <= rad + 1) d.pon(a, dy, b, hoja);
-                    }
-                } else {
-                    for (int dy = alto - 2; dy <= alto + 1; dy++) {
-                        int rad = dy >= alto ? 1 : 2;
-                        for (int a = -rad; a <= rad; a++) for (int b = -rad; b <= rad; b++) {
-                            if (a == 0 && b == 0 && dy < alto) continue;
-                            if (Math.abs(a) == rad && Math.abs(b) == rad && (rad == 1 ? dy == alto + 1 : r.nextBoolean())) continue;
-                            d.pon(a, dy, b, hoja);
-                        }
-                    }
-                }
+                for (Bloque b : Arboles.generar(Arboles.elegir(false, r), 0, 0, 0, semilla)) d.pon(b.x(), b.y(), b.z(), b.estado());
             }
         }
         if (pieza == Pieza.CEMENTERIO) {
@@ -309,24 +289,7 @@ public final class Piezas {
             d.pon(-3, 0, 1, "minecraft:barrel[facing=up,open=false]");
         }
         if (pieza == Pieza.ARBOL_GRANDE) {
-            String[][] especies = {{"cherry_log", "cherry_leaves"}, {"cherry_log", "cherry_leaves"}, {"oak_log", "flowering_azalea_leaves"}, {"oak_log", "oak_leaves"}, {"birch_log", "azalea_leaves"}};
-            String[] es = especies[r.nextInt(especies.length)];
-            int alto = 5 + r.nextInt(2);
-            for (int dy = 0; dy < alto; dy++) d.pon(0, dy, 0, "minecraft:" + es[0] + "[axis=y]");
-            // ramas
-            for (int k = 0; k < 4; k++) if (r.nextBoolean()) d.pon(DXd(k), alto - 2, DZd(k), "minecraft:" + es[0] + "[axis=" + (k % 2 == 0 ? "z" : "x") + "]");
-            String hoja = "minecraft:" + es[1] + "[distance=1,persistent=true,waterlogged=false]";
-            for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) for (int dy = alto - 3; dy <= alto + 2; dy++) {
-                double nx = a / 4.2, nz = b / 4.2, ny = (dy - alto) / 2.6;
-                double dd = nx * nx + nz * nz + ny * ny;
-                if (dd > 1 || (a == 0 && b == 0 && dy < alto)) continue;
-                if (dd > 0.75 && Ruido.azar(a * 7 + dy, b, semilla) < 0.35) continue; // borde irregular
-                d.pon(a, dy, b, hoja);
-            }
-            if (es[1].equals("cherry_leaves")) for (int k = 0; k < 14; k++) {
-                int a = r.nextInt(9) - 4, b = r.nextInt(9) - 4;
-                if (Math.abs(a) + Math.abs(b) > 1) d.pon(a, 0, b, "minecraft:pink_petals[facing=north,flower_amount=" + (1 + r.nextInt(4)) + "]");
-            }
+            for (Bloque b : Arboles.generar(Arboles.elegir(true, r), 0, 0, 0, semilla)) d.pon(b.x(), b.y(), b.z(), b.estado());
         } else if (pieza == Pieza.FLORES) {
             String[] bajas = {"minecraft:poppy", "minecraft:oxeye_daisy", "minecraft:cornflower", "minecraft:allium", "minecraft:azure_bluet", "minecraft:pink_tulip", "minecraft:white_tulip", "minecraft:dandelion", "minecraft:lily_of_the_valley", "minecraft:short_grass", "minecraft:short_grass"};
             String[] altas = {"minecraft:lilac", "minecraft:rose_bush", "minecraft:peony", "minecraft:sunflower"};
@@ -396,13 +359,14 @@ public final class Piezas {
         return switch (p) {
             case FAROLA, ESPANTAPAJAROS -> 1;
             case POZO, BANCO, CARRETA, LENA -> 2;
-            case FUENTE, PUESTO, ARBOL -> 2;
+            case FUENTE, PUESTO -> 2;
+            case ARBOL -> 3;
             case HUERTO, CORRAL, CEMENTERIO, MACIZO -> 3;
             case MESA -> 1;
             case MOLINO -> 5;
             case MUELLE -> 4;
             case TENDEDERO -> 3;
-            case ARBOL_GRANDE -> 4;
+            case ARBOL_GRANDE -> 5;
             case FLORES, MANTA -> 2;
             case CAMPO -> 5;
             case ESTANQUE -> 6;
@@ -413,7 +377,8 @@ public final class Piezas {
     public static int[] extension(Pieza p) {
         return switch (p) {
             case POZO -> new int[]{1, 2};
-            case FUENTE, CARRETA, LENA, PUESTO, ARBOL -> new int[]{2, 2};
+            case FUENTE, CARRETA, LENA, PUESTO -> new int[]{2, 2};
+            case ARBOL -> new int[]{3, 3};
             case FAROLA -> new int[]{0, 1};
             case BANCO -> new int[]{2, 1};
             case HUERTO -> new int[]{3, 2};
@@ -424,7 +389,7 @@ public final class Piezas {
             case MOLINO -> new int[]{5, 4};
             case MUELLE -> new int[]{2, 5};
             case TENDEDERO -> new int[]{3, 1};
-            case ARBOL_GRANDE -> new int[]{4, 4};
+            case ARBOL_GRANDE -> new int[]{5, 5};
             case FLORES -> new int[]{2, 2};
             case MANTA -> new int[]{2, 1};
             case CAMPO -> new int[]{5, 3};
