@@ -37,10 +37,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          NOTAS="Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+          [ -f modpack/CAMBIOS.md ] && NOTAS="$NOTAS"$'\n\n'"$(cat modpack/CAMBIOS.md)"
           if gh release view modpack >/dev/null 2>&1; then
             gh release upload modpack salida/modpack.zip --clobber
             gh release edit modpack --prerelease --latest=false \
-              --notes "Modpack v${VERSION_PACK}. Los launchers lo bajan solos al darle a JUGAR."
+              --notes "$NOTAS"
           else
             gh release create modpack salida/modpack.zip --prerelease --latest=false \
               --title "Modpack (lo baja el launcher al darle a JUGAR)" \

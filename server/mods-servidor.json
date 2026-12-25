@@ -143,7 +143,7 @@
     "treasure2"
   ],
   "fueraDeModrinth": [
-    "Engrasacoins 1.0.0 (mod propio: contador de monedas de la bolsa de Treasure2, overrides/mods)",
+    "Engrasacoins 1.0.0 (mod propio: contador de monedas, banco, etiquetas de rango, aviso de aldea, /pagar y NPC; overrides/mods; va en cliente y servidor)",
     "StageBox 1.1.1 (Fabric 1.21.1, CurseForge)",
     "Touch'n Motion 1.0.5 (Fabric 1.21.1, CurseForge)",
     "MrCrayfish's Furniture Mod: Refurbished 1.0.16 (NeoForge, CurseForge)",
