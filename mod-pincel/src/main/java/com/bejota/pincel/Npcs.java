@@ -57,7 +57,7 @@ public final class Npcs {
                 int[] z = e.getValue();
                 if (!pr) al.append(",\n");
                 pr = false;
-                al.append("    {\"id\": ").append(e.getKey()).append(", \"nombre\": \"la aldea\", \"dimension\": \"").append(level.dimension().location())
+                al.append("    {\"id\": ").append(e.getKey()).append(", \"nombre\": \"Villa Engrasa\", \"dimension\": \"").append(level.dimension().location())
                         .append("\", \"x\": ").append(z[0]).append(", \"z\": ").append(z[1]).append(", \"radio\": ").append(z[2]).append("}");
             }
             al.append("\n  ]\n}\n");

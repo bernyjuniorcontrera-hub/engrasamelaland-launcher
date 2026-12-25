@@ -408,7 +408,7 @@ public final class Aldeas {
         int rot = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-vx, vz)) / 22.5), 16);
         BlockPos pc = new BlockPos(x, y + 3, z);
         antes.putIfAbsent(pc, level.getBlockState(pc));
-        Bloques.poner(level, pc, "minecraft:spruce_hanging_sign[attached=false,rotation=" + rot + ",waterlogged=false]|texto=/Entrando a/la aldea|detras=/Saliendo de/la aldea");
+        Bloques.poner(level, pc, "minecraft:spruce_hanging_sign[attached=false,rotation=" + rot + ",waterlogged=false]|texto=/Entrando a/Villa Engrasa|detras=/Saliendo de/Villa Engrasa");
         for (int s = -1; s <= 1; s += 2) {
             BlockPos lh = new BlockPos(x + ax * 2 * s, y + 3, z + az * 2 * s);
             Caminos.cambiar(level, antes, lh, Bloques.estado(level, "minecraft:lantern[hanging=true,waterlogged=false]"));
