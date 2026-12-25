@@ -1,0 +1,254 @@
+package com.bejota.pincel;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+import com.bejota.pincel.nucleo.Bloque;
+import com.bejota.pincel.nucleo.GeneradorCaminos;
+import com.bejota.pincel.nucleo.GeneradorCasas;
+import com.bejota.pincel.nucleo.PlanPueblo;
+import com.bejota.pincel.nucleo.Plantillas;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Construye el pueblo con construcciones reales (plantillas). Orden de los constructores de mapas:
+ * plaza, calles, edificios (cada uno sobre su terreno nivelado, sin tocar calles ni vecinos), faroles,
+ * arcos de entrada y árboles. Todo es una sola obra: Ctrl+Z lo quita entero.
+ */
+public final class Pueblo {
+    private Pueblo() {}
+
+    static long k(int x, int z) {
+        return GeneradorCasas.clave(x, z);
+    }
+
+    public static PlanPueblo.Mundo mundo(Level level) {
+        return new PlanPueblo.Mundo() {
+            public int alto(int x, int z) { return Terreno.superficie(level, x, z); }
+            public boolean agua(int x, int z) { return Caminos.esAgua(level, x, z); }
+        };
+    }
+
+    public static void crear(ServerLevel level, ServerPlayer p, BlockPos centro, long semilla) {
+        if (!Bloques.permitido(p)) return;
+        if (p != null && centro.distToCenterSqr(p.position()) > 220 * 220) return;
+        long t0 = System.currentTimeMillis();
+        PlanPueblo.Plan plan = PlanPueblo.planificar(centro.getX(), centro.getZ(), semilla, mundo(level));
+        Random r = new Random(semilla ^ 0x5DEECE66DL);
+        Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
+        Map<Integer, DatosObras.Casa> casasAntes = new LinkedHashMap<>(DatosObras.de(level).casas);
+        Set<Long> protegido = new HashSet<>();
+        int cx = plan.cx(), cz = plan.cz(), rp = plan.radioPlaza();
+
+        // 1) plaza: nivelada y empedrada a mano (mezcla de piedras, más gastada en el centro)
+        int[] hs = new int[(2 * rp + 1) * (2 * rp + 1)];
+        int n = 0;
+        for (int a = -rp; a <= rp; a++) for (int b = -rp; b <= rp; b++) if (a * a + b * b <= rp * rp) hs[n++] = Terreno.superficie(level, cx + a, cz + b);
+        int[] hh = Arrays.copyOf(hs, n);
+        Arrays.sort(hh);
+        int yPlaza = hh[n / 2];
+        for (int a = -rp; a <= rp; a++) for (int b = -rp; b <= rp; b++) {
+            if (a * a + b * b > rp * rp) continue;
+            int x = cx + a, z = cz + b;
+            nivelar(level, x, z, yPlaza, 12, antes);
+            double q = com.bejota.pincel.nucleo.Ruido.azar(x, z, 41);
+            String s = q < 0.38 ? "minecraft:cobblestone" : q < 0.56 ? "minecraft:stone_bricks" : q < 0.70 ? "minecraft:andesite"
+                    : q < 0.80 ? "minecraft:mossy_cobblestone" : q < 0.90 ? "minecraft:gravel" : "minecraft:polished_andesite";
+            Caminos.cambiar(level, antes, new BlockPos(x, yPlaza, z), Bloques.estado(level, s));
+            protegido.add(k(x, z));
+        }
+
+        // 2) calles: la principal de piedra, las secundarias de tierra (con puentes si cruzan agua)
+        List<GeneradorCaminos.Resultado> resCalles = new ArrayList<>();
+        GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
+        for (PlanPueblo.Calle c : plan.calles()) {
+            GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.PIEDRA : GeneradorCaminos.Estilo.TIERRA;
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(c.puntos(), e, terreno, r.nextLong());
+            res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
+            Caminos.poner(level, res, antes);
+            resCalles.add(res);
+            for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
+        }
+
+        // 3) edificios y elementos (los árboles al final)
+        Set<Long> celdasPiezas = new HashSet<>();
+        for (PlanPueblo.Pieza pi : plan.piezas()) if (!pi.rol().startsWith("arbol"))
+            for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
+        List<String> npcs = new ArrayList<>();
+        List<BlockPos> ajustar = new ArrayList<>();
+        for (PlanPueblo.Pieza pi : plan.piezas()) {
+            if (pi.rol().startsWith("arbol")) continue;
+            boolean dePlaza = pi.rol().equals("fuente") || pi.rol().equals("puesto");
+            int base = colocar(level, pi, dePlaza ? yPlaza : null, protegido, antes, ajustar);
+            npc(level, pi, base, npcs, antes);
+        }
+
+        // 4) faroles a lo largo de las calles
+        for (int[] f : plan.faroles()) {
+            int x = f[0], z = f[1];
+            if (celdasPiezas.contains(k(x, z))) continue;
+            int y = Terreno.superficie(level, x, z) + 1;
+            BlockState suelo = level.getBlockState(new BlockPos(x, y - 1, z));
+            if (!level.getBlockState(new BlockPos(x, y, z)).canBeReplaced() || !suelo.getFluidState().isEmpty()) continue;
+            String sueloId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(suelo.getBlock()).getPath();
+            if (sueloId.contains("path") || sueloId.contains("cobble") || sueloId.contains("gravel") || sueloId.contains("andesite")) {
+                // encima de la calle no: un paso hacia fuera
+                continue;
+            }
+            Caminos.cambiar(level, antes, new BlockPos(x, y, z), Bloques.estado(level, "minecraft:cobblestone_wall"));
+            Caminos.cambiar(level, antes, new BlockPos(x, y + 1, z), Bloques.estado(level, "minecraft:spruce_fence"));
+            Caminos.cambiar(level, antes, new BlockPos(x, y + 2, z), Bloques.estado(level, "minecraft:spruce_fence"));
+            Caminos.cambiar(level, antes, new BlockPos(x, y + 3, z), Bloques.estado(level, "minecraft:lantern[hanging=false,waterlogged=false]"));
+            ajustar.add(new BlockPos(x, y, z));
+            ajustar.add(new BlockPos(x, y + 1, z));
+            ajustar.add(new BlockPos(x, y + 2, z));
+        }
+
+        // 5) arco de entrada (con el cartel "Entrando a Villa Engrasa") al final de las calles principales
+        Set<Long> casasVacias = new HashSet<>();
+        for (int i = 0; i < resCalles.size(); i++) {
+            if (!plan.calles().get(i).principal()) continue;
+            List<int[]> pts = plan.calles().get(i).puntos();
+            int[] fin = pts.get(pts.size() - 1);
+            int radio = (int) Math.hypot(fin[0] - cx, fin[1] - cz) - 4;
+            Aldeas.arco(level, resCalles.get(i), cx, cz, radio, casasVacias, antes);
+        }
+
+        // 6) árboles, sobre el terreno tal cual
+        int arboles = 0;
+        for (PlanPueblo.Pieza pi : plan.piezas()) {
+            if (!pi.rol().startsWith("arbol")) continue;
+            int y = Terreno.superficie(level, pi.cx(), pi.cz());
+            if (!level.getBlockState(new BlockPos(pi.cx(), y, pi.cz())).is(BlockTags.DIRT)) continue;
+            for (Bloque b : Plantillas.generar(pi.p(), pi.x0(), y, pi.z0(), pi.giro())) {
+                BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+                BlockState st = level.getBlockState(pos);
+                if (b.y() <= y && !b.estado().contains("log") && !b.estado().contains("wood")) continue; // raíces sí, hierba de la plantilla no
+                if (!(st.isAir() || st.canBeReplaced() || st.is(BlockTags.LEAVES) || b.y() <= y)) continue;
+                if (protegido.contains(k(b.x(), b.z())) && b.y() <= y + 3) continue;
+                antes.putIfAbsent(pos, st);
+                Bloques.poner(level, pos, b.estado());
+            }
+            arboles++;
+        }
+
+        for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
+        int[] zona = {cx, cz, plan.alcance()};
+        int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
+        DatosObras d = DatosObras.de(level);
+        d.npcsPueblo.put(id, npcs);
+        d.setDirty();
+        Obras.sincronizar(level);
+        long cuenta = plan.piezas().stream().filter(x -> !x.rol().startsWith("arbol")).count();
+        Bloques.aviso(p, "Pueblo hecho: " + cuenta + " construcciones, " + arboles + " árboles, " + antes.size() + " bloques en "
+                + (System.currentTimeMillis() - t0) / 1000.0 + " s. Ctrl+Z lo quita entero · /npcs colocar pone a los aldeanos.", ChatFormatting.GOLD);
+    }
+
+    /**
+     * Pone una plantilla sobre su terreno: allana la huella a la altura del medio (o 'fija'), quita lo que
+     * estorbe encima, rellena debajo y suaviza 3 bloques alrededor sin tocar lo protegido. Devuelve la base.
+     */
+    static int colocar(ServerLevel level, PlanPueblo.Pieza pi, Integer fija, Set<Long> protegido, Map<BlockPos, BlockState> antes, List<BlockPos> ajustar) {
+        Plantillas.Plantilla p = pi.p();
+        int base;
+        if (fija != null) base = fija;
+        else {
+            List<Integer> hs = new ArrayList<>();
+            for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) hs.add(Terreno.superficie(level, x, z));
+            hs.sort(null);
+            base = hs.get(hs.size() / 2);
+        }
+        for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) nivelar(level, x, z, base, p.alto + 3, antes);
+        // borde suave: el terreno de alrededor baja o sube poco a poco hasta la base
+        int m = 3;
+        for (int x = pi.x0() - m; x <= pi.x1() + m; x++) for (int z = pi.z0() - m; z <= pi.z1() + m; z++) {
+            if (x >= pi.x0() && x <= pi.x1() && z >= pi.z0() && z <= pi.z1()) continue;
+            if (protegido.contains(k(x, z))) continue;
+            int dx = Math.max(Math.max(pi.x0() - x, x - pi.x1()), 0), dz = Math.max(Math.max(pi.z0() - z, z - pi.z1()), 0);
+            int d = Math.max(dx, dz);
+            int h = Terreno.superficie(level, x, z);
+            if (Caminos.esAgua(level, x, z)) continue;
+            double f = d / (double) (m + 1);
+            int y = (int) Math.round(base + (h - base) * f);
+            if (y != h) nivelar(level, x, z, y, 6, antes);
+        }
+        for (Bloque b : Plantillas.generar(p, pi.x0(), base, pi.z0(), pi.giro())) {
+            BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+            antes.putIfAbsent(pos, level.getBlockState(pos));
+            Bloques.poner(level, pos, b.estado());
+            String e = b.estado();
+            if (e.contains("stairs") || e.contains("fence") || e.contains("pane") || e.contains("wall") || e.contains("bars") || e.contains("vine"))
+                ajustar.add(pos);
+        }
+        return base;
+    }
+
+    /** Deja la columna con el suelo a la altura y: quita lo de encima (hasta 'despeje') y rellena lo de debajo. */
+    static void nivelar(ServerLevel level, int x, int z, int y, int despeje, Map<BlockPos, BlockState> antes) {
+        int h = Terreno.superficie(level, x, z);
+        int tope = Math.max(h, y) + despeje;
+        for (int yy = y + 1; yy <= tope; yy++) {
+            BlockPos q = new BlockPos(x, yy, z);
+            BlockState st = level.getBlockState(q);
+            if (!st.isAir() && st.getFluidState().isEmpty()) Caminos.cambiar(level, antes, q, Blocks.AIR.defaultBlockState());
+        }
+        for (int yy = h + 1; yy < y; yy++) Caminos.cambiar(level, antes, new BlockPos(x, yy, z), Blocks.DIRT.defaultBlockState());
+        BlockPos top = new BlockPos(x, y, z);
+        BlockState st = level.getBlockState(top);
+        if (st.isAir() || st.is(BlockTags.DIRT) || !st.getFluidState().isEmpty() || st.canBeReplaced())
+            Caminos.cambiar(level, antes, top, Blocks.GRASS_BLOCK.defaultBlockState());
+    }
+
+    /** Sitio del aldeano (y el mostrador del banco): dentro, a unos pasos de la puerta; si no hay hueco, delante. */
+    private static void npc(ServerLevel level, PlanPueblo.Pieza pi, int base, List<String> npcs, Map<BlockPos, BlockState> antes) {
+        String oficio = switch (pi.rol()) {
+            case "banco" -> "banquero";
+            case "taberna", "posada" -> "tabernero";
+            case "herreria" -> "herrero";
+            case "iglesia" -> "sacerdote";
+            case "puesto", "panaderia" -> "comerciante";
+            case "granja", "establo", "molino" -> "granjero";
+            default -> null;
+        };
+        if (oficio == null) return;
+        int f = Math.floorMod(pi.p().frente + pi.giro(), 4);
+        int fx = GeneradorCasas.DX[f], fz = GeneradorCasas.DZ[f];
+        int ex = pi.cx() + fx * (pi.p().anchoGirado(pi.giro()) / 2), ez = pi.cz() + fz * (pi.p().largoGirado(pi.giro()) / 2);
+        String mira = Plantillas.DIRS[f];
+        // hacia dentro, buscando suelo con dos de aire encima
+        for (int paso = 2; paso <= 6; paso++) {
+            int x = ex - fx * paso, z = ez - fz * paso;
+            for (int dy = 0; dy <= 2; dy++) {
+                BlockPos pie = new BlockPos(x, base + dy + 1, z);
+                if (level.getBlockState(pie).isAir() && level.getBlockState(pie.above()).isAir() && level.getBlockState(pie.below()).isSolid()) {
+                    if (pi.rol().equals("banco")) {
+                        // mostrador del banco delante del banquero, de cara a la puerta
+                        BlockPos mostrador = new BlockPos(x + fx, pie.getY(), z + fz);
+                        if (level.getBlockState(mostrador).isAir()) {
+                            antes.putIfAbsent(mostrador, level.getBlockState(mostrador));
+                            Bloques.poner(level, mostrador, "engrasacoins:banco[facing=" + mira + "]");
+                        }
+                    }
+                    npcs.add(oficio + ";" + pi.rol() + ";" + x + ";" + pie.getY() + ";" + z + ";" + mira);
+                    return;
+                }
+            }
+        }
+        // delante de la puerta
+        int x = ex + fx * 2, z = ez + fz * 2;
+        npcs.add(oficio + ";" + pi.rol() + ";" + x + ";" + (Terreno.superficie(level, x, z) + 1) + ";" + z + ";" + mira);
+    }
+}

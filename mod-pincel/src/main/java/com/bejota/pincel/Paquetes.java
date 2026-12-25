@@ -238,7 +238,7 @@ public final class Paquetes {
 
         static void recibir(CrearAldea m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Aldeas.crear(sl, p, m.centro, m.tamano, m.estiloCamino, m.tejado, m.semilla, m.opciones);
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Pueblo.crear(sl, p, m.centro, m.semilla);
             });
         }
     }

@@ -106,103 +106,178 @@ public class EditorPincel extends Screen {
     }
 
     // ------------------------------------------------------------------ diseño (rejilla de 4 px)
-    private static final int ALTO_BARRA = 28, FICHA = 32, CHIP = 22;
-    private int yHerramientas, yFilas, anchoHerr, xHerr;
-    private final java.util.List<Object[]> grupos = new java.util.ArrayList<>(); // {título, x, y, w, h}
+    private static final int ALTO_BARRA = 26, CHIP = 22, ANCHO_PANEL = 176;
+    private int panelY, panelH, listaY0, listaY1;
+    private static int scroll;
+    private static String categoria = "Casas";
+    private final java.util.List<String> titulos = new java.util.ArrayList<>(); // texto|y
+    /** Menú radial (Q o clic en la herramienta): abierto y desde cuándo. */
+    private boolean radial;
+    private long radialDesde;
+
+    private static final String[] CATEGORIAS = {"Casas", "Edificios", "Plaza", "Campo", "Árboles"};
+
+    static net.minecraft.world.item.ItemStack iconoPlantilla(com.bejota.pincel.nucleo.Plantillas.Plantilla p) {
+        var i = net.minecraft.world.item.Items.class;
+        net.minecraft.world.item.Item it = switch (p.rol) {
+            case "casa" -> net.minecraft.world.item.Items.SPRUCE_DOOR;
+            case "granja" -> net.minecraft.world.item.Items.HAY_BLOCK;
+            case "taberna", "posada" -> net.minecraft.world.item.Items.BARREL;
+            case "banco" -> net.minecraft.world.item.Items.GOLD_INGOT;
+            case "herreria" -> net.minecraft.world.item.Items.ANVIL;
+            case "panaderia" -> net.minecraft.world.item.Items.BREAD;
+            case "iglesia" -> net.minecraft.world.item.Items.BELL;
+            case "almacen" -> net.minecraft.world.item.Items.CHEST;
+            case "establo" -> net.minecraft.world.item.Items.SADDLE;
+            case "molino" -> net.minecraft.world.item.Items.WHEAT;
+            case "fuente", "fuente_p" -> net.minecraft.world.item.Items.WATER_BUCKET;
+            case "pozo", "pozo_p" -> net.minecraft.world.item.Items.BUCKET;
+            case "puesto" -> net.minecraft.world.item.Items.EMERALD;
+            case "campo" -> net.minecraft.world.item.Items.WHEAT_SEEDS;
+            case "puente" -> net.minecraft.world.item.Items.STONE_BRICK_WALL;
+            default -> p.slug.contains("birch") ? net.minecraft.world.item.Items.BIRCH_SAPLING
+                    : p.slug.contains("spruce") ? net.minecraft.world.item.Items.SPRUCE_SAPLING : net.minecraft.world.item.Items.OAK_SAPLING;
+        };
+        return new net.minecraft.world.item.ItemStack(it);
+    }
 
     @Override
     protected void init() {
         clearWidgets();
-        grupos.clear();
-        // barra superior: Salir a la izquierda; acciones a la derecha
-        addRenderableWidget(new BotonTexto(6, 4, "Salir", "Esc", null, this::onClose));
+        titulos.clear();
+        // ---- barra superior: Salir y la herramienta a la izquierda; acciones a la derecha (sin solaparse)
+        BotonTexto salir = new BotonTexto(6, 3, "Salir", "Esc", null, this::onClose);
+        addRenderableWidget(salir);
+        Modo m = ClientePincel.modo;
+        BotonTexto herramienta = new BotonTexto(salir.getX() + salir.getWidth() + 8, 3, "Herramienta: " + m.nombre, "Q", () -> radial, () -> { radial = true; radialDesde = 0; });
+        addRenderableWidget(herramienta);
+        int izquierda = herramienta.getX() + herramienta.getWidth() + 12;
+        java.util.List<Object[]> acciones = new java.util.ArrayList<>();
+        if (m.porPuntos()) acciones.add(new Object[]{m == Modo.CAMINO ? "Construir camino" : "Construir muralla", "Enter", (Runnable) ClientePincel::construirCamino, null});
+        acciones.add(new Object[]{"Girar", "R", (Runnable) ClientePincel::girarPuerta, null});
+        acciones.add(new Object[]{"Deshacer", "Ctrl+Z", (Runnable) ClientePincel::deshacer, null});
+        acciones.add(new Object[]{"Rehacer", "Ctrl+Y", (Runnable) ClientePincel::rehacer, null});
+        acciones.add(new Object[]{"Noclip", "N", (Runnable) ClientePincel::alternarNoclip,
+                (java.util.function.BooleanSupplier) () -> Minecraft.getInstance().player != null && Noclip.activo(Minecraft.getInstance().player.getUUID())});
+        boolean conTecla = true;
+        int total = 0;
+        for (Object[] ac : acciones) total += BotonTexto.ancho((String) ac[0], (String) ac[1]) + Tema.SEP;
+        if (this.width - 6 - total < izquierda) conTecla = false; // pantalla estrecha: sin las teclas
         int xd = this.width - 6;
-        BotonTexto deshacer = new BotonTexto(0, 4, "Deshacer", "Ctrl+Z", null, ClientePincel::deshacer);
-        xd -= deshacer.getWidth(); deshacer.setX(xd); addRenderableWidget(deshacer);
-        BotonTexto girar = new BotonTexto(0, 4, "Girar", "R", null, ClientePincel::girarPuerta);
-        xd -= girar.getWidth() + Tema.SEP; girar.setX(xd); addRenderableWidget(girar);
-        BotonTexto borrar = new BotonTexto(0, 4, "Borrar", "E", () -> ClientePincel.modo == Modo.BORRADOR, () -> { ClientePincel.alternarBorrar(); init(); });
-        xd -= borrar.getWidth() + Tema.SEP; borrar.setX(xd); addRenderableWidget(borrar);
-        BotonTexto estiloB = new BotonTexto(0, 4, "Estilo", "T", () -> ClientePincel.modo == Modo.TEJADO, () -> { ClientePincel.alternarEstilo(); init(); });
-        xd -= estiloB.getWidth() + Tema.SEP; estiloB.setX(xd); addRenderableWidget(estiloB);
-        BotonTexto noclip = new BotonTexto(0, 4, "Noclip", "N", () -> Minecraft.getInstance().player != null && Noclip.activo(Minecraft.getInstance().player.getUUID()), ClientePincel::alternarNoclip);
-        xd -= noclip.getWidth() + Tema.SEP; noclip.setX(xd); addRenderableWidget(noclip);
-        if (ClientePincel.modo.porPuntos()) {
-            BotonTexto construir = new BotonTexto(0, 4, ClientePincel.modo == Modo.CAMINO ? "Construir camino" : "Construir " + ClientePincel.trazado.nombre.toLowerCase(), "Enter", null, ClientePincel::construirCamino);
-            xd -= construir.getWidth() + Tema.SEP; construir.setX(xd); addRenderableWidget(construir);
+        for (int i = acciones.size() - 1; i >= 0; i--) {
+            Object[] ac = acciones.get(i);
+            BotonTexto bt = new BotonTexto(0, 3, (String) ac[0], conTecla ? (String) ac[1] : null, (java.util.function.BooleanSupplier) ac[3], (Runnable) ac[2]);
+            xd -= bt.getWidth();
+            if (xd < izquierda) break;
+            bt.setX(xd);
+            addRenderableWidget(bt);
+            xd -= Tema.SEP;
         }
 
-        // barra de herramientas abajo, con su tecla en cada ficha
-        Modo[] ms = Modo.fichas();
-        anchoHerr = ms.length * FICHA + (ms.length - 1) * Tema.SEP + 12;
-        xHerr = (this.width - anchoHerr) / 2;
-        yHerramientas = this.height - FICHA - 34;
-        for (int i = 0; i < ms.length; i++) {
-            Modo m = ms[i];
-            addRenderableWidget(new BotonIcono(xHerr + 6 + i * (FICHA + Tema.SEP), yHerramientas + 6, FICHA, FICHA, Iconos.herramienta(m), m.nombre, m.ayuda,
-                    () -> ClientePincel.modo == m, () -> { ClientePincel.elegir(m, ClientePincel.tejado, ClientePincel.estilo); init(); })
-                    .conMuestra(() -> Maqueta.herramienta(m)).conAtajo(String.valueOf(i + 1)));
+        // ---- panel lateral con las opciones de la herramienta
+        int x = 6, y = ALTO_BARRA + 6, w = ANCHO_PANEL;
+        panelY = y;
+        y += 22; // cabecera: icono + nombre de la herramienta
+        if (m == Modo.DECORAR) {
+            // pestañas de categoría (dos filas de texto)
+            int tx = x + 6, ty = y;
+            for (String c : CATEGORIAS) {
+                int tw = BotonTexto.ancho(c, null) - 6;
+                if (tx + tw > x + w - 6) { tx = x + 6; ty += 22; }
+                final String cat = c;
+                addRenderableWidget(new BotonTexto(tx, ty, c, null, () -> categoria.equals(cat), () -> { categoria = cat; scroll = 0; init(); }));
+                tx += tw + 4;
+            }
+            y = ty + 26;
+            listaY0 = y;
+            var todas = com.bejota.pincel.nucleo.Plantillas.todas();
+            java.util.List<Integer> idx = new java.util.ArrayList<>();
+            for (int i = 0; i < todas.size(); i++) if (todas.get(i).categoria.equals(categoria)) idx.add(i);
+            int cabe = Math.max(3, (this.height - 60 - y) / 20);
+            scroll = Math.max(0, Math.min(scroll, Math.max(0, idx.size() - cabe)));
+            for (int k = scroll; k < Math.min(idx.size(), scroll + cabe); k++) {
+                int i = idx.get(k);
+                var p = todas.get(i);
+                BotonFila f = new BotonFila(x + 4, y, w - 8, iconoPlantilla(p), p.nombre, p.ancho + "×" + p.largo,
+                        () -> ClientePincel.plantilla == i, () -> { ClientePincel.plantilla = i; ClientePincel.elegir(Modo.DECORAR, ClientePincel.tejado, ClientePincel.estilo); });
+                f.muestra = () -> muestra(p);
+                addRenderableWidget(f);
+                y += 20;
+            }
+            listaY1 = y;
+            if (idx.size() > cabe) { titulos.add((scroll + 1) + "-" + Math.min(idx.size(), scroll + cabe) + " de " + idx.size() + " · rueda para ver más|" + (y + 4)); y += 14; }
+        } else if (m == Modo.ALDEA) {
+            titulos.add("Villa Engrasa: plaza con fuente,|" + y); y += 11;
+            titulos.add("iglesia, taberna, banco y posada,|" + y); y += 11;
+            titulos.add("casas en las calles, puestos,|" + y); y += 11;
+            titulos.add("granjas, molino y árboles.|" + y); y += 16;
+            titulos.add("R: otra distribución|" + y); y += 14;
+        } else if (m == Modo.CAMINO) {
+            titulos.add("Estilo del camino|" + y); y += 12;
+            for (GeneradorCaminos.Estilo e : GeneradorCaminos.Estilo.values()) {
+                addRenderableWidget(new BotonFila(x + 4, y, w - 8, Iconos.camino(e), e.nombre, null,
+                        () -> ClientePincel.estilo == e, () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, e)));
+                y += 20;
+            }
+        } else if (m == Modo.TRAZADO) {
+            titulos.add("Tipo|" + y); y += 12;
+            for (com.bejota.pincel.nucleo.Trazados.Estilo e : com.bejota.pincel.nucleo.Trazados.Estilo.values()) {
+                addRenderableWidget(new BotonFila(x + 4, y, w - 8, Iconos.trazado(e), e.nombre, null,
+                        () -> ClientePincel.trazado == e, () -> { ClientePincel.trazado = e; init(); }));
+                y += 20;
+            }
+        } else if (m == Modo.TERRENO || m == Modo.BOSQUE || m == Modo.BORRADOR) {
+            titulos.add("Tamaño del círculo|" + y); y += 12;
+            for (int rr : Iconos.RADIOS) {
+                addRenderableWidget(new BotonFila(x + 4, y, w - 8, Iconos.radio(rr), "Radio " + rr, rr * 2 + 1 + " bl.",
+                        () -> ClientePincel.radio == rr, () -> ClientePincel.radio = rr));
+                y += 20;
+            }
         }
-
-        // filas de opciones de la herramienta (encima), cada una en su tarjeta con título
-        int y = yHerramientas - Tema.SEP * 2;
-        if (ClientePincel.modo == Modo.DECORAR) {
-            com.bejota.pincel.nucleo.Piezas.Pieza[] ps = com.bejota.pincel.nucleo.Piezas.Pieza.values();
-            y = fila(y, "Pieza", ps.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.pieza(ps[i]), ps[i].nombre, ps[i].descripcion,
-                    () -> ClientePincel.pieza == ps[i], () -> ClientePincel.pieza = ps[i]).conMuestra(() -> Maqueta.pieza(ps[i])));
-        } else if (ClientePincel.modo == Modo.TRAZADO) {
-            com.bejota.pincel.nucleo.Trazados.Estilo[] ts = com.bejota.pincel.nucleo.Trazados.Estilo.values();
-            y = fila(y, "Trazado", ts.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.trazado(ts[i]), ts[i].nombre, ts[i].descripcion,
-                    () -> ClientePincel.trazado == ts[i], () -> { ClientePincel.trazado = ts[i]; init(); }).conMuestra(() -> Maqueta.trazado(ts[i])));
-        } else if (ClientePincel.modo == Modo.TERRENO || ClientePincel.modo == Modo.BOSQUE) {
-            int[] rs = Iconos.RADIOS;
-            y = fila(y, "Círculo", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
-                    () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
-        } else if (ClientePincel.modo == Modo.ALDEA) {
-            com.bejota.pincel.nucleo.PlanAldea.Tamano[] ts = com.bejota.pincel.nucleo.PlanAldea.Tamano.values();
-            y = fila(y, "Muralla", 2, i -> new BotonIcono(0, 0, CHIP, CHIP, new net.minecraft.world.item.ItemStack(i == 0 ? net.minecraft.world.item.Items.GRASS_BLOCK : net.minecraft.world.item.Items.STONE_BRICK_WALL),
-                    i == 0 ? "Sin muralla" : "Con muralla", i == 0 ? "Aldea abierta" : "Rodeada de muralla con almenas y torres (empalizada en las pequeñas), con puertas donde salen las calles",
-                    () -> ClientePincel.aldeaMuralla == (i == 1), () -> ClientePincel.aldeaMuralla = i == 1));
-            GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
-            y = fila(y, "Calles", es.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
-                    () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i])));
-            GeneradorCasas.Tejado[] tj = GeneradorCasas.Tejado.values();
-            y = fila(y, "Tejados", tj.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.tejado(tj[i]), tj[i].nombre, Iconos.descripcionTejado(tj[i]),
-                    () -> ClientePincel.tejado == tj[i], () -> ClientePincel.elegir(ClientePincel.modo, tj[i], ClientePincel.estilo)).conMuestra(() -> Maqueta.tejado(tj[i])));
-            y = fila(y, "Tamaño", ts.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.tamano(ts[i]), ts[i].nombre, "Unos " + ts[i].casas + " edificios en " + ts[i].radio() + " bloques a la redonda",
-                    () -> ClientePincel.tamano == ts[i], () -> ClientePincel.tamano = ts[i]).conMuestra(() -> Maqueta.aldea(ts[i])));
-        } else if (ClientePincel.modo == Modo.CAMINO) {
-            GeneradorCaminos.Estilo[] es = GeneradorCaminos.Estilo.values();
-            y = fila(y, "Camino", es.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.camino(es[i]), es[i].nombre, Iconos.descripcionCamino(es[i]),
-                    () -> ClientePincel.estilo == es[i], () -> ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, es[i])).conMuestra(() -> Maqueta.camino(es[i])));
-        } else if (ClientePincel.modo == Modo.BORRADOR) {
-            int[] rs = Iconos.RADIOS;
-            y = fila(y, "Maleza y árboles", rs.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.radio(rs[i]), "Radio " + rs[i], "Círculo de " + rs[i] + " bloques",
-                    () -> ClientePincel.radio == rs[i], () -> ClientePincel.radio = rs[i]));
-        } else if (ClientePincel.modo == Modo.CASA || ClientePincel.modo == Modo.TEJADO) {
-            GeneradorCasas.Tejado[] ts = GeneradorCasas.Tejado.values();
-            y = fila(y, "Tejado", ts.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.tejado(ts[i]), ts[i].nombre, Iconos.descripcionTejado(ts[i]),
-                    () -> ClientePincel.tejado == ts[i], () -> ClientePincel.elegir(ClientePincel.modo, ts[i], ClientePincel.estilo)).conMuestra(() -> Maqueta.tejado(ts[i])));
-            GeneradorCasas.TipoEdificio[] tes = GeneradorCasas.TipoEdificio.values();
-            y = fila(y, "Edificio", tes.length, i -> new BotonIcono(0, 0, CHIP, CHIP, Iconos.edificio(tes[i]), tes[i].nombre, tes[i].descripcion,
-                    () -> ClientePincel.edificio == tes[i], () -> { ClientePincel.edificio = tes[i]; ClientePincel.elegir(ClientePincel.modo, ClientePincel.tejado, ClientePincel.estilo); })
-                    .conMuestra(() -> Maqueta.edificio(tes[i])));
-        }
-        yFilas = y;
+        panelH = y - panelY + 6;
     }
 
-    /** Fila de fichas pequeñas con su título a la izquierda, dentro de una tarjeta. Devuelve la y de la siguiente fila (hacia arriba). */
-    private int fila(int yAbajo, String titulo, int n, java.util.function.IntFunction<BotonIcono> crear) {
-        int tituloW = this.font.width(titulo) + 12;
-        int w = tituloW + n * CHIP + (n - 1) * 3 + 10, h = CHIP + 8;
-        int x = (this.width - w) / 2, y = yAbajo - h;
-        grupos.add(new Object[]{titulo, x, y, w, h});
-        for (int i = 0; i < n; i++) {
-            BotonIcono b = crear.apply(i);
-            b.setPosition(x + tituloW + i * (CHIP + 3), y + 4);
-            addRenderableWidget(b);
+    private static final java.util.Map<String, Maqueta.Muestra> MUESTRAS = new java.util.HashMap<>();
+
+    static Maqueta.Muestra muestra(com.bejota.pincel.nucleo.Plantillas.Plantilla p) {
+        return MUESTRAS.computeIfAbsent(p.slug, s -> new Maqueta.Muestra("plantilla:" + s, p.nombre,
+                () -> com.bejota.pincel.nucleo.Plantillas.generar(p, -p.ancho / 2, 0, -p.largo / 2, 0)));
+    }
+
+    /** Herramienta bajo el ratón en el menú radial (-1 = ninguna). */
+    private int radialEn(double mx, double my) {
+        Modo[] ms = Modo.fichas();
+        double dx = mx - this.width / 2.0, dy = my - this.height / 2.0;
+        if (dx * dx + dy * dy < 26 * 26) return -1;
+        double ang = Math.atan2(dy, dx) + Math.PI / 2; // 0 arriba, sentido de las agujas
+        int i = (int) Math.floor(Math.floorMod((long) Math.round(Math.toDegrees(ang) * 10), 3600) / 3600.0 * ms.length + 0.5) % ms.length;
+        return i;
+    }
+
+    private void dibujarRadial(GuiGraphics g, int mx, int my) {
+        Modo[] ms = Modo.fichas();
+        int cx = this.width / 2, cy = this.height / 2, rad = Math.min(96, Math.min(this.width, this.height) / 3);
+        g.fill(0, 0, this.width, this.height, 0x66000000);
+        int en = radialEn(mx, my);
+        for (int i = 0; i < ms.length; i++) {
+            double ang = -Math.PI / 2 + i * Math.PI * 2 / ms.length;
+            int ix = cx + (int) Math.round(Math.cos(ang) * rad), iy = cy + (int) Math.round(Math.sin(ang) * rad);
+            boolean sel = i == en, actual = ms[i] == ClientePincel.modo;
+            String n = ms[i].nombre;
+            int tw = this.font.width(n);
+            int bw = Math.max(54, tw + 14), bh = 40;
+            Tema.tarjeta(g, ix - bw / 2, iy - bh / 2, bw, bh, sel ? 0xF0F1F5F9 : Tema.FONDO);
+            if (actual && !sel) Tema.marco(g, ix - bw / 2, iy - bh / 2, bw, bh, Tema.ELEGIDO, 1);
+            g.renderItem(Iconos.herramienta(ms[i]), ix - 8, iy - 15);
+            g.drawCenteredString(this.font, n, ix, iy + 5, sel ? 0xFF0F172A : Tema.TEXTO);
+            g.drawString(this.font, String.valueOf(i + 1), ix + bw / 2 - 8, iy - bh / 2 + 3, sel ? 0xFF475569 : Tema.TEXTO_3, false);
         }
-        return y - Tema.SEP;
+        // centro: qué hace la herramienta señalada
+        Modo m = en >= 0 ? ms[en] : ClientePincel.modo;
+        Tema.tarjeta(g, cx - 24, cy - 12, 48, 24, Tema.FONDO);
+        g.drawCenteredString(this.font, en >= 0 ? "Soltar" : "Q", cx, cy - 4, Tema.TEXTO_2);
+        String ayuda = m.ayuda;
+        Tema.pildora(g, ayuda.length() > 90 ? ayuda.substring(0, 88) + "…" : ayuda, cx, cy + rad + 32, Tema.TEXTO);
     }
 
     /** Rayo desde la cámara por el punto del ratón. */
@@ -228,43 +303,44 @@ public class EditorPincel extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Minecraft mc = Minecraft.getInstance();
+        boolean sobrePanel = mx < 6 + ANCHO_PANEL && my > panelY && my < panelY + panelH;
         if (mc.level != null) {
-            if (sobreBoton(mx, my) || my < ALTO_BARRA) { ClientePincel.objetivo = null; ClientePincel.puntoMira = null; }
+            if (radial || sobreBoton(mx, my) || sobrePanel || my < ALTO_BARRA) { ClientePincel.objetivo = null; ClientePincel.puntoMira = null; }
             else ClientePincel.apuntar(mc.level, rayo());
         }
-        // barra superior (tarjeta a todo lo ancho) con el título en el centro
+        // barra superior
         g.fill(0, 0, this.width, ALTO_BARRA, Tema.FONDO_SUAVE);
         g.fill(0, ALTO_BARRA - 1, this.width, ALTO_BARRA, Tema.BORDE);
-        String titulo = "Modo construcción";
-        g.drawCenteredString(this.font, titulo, this.width / 2, 6, Tema.TEXTO);
-        g.drawCenteredString(this.font, ClientePincel.modo.nombre, this.width / 2, 16, Tema.TEXTO_2);
-        // tarjetas de las filas de opciones y de la barra de herramientas
-        for (Object[] gr : grupos) {
-            int x = (int) gr[1], y = (int) gr[2], w = (int) gr[3], h = (int) gr[4];
-            Tema.tarjeta(g, x, y, w, h);
-            g.drawString(this.font, (String) gr[0], x + 6, y + h / 2 - 4, Tema.TEXTO_2, false);
+        // panel lateral
+        Tema.tarjeta(g, 6, panelY, ANCHO_PANEL, panelH);
+        g.renderItem(Iconos.herramienta(ClientePincel.modo), 12, panelY + 4);
+        g.drawString(this.font, ClientePincel.modo.nombre, 32, panelY + 8, Tema.TEXTO, false);
+        g.fill(10, panelY + 22, 6 + ANCHO_PANEL - 4, panelY + 23, Tema.BORDE);
+        for (String t : titulos) {
+            int sep = t.lastIndexOf('|');
+            g.drawString(this.font, t.substring(0, sep), 12, Integer.parseInt(t.substring(sep + 1)) + 2, Tema.TEXTO_2, false);
         }
-        Tema.tarjeta(g, xHerr, yHerramientas, anchoHerr, FICHA + 12);
         super.render(g, mx, my, pt);
-        // estado de lo que hay bajo el ratón, en una píldora legible
+        // estado de lo que hay bajo el ratón
         String ayuda = ClientePincel.textoAyuda();
-        boolean aviso = ClientePincel.objetivo != null && !ClientePincel.objetivo.valido() && ClientePincel.modo != Modo.TEJADO && ClientePincel.modo != Modo.BORRADOR;
-        Tema.pildora(g, ayuda, this.width / 2, this.height - 20, aviso ? Tema.AVISO : Tema.TEXTO);
-        // leyenda de controles de cámara, abajo a la izquierda
+        boolean aviso = ClientePincel.objetivo != null && !ClientePincel.objetivo.valido() && ClientePincel.modo != Modo.BORRADOR;
+        if (!radial) Tema.pildora(g, ayuda, (6 + ANCHO_PANEL + this.width) / 2, this.height - 22, aviso ? Tema.AVISO : Tema.TEXTO);
+        // controles de cámara, abajo a la izquierda
         String[] controles = {"Arrastrar", "girar", "Clic der.", "mover", "Rueda", "acercar", "WASD", "desplazar"};
         int lw = Tema.anchoLeyenda(controles);
-        if (lw + 16 < xHerr) {
-            Tema.tarjeta(g, 6, this.height - 54, lw + 4, 17, Tema.FONDO_SUAVE);
-            Tema.leyenda(g, 9, this.height - 51, controles);
+        if (!radial && panelY + panelH < this.height - 30) {
+            Tema.tarjeta(g, 6, this.height - 24, lw + 4, 17, Tema.FONDO_SUAVE);
+            Tema.leyenda(g, 9, this.height - 21, controles);
         }
-        // maqueta 3D de la ficha bajo el ratón: cómo se verá antes de elegirla
-        for (var w : children()) {
-            if (w instanceof BotonIcono b && b.isHovered() && b.muestra != null) {
-                int pw = Math.min(190, this.width / 3), ph = pw + 20;
-                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, Math.max(ALTO_BARRA + 8, yFilas - ph), pw, ph);
+        // vista 3D de la construcción bajo el ratón, a la derecha
+        if (!radial) for (var w : children()) {
+            if (w instanceof BotonFila b && b.isHovered() && b.muestra != null) {
+                int pw = Math.min(220, this.width / 3), ph = pw + 20;
+                Maqueta.dibujar(g, b.muestra.get(), this.width - pw - 8, ALTO_BARRA + 8, pw, ph);
                 break;
             }
         }
+        if (radial) dibujarRadial(g, mx, my);
     }
 
     @Override
@@ -278,10 +354,28 @@ public class EditorPincel extends Screen {
         mouseY = y;
     }
 
+    private void elegirRadial(double x, double y) {
+        int i = radialEn(x, y);
+        radial = false;
+        if (i >= 0) { scroll = 0; ClientePincel.elegir(Modo.fichas()[i], ClientePincel.tejado, ClientePincel.estilo); }
+        init();
+    }
+
+    @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (key == GLFW.GLFW_KEY_Q && radial) {
+            // soltar Q: elige lo señalado (si no se señaló nada, el menú se queda abierto para hacer clic)
+            if (radialEn(mouseX, mouseY) >= 0) elegirRadial(mouseX, mouseY);
+            return true;
+        }
+        return super.keyReleased(key, scan, mods);
+    }
+
     @Override
     public boolean mouseClicked(double x, double y, int b) {
         mouseX = x;
         mouseY = y;
+        if (radial) { elegirRadial(x, y); return true; }
         if (super.mouseClicked(x, y, b)) return true;
         boton = b;
         inicioX = x;
@@ -321,6 +415,10 @@ public class EditorPincel extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
+        if (x < 6 + ANCHO_PANEL && y > panelY && y < panelY + panelH) {
+            if (ClientePincel.modo == Modo.DECORAR) { scroll += sy > 0 ? -2 : 2; init(); }
+            return true;
+        }
         if (sobreBoton(x, y)) return super.mouseScrolled(x, y, sx, sy);
         dist = Mth.clamp(dist * (sy > 0 ? 0.88 : 1.14), 6, 140);
         return true;
@@ -335,14 +433,16 @@ public class EditorPincel extends Screen {
         if (ctrl && key == GLFW.GLFW_KEY_V) { ClientePincel.pegar(); return true; }
         if (key == GLFW.GLFW_KEY_R) { ClientePincel.girarPuerta(); return true; }
         if (key == GLFW.GLFW_KEY_N) { ClientePincel.alternarNoclip(); return true; }
-        if (key == GLFW.GLFW_KEY_T) { ClientePincel.alternarEstilo(); init(); return true; }
+        if (key == GLFW.GLFW_KEY_Q) { radial = true; return true; }
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { ClientePincel.construirCamino(); return true; }
         if (key == GLFW.GLFW_KEY_BACKSPACE) { ClientePincel.quitarPunto(); return true; }
         if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + Modo.fichas().length) {
+            scroll = 0;
             ClientePincel.elegir(Modo.fichas()[key - GLFW.GLFW_KEY_1], ClientePincel.tejado, ClientePincel.estilo);
             init();
             return true;
         }
+        if (key == GLFW.GLFW_KEY_ESCAPE && radial) { radial = false; return true; }
         if (key == GLFW.GLFW_KEY_E || key == GLFW.GLFW_KEY_X) { ClientePincel.alternarBorrar(); init(); return true; }
         return super.keyPressed(key, scan, mods);
     }

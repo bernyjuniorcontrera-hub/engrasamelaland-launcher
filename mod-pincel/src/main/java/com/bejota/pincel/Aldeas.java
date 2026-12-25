@@ -375,7 +375,7 @@ public final class Aldeas {
     }
 
     /** Dos postes con viga, faroles y un cartel colgante: "Entrando a la aldea" por fuera y "Saliendo de la aldea" por dentro. */
-    private static void arco(ServerLevel level, GeneradorCaminos.Resultado calle, int cx, int cz, int radio, Set<Long> casas, Map<BlockPos, BlockState> antes) {
+    static void arco(ServerLevel level, GeneradorCaminos.Resultado calle, int cx, int cz, int radio, Set<Long> casas, Map<BlockPos, BlockState> antes) {
         double sx = 0, sz = 0;
         int n = 0;
         for (GeneradorCaminos.Columna c : calle.columnas) {

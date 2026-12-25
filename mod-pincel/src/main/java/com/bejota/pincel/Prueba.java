@@ -29,26 +29,21 @@ public final class Prueba {
         boolean ok = true;
         try {
             BlockPos spawn = level.getSharedSpawnPos();
-            int i = 0;
-            for (com.bejota.pincel.nucleo.PlanAldea.Tamano t : com.bejota.pincel.nucleo.PlanAldea.Tamano.values()) {
+            // el pueblo con construcciones reales, en dos sitios distintos
+            for (int i = 0; i < 2; i++) {
                 int x = spawn.getX() + i * 400, z = spawn.getZ();
-                i++;
-                for (int cx = (x >> 4) - 10; cx <= (x >> 4) + 10; cx++) for (int cz = (z >> 4) - 10; cz <= (z >> 4) + 10; cz++) level.getChunk(cx, cz);
-                LOG.info("PRUEBA terreno cargado para la aldea {}", t.nombre);
+                for (int cx = (x >> 4) - 12; cx <= (x >> 4) + 12; cx++) for (int cz = (z >> 4) - 12; cz <= (z >> 4) + 12; cz++) level.getChunk(cx, cz);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 long t0 = System.nanoTime();
-                int casasAntes = DatosObras.de(level).casas.size();
-                Aldeas.crear(level, null, new BlockPos(x, y, z), t.ordinal(), 0, 0, 12345L + i, t.ordinal() >= 2 ? Aldeas.MURALLA : 0);
-                long ms = (System.nanoTime() - t0) / 1_000_000;
-                int hechas = DatosObras.de(level).casas.size() - casasAntes;
-                LOG.info("PRUEBA aldea {}: {} edificios en {} ms", t.nombre, hechas, ms);
+                Pueblo.crear(level, null, new BlockPos(x, y, z), 777L + i);
+                LOG.info("PRUEBA pueblo {} hecho en {} ms ({} plantillas cargadas)", i + 1, (System.nanoTime() - t0) / 1_000_000, com.bejota.pincel.nucleo.Plantillas.todas().size());
             }
             // el resto de herramientas, junto al punto de aparición
             int bx = spawn.getX() - 300, bz = spawn.getZ();
             for (int cx = (bx >> 4) - 6; cx <= (bx >> 4) + 6; cx++) for (int cz = (bz >> 4) - 6; cz <= (bz >> 4) + 6; cz++) level.getChunk(cx, cz);
             int k = 0;
-            for (com.bejota.pincel.nucleo.Piezas.Pieza pz : com.bejota.pincel.nucleo.Piezas.Pieza.values()) {
-                Adornos.pieza(level, null, new BlockPos(bx + (k % 6) * 14, 0, bz + (k / 6) * 14), pz.ordinal(), k % 4, 99L + k);
+            for (int pz = 0; pz < com.bejota.pincel.nucleo.Plantillas.todas().size(); pz++) {
+                Adornos.pieza(level, null, new BlockPos(bx + (k % 8) * 32, 0, bz - 400 + (k / 8) * 32), pz, k % 4, 99L + k);
                 k++;
             }
             for (com.bejota.pincel.nucleo.Trazados.Estilo es : com.bejota.pincel.nucleo.Trazados.Estilo.values())

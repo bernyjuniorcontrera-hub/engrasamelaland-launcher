@@ -81,7 +81,7 @@ public final class ClientePincel {
     private static final int L = Casillas.LADO;
 
     // ------------------------------------------------------------------ lo elegido (herramienta, tejado, camino)
-    static Modo modo = Modo.CASA;
+    static Modo modo = Modo.DECORAR;
     static GeneradorCasas.Tejado tejado = GeneradorCasas.Tejado.AZAR;
     static GeneradorCaminos.Estilo estilo = GeneradorCaminos.Estilo.AZAR;
     static int radio = 8;
@@ -92,6 +92,13 @@ public final class ClientePincel {
     static long semillaNueva = new java.util.Random().nextLong();
     /** Decorar: pieza elegida, su giro (R) y la semilla de la próxima. */
     static com.bejota.pincel.nucleo.Piezas.Pieza pieza = com.bejota.pincel.nucleo.Piezas.Pieza.POZO;
+    /** Construir: plantilla elegida (índice en Plantillas.todas()). */
+    static int plantilla = 0;
+
+    static com.bejota.pincel.nucleo.Plantillas.Plantilla plantillaActual() {
+        var l = com.bejota.pincel.nucleo.Plantillas.todas();
+        return l.get(Math.floorMod(plantilla, l.size()));
+    }
     static int giroPieza = 0;
     static long semillaPieza = new java.util.Random().nextLong();
     /** Muralla: estilo del trazado. Aldea: tamaño y semilla. */
@@ -106,7 +113,7 @@ public final class ClientePincel {
     private static Map<Long, int[]> copiadaRel;
     /** Último bloque bajo la mira o el ratón (para copiar y pegar). */
     private static BlockPos ultimoBloque;
-    private static com.bejota.pincel.nucleo.PlanAldea.Plan planAldea;
+    private static com.bejota.pincel.nucleo.PlanPueblo.Plan planPueblo;
 
     /** Cambia la selección y, si el jugador lleva el pincel, la guarda en el ítem (para el tooltip). */
     static void elegir(Modo m, GeneradorCasas.Tejado t, GeneradorCaminos.Estilo e) {
@@ -227,10 +234,12 @@ public final class ClientePincel {
         previaLimpieza = List.of();
         if (modo == Modo.DECORAR) {
             if (o == null || !o.valido) { previa = List.of(); clavePrevia = ""; return; }
-            String clave = "D" + o.mx + "," + o.mz + ":" + o.base + ":" + pieza + ":" + giroPieza + ":" + semillaPieza;
+            String clave = "D" + o.mx + "," + o.mz + ":" + o.base + ":" + plantilla + ":" + giroPieza;
             if (clave.equals(clavePrevia)) return;
             clavePrevia = clave;
-            previa = Fantasmas.de(level, com.bejota.pincel.nucleo.Piezas.generar(pieza, o.mx, o.base + 1, o.mz, giroPieza, semillaPieza));
+            var pl = plantillaActual();
+            int w = pl.anchoGirado(giroPieza), l = pl.largoGirado(giroPieza);
+            previa = Fantasmas.de(level, com.bejota.pincel.nucleo.Plantillas.generar(pl, o.mx - w / 2, o.base, o.mz - l / 2, giroPieza));
             return;
         }
         if (modo == Modo.ALDEA || modo == Modo.TERRENO) { previa = List.of(); clavePrevia = ""; return; }
@@ -353,7 +362,7 @@ public final class ClientePincel {
         if (modo == Modo.DECORAR) {
             Objetivo o = objetivo;
             if (o == null || !o.valido) return o != null;
-            PacketDistributor.sendToServer(new Paquetes.PonerPieza(new BlockPos(o.mx, o.base, o.mz), pieza.ordinal(), giroPieza, semillaPieza));
+            PacketDistributor.sendToServer(new Paquetes.PonerPieza(new BlockPos(o.mx, o.base, o.mz), plantilla, giroPieza, semillaPieza));
             semillaPieza = new java.util.Random().nextLong();
             clavePrevia = "";
             return true;
@@ -369,7 +378,7 @@ public final class ClientePincel {
         if (modo == Modo.ALDEA) {
             Objetivo o = objetivo;
             if (o == null || !o.valido) return o != null;
-            PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), tamano.ordinal(), estilo.ordinal(), tejado.ordinal(), semillaAldea, aldeaMuralla ? Aldeas.MURALLA : 0));
+            PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), 0, 0, 0, semillaAldea, 0));
             semillaAldea = new java.util.Random().nextLong();
             claveAldea = "";
             return true;
@@ -491,7 +500,7 @@ public final class ClientePincel {
         if (modo == Modo.DECORAR) {
             giroPieza = (giroPieza + 1) % 4;
             clavePrevia = "";
-            Minecraft.getInstance().gui.setOverlayMessage(Component.literal(pieza.nombre + " girado: mira al " + new String[]{"norte", "este", "sur", "oeste"}[giroPieza]), false);
+            Minecraft.getInstance().gui.setOverlayMessage(Component.literal(plantillaActual().nombre + " girado: mira al " + new String[]{"norte", "este", "sur", "oeste"}[giroPieza]), false);
             return;
         }
         if (modo == Modo.ALDEA) {
@@ -564,10 +573,11 @@ public final class ClientePincel {
         if (modo == Modo.DECORAR) {
             int x = pos.getX(), z = pos.getZ();
             int y = Terreno.superficie(level, x, z);
-            int rr = com.bejota.pincel.nucleo.Piezas.radio(pieza);
+            var pl = plantillaActual();
+            int w = pl.anchoGirado(giroPieza), l = pl.largoGirado(giroPieza);
             boolean ok = casa < 0;
-            AABB caja = new AABB(x - rr, y + 1, z - rr, x + rr + 1, y + 1.05, z + rr + 1);
-            return new Objetivo(x, z, y, ok, -1, List.of(caja), ok ? "Decorar · " + pieza.nombre + " · Clic: poner · R: girar · Ctrl+Z: deshacer" : "Decorar · encima de una casa no");
+            AABB caja = new AABB(x - w / 2, y + 1, z - l / 2, x - w / 2 + w, y + 1.05, z - l / 2 + l);
+            return new Objetivo(x, z, y, ok, -1, List.of(caja), ok ? pl.nombre + " · " + w + "×" + l + " · Clic: poner · R: girar · Ctrl+Z: deshacer" : "Aquí no: encima de otra obra");
         }
         if (modo == Modo.TERRENO || modo == Modo.BOSQUE) {
             int x = pos.getX(), z = pos.getZ(), y = pos.getY();
@@ -579,30 +589,26 @@ public final class ClientePincel {
         }
         if (modo == Modo.ALDEA) {
             int x = pos.getX(), z = pos.getZ();
-            String clave = Casillas.casilla(x) + "," + Casillas.casilla(z) + ":" + tamano + ":" + semillaAldea + ":" + PlanosCliente.version();
+            String clave = (x >> 2) + "," + (z >> 2) + ":" + semillaAldea;
             if (!clave.equals(claveAldea)) {
                 claveAldea = clave;
-                java.util.Set<Long> ocupadas = new java.util.HashSet<>();
-                for (Paquetes.CasaInfo c : PlanosCliente.casas().values()) ocupadas.addAll(c.casillas().keySet());
-                planAldea = com.bejota.pincel.nucleo.PlanAldea.planificar(x, z, tamano, semillaAldea, Aldeas.mundo(level, ocupadas));
+                planPueblo = com.bejota.pincel.nucleo.PlanPueblo.planificar(x, z, semillaAldea, Pueblo.mundo(level));
             }
-            com.bejota.pincel.nucleo.PlanAldea.Plan pl = planAldea;
+            com.bejota.pincel.nucleo.PlanPueblo.Plan pl = planPueblo;
             List<AABB> cajas = new ArrayList<>();
             int y = Terreno.superficie(level, x, z);
             int rp = pl.radioPlaza();
             cajas.add(new AABB(pl.cx() - rp, y + 1, pl.cz() - rp, pl.cx() + rp + 1, y + 1.1, pl.cz() + rp + 1));
-            for (com.bejota.pincel.nucleo.PlanAldea.Edificio e : pl.edificios()) {
-                for (Map.Entry<Long, int[]> c : e.casillas().entrySet()) {
-                    int ex = GeneradorCasas.cx(c.getKey()), ez = GeneradorCasas.cz(c.getKey());
-                    int b0 = Terreno.superficie(level, ex * L + 3, ez * L + 3);
-                    int alto2 = c.getValue()[1] == Casillas.EDIFICIO ? c.getValue()[0] * GeneradorCasas.ALTO_PISO : 2;
-                    cajas.add(caja(ex, ez, b0 + 1, b0 + 1 + alto2));
-                }
+            int edificios = 0;
+            for (com.bejota.pincel.nucleo.PlanPueblo.Pieza e : pl.piezas()) {
+                int b0 = Terreno.superficie(level, e.cx(), e.cz());
+                boolean arbol = e.rol().startsWith("arbol");
+                if (!arbol) edificios++;
+                int alto2 = arbol ? 2 : Math.max(2, e.p().alto);
+                cajas.add(new AABB(e.x0(), b0 + 1, e.z0(), e.x1() + 1, b0 + 1 + alto2, e.z1() + 1));
             }
-            boolean ok = !pl.edificios().isEmpty();
-            return new Objetivo(Casillas.casilla(x) * L + 3, Casillas.casilla(z) * L + 3, y, ok, -1, cajas,
-                    ok ? "Aldea " + tamano.nombre.toLowerCase() + " · " + pl.edificios().size() + " edificios · Clic: construirla · R: otra distribución · Ctrl+Z la quita entera"
-                       : "Aldea · aquí no hay sitio llano");
+            return new Objetivo(x, z, y, true, -1, cajas,
+                    "Pueblo · " + edificios + " construcciones reales · Clic: construirlo aquí · R: otra distribución · Ctrl+Z lo quita entero");
         }
         if (modo == Modo.BORRADOR) {
             int cam = PlanosCliente.caminoEn(pos.asLong());

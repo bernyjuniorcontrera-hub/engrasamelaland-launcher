@@ -486,7 +486,7 @@ public final class Obras {
     }
 
     /** Una aldea entera es un solo paso: Ctrl+Z quita las casas y la plaza con sus caminos de una vez. */
-    static void registrarAldea(ServerLevel level, ServerPlayer p, Map<Integer, DatosObras.Casa> casasAntes, Map<BlockPos, BlockState> bloquesAntes, int[] zona) {
+    static int registrarAldea(ServerLevel level, ServerPlayer p, Map<Integer, DatosObras.Casa> casasAntes, Map<BlockPos, BlockState> bloquesAntes, int[] zona) {
         DatosObras d = DatosObras.de(level);
         int id = d.siguienteCamino++;
         if (zona != null) d.aldeas.put(id, zona);
@@ -496,6 +496,7 @@ public final class Obras {
         d.setDirty();
         guardarPaso(p, new Paso(casasAntes, bloquesAntes, () -> { d.caminos.remove(id); d.setDirty(); }, () -> { d.caminos.put(id, ori); d.setDirty(); }));
         sincronizar(level);
+        return id;
     }
 
     /** Manda a los jugadores de esta dimensión las casas (para el contorno y la vista previa). */

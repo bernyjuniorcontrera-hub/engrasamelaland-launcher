@@ -48,17 +48,33 @@ public final class Adornos {
         }
     }
 
-    public static void pieza(ServerLevel level, ServerPlayer p, BlockPos centro, int piezaN, int giro, long semilla) {
+    /** Construir: pone una construcción real (plantilla) con su terreno nivelado, como en el pueblo. */
+    public static void pieza(ServerLevel level, ServerPlayer p, BlockPos centro, int indice, int giro, long semilla) {
         if (!Bloques.permitido(p)) return;
         if (p != null && centro.distToCenterSqr(p.position()) > 200 * 200) return;
-        Piezas.Pieza pieza = Piezas.Pieza.values()[Math.floorMod(piezaN, Piezas.Pieza.values().length)];
-        int y = Terreno.superficie(level, centro.getX(), centro.getZ()) + 1;
+        var lista = com.bejota.pincel.nucleo.Plantillas.todas();
+        var pl = lista.get(Math.floorMod(indice, lista.size()));
+        giro = Math.floorMod(giro, 4);
+        int w = pl.anchoGirado(giro), l = pl.largoGirado(giro);
+        var pi = new com.bejota.pincel.nucleo.PlanPueblo.Pieza(pl, centro.getX() - w / 2, centro.getZ() - l / 2, giro, pl.rol);
         Map<BlockPos, BlockState> antes = new LinkedHashMap<>();
-        int r = Piezas.radio(pieza);
-        despejar(level, centro.getX() - r, centro.getZ() - r, centro.getX() + r, centro.getZ() + r, antes);
-        poner(level, Piezas.generar(pieza, centro.getX(), y, centro.getZ(), giro, semilla), antes);
+        List<BlockPos> ajustar = new ArrayList<>();
+        if (pl.rol.startsWith("arbol")) {
+            int y = Terreno.superficie(level, centro.getX(), centro.getZ());
+            for (Bloque b : com.bejota.pincel.nucleo.Plantillas.generar(pl, pi.x0(), y, pi.z0(), giro)) {
+                BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+                BlockState st = level.getBlockState(pos);
+                if (b.y() <= y && !b.estado().contains("log") && !b.estado().contains("wood")) continue;
+                if (!(st.isAir() || st.canBeReplaced() || st.is(net.minecraft.tags.BlockTags.LEAVES) || b.y() <= y)) continue;
+                antes.putIfAbsent(pos, st);
+                Bloques.poner(level, pos, b.estado());
+            }
+        } else {
+            Pueblo.colocar(level, pi, null, new java.util.HashSet<>(), antes, ajustar);
+        }
+        for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
         Obras.registrarCamino(level, p, antes);
-        Bloques.aviso(p, pieza.nombre + " puesto. Borrar lo quita · Ctrl+Z para deshacer.", ChatFormatting.GOLD);
+        Bloques.aviso(p, pl.nombre + " puesto. Borrar lo quita · Ctrl+Z para deshacer.", ChatFormatting.GOLD);
     }
 
     public static void trazado(ServerLevel level, ServerPlayer p, List<BlockPos> puntos, int estiloN, long semilla) {

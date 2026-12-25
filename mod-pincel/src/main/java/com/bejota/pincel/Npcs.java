@@ -44,6 +44,22 @@ public final class Npcs {
                     n++;
                 }
             }
+            // NPC de los pueblos de plantillas (solo los de obras que siguen puestas)
+            DatosObras dd = DatosObras.de(level);
+            for (Map.Entry<Integer, java.util.List<String>> e : dd.npcsPueblo.entrySet()) {
+                if (!dd.caminos.containsKey(e.getKey())) continue;
+                int n = 0;
+                for (String linea : e.getValue()) {
+                    String[] q = linea.split(";");
+                    if (!primero) sb.append(",\n");
+                    primero = false;
+                    sb.append("    {\"id\": \"").append(q[0]).append("_p").append(e.getKey()).append('_').append(n++).append("\", ")
+                            .append("\"oficio\": \"").append(q[0]).append("\", \"edificio\": \"").append(q[1]).append("\", ")
+                            .append("\"casa\": ").append(e.getKey()).append(", ")
+                            .append("\"x\": ").append(q[2]).append(", \"y\": ").append(q[3]).append(", \"z\": ").append(q[4]).append(", ")
+                            .append("\"mira\": \"").append(q[5]).append("\"}");
+                }
+            }
             sb.append("\n  ]\n}\n");
             Path dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("engrasamelaland");
             Files.createDirectories(dir);

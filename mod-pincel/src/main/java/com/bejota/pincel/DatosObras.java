@@ -48,6 +48,8 @@ public class DatosObras extends SavedData {
     public int siguienteCamino = 1;
     /** Aldeas hechas con la herramienta Aldea: id del camino de la plaza → {centro x, centro z, radio}. */
     public final Map<Integer, int[]> aldeas = new LinkedHashMap<>();
+    /** NPC de los pueblos hechos con plantillas: obra (id) -> líneas "oficio;edificio;x;y;z;mira". */
+    public final Map<Integer, java.util.List<String>> npcsPueblo = new LinkedHashMap<>();
 
     public static final Factory<DatosObras> FACTORY = new Factory<>(DatosObras::new, DatosObras::cargar, null);
 
@@ -62,6 +64,12 @@ public class DatosObras extends SavedData {
         for (Tag t : tag.getList("aldeas", Tag.TAG_COMPOUND)) {
             CompoundTag a = (CompoundTag) t;
             d.aldeas.put(a.getInt("id"), a.getIntArray("zona"));
+        }
+        for (Tag t : tag.getList("npcsPueblo", Tag.TAG_COMPOUND)) {
+            CompoundTag a = (CompoundTag) t;
+            java.util.List<String> l = new java.util.ArrayList<>();
+            for (Tag s : a.getList("npcs", Tag.TAG_STRING)) l.add(s.getAsString());
+            d.npcsPueblo.put(a.getInt("id"), l);
         }
         var bloques = reg.lookupOrThrow(Registries.BLOCK);
         for (Tag t : tag.getList("casas", Tag.TAG_COMPOUND)) {
@@ -153,6 +161,16 @@ public class DatosObras extends SavedData {
             al.add(a);
         }
         tag.put("aldeas", al);
+        ListTag np = new ListTag();
+        for (Map.Entry<Integer, java.util.List<String>> e : npcsPueblo.entrySet()) {
+            CompoundTag a = new CompoundTag();
+            a.putInt("id", e.getKey());
+            ListTag l = new ListTag();
+            for (String s : e.getValue()) l.add(net.minecraft.nbt.StringTag.valueOf(s));
+            a.put("npcs", l);
+            np.add(a);
+        }
+        tag.put("npcsPueblo", np);
         return tag;
     }
 }

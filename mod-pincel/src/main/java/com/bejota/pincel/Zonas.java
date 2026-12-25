@@ -87,71 +87,39 @@ public final class Zonas {
         }
     }
 
-    /** Copa aproximada de cada especie, para que no se monten unas sobre otras. */
-    private static int copa(com.bejota.pincel.nucleo.Arboles.Especie e) {
-        return switch (e) {
-            case ROBLE_GRANDE -> 7;
-            case CEREZO -> 6;
-            case ROBLE, SAUCE, AZALEA -> 4;
-            case ABEDUL, ABETO -> 3;
-            case CIPRES -> 1;
-        };
-    }
-
     /**
-     * Árboles del pincel de bosque (los mismos en la vista previa y en el servidor).
-     * Cada clic es un tipo de bosque coherente (robledal, abetal, abedular o mixto) y los árboles
-     * se separan según el tamaño de su copa, con claros entre ellos.
+     * Árboles del pincel de bosque (los mismos en la vista previa y en el servidor): árboles reales
+     * (plantillas), separados según el tamaño de su copa para que no se monten.
      */
     static List<List<Bloque>> bosque(Level level, BlockPos centro, int radio, long semilla, Set<Long> casas) {
         Random r = new Random(semilla);
-        com.bejota.pincel.nucleo.Arboles.Especie ROBLE = com.bejota.pincel.nucleo.Arboles.Especie.ROBLE,
-                ROBLE_G = com.bejota.pincel.nucleo.Arboles.Especie.ROBLE_GRANDE, ABEDUL = com.bejota.pincel.nucleo.Arboles.Especie.ABEDUL,
-                CEREZO = com.bejota.pincel.nucleo.Arboles.Especie.CEREZO, SAUCE = com.bejota.pincel.nucleo.Arboles.Especie.SAUCE,
-                ABETO = com.bejota.pincel.nucleo.Arboles.Especie.ABETO, CIPRES = com.bejota.pincel.nucleo.Arboles.Especie.CIPRES,
-                AZALEA = com.bejota.pincel.nucleo.Arboles.Especie.AZALEA;
-        Object[][] tipos = {
-                {new com.bejota.pincel.nucleo.Arboles.Especie[]{ROBLE, ABEDUL, AZALEA, ROBLE_G}, new int[]{55, 25, 10, 10}},   // robledal
-                {new com.bejota.pincel.nucleo.Arboles.Especie[]{ABETO, CIPRES, ABEDUL}, new int[]{70, 15, 15}},               // abetal
-                {new com.bejota.pincel.nucleo.Arboles.Especie[]{ABEDUL, ROBLE, AZALEA}, new int[]{65, 25, 10}},               // abedular
-                {new com.bejota.pincel.nucleo.Arboles.Especie[]{ROBLE, ABEDUL, ABETO, AZALEA, CEREZO, SAUCE}, new int[]{35, 25, 20, 12, 4, 4}}, // mixto
-        };
-        Object[] tipo = tipos[r.nextInt(tipos.length)];
-        com.bejota.pincel.nucleo.Arboles.Especie[] especies = (com.bejota.pincel.nucleo.Arboles.Especie[]) tipo[0];
-        int[] pesos = (int[]) tipo[1];
+        List<com.bejota.pincel.nucleo.Plantillas.Plantilla> tipos = com.bejota.pincel.nucleo.Plantillas.conRol("arbol");
         List<int[]> puestos = new ArrayList<>(); // {x, z, copa}
         List<List<Bloque>> out = new ArrayList<>();
-        int objetivo = Math.max(1, (int) (Math.PI * radio * radio / 60));
+        if (tipos.isEmpty()) return out;
+        int objetivo = Math.max(1, (int) (Math.PI * radio * radio / 70));
         for (int i = 0; i < objetivo * 30 && puestos.size() < objetivo; i++) {
-            int q = r.nextInt(100), k = 0;
-            while (k < pesos.length - 1 && q >= pesos[k]) q -= pesos[k++];
-            com.bejota.pincel.nucleo.Arboles.Especie e = especies[k];
-            int c = copa(e);
+            var pl = tipos.get(r.nextInt(tipos.size()));
+            int g = r.nextInt(4);
+            int c = Math.max(2, Math.min(pl.ancho, pl.largo) / 2 - 1);
             double ang = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * Math.max(0, radio - c);
             int x = centro.getX() + (int) Math.round(Math.cos(ang) * d), z = centro.getZ() + (int) Math.round(Math.sin(ang) * d);
             boolean ok = true;
             for (int[] o : puestos) {
-                double min = (o[2] + c) * 0.85 + 1; // las copas apenas se rozan
+                double min = (o[2] + c) * 0.8 + 1;
                 if ((o[0] - x) * (o[0] - x) + (o[1] - z) * (o[1] - z) < min * min) { ok = false; break; }
             }
             if (!ok || casas.contains(GeneradorCasas.clave(Casillas.casilla(x), Casillas.casilla(z)))) continue;
             int y = Terreno.superficie(level, x, z);
             BlockState suelo = level.getBlockState(new BlockPos(x, y, z));
             if (!level.getFluidState(new BlockPos(x, y, z)).isEmpty()) continue;
-            // no plantar encima de otro árbol ni de una casa
-            if (suelo.is(net.minecraft.tags.BlockTags.LEAVES) || suelo.is(net.minecraft.tags.BlockTags.LOGS) || !level.getBlockState(new BlockPos(x, y + 1, z)).canBeReplaced()) continue;
+            if (!suelo.is(net.minecraft.tags.BlockTags.DIRT)) continue;
             puestos.add(new int[]{x, z, c});
             List<Bloque> arbol = new ArrayList<>();
             arbol.add(new Bloque(x, y, z, suelo.is(Blocks.GRASS_BLOCK) ? "minecraft:grass_block[snowy=false]" : "minecraft:dirt"));
-            arbol.addAll(com.bejota.pincel.nucleo.Arboles.generar(e, x, y + 1, z, r.nextLong()));
-            // monte bajo alrededor
-            for (int m = 0; m < 3; m++) {
-                int bx = x + r.nextInt(5) - 2, bz = z + r.nextInt(5) - 2;
-                if (bx == x && bz == z) continue;
-                int by = Terreno.superficie(level, bx, bz) + 1;
-                if (!level.getBlockState(new BlockPos(bx, by, bz)).isAir()) continue;
-                String[] bajo = {"minecraft:fern", "minecraft:short_grass", "minecraft:azalea_leaves[distance=1,persistent=true,waterlogged=false]", "minecraft:fern"};
-                arbol.add(new Bloque(bx, by, bz, bajo[r.nextInt(bajo.length)]));
+            for (Bloque b : com.bejota.pincel.nucleo.Plantillas.generar(pl, x - pl.anchoGirado(g) / 2, y, z - pl.largoGirado(g) / 2, g)) {
+                if (b.y() <= y && !b.estado().contains("log") && !b.estado().contains("wood")) continue;
+                arbol.add(b);
             }
             out.add(arbol);
         }
