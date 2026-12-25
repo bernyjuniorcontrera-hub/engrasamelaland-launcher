@@ -1,1 +1,5 @@
-{"block.engrasacoins.banco": "Bank counter", "container.engrasacoins.banco": "Engrasacoins Bank"}
+{
+  "block.engrasacoins.banco": "Bank counter",
+  "container.engrasacoins.banco": "Engrasacoins Bank",
+  "subtitulo.engrasacoins.moneda": "Coins jingle"
+}

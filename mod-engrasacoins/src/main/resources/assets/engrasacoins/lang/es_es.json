@@ -1,1 +1,5 @@
-{"block.engrasacoins.banco": "Mostrador del banco", "container.engrasacoins.banco": "Banco Engrasacoins"}
+{
+  "block.engrasacoins.banco": "Mostrador del banco",
+  "container.engrasacoins.banco": "Banco Engrasacoins",
+  "subtitulo.engrasacoins.moneda": "Monedas"
+}

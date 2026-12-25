@@ -44,6 +44,10 @@ public final class Prueba {
             Villager b = level.getEntitiesOfClass(Villager.class, new AABB(sp).inflate(8), v -> v.getTags().contains("engrasa_npc_banquero_1")).stream().findFirst().orElse(null);
             LOG.info("PRUEBA npcs en el mundo: {} (deben ser 2); ofertas del banquero: {}", n, b == null ? -1 : b.getOffers().size());
             if (n != 2 || b == null || b.getOffers().size() != 4) ok = false;
+            boolean snd = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(Sonidos.MONEDA.getId());
+            boolean esm = Sonidos.esMoneda(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT));
+            LOG.info("PRUEBA sonido de moneda registrado: {}; lingote no cuenta como moneda: {}", snd, !esm);
+            if (!snd || esm) ok = false;
         } catch (Throwable ex) {
             ok = false;
             LOG.error("PRUEBA ENGRASACOINS FALLO", ex);

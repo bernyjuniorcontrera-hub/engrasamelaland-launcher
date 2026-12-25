@@ -88,7 +88,7 @@ public class MenuBanco extends AbstractContainerMenu {
     }
 
     private static void sonido(ServerPlayer p, float tono) {
-        p.level().playSound(null, p.blockPosition(), SoundEvents.METAL_BREAK, SoundSource.PLAYERS, 0.6f, tono);
+        p.level().playSound(null, p.blockPosition(), Sonidos.MONEDA.get(), SoundSource.PLAYERS, 0.8f, tono);
     }
 
     @Override

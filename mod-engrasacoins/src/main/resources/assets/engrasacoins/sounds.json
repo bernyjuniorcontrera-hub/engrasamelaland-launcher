@@ -1,0 +1,6 @@
+{
+  "moneda": {
+    "subtitle": "subtitulo.engrasacoins.moneda",
+    "sounds": ["engrasacoins:moneda1", "engrasacoins:moneda2", "engrasacoins:moneda3"]
+  }
+}

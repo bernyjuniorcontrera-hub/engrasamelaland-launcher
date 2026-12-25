@@ -1,11 +1,7 @@
 {
   "providers": [
-    {
-      "type": "bitmap",
-      "file": "engrasacoins:font/member.png",
-      "ascent": 8,
-      "height": 9,
-      "chars": ["\ue001"]
-    }
+    { "type": "bitmap", "file": "engrasacoins:font/miembro.png", "ascent": 8, "height": 9, "chars": ["\ue001"] },
+    { "type": "bitmap", "file": "engrasacoins:font/admin.png",   "ascent": 8, "height": 9, "chars": ["\ue002"] },
+    { "type": "bitmap", "file": "engrasacoins:font/creador.png", "ascent": 8, "height": 9, "chars": ["\ue003"] }
   ]
 }

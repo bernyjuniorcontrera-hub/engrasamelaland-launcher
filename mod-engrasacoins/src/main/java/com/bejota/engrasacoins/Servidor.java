@@ -151,6 +151,8 @@ public final class Servidor {
                                             a.setData(Registro.CUENTA, ca.con(t, (int) Math.min(Integer.MAX_VALUE >> 1, (long) ca.de(t) + n)));
                                             Red.saldo(de);
                                             Red.saldo(a);
+                                            Sonidos.tocar(de, 0.6f);
+                                            Sonidos.tocar(a, 0.8f);
                                             de.sendSystemMessage(Component.literal("Pagaste " + n + " de " + NOMBRES[t] + " a " + a.getScoreboardName() + "."));
                                             a.sendSystemMessage(Component.literal(de.getScoreboardName() + " te pagó " + n + " de " + NOMBRES[t] + " (está en tu cuenta del banco)."));
                                             registro(de.getServer(), "PAGO " + de.getScoreboardName() + " -> " + a.getScoreboardName() + ": " + n + " " + NOMBRES[t]);

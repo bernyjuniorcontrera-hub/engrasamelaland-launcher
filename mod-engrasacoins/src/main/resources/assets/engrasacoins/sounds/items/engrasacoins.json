@@ -3,7 +3,8 @@
     "treasure2:copper_coin",
     "treasure2:silver_coin",
     "treasure2:gold_coin",
+    "treasure2:coin",
     "treasure2:pouch"
   ],
-  "soundEvent": "minecraft:block.metal.break"
+  "soundEvent": "engrasacoins:moneda"
 }

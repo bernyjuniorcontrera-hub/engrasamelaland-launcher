@@ -16,6 +16,7 @@ public class EngrasaCoins {
     public EngrasaCoins(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
         Registro.registrar(modBus);
+        Sonidos.registrar(modBus);
         modBus.addListener(Red::registrar);
     }
 }
