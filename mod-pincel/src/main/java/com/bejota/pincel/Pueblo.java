@@ -53,6 +53,31 @@ public final class Pueblo {
         Set<Long> protegido = new HashSet<>();
         int cx = plan.cx(), cz = plan.cz(), rp = plan.radioPlaza();
 
+        // 0) el terreno se adapta: en el centro del pueblo se quitan árboles y maleza y se suavizan las cuestas
+        int rc = rp + 62;
+        for (BlockPos q : Limpieza.zona(level, new BlockPos(cx, Terreno.superficie(level, cx, cz), cz), rc, (x, z) -> false)) {
+            antes.putIfAbsent(q, level.getBlockState(q));
+            level.setBlock(q, Blocks.AIR.defaultBlockState(), Bloques.FLAGS);
+        }
+        int lado = 2 * rc + 1;
+        int[][] alt = new int[lado][lado];
+        boolean[][] agua = new boolean[lado][lado];
+        for (int a = 0; a < lado; a++) for (int b = 0; b < lado; b++) {
+            alt[a][b] = Terreno.superficie(level, cx - rc + a, cz - rc + b);
+            agua[a][b] = Caminos.esAgua(level, cx - rc + a, cz - rc + b);
+        }
+        double[][] liso = suavizar(alt, 9);
+        liso = suavizar(liso, 9);
+        for (int a = 0; a < lado; a++) for (int b = 0; b < lado; b++) {
+            int da = a - rc, db = b - rc;
+            double dist = Math.sqrt(da * da + db * db);
+            if (dist > rc || agua[a][b]) continue;
+            double peso = dist < rc - 16 ? 1 : (rc - dist) / 16.0; // borde que se funde con el monte
+            int y = (int) Math.round(alt[a][b] + (liso[a][b] - alt[a][b]) * peso);
+            y = Math.max(alt[a][b] - 6, Math.min(alt[a][b] + 6, y));
+            if (y != alt[a][b]) nivelar(level, cx + da, cz + db, y, 2, antes);
+        }
+
         // 1) plaza: nivelada y empedrada a mano (mezcla de piedras, más gastada en el centro)
         int[] hs = new int[(2 * rp + 1) * (2 * rp + 1)];
         int n = 0;
@@ -194,6 +219,35 @@ public final class Pueblo {
                 ajustar.add(pos);
         }
         return base;
+    }
+
+    /** Media móvil cuadrada de radio r (dos pasadas = casi gaussiana). */
+    static double[][] suavizar(int[][] a, int r) {
+        double[][] d = new double[a.length][a[0].length];
+        for (int i = 0; i < a.length; i++) for (int j = 0; j < a[0].length; j++) d[i][j] = a[i][j];
+        return suavizar(d, r);
+    }
+
+    static double[][] suavizar(double[][] a, int r) {
+        int n = a.length, m = a[0].length;
+        double[][] t = new double[n][m], o = new double[n][m];
+        for (int i = 0; i < n; i++) {
+            double sum = 0; int c = 0;
+            for (int j = -r; j < m + r; j++) {
+                if (j + r < m && j + r >= 0) { sum += a[i][Math.min(m - 1, j + r)]; c++; }
+                if (j - r - 1 >= 0) { sum -= a[i][j - r - 1]; c--; }
+                if (j >= 0 && j < m) t[i][j] = sum / Math.max(1, c);
+            }
+        }
+        for (int j = 0; j < m; j++) {
+            double sum = 0; int c = 0;
+            for (int i = -r; i < n + r; i++) {
+                if (i + r < n && i + r >= 0) { sum += t[Math.min(n - 1, i + r)][j]; c++; }
+                if (i - r - 1 >= 0) { sum -= t[i - r - 1][j]; c--; }
+                if (i >= 0 && i < n) o[i][j] = sum / Math.max(1, c);
+            }
+        }
+        return o;
     }
 
     /** Deja la columna con el suelo a la altura y: quita lo de encima (hasta 'despeje') y rellena lo de debajo. */
