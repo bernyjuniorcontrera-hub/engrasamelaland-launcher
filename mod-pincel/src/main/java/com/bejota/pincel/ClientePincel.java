@@ -114,6 +114,7 @@ public final class ClientePincel {
     /** Último bloque bajo la mira o el ratón (para copiar y pegar). */
     private static BlockPos ultimoBloque;
     private static com.bejota.pincel.nucleo.PlanPueblo.Plan planPueblo;
+    static com.bejota.pincel.nucleo.PlanPueblo.Plan planPueblo() { return modo == Modo.ALDEA ? planPueblo : null; }
 
     /** Cambia la selección y, si el jugador lleva el pincel, la guarda en el ítem (para el tooltip). */
     static void elegir(Modo m, GeneradorCasas.Tejado t, GeneradorCaminos.Estilo e) {
@@ -600,15 +601,15 @@ public final class ClientePincel {
             int rp = pl.radioPlaza();
             cajas.add(new AABB(pl.cx() - rp, y + 1, pl.cz() - rp, pl.cx() + rp + 1, y + 1.1, pl.cz() + rp + 1));
             int edificios = 0;
+            // huellas planas en el suelo (no cajas altas): se ve dónde va cada cosa sin tapar la vista
             for (com.bejota.pincel.nucleo.PlanPueblo.Pieza e : pl.piezas()) {
+                if (e.rol().startsWith("arbol")) continue;
+                edificios++;
                 int b0 = Terreno.superficie(level, e.cx(), e.cz());
-                boolean arbol = e.rol().startsWith("arbol");
-                if (!arbol) edificios++;
-                int alto2 = arbol ? 2 : Math.max(2, e.p().alto);
-                cajas.add(new AABB(e.x0(), b0 + 1, e.z0(), e.x1() + 1, b0 + 1 + alto2, e.z1() + 1));
+                cajas.add(new AABB(e.x0(), b0 + 1, e.z0(), e.x1() + 1, b0 + 1.15, e.z1() + 1));
             }
             return new Objetivo(x, z, y, true, -1, cajas,
-                    "Pueblo · " + edificios + " construcciones reales · Clic: construirlo aquí · R: otra distribución · Ctrl+Z lo quita entero");
+                    "Clic: construir el pueblo aquí (" + edificios + " construcciones) · R: otra distribución");
         }
         if (modo == Modo.BORRADOR) {
             int cam = PlanosCliente.caminoEn(pos.asLong());

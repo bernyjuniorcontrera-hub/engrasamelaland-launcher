@@ -107,7 +107,7 @@ public class EditorPincel extends Screen {
 
     // ------------------------------------------------------------------ diseño (rejilla de 4 px)
     private static final int ALTO_BARRA = 26, CHIP = 22, ANCHO_PANEL = 176;
-    private int panelY, panelH, listaY0, listaY1;
+    private int panelY, panelH, listaY0, listaY1, mapaY = -1, leyendaY;
     private static int scroll;
     private static String categoria = "Casas";
     private final java.util.List<String> titulos = new java.util.ArrayList<>(); // texto|y
@@ -145,6 +145,7 @@ public class EditorPincel extends Screen {
     protected void init() {
         clearWidgets();
         titulos.clear();
+        mapaY = -1;
         // ---- barra superior: Salir y la herramienta a la izquierda; acciones a la derecha (sin solaparse)
         BotonTexto salir = new BotonTexto(6, 3, "Salir", "Esc", null, this::onClose);
         addRenderableWidget(salir);
@@ -207,10 +208,12 @@ public class EditorPincel extends Screen {
             listaY1 = y;
             if (idx.size() > cabe) { titulos.add((scroll + 1) + "-" + Math.min(idx.size(), scroll + cabe) + " de " + idx.size() + " · rueda para ver más|" + (y + 4)); y += 14; }
         } else if (m == Modo.ALDEA) {
-            titulos.add("Villa Engrasa: plaza con fuente,|" + y); y += 11;
-            titulos.add("iglesia, taberna, banco y posada,|" + y); y += 11;
-            titulos.add("casas en las calles, puestos,|" + y); y += 11;
-            titulos.add("granjas, molino y árboles.|" + y); y += 16;
+            mapaY = y + 2;
+            int lado = ANCHO_PANEL - 12;
+            y += lado + 8;
+            leyendaY = y;
+            y += 4 * 12 + 4;
+            titulos.add("Clic en el mundo: construir|" + y); y += 11;
             titulos.add("R: otra distribución|" + y); y += 14;
         } else if (m == Modo.CAMINO) {
             titulos.add("Estilo del camino|" + y); y += 12;
@@ -320,17 +323,25 @@ public class EditorPincel extends Screen {
             int sep = t.lastIndexOf('|');
             g.drawString(this.font, t.substring(0, sep), 12, Integer.parseInt(t.substring(sep + 1)) + 2, Tema.TEXTO_2, false);
         }
+        if (mapaY >= 0) dibujarMapa(g, 12, mapaY, ANCHO_PANEL - 12);
         super.render(g, mx, my, pt);
         // estado de lo que hay bajo el ratón
         String ayuda = ClientePincel.textoAyuda();
         boolean aviso = ClientePincel.objetivo != null && !ClientePincel.objetivo.valido() && ClientePincel.modo != Modo.BORRADOR;
-        if (!radial) Tema.pildora(g, ayuda, (6 + ANCHO_PANEL + this.width) / 2, this.height - 22, aviso ? Tema.AVISO : Tema.TEXTO);
-        // controles de cámara, abajo a la izquierda
+        // controles de cámara abajo a la izquierda; la ayuda a su derecha, sin pisarse
         String[] controles = {"Arrastrar", "girar", "Clic der.", "mover", "Rueda", "acercar", "WASD", "desplazar"};
         int lw = Tema.anchoLeyenda(controles);
-        if (!radial && panelY + panelH < this.height - 30) {
+        boolean conControles = !radial && panelY + panelH < this.height - 30 && lw + 40 < this.width / 2;
+        if (conControles) {
             Tema.tarjeta(g, 6, this.height - 24, lw + 4, 17, Tema.FONDO_SUAVE);
             Tema.leyenda(g, 9, this.height - 21, controles);
+        }
+        if (!radial) {
+            int x0 = conControles ? lw + 18 : 6 + ANCHO_PANEL + 6;
+            int maxW = this.width - x0 - 8 - 16;
+            String t = ayuda;
+            if (this.font.width(t) > maxW) { while (t.length() > 4 && this.font.width(t + "…") > maxW) t = t.substring(0, t.length() - 1); t = t + "…"; }
+            Tema.pildora(g, t, (x0 + this.width - 8) / 2, this.height - 25, aviso ? Tema.AVISO : Tema.TEXTO);
         }
         // vista 3D de la construcción bajo el ratón, a la derecha
         if (!radial) for (var w : children()) {
@@ -341,6 +352,61 @@ public class EditorPincel extends Screen {
             }
         }
         if (radial) dibujarRadial(g, mx, my);
+    }
+
+    // colores del plano (sin rojo)
+    private static final int C_CALLE = 0xFFB8B0A0, C_SENDERO = 0xFF8A7458, C_PLAZA = 0xFFD8D4CC, C_CASA = 0xFFFFFFFF,
+            C_EDIF = 0xFFF5C56B, C_CAMPO = 0xFFB9D27A, C_ARBOL = 0xFF3F7A3A, C_GRANJA = 0xFF9C7A50;
+
+    private static int colorPieza(String rol) {
+        if (rol.startsWith("arbol")) return C_ARBOL;
+        return switch (rol) {
+            case "casa" -> C_CASA;
+            case "campo", "huerto" -> C_CAMPO;
+            case "granja", "establo", "molino", "almacen" -> C_GRANJA;
+            default -> C_EDIF;
+        };
+    }
+
+    /** Plano del pueblo visto desde arriba, con leyenda, para entender qué se va a construir. */
+    private void dibujarMapa(GuiGraphics g, int x, int y, int lado) {
+        var pl = ClientePincel.planPueblo();
+        g.fill(x, y, x + lado, y + lado, 0xFF2A3A24);
+        g.fill(x, y, x + lado, y + 1, Tema.BORDE); g.fill(x, y + lado - 1, x + lado, y + lado, Tema.BORDE);
+        if (pl == null) {
+            g.drawCenteredString(this.font, "Apunta al suelo", x + lado / 2, y + lado / 2 - 4, Tema.TEXTO_2);
+        } else {
+            double esc = (lado - 4) / (2.0 * pl.alcance());
+            int ox = x + lado / 2, oz = y + lado / 2;
+            for (var c : pl.calles()) {
+                int hw = c.principal() ? 3 : 2;
+                int col = c.principal() ? C_CALLE : C_SENDERO;
+                for (int[] q : com.bejota.pincel.nucleo.Trazados.linea(c.puntos())) {
+                    int px = ox + (int) Math.floor((q[0] - pl.cx()) * esc), pz = oz + (int) Math.floor((q[1] - pl.cz()) * esc);
+                    int r = Math.max(0, (int) Math.round(hw * esc));
+                    g.fill(px - r, pz - r, px + r + 1, pz + r + 1, col);
+                }
+            }
+            int rp = pl.radioPlaza();
+            g.fill(ox - (int) (rp * esc), oz - (int) (rp * esc), ox + (int) (rp * esc) + 1, oz + (int) (rp * esc) + 1, C_PLAZA);
+            for (var e : pl.piezas()) {
+                int x0 = ox + (int) Math.floor((e.x0() - pl.cx()) * esc), z0 = oz + (int) Math.floor((e.z0() - pl.cz()) * esc);
+                int x1 = ox + (int) Math.ceil((e.x1() + 1 - pl.cx()) * esc), z1 = oz + (int) Math.ceil((e.z1() + 1 - pl.cz()) * esc);
+                if (x1 <= x0) x1 = x0 + 1;
+                if (z1 <= z0) z1 = z0 + 1;
+                g.fill(Math.max(x, x0), Math.max(y, z0), Math.min(x + lado, x1), Math.min(y + lado, z1), colorPieza(e.rol()));
+            }
+            // norte arriba
+            g.drawString(this.font, "N", x + lado - 9, y + 3, Tema.TEXTO_2, false);
+        }
+        // leyenda en dos columnas
+        String[] nombres = {"Casas", "Edificios", "Plaza", "Calles", "Granjas", "Campos", "Senderos", "Árboles"};
+        int[] colores = {C_CASA, C_EDIF, C_PLAZA, C_CALLE, C_GRANJA, C_CAMPO, C_SENDERO, C_ARBOL};
+        for (int i = 0; i < nombres.length; i++) {
+            int lx = x + (i % 2) * (lado / 2), ly = leyendaY + (i / 2) * 12;
+            g.fill(lx, ly + 2, lx + 7, ly + 9, colores[i]);
+            g.drawString(this.font, nombres[i], lx + 10, ly + 1, Tema.TEXTO_2, false);
+        }
     }
 
     @Override
