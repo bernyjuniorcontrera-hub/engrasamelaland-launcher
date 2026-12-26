@@ -24,7 +24,10 @@ out vec4 lightMapColor;
 out vec2 texCoord0;
 
 void main() {
-    vec3 p = Position + normalize(Normal) * Grosor;
+    // grosor según la distancia (la línea mide lo mismo en pantalla) y empujado un poco hacia atrás, para que
+    // solo asome en la silueta y no entre piezas pegadas (eso eran las rayas sueltas)
+    float dist = length(Position);
+    vec3 p = Position + normalize(Normal) * clamp(dist * 0.0045, 0.008, 0.08) + normalize(Position) * 0.07;
     gl_Position = ProjMat * ModelViewMat * vec4(p, 1.0);
     vertexDistance = fog_distance(p, FogShape);
     lightMapColor = texelFetch(Sampler2, UV2 / 16, 0);

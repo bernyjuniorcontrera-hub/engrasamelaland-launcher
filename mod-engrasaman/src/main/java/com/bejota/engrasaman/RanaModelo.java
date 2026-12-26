@@ -35,7 +35,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         GeoBone cabeza = getAnimationProcessor().getBone("head");
         if (cabeza != null) {
             float pitch = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(estado.getPartialTick(), rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
-            cabeza.setRotX(Mth.clamp(-pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
+            cabeza.setRotX(Mth.clamp(pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
         }
         float px, py;
         Player p = null; // el jugador más cercano que no sea el que lleva puesta la rana
@@ -67,11 +67,8 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             fijar("leg_l", piernas); fijar("leg_r", -piernas);
             fijar("body", rana.portador.isCrouching() ? -0.35f : 0f);
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
-            girar("arm_l", -brazos); girar("arm_r", brazos * 0.5f);
+            girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
         }
-        // el bastón siempre recto en la mano, aunque el brazo se balancee o el cuerpo se incline
-        GeoBone baston = getAnimationProcessor().getBone("staff"), brazo = getAnimationProcessor().getBone("arm_r"), cuerpo = getAnimationProcessor().getBone("body");
-        if (baston != null && brazo != null && cuerpo != null) { baston.setRotX(-(brazo.getRotX() + cuerpo.getRotX())); baston.setRotZ(-(brazo.getRotZ() + cuerpo.getRotZ())); }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);
             if (b != null) { b.setPosX(px); b.setPosY(py); }
