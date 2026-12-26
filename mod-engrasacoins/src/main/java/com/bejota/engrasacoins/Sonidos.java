@@ -82,12 +82,6 @@ public final class Sonidos {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Red.SonidoMoneda(elegido));
     }
 
-    /** Al tirar una moneda (Q) suena el oro para todos los de alrededor. */
-    @SubscribeEvent
-    static void tirar(net.neoforged.neoforge.event.entity.item.ItemTossEvent e) {
-        if (esMoneda(e.getEntity().getItem()) && !e.getPlayer().level().isClientSide()) tocar(e.getPlayer(), 0.7f);
-    }
-
     @SubscribeEvent
     static void entra(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) avisar(p);
