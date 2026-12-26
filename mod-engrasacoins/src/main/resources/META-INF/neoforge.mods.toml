@@ -22,3 +22,11 @@ type = "required"
 versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
 side = "BOTH"
+
+# después de Treasure2: así nuestros modelos de las monedas (más pequeñas en la mano) ganan a los suyos
+[[dependencies.engrasacoins]]
+modId = "treasure2"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

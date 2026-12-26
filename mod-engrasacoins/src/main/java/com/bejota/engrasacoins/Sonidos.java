@@ -44,7 +44,7 @@ public final class Sonidos {
                 () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "oro_" + l))));
     }
 
-    private static int elegido = 0;
+    private static int elegido = 3; // "d": dos monedas
 
     static void registrar(IEventBus bus) {
         SONIDOS.register(bus);

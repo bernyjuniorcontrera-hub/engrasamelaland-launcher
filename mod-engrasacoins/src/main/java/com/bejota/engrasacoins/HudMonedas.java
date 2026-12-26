@@ -26,7 +26,7 @@ public final class HudMonedas {
     private static final ResourceLocation BOLSA_INVENTARIO = ResourceLocation.fromNamespaceAndPath("treasure2", "pouch_inventory");
     private static ItemStack[] iconos;
     /** Sonido de oro elegido en el servidor (índice de Sonidos.ORO). */
-    static volatile int sonido = 0;
+    static volatile int sonido = 3;
     private static long valorAnterior = -1;
     private static long cambioEn = 0;
     private static final long VISIBLE_MS = 5000, FUNDIDO_MS = 1200;
