@@ -155,76 +155,7 @@ public final class Trazados {
                     pon(m, mid[0], top + 3, mid[1], "minecraft:lantern[hanging=true,waterlogged=false]");
                 }
             }
-            case MURALLA -> {
-                // tres de ancho: la línea y sus vecinos
-                Map<Long, int[]> cuerpo = new LinkedHashMap<>();
-                Map<Long, Integer> indice = new java.util.HashMap<>();
-                for (int i = 0; i < lin.size(); i++) {
-                    int[] c = lin.get(i);
-                    for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) <= 1) {
-                        long kk = GeneradorCasas.clave(c[0] + a, c[1] + b);
-                        cuerpo.putIfAbsent(kk, new int[]{c[0] + a, c[1] + b});
-                        // si una casilla toca la puerta, cuenta como puerta
-                        Integer prev = indice.get(kk);
-                        if (prev == null || (enPuerta(ps, prev) < 0 && enPuerta(ps, i) >= 0)) indice.put(kk, i);
-                    }
-                }
-                // cada casilla de la propia línea usa su índice (para que el arco quede centrado)
-                for (int i = 0; i < lin.size(); i++) {
-                    long kk = GeneradorCasas.clave(lin.get(i)[0], lin.get(i)[1]);
-                    Integer prev = indice.get(kk);
-                    if (enPuerta(ps, i) >= 0 || prev == null || enPuerta(ps, prev) < 0) indice.put(kk, i);
-                }
-                // torres cada 16 bloques y en los extremos
-                Map<Long, int[]> torre = new LinkedHashMap<>();
-                java.util.Set<Integer> torres = new java.util.TreeSet<>();
-                for (int i = 0; i < lin.size(); i++) if ((i % 16 == 0 || i == lin.size() - 1) && !cercaDePuerta(ps, i, 3)) torres.add(i);
-                for (int[] p : ps) { // torreones a los dos lados de cada puerta
-                    if (p[0] - 3 >= 0) torres.add(p[0] - 3);
-                    if (p[1] + 3 < lin.size()) torres.add(p[1] + 3);
-                }
-                for (int i : torres) {
-                    int[] c = lin.get(i);
-                    for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) torre.put(GeneradorCasas.clave(c[0] + a, c[1] + b), new int[]{c[0] + a, c[1] + b});
-                }
-                Map<Long, int[]> todo = new LinkedHashMap<>(cuerpo);
-                todo.putAll(torre);
-                for (int[] c : todo.values()) {
-                    long k = GeneradorCasas.clave(c[0], c[1]);
-                    boolean esTorre = torre.containsKey(k);
-                    int y = t.y(c[0], c[1]) + 1;
-                    int alto = esTorre ? 9 : 6;
-                    Integer idx = indice.get(k);
-                    int pu = esTorre || idx == null ? -1 : enPuerta(ps, idx);
-                    boolean esquina = pu >= 0 && (idx == ps.get(pu)[0] || idx == ps.get(pu)[1]);
-                    boolean borde = false;
-                    for (int d = 0; d < 4; d++) {
-                        long kv = GeneradorCasas.clave(c[0] + GeneradorCasas.DX[d], c[1] + GeneradorCasas.DZ[d]);
-                        if (esTorre ? !torre.containsKey(kv) : !todo.containsKey(kv)) borde = true;
-                    }
-                    for (int dy = -1; dy < alto; dy++) {
-                        // arco de la puerta: hueco de 4 de alto, esquinas de arriba redondeadas
-                        if (pu >= 0 && dy <= 3 && !(esquina && dy == 3)) {
-                            if (dy == 3 && idx == (ps.get(pu)[0] + ps.get(pu)[1]) / 2 && lin.get(idx)[0] == c[0] && lin.get(idx)[1] == c[1])
-                                pon(m, c[0], y + dy, c[1], "minecraft:lantern[hanging=true,waterlogged=false]");
-                            continue;
-                        }
-                        double q = Ruido.azar(c[0] * 7 + dy, c[1], 3);
-                        String piedra = q < 0.15 ? "minecraft:mossy_stone_bricks" : q < 0.27 ? "minecraft:cracked_stone_bricks" : q < 0.35 ? "minecraft:cobblestone" : "minecraft:stone_bricks";
-                        // las torres son huecas con aspilleras
-                        if (esTorre && !borde && dy >= 0 && dy < alto - 1) piedra = dy == 0 ? "minecraft:spruce_planks" : "minecraft:air";
-                        if (esTorre && borde && (dy == 3 || dy == 6) && Math.floorMod(c[0] + c[1], 4) == 0) piedra = "minecraft:air";
-                        pon(m, c[0], y + dy, c[1], piedra);
-                    }
-                    if (borde) {
-                        boolean almena = Math.floorMod(c[0] + c[1], 2) == 0;
-                        pon(m, c[0], y + alto, c[1], almena ? "minecraft:stone_bricks" : "minecraft:stone_brick_slab[type=bottom,waterlogged=false]");
-                        if (esTorre && almena && Math.floorMod(c[0] * 3 + c[1], 7) == 0) pon(m, c[0], y + alto + 1, c[1], "minecraft:lantern[hanging=false,waterlogged=false]");
-                    } else if (!esTorre) {
-                        pon(m, c[0], y + alto - 1, c[1], "minecraft:stone_brick_slab[type=top,waterlogged=false]");
-                    }
-                }
-            }
+            case MURALLA -> muralla(m, lin, ps, t);
         }
         List<Bloque> out = new ArrayList<>(m.size());
         for (Map.Entry<Long, String> e : m.entrySet()) {
@@ -232,6 +163,247 @@ public final class Trazados {
             out.add(new Bloque(desX(v), desY(v), desZ(v), e.getValue()));
         }
         return out;
+    }
+
+
+    // ------------------------------------------------------------------------------------------------ muralla
+    /*
+     * Adaptación de "Castle Style Wall Kit - Modular" (planetminecraft, 2026): el corte del muro, las torres
+     * octogonales de 9x9 y los faroles son los del kit; como la muralla del pueblo es curva, el corte se repite
+     * siguiendo la línea. Se añaden escaleras para subir al camino de ronda (el kit no trae acceso desde el suelo)
+     * y puertas en las torres para seguir andando por arriba.
+     *
+     * Corte (dy desde el suelo; o = distancia a la línea, + hacia fuera):
+     *   dy -1      cimiento de 7 de ancho
+     *   dy 0       zócalo: escalones en o=±3, piedra en |o|<=2
+     *   dy 0..6    cuerpo de 5 de ancho (|o|<=2)
+     *   dy 7       suelo del camino de ronda (|o|<=2)
+     *   dy 8       parapetos en o=±2; camino de 3 de ancho (|o|<=1) libre
+     *   dy 9       almenas (losas) en o=±2, dos sí y dos no
+     */
+    private static final int SUELO_RONDA = 7;
+
+    private static String piedra(int x, int y, int z) {
+        double q = Ruido.azar(x * 7 + y, z * 3 - y, 11);
+        return q < 0.12 ? "minecraft:mossy_stone_bricks" : q < 0.22 ? "minecraft:cracked_stone_bricks"
+                : q < 0.28 ? "minecraft:andesite" : q < 0.33 ? "minecraft:stone" : q < 0.36 ? "minecraft:cobblestone" : "minecraft:stone_bricks";
+    }
+
+    private static String haciaNombre(int dx, int dz) {
+        if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? "east" : "west";
+        return dz >= 0 ? "south" : "north";
+    }
+
+    private static void muralla(Map<Long, String> m, List<int[]> lin, List<int[]> ps, Terreno t) {
+        int n = lin.size();
+        if (n < 4) return;
+        // centro de la figura: el lado de dentro es el que mira hacia él
+        double cx = 0, cz = 0;
+        for (int[] c : lin) { cx += c[0]; cz += c[1]; }
+        cx /= n; cz /= n;
+        // dirección y normal (hacia fuera) en cada punto, suavizadas
+        double[][] nor = new double[n][2], tan = new double[n][2];
+        for (int i = 0; i < n; i++) {
+            int[] a = lin.get(Math.max(0, i - 3)), b = lin.get(Math.min(n - 1, i + 3));
+            double tx = b[0] - a[0], tz = b[1] - a[1], l = Math.max(1e-6, Math.hypot(tx, tz));
+            tx /= l; tz /= l;
+            double nx = -tz, nz = tx;
+            int[] c = lin.get(i);
+            if ((c[0] - cx) * nx + (c[1] - cz) * nz < 0) { nx = -nx; nz = -nz; }
+            tan[i][0] = tx; tan[i][1] = tz; nor[i][0] = nx; nor[i][1] = nz;
+        }
+        // altura del camino de ronda: el suelo de la línea, suavizado para que el adarve no dé saltos
+        int[] suelo = new int[n];
+        for (int i = 0; i < n; i++) suelo[i] = t.y(lin.get(i)[0], lin.get(i)[1]) + 1;
+        int[] base = new int[n];
+        for (int i = 0; i < n; i++) {
+            double sum = 0; int c = 0;
+            for (int d = -8; d <= 8; d++) { int j = i + d; if (j < 0 || j >= n) continue; sum += suelo[j]; c++; }
+            base[i] = (int) Math.round(sum / c);
+        }
+
+        // torres: cada 32 bloques, en los extremos y a los dos lados de cada puerta
+        java.util.TreeSet<Integer> torres = new java.util.TreeSet<>();
+        for (int i = 0; i < n; i += 32) if (!cercaDePuerta(ps, i, 6)) torres.add(i);
+        if (!cercaDePuerta(ps, n - 1, 6)) torres.add(n - 1);
+        for (int[] p : ps) {
+            if (p[0] - 6 >= 0) torres.add(p[0] - 6);
+            if (p[1] + 6 < n) torres.add(p[1] + 6);
+        }
+        // quitar torres demasiado juntas
+        List<Integer> lt = new ArrayList<>();
+        for (int i : torres) if (lt.isEmpty() || i - lt.get(lt.size() - 1) >= 12) lt.add(i);
+        Map<Long, int[]> torreDe = new java.util.HashMap<>(); // celda -> {índice de la torre, a, b}
+        for (int ti : lt) {
+            int[] c = lin.get(ti);
+            for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++)
+                if (Math.abs(a) + Math.abs(b) <= 6) torreDe.put(GeneradorCasas.clave(c[0] + a, c[1] + b), new int[]{ti, a, b});
+        }
+
+        // celdas del muro: para cada una, el punto de la línea más cercano y su distancia con signo
+        Map<Long, int[]> celda = new LinkedHashMap<>(); // clave -> {x, z, índice, o (con signo, en medios)}
+        for (int i = 0; i < n; i++) {
+            int[] c = lin.get(i);
+            for (int h = -6; h <= 6; h++) {
+                double o = h / 2.0;
+                int x = (int) Math.round(c[0] + nor[i][0] * o), z = (int) Math.round(c[1] + nor[i][1] * o);
+                long k = GeneradorCasas.clave(x, z);
+                int oi = (int) Math.round(o);
+                int[] prev = celda.get(k);
+                if (prev == null || Math.abs(oi) < Math.abs(prev[3])) celda.put(k, new int[]{x, z, i, oi});
+            }
+        }
+
+        // escaleras para subir: en medio de cada tramo entre torres (uno sí y uno no, y siempre junto a las puertas)
+        Map<Long, int[]> escalon = new java.util.HashMap<>(); // celda -> {altura del escalón, índice de subida}
+        java.util.Set<Integer> rellanos = new java.util.HashSet<>(); // índices donde se abre el parapeto interior
+        Map<Long, Integer> puente = new java.util.HashMap<>(); // celdas del rellano -> altura del suelo
+        List<Integer> subidas = new ArrayList<>();
+        for (int q = 0; q + 1 < lt.size(); q++) {
+            int ta = lt.get(q), tb = lt.get(q + 1);
+            if (tb - ta < 22 || cercaDePuerta(ps, (ta + tb) / 2, 6)) continue;
+            boolean juntoAPuerta = false;
+            for (int[] p : ps) if (Math.abs(p[0] - 6 - tb) <= 1 || Math.abs(p[1] + 6 - ta) <= 1) juntoAPuerta = true;
+            if (q % 2 == 0 || juntoAPuerta) subidas.add((ta + tb) / 2 - 4);
+        }
+        for (int s0 : subidas) {
+            if (s0 < 0 || s0 + 9 >= n) continue;
+            // tramo recto (un muro curvo comprimiría los escalones): sale a 4 de la línea, por dentro, y sube
+            // en la dirección de la muralla; dos de ancho
+            int im = s0 + 4;
+            int dx = (int) Math.round(tan[im][0]), dz = (int) Math.round(tan[im][1]);
+            if (dx != 0 && dz != 0) { if (Math.abs(tan[im][0]) >= Math.abs(tan[im][1])) dz = 0; else dx = 0; }
+            int px = (int) Math.round(-nor[im][0]), pz = (int) Math.round(-nor[im][1]);
+            if (px != 0 && pz != 0) { if (Math.abs(nor[im][0]) >= Math.abs(nor[im][1])) pz = 0; else px = 0; }
+            int[] c0 = lin.get(s0);
+            int sx0 = (int) Math.round(c0[0] - nor[s0][0] * 4), sz0 = (int) Math.round(c0[1] - nor[s0][1] * 4);
+            for (int k = 0; k <= SUELO_RONDA; k++) {
+                for (int w = 0; w < 2; w++) {
+                    int x = sx0 + dx * k + px * w, z = sz0 + dz * k + pz * w;
+                    escalon.put(GeneradorCasas.clave(x, z), new int[]{base[s0] + k, im, dx, dz});
+                }
+            }
+            // rellano: puente de piedra entre el último escalón y el camino de ronda
+            int ex = sx0 + dx * (SUELO_RONDA + 1), ez = sz0 + dz * (SUELO_RONDA + 1);
+            for (int w = -1; w < 3; w++) for (int f = 0; f < 4; f++) {
+                int x = ex + px * w - px * f + dx * 0, z = ez + pz * w - pz * f;
+                puente.put(GeneradorCasas.clave(x, z), base[s0] + SUELO_RONDA);
+            }
+            rellanos.add(s0 + SUELO_RONDA);
+            rellanos.add(s0 + SUELO_RONDA + 1);
+        }
+
+        // ---- cuerpo del muro
+        for (int[] q : celda.values()) {
+            int x = q[0], z = q[1], i = q[2], o = q[3];
+            long k = GeneradorCasas.clave(x, z);
+            if (torreDe.containsKey(k)) continue;
+            int pu = enPuerta(ps, i);
+            int y0 = base[i];
+            int abajo = Math.min(t.y(x, z) + 1, y0) - 1;
+            int ao = Math.abs(o);
+            if (ao == 3) { // zócalo con escalón hacia fuera del muro
+                for (int y = abajo; y < y0; y++) pon(m, x, y, z, piedra(x, y, z));
+                if (pu < 0) {
+                    int dx = (int) Math.signum(Math.round(nor[i][0] * Math.signum(o))), dz = (int) Math.signum(Math.round(nor[i][1] * Math.signum(o)));
+                    pon(m, x, y0, z, "minecraft:stone_brick_stairs[facing=" + haciaNombre(-dx, -dz) + ",half=bottom,shape=straight,waterlogged=false]");
+                }
+                continue;
+            }
+            for (int y = abajo; y <= y0 + SUELO_RONDA; y++) {
+                int dy = y - y0;
+                if (pu >= 0 && dy >= 0 && dy <= 4) { // paso de la puerta: 5 de alto, arco arriba
+                    boolean borde = i == ps.get(pu)[0] || i == ps.get(pu)[1];
+                    if (!(borde && dy == 4)) continue;
+                }
+                pon(m, x, y, z, piedra(x, y, z));
+            }
+            if (pu >= 0 && i == (ps.get(pu)[0] + ps.get(pu)[1]) / 2 && o == 0)
+                pon(m, x, y0 + 4, z, "minecraft:lantern[hanging=true,waterlogged=false]");
+            if (ao == 2) { // parapeto y almenas
+                boolean abrir = o < 0 && puente.containsKey(k);
+                if (!abrir) {
+                    pon(m, x, y0 + SUELO_RONDA + 1, z, piedra(x, y0 + 8, z));
+                    if (Math.floorMod(i, 4) < 2) pon(m, x, y0 + SUELO_RONDA + 2, z, "minecraft:stone_brick_slab[type=bottom,waterlogged=false]");
+                }
+                // farol del kit: poste sobre el parapeto de dentro con el farol colgando sobre el camino
+                if (o < 0 && Math.floorMod(i, 8) == 1 && !abrir && pu < 0) {
+                    pon(m, x, y0 + 9, z, "minecraft:spruce_fence");
+                    pon(m, x, y0 + 10, z, "minecraft:spruce_fence");
+                    pon(m, x, y0 + 11, z, "minecraft:spruce_fence");
+                    int lx = (int) Math.round(x + nor[i][0]), lz = (int) Math.round(z + nor[i][1]);
+                    pon(m, lx, y0 + 11, lz, "minecraft:spruce_fence");
+                    pon(m, lx, y0 + 10, lz, "minecraft:lantern[hanging=true,waterlogged=false]");
+                }
+            } else {
+                // camino de ronda libre (2 de alto)
+                pon(m, x, y0 + SUELO_RONDA + 1, z, "minecraft:air");
+                pon(m, x, y0 + SUELO_RONDA + 2, z, "minecraft:air");
+            }
+        }
+
+        // ---- escaleras
+        for (Map.Entry<Long, int[]> e : escalon.entrySet()) {
+            int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
+            if (torreDe.containsKey(e.getKey()) || celda.containsKey(e.getKey()) && Math.abs(celda.get(e.getKey())[3]) <= 2) continue;
+            int yTop = e.getValue()[0];
+            for (int y = t.y(x, z); y < yTop; y++) pon(m, x, y, z, piedra(x, y, z));
+            pon(m, x, yTop, z, "minecraft:stone_brick_stairs[facing=" + haciaNombre(e.getValue()[2], e.getValue()[3]) + ",half=bottom,shape=straight,waterlogged=false]");
+            for (int y = yTop + 1; y <= yTop + 3; y++) pon(m, x, y, z, "minecraft:air");
+        }
+
+        // ---- rellanos (suelo al nivel del camino de ronda, con el parapeto de dentro abierto)
+        for (Map.Entry<Long, Integer> e : puente.entrySet()) {
+            if (torreDe.containsKey(e.getKey()) || escalon.containsKey(e.getKey())) continue;
+            int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
+            int[] cw = celda.get(e.getKey());
+            if (cw != null && Math.abs(cw[3]) <= 1) continue; // ya es camino de ronda
+            int yf = e.getValue();
+            for (int y = Math.min(t.y(x, z) + 1, yf); y <= yf; y++) pon(m, x, y, z, piedra(x, y, z));
+            pon(m, x, yf + 1, z, "minecraft:air");
+            pon(m, x, yf + 2, z, "minecraft:air");
+        }
+
+        // ---- torres (octógono de 9x9 del kit)
+        for (int ti : lt) {
+            int[] c = lin.get(ti);
+            int y0 = base[ti];
+            int ox = (int) Math.round(-nor[ti][0]), oz = (int) Math.round(-nor[ti][1]); // hacia dentro
+            for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) {
+                if (Math.abs(a) + Math.abs(b) > 6) continue;
+                int x = c[0] + a, z = c[1] + b;
+                boolean anillo = Math.abs(a) == 4 || Math.abs(b) == 4 || Math.abs(a) + Math.abs(b) == 6;
+                int abajo = Math.min(t.y(x, z) + 1, y0) - 1;
+                int[] cw = celda.get(GeneradorCasas.clave(x, z));
+                boolean puertaRonda = anillo && cw != null && Math.abs(cw[3]) <= 1 && enPuerta(ps, cw[2]) < 0;
+                for (int y = abajo; y <= y0 + 13; y++) {
+                    int dy = y - y0;
+                    String st;
+                    if (anillo) {
+                        if (dy <= 12) st = piedra(x, y, z);
+                        else st = Math.floorMod(a + b, 2) == 0 ? "minecraft:stone_brick_slab[type=bottom,waterlogged=false]" : null;
+                        if (puertaRonda && (dy == 8 || dy == 9)) st = "minecraft:air";
+                        // aspilleras en los cuatro lados
+                        if (!puertaRonda && dy == 9 && ((a == 0 && Math.abs(b) == 4) || (b == 0 && Math.abs(a) == 4))) st = "minecraft:air";
+                    } else {
+                        if (dy < SUELO_RONDA) st = dy < 0 ? piedra(x, y, z) : "minecraft:air";
+                        else if (dy == SUELO_RONDA) st = "minecraft:spruce_planks";
+                        else if (dy == 11) st = "minecraft:dark_oak_planks";
+                        else if (dy == 12 || dy == 13) st = "minecraft:air";
+                        else st = "minecraft:air";
+                    }
+                    if (st != null) pon(m, x, y, z, st);
+                }
+            }
+            // escalera de mano al techo (pegada a la pared de dentro) y faroles
+            int lx = c[0] + ox * 3, lz = c[1] + oz * 3;
+            String cara = haciaNombre(-ox, -oz); // la escalera mira al centro de la torre
+            for (int dy = 8; dy <= 11; dy++) pon(m, lx, y0 + dy, lz, "minecraft:ladder[facing=" + cara + ",waterlogged=false]");
+            pon(m, lx, y0 + 12, lz, "minecraft:air");
+            pon(m, c[0], y0 + 10, c[1], "minecraft:lantern[hanging=true,waterlogged=false]");
+            pon(m, c[0] + 2, y0 + 12, c[1] + 2, "minecraft:lantern[hanging=false,waterlogged=false]");
+            pon(m, c[0] - 2, y0 + 12, c[1] - 2, "minecraft:lantern[hanging=false,waterlogged=false]");
+        }
     }
 
     private static long k(int x, int y, int z) {

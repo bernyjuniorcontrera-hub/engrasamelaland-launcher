@@ -362,7 +362,7 @@ public final class PlanPueblo {
             for (int i = 0; i < n; i++) t[i] = Math.max(rad[i], 0.92 * Math.max(rad[(i + 1) % n], rad[(i + n - 1) % n]));
             rad = t;
         }
-        for (int i = 0; i < n; i++) rad[i] += 9;
+        for (int i = 0; i < n; i++) rad[i] += 14; // la muralla mide 7 de ancho, las torres 9 y las escaleras salen hacia dentro
         // que no atraviese ninguna construcción de fuera
         for (int intento = 0; intento < 12; intento++) {
             boolean choca = false;
@@ -371,7 +371,7 @@ public final class PlanPueblo {
                 for (int[] c : Trazados.linea(List.of(a, b))) {
                     for (Pieza e : pl.piezas()) {
                         if (e.rol().startsWith("arbol")) continue;
-                        if (c[0] >= e.x0() - 2 && c[0] <= e.x1() + 2 && c[1] >= e.z0() - 2 && c[1] <= e.z1() + 2) {
+                        if (c[0] >= e.x0() - 6 && c[0] <= e.x1() + 6 && c[1] >= e.z0() - 6 && c[1] <= e.z1() + 6) {
                             rad[i] += 4; rad[(i + 1) % n] += 4; choca = true; break;
                         }
                     }
