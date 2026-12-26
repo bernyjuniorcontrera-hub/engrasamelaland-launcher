@@ -66,7 +66,7 @@ public final class HudMonedas {
             org.slf4j.LoggerFactory.getLogger("engrasacoins").info("Monedas: {} -> {} (sonido {})", valorAnterior, v, sonido);
             {   // suena al recoger y al tirar
                 var ev = Sonidos.ORO.get(Math.floorMod(sonido, Sonidos.ORO.size())).get();
-                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, 0.97f + mc.player.getRandom().nextFloat() * 0.06f, 0.8f));
+                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), ev, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 0.97f + mc.player.getRandom().nextFloat() * 0.06f, false);
             }
         }
         if (valorAnterior < 0) cambioEn = net.minecraft.Util.getMillis(); // al entrar se ve un momento

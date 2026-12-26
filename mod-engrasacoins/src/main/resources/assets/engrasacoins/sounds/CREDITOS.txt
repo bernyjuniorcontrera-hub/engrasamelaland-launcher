@@ -1,0 +1,9 @@
+Sonidos de monedas descargados de Pixabay (https://pixabay.com/sound-effects/), Licencia de contenido de Pixabay:
+uso libre, también comercial, sin atribución obligatoria.
+oro_a  "gold coin sound" (izafi)
+oro_b  "Drop Coin" (freesound_gamestudio)
+oro_c  "Clinking Coins 7" (AleXZavesa)
+oro_d  "Clinking Coins 4" (AleXZavesa)
+oro_e  "Clinking Coins 8" (AleXZavesa)
+oro_f  "gold coins" (izafi)
+Recortados, normalizados y pasados a .ogg.

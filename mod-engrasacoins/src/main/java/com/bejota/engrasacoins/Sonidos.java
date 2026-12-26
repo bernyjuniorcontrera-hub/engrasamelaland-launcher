@@ -35,7 +35,7 @@ public final class Sonidos {
     private Sonidos() {}
 
     public static final String[] LETRAS = {"a", "b", "c", "d", "e", "f"};
-    public static final String[] NOMBRES = {"moneda", "dos monedas", "montón", "bolsa", "contar", "pesada"};
+    public static final String[] NOMBRES = {"moneda de juego", "moneda que cae", "tintineo corto", "dos monedas", "monedas que chocan", "puñado de oro"};
     public static final DeferredRegister<SoundEvent> SONIDOS = DeferredRegister.create(Registries.SOUND_EVENT, EngrasaCoins.MODID);
     public static final List<DeferredHolder<SoundEvent, SoundEvent>> ORO = new ArrayList<>();
 
