@@ -113,6 +113,10 @@ public final class Pueblo {
             GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.PIEDRA : GeneradorCaminos.Estilo.TIERRA;
             GeneradorCaminos.Resultado res = GeneradorCaminos.generar(c.puntos(), e, terreno, r.nextLong());
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
+            // la calle llega hasta el borde de la plaza, sin meterse en el círculo empedrado
+            final int rr = (rp + 1) * (rp + 1);
+            res.columnas.removeIf(col -> (col.x() - cx) * (col.x() - cx) + (col.z() - cz) * (col.z() - cz) <= rr);
+            res.adornos.removeIf(a -> (a.x() - cx) * (a.x() - cx) + (a.z() - cz) * (a.z() - cz) <= rr);
             Caminos.poner(level, res, antes);
             resCalles.add(res);
             for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
