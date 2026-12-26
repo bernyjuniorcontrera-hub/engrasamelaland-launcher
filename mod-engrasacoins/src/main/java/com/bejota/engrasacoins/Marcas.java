@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class Marcas {
     private Marcas() {}
 
-    record Marca(String nombre, double x, double y, double z, boolean sinAltura) {}
+    record Marca(String nombre, double x, double y, double z, boolean sinAltura, int color, String clave) {}
 
     private static List<Marca> lista = List.of();
     private static int espera;
@@ -37,8 +37,14 @@ public final class Marcas {
     private static Vec3 cam = Vec3.ZERO;
     private static boolean listo;
 
-    // colores: azul lavanda como la referencia (sin rojo)
-    private static final int BORDE = 0xFF9FB2FF, SOMBRA = 0x99101830, CENTRO = 0xFFC9D4FF;
+    private static final int SOMBRA = 0xAA0C0A18;
+    /** Colores de Xaero (0-15) pasados a tonos de "ping" como en el video: morados, azules, rosas, cian... (sin rojo). */
+    private static final int[] PALETA = {
+            0xFFB070FF, 0xFF5577FF, 0xFF44DD99, 0xFF33CCDD, 0xFFDD55CC, 0xFF9955EE, 0xFFFFCC55, 0xFFD0D0E8,
+            0xFF8888AA, 0xFF7799FF, 0xFF77FF99, 0xFF66EEFF, 0xFFFF77DD, 0xFFDD77FF, 0xFFFFEE77, 0xFFFFFFFF};
+    /** Cuándo apareció cada marca (para que "haga ping" al crearla). */
+    private static final java.util.Map<String, Long> VISTA_EN = new java.util.HashMap<>();
+    private static boolean primeraLectura = true;
 
     /** Guarda la cámara de este cuadro para pasar las marcas del mundo a la pantalla. */
     public static void capturar(RenderLevelStageEvent e) {
@@ -51,10 +57,13 @@ public final class Marcas {
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) { lista = List.of(); listo = false; return; }
+        if (mc.level == null) { lista = List.of(); listo = false; primeraLectura = true; VISTA_EN.clear(); return; }
         if (--espera > 0) return;
         espera = 40; // cada 2 segundos
         try { lista = leer(mc); } catch (Exception ex) { lista = List.of(); }
+        long ahora = System.currentTimeMillis();
+        for (Marca m : lista) VISTA_EN.putIfAbsent(m.clave(), primeraLectura ? 0L : ahora);
+        primeraLectura = false;
     }
 
     private static String carpetaDim(Minecraft mc) {
@@ -111,7 +120,9 @@ public final class Marcas {
                     if (nombre.startsWith("gui.xaero")) nombre = I18n.get(nombre);
                     boolean sinY = p[4].equals("~");
                     double y = sinY ? 0 : Double.parseDouble(p[4]);
-                    out.add(new Marca(nombre, Integer.parseInt(p[3]) + 0.5, y + 1.0, Integer.parseInt(p[5]) + 0.5, sinY));
+                    int color = PALETA[Math.floorMod(p[6].isEmpty() ? 0 : Integer.parseInt(p[6]), 16)];
+                    out.add(new Marca(nombre, Integer.parseInt(p[3]) + 0.5, y + 1.0, Integer.parseInt(p[5]) + 0.5, sinY, color,
+                            p[1] + "@" + p[3] + "," + p[4] + "," + p[5]));
                 }
             }
         }
@@ -134,7 +145,7 @@ public final class Marcas {
             float sx = (v.x / v.w * 0.5f + 0.5f) * ancho;
             float sy = (1f - (v.y / v.w * 0.5f + 0.5f)) * alto;
             if (sx < -10 || sy < -10 || sx > ancho + 10 || sy > alto + 10) continue;
-            rombo(g, Math.round(sx), Math.round(sy));
+            rombo(g, Math.round(sx), Math.round(sy), m.color(), VISTA_EN.getOrDefault(m.clave(), 0L));
             float d2 = (sx - cx) * (sx - cx) + (sy - cy) * (sy - cy);
             if (d2 < mejor) { mejor = d2; mirada = m; mx = sx; my = sy; }
         }
@@ -151,22 +162,40 @@ public final class Marcas {
         }
     }
 
-    /** Rombo de contorno con un rombo macizo dentro, al estilo de la referencia. */
-    private static void rombo(GuiGraphics g, int x, int y) {
-        final int R = 6; // medio ancho del rombo exterior
-        for (int dy = -R - 1; dy <= R + 1; dy++) { // sombra para que se vea sobre cualquier fondo
+    /**
+     * Como los pings del video: rombo de contorno con un rombo macizo dentro, del color de la marca, y una onda
+     * en forma de rombo que sale y se apaga (cada 2,5 s; rápido varias veces al crear la marca).
+     */
+    private static void rombo(GuiGraphics g, int x, int y, int color, long creada) {
+        final int R = 5; // medio ancho del rombo
+        long ahora = System.currentTimeMillis();
+        // onda
+        boolean nueva = creada > 0 && ahora - creada < 3000;
+        float periodo = nueva ? 600f : 2500f;
+        float t = ((ahora - (nueva ? creada : 0)) % (long) periodo) / periodo;
+        if (nueva || t < 0.5f) {
+            float k = nueva ? t : t * 2f;
+            int r = R + 1 + Math.round(k * 8);
+            int a = Math.round((1f - k) * 200);
+            if (a > 8) contorno(g, x, y, r, (a << 24) | (color & 0xFFFFFF));
+        }
+        for (int dy = -R - 1; dy <= R + 1; dy++) { // sombra oscura para que se lea sobre cualquier fondo
             int w = R + 1 - Math.abs(dy);
             g.fill(x - w, y + dy, x + w + 1, y + dy + 1, SOMBRA);
         }
-        for (int dy = -R; dy <= R; dy++) {
-            int w = R - Math.abs(dy);
-            g.fill(x - w, y + dy, x - w + 1, y + dy + 1, BORDE);
-            g.fill(x + w, y + dy, x + w + 1, y + dy + 1, BORDE);
-        }
+        contorno(g, x, y, R, color);
         final int r = 2; // rombo de dentro
         for (int dy = -r; dy <= r; dy++) {
             int w = r - Math.abs(dy);
-            g.fill(x - w, y + dy, x + w + 1, y + dy + 1, CENTRO);
+            g.fill(x - w, y + dy, x + w + 1, y + dy + 1, color);
+        }
+    }
+
+    private static void contorno(GuiGraphics g, int x, int y, int r, int color) {
+        for (int dy = -r; dy <= r; dy++) {
+            int w = r - Math.abs(dy);
+            g.fill(x - w, y + dy, x - w + 1, y + dy + 1, color);
+            if (w > 0) g.fill(x + w, y + dy, x + w + 1, y + dy + 1, color);
         }
     }
 }
