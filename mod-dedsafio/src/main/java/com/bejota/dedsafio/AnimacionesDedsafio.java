@@ -18,6 +18,7 @@ public final class AnimacionesDedsafio {
 
     public AnimacionesDedsafio(IEventBus bus) {
         bus.addListener(FMLClientSetupEvent.class, e -> e.enqueueWork(AnimacionesDedsafio::registrar));
+        PruebaAuto.activar();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(AnimacionesDedsafio::antesDePintar);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(AnimacionesDedsafio::despuesDePintar);
     }

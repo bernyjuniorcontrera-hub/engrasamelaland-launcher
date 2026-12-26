@@ -1,0 +1,46 @@
+name: Probar agachar (original vs nuestro)
+on:
+  push:
+    branches: [mod-dedsafio]
+    paths: ['.github/workflows/probar-agachar.yml', 'mod-dedsafio/prueba-original/**', 'mod-dedsafio/src/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: probar-agachar, cancel-in-progress: true }
+jobs:
+  original:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mod-dedsafio/prueba-original } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+      - name: Abrir 26.3 + Fabric + NEA + DEDsafio Player Animations y sacar capturas
+        run: |
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" python3 lanzar.py 26.3 > juego.log 2>&1 || true
+          tail -60 juego.log
+          ls juego/screenshots | head -80 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: original, path: "mod-dedsafio/prueba-original/juego/screenshots\nmod-dedsafio/prueba-original/juego.log\nmod-dedsafio/prueba-original/juego/logs/latest.log" }
+  nuestro:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mod-dedsafio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+      - name: Abrir 1.21.1 NeoForge + NEA + nuestro port y sacar capturas
+        run: |
+          mkdir -p run/mods && cp libs/*.jar run/mods/
+          printf 'pauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\n' > run/options.txt
+          DEDSAFIO_PRUEBA=1 timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > juego.log 2>&1 || true
+          grep -E "DEDSAFIO|Exception|ERROR" juego.log | head -40 || true
+          ls run/screenshots | head -80 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nuestro, path: "mod-dedsafio/run/screenshots\nmod-dedsafio/juego.log" }
