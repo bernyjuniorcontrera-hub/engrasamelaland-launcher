@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+version = '1.0.0'
+group = 'com.bejota.dedsafio'
+base { archivesName = 'dedsafioanimaciones-1.21.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = '21.1.268'
+    mods {
+        dedsafioanimaciones { sourceSet sourceSets.main }
+    }
+    runs {
+        client {
+            client()
+        }
+    }
+}
+
+dependencies {
+    compileOnly files('libs/notenoughanimations-neoforge-1.12.8-mc1.21.1.jar')
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

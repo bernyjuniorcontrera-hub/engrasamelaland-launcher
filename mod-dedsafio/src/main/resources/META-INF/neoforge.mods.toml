@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "dedsafioanimaciones"
+version = "1.0.0"
+displayName = "Animaciones DEDsafío (Engrasamelaland)"
+authors = "Bejota Studios (port de DEDsafio Player Animations, de Justin!)"
+description = '''Animaciones del jugador como en DEDsafío Minecraft 4, adaptadas a NeoForge 1.21.1. Necesita Not Enough Animations.'''
+
+[[mixins]]
+config = "dedsafioanimaciones.mixins.json"
+
+[[dependencies.dedsafioanimaciones]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dedsafioanimaciones]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dedsafioanimaciones]]
+modId = "notenoughanimations"
+type = "required"
+versionRange = "[1.12.6,)"
+ordering = "AFTER"
+side = "CLIENT"
