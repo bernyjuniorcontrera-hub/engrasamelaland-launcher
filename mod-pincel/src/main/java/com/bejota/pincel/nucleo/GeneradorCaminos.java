@@ -60,7 +60,20 @@ public final class GeneradorCaminos {
                 new int[]{40, 20, 15, 10, 15}, new String[]{"minecraft:moss_block", "minecraft:grass_block"}, 2, null),
         /** Calle de barro y ladrillo, como las aldeas acogedoras: tierra apisonada, ladrillo de barro y gravilla, con flores a los lados. */
         BARRO("Barro y ladrillo", new String[]{"minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:coarse_dirt", "minecraft:dirt_path", "minecraft:rooted_dirt", "minecraft:gravel"},
-                new int[]{30, 25, 15, 15, 10, 5}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 4, "minecraft:mud_brick_slab");
+                new int[]{30, 25, 15, 15, 10, 5}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 4, "minecraft:mud_brick_slab"),
+        // --- calles de Villa Engrasa (según "17 Must Know Tips For Building Pathways and Roads"): una por zona
+        /** Centro del pueblo: piedra, andesita y ladrillo de piedra; adoquín musgoso en los bordes para fundirse con la hierba. */
+        CALLE_CENTRO("Calle de piedra", new String[]{"minecraft:stone", "minecraft:andesite", "minecraft:stone_bricks", "minecraft:cobblestone"},
+                new int[]{30, 30, 25, 15}, new String[]{"minecraft:mossy_cobblestone", "minecraft:mossy_stone_bricks"}, 3, "minecraft:stone_brick_slab"),
+        /** Afueras y granjas: tierra gruesa, tierra enraizada y camino de tierra. */
+        CALLE_TIERRA("Calle de tierra", new String[]{"minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:gravel"},
+                new int[]{40, 30, 20, 10}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 2, null),
+        /** Hacia lo importante (la iglesia): ladrillo con granito y granito pulido, bordeado de andesita pulida. */
+        CALLE_REAL("Calle de ladrillo", new String[]{"minecraft:bricks", "minecraft:granite", "minecraft:polished_granite"},
+                new int[]{45, 25, 30}, new String[]{"minecraft:polished_andesite", "minecraft:polished_andesite"}, 3, "minecraft:brick_slab");
+
+        /** Cuántos estilos elige "Al azar" (los de calle del pueblo no). */
+        static final int AL_AZAR = 8;
 
         public final String nombre;
         final String[] bloques, bordillo;
@@ -150,17 +163,22 @@ public final class GeneradorCaminos {
 
     /** Como generar, pero con el ancho multiplicado por 'escala' (las calles del pueblo van más angostas). */
     public static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double escala, boolean conEscala) {
-        return generar(puntos, elegido, terreno, semilla, 0, escala);
+        return generar(puntos, elegido, terreno, semilla, 0, escala, 0, 0);
+    }
+
+    /** Calle del pueblo: ancho fijo (sin ondular), bordes con hierba y piedritas, losas en las cuestas. */
+    public static Resultado generarCalle(List<int[]> puntos, Estilo estilo, Terreno terreno, long semilla, double ancho) {
+        return generar(puntos, estilo, terreno, semilla, 0, 1.0, ancho, 0);
     }
 
     private static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double anchoFijo) {
-        return generar(puntos, elegido, terreno, semilla, anchoFijo, 1.0);
+        return generar(puntos, elegido, terreno, semilla, anchoFijo, 1.0, 0, 0);
     }
 
-    private static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double anchoFijo, double escala) {
+    private static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double anchoFijo, double escala, double anchoCalle, int ladosCalle) {
         Resultado out = new Resultado();
         Random r = new Random(semilla * 1103515245L + 12345);
-        Estilo estilo = elegido == null || elegido == Estilo.AZAR ? Estilo.values()[1 + r.nextInt(Estilo.values().length - 1)] : elegido;
+        Estilo estilo = elegido == null || elegido == Estilo.AZAR ? Estilo.values()[1 + r.nextInt(Estilo.AL_AZAR - 1)] : elegido;
         out.estilo = estilo;
         boolean fijo = anchoFijo > 0;
         // lo que cambia de un camino a otro
@@ -172,6 +190,14 @@ public final class GeneradorCaminos {
         int lados = fijo ? 0 : estilo == Estilo.CALZADA ? 2 : r.nextInt(4);        // 0 nada, 1 hierba y flores, 2 faroles, 3 arbustos y piedras
         if (estilo == Estilo.SENDERO) { roto = 35 + r.nextInt(20); bordillo = false; if (lados == 2) lados = 1; }
         if (estilo == Estilo.BARRO) { bordillo = false; roto = 25 + r.nextInt(15); lados = 1; }
+        boolean calle = anchoCalle > 0;
+        if (calle) {
+            ancho = anchoCalle;
+            onda = 0;
+            bordillo = estilo != Estilo.CALLE_TIERRA;
+            roto = estilo == Estilo.CALLE_TIERRA ? 15 : 0;
+            lados = ladosCalle;
+        }
         int celda = estilo == Estilo.BARRO ? 2 + r.nextInt(2) : 3 + r.nextInt(4);
         out.descripcion = estilo.nombre.toLowerCase() + ", " + Math.round(Math.max(2, ancho)) + " de ancho"
                 + (bordillo ? ", con bordillo" : "") + (lados == 1 ? ", con flores a los lados" : lados == 2 ? ", con faroles" : lados == 3 ? ", con arbustos y piedras" : "");
@@ -342,6 +368,19 @@ public final class GeneradorCaminos {
                 else if (h < 0.14) out.adornos.add(new Adorno(x, y, z, "minecraft:cobblestone_slab[type=bottom,waterlogged=false]"));
                 else if (h < 0.22) out.adornos.add(new Adorno(x, y, z, "minecraft:short_grass"));
             }
+        }
+        // calles del pueblo: bordes con vida (hierba, piedritas y algún arbusto), como en la referencia
+        if (calle) for (Map.Entry<Long, Double> e : dist.entrySet()) {
+            double dd = e.getValue();
+            if (dd <= 0 || dd >= 1.6) continue;
+            int x = GeneradorCasas.cx(e.getKey()), z = GeneradorCasas.cz(e.getKey());
+            if (!terreno.libre(x, z) || terreno.agua(x, z)) continue;
+            double h = azar01(x, z, semilla + 31);
+            int y = terreno.alto(x, z) + 1;
+            if (h < 0.16) out.adornos.add(new Adorno(x, y, z, "minecraft:short_grass"));
+            else if (h < 0.20) out.adornos.add(new Adorno(x, y, z, "minecraft:stone_button[face=floor,facing=north,powered=false]"));
+            else if (h < 0.215) out.adornos.add(new Adorno(x, y, z, "minecraft:azalea_leaves[distance=1,persistent=true,waterlogged=false]"));
+            else if (h < 0.23) out.adornos.add(new Adorno(x, y, z, "minecraft:fern"));
         }
         // faroles sobre postes, alternando el lado, cada ~10 bloques
         if (lados == 2) {

@@ -115,9 +115,11 @@ public final class Pueblo {
         List<GeneradorCaminos.Resultado> resCalles = new ArrayList<>();
         GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
         for (PlanPueblo.Calle c : plan.calles()) {
-            GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.PIEDRA : GeneradorCaminos.Estilo.TIERRA;
+            // un tipo de calle por zona: piedra en las principales (centro), tierra en las secundarias (afueras y granjas)
+            GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.CALLE_CENTRO : GeneradorCaminos.Estilo.CALLE_TIERRA;
             // calles angostas: la principal ~3 de ancho, las secundarias ~2
-            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(c.puntos(), e, terreno, r.nextLong(), c.principal() ? 0.72 : 0.62, true);
+            // ancho fijo: 3 las principales, 2 las secundarias
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(c.puntos(), e, terreno, r.nextLong(), c.principal() ? 3.0 : 2.0);
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
             // la calle llega hasta el borde de la plaza, sin meterse en el círculo empedrado
             final int rr = (rp + 1) * (rp + 1);
@@ -127,6 +129,17 @@ public final class Pueblo {
             res.adornos.removeIf(a -> huellas.contains(k(a.x(), a.z())));
             Caminos.poner(level, res, antes);
             resCalles.add(res);
+            for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
+        }
+        // tramo final hacia la iglesia en ladrillo y granito (lo importante del pueblo)
+        for (PlanPueblo.Pieza pi : plan.piezas()) {
+            if (!pi.rol().equals("iglesia")) continue;
+            List<int[]> pts = List.of(new int[]{pi.cx(), pi.cz()}, new int[]{cx, cz});
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pts, GeneradorCaminos.Estilo.CALLE_REAL, terreno, r.nextLong(), 3.0);
+            final int rr2 = (rp + 1) * (rp + 1);
+            res.columnas.removeIf(col -> (col.x() - cx) * (col.x() - cx) + (col.z() - cz) * (col.z() - cz) <= rr2 || huellas.contains(k(col.x(), col.z())));
+            res.adornos.removeIf(a -> (a.x() - cx) * (a.x() - cx) + (a.z() - cz) * (a.z() - cz) <= rr2 || huellas.contains(k(a.x(), a.z())));
+            Caminos.poner(level, res, antes);
             for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
         }
 
