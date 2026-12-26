@@ -36,7 +36,9 @@ public final class Prueba {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 long t0 = System.nanoTime();
                 Pueblo.crear(level, null, new BlockPos(x, y, z), 777L + i);
-                LOG.info("PRUEBA pueblo {} hecho en {} ms ({} plantillas cargadas)", i + 1, (System.nanoTime() - t0) / 1_000_000, com.bejota.pincel.nucleo.Plantillas.todas().size());
+                LOG.info("PRUEBA pueblo {} hecho en {} ms ({} plantillas cargadas)", i + 1, (System.nanoTime() - t0) / 1_000_000, com.bejota.pincel.nucleo.Plantillas.todas().size());                boolean centro = Proteccion.dentro(level, new BlockPos(x, y, z)), lejos = Proteccion.dentro(level, new BlockPos(x + 1000, y, z + 1000));
+                LOG.info("PRUEBA proteccion pueblo {}: centro protegido={} lejos protegido={}", i + 1, centro, lejos);
+                if (!centro || lejos) ok = false;
             }
             // el resto de herramientas, junto al punto de aparición
             int bx = spawn.getX() - 300, bz = spawn.getZ();
