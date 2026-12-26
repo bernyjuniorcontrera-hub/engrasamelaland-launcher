@@ -1,0 +1,21 @@
+[22:50:48] [Render thread/INFO] [engrasaman/]: PRUEBA CLIENTE: en el mundo
+[22:50:52] [IO-Worker-3/INFO] [engrasaman/]: PRUEBA CLIENTE foto 1-quieto-frente
+[22:50:53] [IO-Worker-3/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-0
+[22:50:53] [IO-Worker-3/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-1
+[22:50:53] [IO-Worker-3/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-2
+[22:50:53] [IO-Worker-1/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-3
+[22:50:53] [IO-Worker-1/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-4
+[22:50:54] [IO-Worker-1/INFO] [engrasaman/]: PRUEBA CLIENTE foto 2-camina-frente-5
+[22:50:55] [IO-Worker-1/INFO] [engrasaman/]: PRUEBA CLIENTE foto 3-quieto-lado
+[22:50:56] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-0
+[22:50:56] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-1
+[22:50:56] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-2
+[22:50:56] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-3
+[22:50:56] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-4
+[22:50:57] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-5
+[22:50:57] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-6
+[22:50:57] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 4-camina-lado-7
+[22:50:58] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CLIENTE foto 5-agachado-lado
+[22:50:59] [IO-Worker-1/INFO] [engrasaman/]: PRUEBA CLIENTE foto 6-agachado-camina-lado
+[22:51:00] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CLIENTE foto 7-espalda
+[22:51:01] [Render thread/INFO] [engrasaman/]: PRUEBA CLIENTE OK: tamaño del jugador 0.6x1.4, ojos a 1.2
