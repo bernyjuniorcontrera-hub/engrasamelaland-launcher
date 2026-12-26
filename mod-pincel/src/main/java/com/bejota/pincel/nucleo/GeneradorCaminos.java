@@ -148,14 +148,23 @@ public final class GeneradorCaminos {
         return generar(puntos, elegido, terreno, semilla, -1);
     }
 
+    /** Como generar, pero con el ancho multiplicado por 'escala' (las calles del pueblo van más angostas). */
+    public static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double escala, boolean conEscala) {
+        return generar(puntos, elegido, terreno, semilla, 0, escala);
+    }
+
     private static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double anchoFijo) {
+        return generar(puntos, elegido, terreno, semilla, anchoFijo, 1.0);
+    }
+
+    private static Resultado generar(List<int[]> puntos, Estilo elegido, Terreno terreno, long semilla, double anchoFijo, double escala) {
         Resultado out = new Resultado();
         Random r = new Random(semilla * 1103515245L + 12345);
         Estilo estilo = elegido == null || elegido == Estilo.AZAR ? Estilo.values()[1 + r.nextInt(Estilo.values().length - 1)] : elegido;
         out.estilo = estilo;
         boolean fijo = anchoFijo > 0;
         // lo que cambia de un camino a otro
-        double ancho = fijo ? anchoFijo : estilo.ancho + (r.nextInt(3) - 1) * 0.8;   // ±1 bloque
+        double ancho = fijo ? anchoFijo : (estilo.ancho + (r.nextInt(3) - 1) * 0.8) * escala;   // ±1 bloque
         double onda = fijo ? 0 : 0.25 + r.nextDouble() * 0.7;                       // cuánto cambia el ancho
         double frec = 0.05 + r.nextDouble() * 0.12;
         int roto = 10 + r.nextInt(25);                                              // % de borde sin pisar

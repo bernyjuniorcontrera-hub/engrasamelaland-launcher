@@ -116,7 +116,8 @@ public final class Pueblo {
         GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
         for (PlanPueblo.Calle c : plan.calles()) {
             GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.PIEDRA : GeneradorCaminos.Estilo.TIERRA;
-            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(c.puntos(), e, terreno, r.nextLong());
+            // calles angostas: la principal ~3 de ancho, las secundarias ~2
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generar(c.puntos(), e, terreno, r.nextLong(), c.principal() ? 0.72 : 0.62, true);
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
             // la calle llega hasta el borde de la plaza, sin meterse en el círculo empedrado
             final int rr = (rp + 1) * (rp + 1);
