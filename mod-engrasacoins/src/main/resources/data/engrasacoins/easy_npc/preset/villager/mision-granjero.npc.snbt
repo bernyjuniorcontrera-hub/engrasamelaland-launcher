@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Trigo, Zanahorias, Papas, Calabazas",entityTypeId:"easy_npc:villager",name:"Misiones del Granjero",variantType:"PLAINS_FARMER",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#7FB24F","text":"Misiones del Granjero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"trigo",Type:"OPEN_NAMED_DIALOG"}],Label:"trigo",Name:"Trigo"},{Actions:[{Cmd:"zanahoria",Type:"OPEN_NAMED_DIALOG"}],Label:"zanahoria",Name:"Zanahorias"},{Actions:[{Cmd:"papa",Type:"OPEN_NAMED_DIALOG"}],Label:"papa",Name:"Papas"},{Actions:[{Cmd:"calabaza",Type:"OPEN_NAMED_DIALOG"}],Label:"calabaza",Name:"Calabazas"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"La cosecha no se recoge sola, @initiator. Te pago por lo que traigas."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:wheat 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:wheat",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 trigos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"trigo",Name:"Trigo",Priority:-1,Texts:[{Text:"Para el pan del panadero.\\n\\nMisión: tráeme 32 trigos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:carrot 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:carrot",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 zanahorias"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"zanahoria",Name:"Zanahorias",Priority:-1,Texts:[{Text:"A los caballos les encantan.\\n\\nMisión: tráeme 32 zanahorias.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:potato 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:potato",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 papas"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"papa",Name:"Papas",Priority:-1,Texts:[{Text:"Para las papas fritas de la taberna.\\n\\nMisión: tráeme 32 papas.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:pumpkin 8",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:pumpkin",Type:"HAS_ITEM_IN_INVENTORY",Value:8}],Label:"entregar",Name:"Entregar 8 calabazas"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"calabaza",Name:"Calabazas",Priority:-1,Texts:[{Text:"Para los pasteles de calabaza.\\n\\nMisión: tráeme 8 calabazas.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_hoe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;-1726310082,-1088470454,-1746009459,883121011],
+    Profession:"FARMER",
+    SkinData:{Name:"PLAINS_FARMER",Type:"DEFAULT"},
+    VariantType:"PLAINS_FARMER",
+    VillagerData:{level:5,profession:"minecraft:farmer",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

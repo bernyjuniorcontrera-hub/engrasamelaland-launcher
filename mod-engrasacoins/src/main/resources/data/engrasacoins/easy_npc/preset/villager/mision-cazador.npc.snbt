@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Cuero, Plumas, Huesos, Pólvora",entityTypeId:"easy_npc:villager",name:"Misiones del Cazador",variantType:"PLAINS_FLETCHER",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#6B8E3A","text":"Misiones del Cazador"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"cuero",Type:"OPEN_NAMED_DIALOG"}],Label:"cuero",Name:"Cuero"},{Actions:[{Cmd:"plumas",Type:"OPEN_NAMED_DIALOG"}],Label:"plumas",Name:"Plumas"},{Actions:[{Cmd:"huesos",Type:"OPEN_NAMED_DIALOG"}],Label:"huesos",Name:"Huesos"},{Actions:[{Cmd:"polvora",Type:"OPEN_NAMED_DIALOG"}],Label:"polvora",Name:"Pólvora"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"Afuera de la muralla hay de todo, @initiator. Cázamelo y te pago."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:leather 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:leather",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 cueros"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"cuero",Name:"Cuero",Priority:-1,Texts:[{Text:"Para hacer bolsas y armaduras.\\n\\nMisión: tráeme 10 cueros.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:feather 16",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:feather",Type:"HAS_ITEM_IN_INVENTORY",Value:16}],Label:"entregar",Name:"Entregar 16 plumas"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"plumas",Name:"Plumas",Priority:-1,Texts:[{Text:"Para las flechas.\\n\\nMisión: tráeme 16 plumas.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:bone 16",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:bone",Type:"HAS_ITEM_IN_INVENTORY",Value:16}],Label:"entregar",Name:"Entregar 16 huesos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"huesos",Name:"Huesos",Priority:-1,Texts:[{Text:"El granjero los usa de abono.\\n\\nMisión: tráeme 16 huesos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:gunpowder 8",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 2",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:gunpowder",Type:"HAS_ITEM_IN_INVENTORY",Value:8}],Label:"entregar",Name:"Entregar 8 pólvoras"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"polvora",Name:"Pólvora",Priority:-1,Texts:[{Text:"Pa' los fuegos artificiales de las fiestas.\\n\\nMisión: tráeme 8 pólvoras.\\nPago: 2 de plata."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:bow"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;971553012,-670872358,-1857638718,-909420022],
+    Profession:"FLETCHER",
+    SkinData:{Name:"PLAINS_FLETCHER",Type:"DEFAULT"},
+    VariantType:"PLAINS_FLETCHER",
+    VillagerData:{level:5,profession:"minecraft:fletcher",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

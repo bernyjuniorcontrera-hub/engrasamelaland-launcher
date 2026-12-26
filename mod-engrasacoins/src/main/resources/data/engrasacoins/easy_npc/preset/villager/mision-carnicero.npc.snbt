@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Carne de res, Chuletas de cerdo, Pollo, Cordero",entityTypeId:"easy_npc:villager",name:"Misiones del Carnicero",variantType:"PLAINS_BUTCHER",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#C97A5A","text":"Misiones del Carnicero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"res",Type:"OPEN_NAMED_DIALOG"}],Label:"res",Name:"Carne de res"},{Actions:[{Cmd:"cerdo",Type:"OPEN_NAMED_DIALOG"}],Label:"cerdo",Name:"Chuletas de cerdo"},{Actions:[{Cmd:"pollo",Type:"OPEN_NAMED_DIALOG"}],Label:"pollo",Name:"Pollo"},{Actions:[{Cmd:"cordero",Type:"OPEN_NAMED_DIALOG"}],Label:"cordero",Name:"Cordero"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"¡Klk, @initiator! La carnicería se queda sin carne. Tráeme lo que caces y te pago."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:beef 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:beef",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 carnes de res crudas"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"res",Name:"Carne de res",Priority:-1,Texts:[{Text:"Con eso hago los bistecs de la semana.\\n\\nMisión: tráeme 10 carnes de res crudas.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:porkchop 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:porkchop",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 chuletas de cerdo crudas"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"cerdo",Name:"Chuletas de cerdo",Priority:-1,Texts:[{Text:"Pa' un buen puerco asado.\\n\\nMisión: tráeme 10 chuletas de cerdo crudas.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:chicken 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:chicken",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 pollos crudos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"pollo",Name:"Pollo",Priority:-1,Texts:[{Text:"El pollo guisado se acaba primero.\\n\\nMisión: tráeme 10 pollos crudos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:mutton 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:mutton",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 corderos crudos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"cordero",Name:"Cordero",Priority:-1,Texts:[{Text:"Para el chivo... bueno, cordero.\\n\\nMisión: tráeme 10 corderos crudos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_axe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;1476132908,-2053881755,-1770238792,-184274898],
+    Profession:"BUTCHER",
+    SkinData:{Name:"PLAINS_BUTCHER",Type:"DEFAULT"},
+    VariantType:"PLAINS_BUTCHER",
+    VillagerData:{level:5,profession:"minecraft:butcher",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

@@ -39,7 +39,8 @@ public final class NpcPresets {
     private NpcPresets() {}
 
     public static final List<String> PRESETS = List.of("banquero", "herrero", "tabernero", "panadero", "granjero", "pastor",
-            "cantero", "cura", "molinero", "jardinero", "guardia");
+            "cantero", "cura", "molinero", "jardinero", "guardia",
+            "mision-guerrero", "mision-carnicero", "mision-minero", "mision-lenador", "mision-pescador", "mision-granjero", "mision-cazador");
 
     /** Qué preset va en cada sitio que deja apuntado el pincel (npcs.json). */
     private static final Map<String, String> POR_OFICIO = Map.of(
@@ -51,7 +52,7 @@ public final class NpcPresets {
     @SubscribeEvent
     public static void comandos(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("npc").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("poner").then(Commands.argument("nombre", StringArgumentType.word())
+                .then(Commands.literal("poner").then(Commands.argument("nombre", StringArgumentType.string())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(PRESETS, b))
                         .executes(c -> poner(c.getSource(), StringArgumentType.getString(c, "nombre")))))
                 .then(Commands.literal("sitios").executes(c -> sitios(c.getSource(), true))

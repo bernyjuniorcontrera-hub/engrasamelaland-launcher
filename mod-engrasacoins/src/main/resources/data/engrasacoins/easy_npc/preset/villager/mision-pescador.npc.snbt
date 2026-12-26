@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Bacalao, Salmón, Pez globo",entityTypeId:"easy_npc:villager",name:"Misiones del Pescador",variantType:"PLAINS_FISHERMAN",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#4F8FC0","text":"Misiones del Pescador"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"bacalao",Type:"OPEN_NAMED_DIALOG"}],Label:"bacalao",Name:"Bacalao"},{Actions:[{Cmd:"salmon",Type:"OPEN_NAMED_DIALOG"}],Label:"salmon",Name:"Salmón"},{Actions:[{Cmd:"globo",Type:"OPEN_NAMED_DIALOG"}],Label:"globo",Name:"Pez globo"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"El mar da de comer, @initiator. Tráeme pescado y te pago."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:cod 10",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:cod",Type:"HAS_ITEM_IN_INVENTORY",Value:10}],Label:"entregar",Name:"Entregar 10 bacalaos crudos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"bacalao",Name:"Bacalao",Priority:-1,Texts:[{Text:"Para el bacalao guisado.\\n\\nMisión: tráeme 10 bacalaos crudos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:salmon 8",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:salmon",Type:"HAS_ITEM_IN_INVENTORY",Value:8}],Label:"entregar",Name:"Entregar 8 salmones crudos"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"salmon",Name:"Salmón",Priority:-1,Texts:[{Text:"El salmón se vende bien en la taberna.\\n\\nMisión: tráeme 8 salmones crudos.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:pufferfish 3",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 2",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:pufferfish",Type:"HAS_ITEM_IN_INVENTORY",Value:3}],Label:"entregar",Name:"Entregar 3 peces globo"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"globo",Name:"Pez globo",Priority:-1,Texts:[{Text:"No preguntes pa' qué lo quiero.\\n\\nMisión: tráeme 3 peces globo.\\nPago: 2 de plata."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:fishing_rod"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;2101274477,-1821225034,-1412727637,1477036725],
+    Profession:"FISHERMAN",
+    SkinData:{Name:"PLAINS_FISHERMAN",Type:"DEFAULT"},
+    VariantType:"PLAINS_FISHERMAN",
+    VillagerData:{level:5,profession:"minecraft:fisherman",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

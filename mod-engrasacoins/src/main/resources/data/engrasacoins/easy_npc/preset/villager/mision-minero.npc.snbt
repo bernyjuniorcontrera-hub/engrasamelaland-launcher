@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Carbón, Hierro, Oro, Diamantes",entityTypeId:"easy_npc:villager",name:"Misiones del Minero",variantType:"PLAINS_TOOLSMITH",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#8C8C8C","text":"Misiones del Minero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"carbon",Type:"OPEN_NAMED_DIALOG"}],Label:"carbon",Name:"Carbón"},{Actions:[{Cmd:"hierro",Type:"OPEN_NAMED_DIALOG"}],Label:"hierro",Name:"Hierro"},{Actions:[{Cmd:"oro",Type:"OPEN_NAMED_DIALOG"}],Label:"oro",Name:"Oro"},{Actions:[{Cmd:"diamante",Type:"OPEN_NAMED_DIALOG"}],Label:"diamante",Name:"Diamantes"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"Las minas están llenas de cosas buenas, @initiator. Tráemelas y te pago bien."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:coal 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:coal",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 carbones"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"carbon",Name:"Carbón",Priority:-1,Texts:[{Text:"La fragua no se calienta sola.\\n\\nMisión: tráeme 32 carbones.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:raw_iron 16",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 3",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:raw_iron",Type:"HAS_ITEM_IN_INVENTORY",Value:16}],Label:"entregar",Name:"Entregar 16 hierros en bruto"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"hierro",Name:"Hierro",Priority:-1,Texts:[{Text:"El herrero me pide hierro todos los días.\\n\\nMisión: tráeme 16 hierros en bruto.\\nPago: 3 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:raw_gold 8",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 4",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:raw_gold",Type:"HAS_ITEM_IN_INVENTORY",Value:8}],Label:"entregar",Name:"Entregar 8 oros en bruto"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"oro",Name:"Oro",Priority:-1,Texts:[{Text:"El banco quiere oro de verdad.\\n\\nMisión: tráeme 8 oros en bruto.\\nPago: 4 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:diamond 3",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:gold_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:diamond",Type:"HAS_ITEM_IN_INVENTORY",Value:3}],Label:"entregar",Name:"Entregar 3 diamantes"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"diamante",Name:"Diamantes",Priority:-1,Texts:[{Text:"Dicen que más abajo hay diamantes...\\n\\nMisión: tráeme 3 diamantes.\\nPago: 1 de oro."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_pickaxe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;200651333,-2140256398,-1686631832,1463355344],
+    Profession:"TOOLSMITH",
+    SkinData:{Name:"PLAINS_TOOLSMITH",Type:"DEFAULT"},
+    VariantType:"PLAINS_TOOLSMITH",
+    VillagerData:{level:5,profession:"minecraft:toolsmith",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

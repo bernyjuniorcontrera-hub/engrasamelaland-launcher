@@ -1,0 +1,21 @@
+{
+  PresetMetadata:{author:"Villa Engrasa",category:"Villa Engrasa - Misiones",description:"Misiones: Troncos de roble, Troncos de abeto, Troncos de abedul",entityTypeId:"easy_npc:villager",name:"Misiones del Leñador",variantType:"PLAINS_MASON",version:"1.0.0"},
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#8A6A3C","text":"Misiones del Leñador"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Cmd:"roble",Type:"OPEN_NAMED_DIALOG"}],Label:"roble",Name:"Troncos de roble"},{Actions:[{Cmd:"abeto",Type:"OPEN_NAMED_DIALOG"}],Label:"abeto",Name:"Troncos de abeto"},{Actions:[{Cmd:"abedul",Type:"OPEN_NAMED_DIALOG"}],Label:"abedul",Name:"Troncos de abedul"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Priority:0,Texts:[{Text:"La villa siempre necesita madera, @initiator. ¿Me echas una mano?"}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:oak_log 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:oak_log",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 troncos de roble"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"roble",Name:"Troncos de roble",Priority:-1,Texts:[{Text:"Para arreglar las casas.\\n\\nMisión: tráeme 32 troncos de roble.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:spruce_log 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:spruce_log",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 troncos de abeto"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"abeto",Name:"Troncos de abeto",Priority:-1,Texts:[{Text:"El abeto aguanta más la lluvia.\\n\\nMisión: tráeme 32 troncos de abeto.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Cmd:"/clear @initiator minecraft:birch_log 32",Type:"COMMAND"},{Cmd:"/give @initiator treasure2:silver_coin 1",Type:"COMMAND"},{Cmd:"gracias",Type:"OPEN_NAMED_DIALOG"}],Conditions:[{Name:"minecraft:birch_log",Type:"HAS_ITEM_IN_INVENTORY",Value:32}],Label:"entregar",Name:"Entregar 32 troncos de abedul"},{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"atras",Name:"Atrás"}],Label:"abedul",Name:"Troncos de abedul",Priority:-1,Texts:[{Text:"Para los muebles finos.\\n\\nMisión: tráeme 32 troncos de abedul.\\nPago: 1 de plata."}]},{Buttons:[{Actions:[{Type:"OPEN_DEFAULT_DIALOG"}],Label:"mas",Name:"Ver misiones"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"gracias",Name:"Gracias",Priority:-1,Texts:[{Text:"¡Trabajo bien hecho! Aquí tienes tu paga. Vuelve cuando quieras otra misión."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_axe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    PersistenceRequired:1b,
+    PresetUUID:[I;-729456238,2129937572,-1714548560,1273669618],
+    Profession:"MASON",
+    SkinData:{Name:"PLAINS_MASON",Type:"DEFAULT"},
+    VariantType:"PLAINS_MASON",
+    VillagerData:{level:5,profession:"minecraft:mason",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}
