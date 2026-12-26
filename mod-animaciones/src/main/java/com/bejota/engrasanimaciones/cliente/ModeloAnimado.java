@@ -76,10 +76,9 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         if (Estado.NINGUNO.equals(conjunto)) return;
         Biblioteca b = Biblioteca.ACTUAL;
         Mezcla m = mezclas.computeIfAbsent(p.getUUID(), k -> new Mezcla());
-        if (Estado.POR_DEFECTO.equals(conjunto)) {   // el de siempre: el movimiento de DEDsafío 4
-            dedsafio(p, m, paso, cantidad, edad);
-            copiarTodo();
-            return;
+        if (Estado.POR_DEFECTO.equals(conjunto)) {
+            // del DEDsafío 4: golpe, nadar y agacharse (con la cabeza inclinada); andar, correr y quieto, los del video
+            if (dedsafio(p, m, paso, cantidad, edad)) { copiarTodo(); return; }
         }
         if (edad < m.ultimaEdad - 40f) { m.estado = ""; m.enSueloEdad = edad; }
         boolean vuela = p.getAbilities().flying;
@@ -196,7 +195,7 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
     //  - agacharse: la postura de Minecraft, pero entrando poco a poco (medio segundo) y con la cabeza
     //    inclinada junto con el torso (no se queda recta).
     //  - nadar: los brazos van por delante, como dando brazadas, y las piernas patalean más.
-    private void dedsafio(AbstractClientPlayer p, Mezcla m, float pos, float vel, float edad) {
+    private boolean dedsafio(AbstractClientPlayer p, Mezcla m, float pos, float vel, float edad) {
         boolean derechaPrincipal = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
         // golpe
         if (attackTime > 0f) {
@@ -222,7 +221,7 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
             rightArm.xRot = -(1.5707964f + ang + 0.2f); rightArm.yRot = vuelta; rightArm.zRot = -1.5707964f; rightArm.y = 1f;
             leftArm.xRot = -(1.5707964f + ang); leftArm.yRot = -vuelta; leftArm.zRot = 1.5707964f; leftArm.y = 0f;
             m.agachadoDesde = -1;
-            return;
+            return true;
         }
         // agacharse
         if (pose == net.minecraft.world.entity.Pose.CROUCHING && !riding && !p.isSleeping()) {
@@ -235,10 +234,19 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
             }
             // la cabeza se inclina con el torso (solo hacia delante: al mirar a un lado no se ladea)
             head.xRot += body.xRot;
-            return;
+            return true;
         }
         m.agachadoDesde = -1;
+        if (USAR_ANDAR_DEDSAFIO) andarDedsafio(p, m, pos, vel, edad, derechaPrincipal);
+        return USAR_ANDAR_DEDSAFIO;
+    }
+
+    /** El andar del mod de DEDsafío es casi el de Minecraft; se deja guardado pero se usan los del video. */
+    private static final boolean USAR_ANDAR_DEDSAFIO = false;
+
+    private void andarDedsafio(AbstractClientPlayer p, Mezcla m, float pos, float vel, float edad, boolean derechaPrincipal) {
         // andar, correr y quieto
+        var pose = p.getPose();
         if (pose != net.minecraft.world.entity.Pose.STANDING || riding || p.isFallFlying() || p.isSleeping() || p.onClimbable()) return;
         boolean quietoVale = !p.isSprinting() && !p.isUsingItem();
         if (!(vel > 0.01f || quietoVale)) return;
