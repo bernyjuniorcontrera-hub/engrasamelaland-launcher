@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 /**
  * Protección de los pueblos hechos con el pincel: dentro de la muralla se puede interactuar (puertas, cofres,
  * barriles, botones, mesas, camas...) pero no romper ni poner bloques, ni vaciar cubos, ni prender fuego.
- * Las explosiones y los mobs no rompen nada. Un OP en creativo sí puede editar (para seguir construyendo).
+ * Las explosiones y los mobs no rompen nada, y no aparecen monstruos. Un OP en creativo sí puede editar (para seguir construyendo).
  */
 public final class Proteccion {
     private Proteccion() {}
@@ -40,6 +40,7 @@ public final class Proteccion {
         bus.addListener(Proteccion::mobs);
         bus.addListener(Proteccion::pisarCultivo);
         bus.addListener(Proteccion::atacarDecoracion);
+        bus.addListener(Proteccion::aparicion);
     }
 
     /** OP en creativo: puede editar la aldea. */
@@ -115,6 +116,16 @@ public final class Proteccion {
 
     private static void pisarCultivo(BlockEvent.FarmlandTrampleEvent e) {
         if (e.getLevel() instanceof Level l && dentro(l, e.getPos())) e.setCanceled(true);
+    }
+
+    /** Dentro de la aldea no aparecen monstruos (los aldeanos, animales y NPC sí; los generadores de mazmorra también). */
+    private static void aparicion(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) {
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)) return;
+        var tipo = e.getSpawnType();
+        if (tipo == net.minecraft.world.entity.MobSpawnType.SPAWNER || tipo == net.minecraft.world.entity.MobSpawnType.SPAWN_EGG
+                || tipo == net.minecraft.world.entity.MobSpawnType.COMMAND || tipo == net.minecraft.world.entity.MobSpawnType.TRIAL_SPAWNER) return;
+        if (e.getLevel() instanceof net.minecraft.world.level.ServerLevelAccessor la && dentro(la.getLevel(), BlockPos.containing(e.getX(), e.getY(), e.getZ())))
+            e.setSpawnCancelled(true);
     }
 
     /** Cuadros, marcos y soportes de armadura: no se rompen a golpes. */
