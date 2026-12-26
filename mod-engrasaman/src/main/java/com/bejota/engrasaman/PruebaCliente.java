@@ -45,11 +45,16 @@ public final class PruebaCliente {
                 nivel.setDayTime(6000);
                 nivel.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, srv);
                 nivel.setWeatherParameters(6000, 0, false, false);
+                // plataforma de pasto en el aire, para que la cámara no choque con nada
+                int bx = sp.getBlockX(), bz = sp.getBlockZ(), by = 200;
+                for (int x = -25; x <= 25; x++) for (int z = -25; z <= 25; z++)
+                    nivel.setBlockAndUpdate(new net.minecraft.core.BlockPos(bx + x, by, bz + z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                sp.teleportTo(bx + 0.5, by + 1, bz + 0.5);
             });
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             mc.options.hideGui = true;
         }
-        if (t >= 2 && t < 20) { mc.player.setYRot(0); mc.player.setXRot(15); }
+        if (t >= 2 && t < 50) { mc.player.setYRot(0); mc.player.setXRot(15); }
         // de frente
         foto(t, 60, "1-quieto-frente");
         if (t == 70) mc.options.keyUp.setDown(true);
