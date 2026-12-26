@@ -104,8 +104,8 @@ public final class Trazados {
     public static int[] ultimaBase = new int[0];
 
     /**
-     * sinTorre: índices de torres donde no se pone la torre del kit (ahí va otra construcción, p. ej. la torre de
-     * vigía integrada en el muro); el muro se corta en su hueco.
+     * sinTorre: índices de torres donde no se pone la torre del kit (ahí va otra construcción pegada al muro,
+     * p. ej. la torre de vigía); el muro sigue entero.
      */
     public static List<Bloque> generar(List<int[]> puntos, Estilo estilo, Terreno t, long semilla, java.util.Set<Integer> sinTorre) {
         Map<Long, String> m = new LinkedHashMap<>();
@@ -259,6 +259,7 @@ public final class Trazados {
         ultimaBase = base.clone();
         Map<Long, int[]> torreDe = new java.util.HashMap<>(); // celda -> {índice de la torre, a, b}
         for (int ti : lt) {
+            if (sinTorre.contains(ti)) continue; // ahí el muro sigue entero (la torre de vigía va pegada por fuera)
             int[] c = lin.get(ti);
             for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++)
                 if (Math.abs(a) + Math.abs(b) <= 6) torreDe.put(GeneradorCasas.clave(c[0] + a, c[1] + b), new int[]{ti, a, b});
@@ -290,31 +291,50 @@ public final class Trazados {
             for (int[] p : ps) if (Math.abs(p[0] - 6 - tb) <= 1 || Math.abs(p[1] + 6 - ta) <= 1) juntoAPuerta = true;
             if (q % 2 == 0 || juntoAPuerta) subidas.add((ta + tb) / 2 - 4);
         }
+        // tramo de escalera de piedra pegado a la cara de dentro: 2 de ancho, con murete de barandilla del lado
+        // del pueblo y macizo por debajo; arriba un rellano y un puentecito hasta el camino de ronda
+        Map<Long, String> obra = new LinkedHashMap<>(); // celda+altura -> bloque (se pone después del muro)
+        java.util.Set<Long> abrirParapeto = new java.util.HashSet<>();
         for (int s0 : subidas) {
-            if (s0 < 0 || s0 + 9 >= n) continue;
-            // tramo recto (un muro curvo comprimiría los escalones): sale a 4 de la línea, por dentro, y sube
-            // en la dirección de la muralla; dos de ancho
+            if (s0 < 0 || s0 + 11 >= n) continue;
             int im = s0 + 4;
             int dx = (int) Math.round(tan[im][0]), dz = (int) Math.round(tan[im][1]);
             if (dx != 0 && dz != 0) { if (Math.abs(tan[im][0]) >= Math.abs(tan[im][1])) dz = 0; else dx = 0; }
             int px = (int) Math.round(-nor[im][0]), pz = (int) Math.round(-nor[im][1]);
             if (px != 0 && pz != 0) { if (Math.abs(nor[im][0]) >= Math.abs(nor[im][1])) pz = 0; else px = 0; }
             int[] c0 = lin.get(s0);
-            int sx0 = (int) Math.round(c0[0] - nor[s0][0] * 4), sz0 = (int) Math.round(c0[1] - nor[s0][1] * 4);
-            for (int k = 0; k <= SUELO_RONDA; k++) {
-                for (int w = 0; w < 2; w++) {
+            int sx0 = (int) Math.round(c0[0] + px * 4.0), sz0 = (int) Math.round(c0[1] + pz * 4.0);
+            int y0 = base[s0];
+            String cara = haciaNombre(dx, dz);
+            for (int k = 0; k <= SUELO_RONDA + 2; k++) {
+                boolean rellano = k > SUELO_RONDA;
+                int yTop = rellano ? y0 + SUELO_RONDA : y0 + k;
+                for (int w = 0; w <= 2; w++) {
                     int x = sx0 + dx * k + px * w, z = sz0 + dz * k + pz * w;
-                    escalon.put(GeneradorCasas.clave(x, z), new int[]{base[s0] + k, im, dx, dz});
+                    long kk = GeneradorCasas.clave(x, z);
+                    escalon.put(kk, new int[]{yTop});
+                    for (int y = Math.min(t.y(x, z), yTop) ; y < yTop; y++) obra.put(k(x, y, z), piedra(x, y, z));
+                    if (w == 2) { // barandilla
+                        obra.put(k(x, yTop, z), piedra(x, yTop, z));
+                        obra.put(k(x, yTop + 1, z), "minecraft:stone_brick_wall");
+                        obra.put(k(x, yTop + 2, z), "minecraft:air");
+                    } else {
+                        obra.put(k(x, yTop, z), rellano ? piedra(x, yTop, z)
+                                : "minecraft:stone_brick_stairs[facing=" + cara + ",half=bottom,shape=straight,waterlogged=false]");
+                        for (int y = yTop + 1; y <= yTop + 3; y++) obra.put(k(x, y, z), "minecraft:air");
+                    }
+                }
+                if (rellano) for (int w = 1; w <= 3; w++) { // puentecito hacia el muro y hueco en el parapeto
+                    int x = sx0 + dx * k - px * w, z = sz0 + dz * k - pz * w;
+                    long kk = GeneradorCasas.clave(x, z);
+                    int[] cw = celda.get(kk);
+                    if (cw != null && Math.abs(cw[3]) <= 1) break; // ya llegó al camino de ronda
+                    if (cw != null && Math.abs(cw[3]) == 2) abrirParapeto.add(kk);
+                    for (int y = Math.min(t.y(x, z) + 1, yTop); y <= yTop; y++) obra.put(k(x, y, z), piedra(x, y, z));
+                    obra.put(k(x, yTop + 1, z), "minecraft:air");
+                    obra.put(k(x, yTop + 2, z), "minecraft:air");
                 }
             }
-            // rellano: puente de piedra entre el último escalón y el camino de ronda
-            int ex = sx0 + dx * (SUELO_RONDA + 1), ez = sz0 + dz * (SUELO_RONDA + 1);
-            for (int w = -1; w < 3; w++) for (int f = 0; f < 4; f++) {
-                int x = ex + px * w - px * f + dx * 0, z = ez + pz * w - pz * f;
-                puente.put(GeneradorCasas.clave(x, z), base[s0] + SUELO_RONDA);
-            }
-            rellanos.add(s0 + SUELO_RONDA);
-            rellanos.add(s0 + SUELO_RONDA + 1);
         }
 
         // ---- cuerpo del muro
@@ -345,7 +365,7 @@ public final class Trazados {
             if (pu >= 0 && i == (ps.get(pu)[0] + ps.get(pu)[1]) / 2 && o == 0)
                 pon(m, x, y0 + 4, z, "minecraft:lantern[hanging=true,waterlogged=false]");
             if (ao == 2) { // parapeto y almenas
-                boolean abrir = o < 0 && puente.containsKey(k);
+                boolean abrir = o < 0 && abrirParapeto.contains(k);
                 if (!abrir) {
                     pon(m, x, y0 + SUELO_RONDA + 1, z, piedra(x, y0 + 8, z));
                     if (Math.floorMod(i, 4) < 2) pon(m, x, y0 + SUELO_RONDA + 2, z, "minecraft:stone_brick_slab[type=bottom,waterlogged=false]");
@@ -382,27 +402,8 @@ public final class Trazados {
             }
         }
 
-        // ---- escaleras
-        for (Map.Entry<Long, int[]> e : escalon.entrySet()) {
-            int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
-            if (torreDe.containsKey(e.getKey()) || celda.containsKey(e.getKey()) && Math.abs(celda.get(e.getKey())[3]) <= 2) continue;
-            int yTop = e.getValue()[0];
-            for (int y = t.y(x, z); y < yTop; y++) pon(m, x, y, z, piedra(x, y, z));
-            pon(m, x, yTop, z, "minecraft:stone_brick_stairs[facing=" + haciaNombre(e.getValue()[2], e.getValue()[3]) + ",half=bottom,shape=straight,waterlogged=false]");
-            for (int y = yTop + 1; y <= yTop + 3; y++) pon(m, x, y, z, "minecraft:air");
-        }
-
-        // ---- rellanos (suelo al nivel del camino de ronda, con el parapeto de dentro abierto)
-        for (Map.Entry<Long, Integer> e : puente.entrySet()) {
-            if (torreDe.containsKey(e.getKey()) || escalon.containsKey(e.getKey())) continue;
-            int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
-            int[] cw = celda.get(e.getKey());
-            if (cw != null && Math.abs(cw[3]) <= 1) continue; // ya es camino de ronda
-            int yf = e.getValue();
-            for (int y = Math.min(t.y(x, z) + 1, yf); y <= yf; y++) pon(m, x, y, z, piedra(x, y, z));
-            pon(m, x, yf + 1, z, "minecraft:air");
-            pon(m, x, yf + 2, z, "minecraft:air");
-        }
+        // ---- escaleras (después del muro, para que manden sobre él)
+        m.putAll(obra);
 
         // ---- torres (octógono de 9x9 del kit)
         for (int ti : lt) {

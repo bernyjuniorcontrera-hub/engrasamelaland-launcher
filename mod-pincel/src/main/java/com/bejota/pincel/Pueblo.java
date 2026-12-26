@@ -202,15 +202,7 @@ public final class Pueblo {
             ajustar.add(new BlockPos(x, y + 2, z));
         }
 
-        // 5) arco de entrada (con el cartel "Entrando a Villa Engrasa") al final de las calles principales
-        Set<Long> casasVacias = new HashSet<>();
-        for (int i = 0; i < resCalles.size(); i++) {
-            if (!plan.calles().get(i).principal()) continue;
-            List<int[]> pts = plan.calles().get(i).puntos();
-            int[] fin = pts.get(pts.size() - 1);
-            int radio = (int) Math.hypot(fin[0] - cx, fin[1] - cz) - 4;
-            Aldeas.arco(level, resCalles.get(i), cx, cz, radio, casasVacias, antes);
-        }
+        // (sin arco de madera en las entradas: la puerta es la de la muralla)
 
         // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
         com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
@@ -236,34 +228,24 @@ public final class Pueblo {
         }
         for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
 
-        // 5c) torres de vigía en el sitio reservado del muro, con el camino de ronda atravesándolas
+        // 5c) torres de vigía pegadas al muro por fuera, en el sitio de 4 torres del kit: el muro y su camino de ronda
+        //     siguen enteros y la torre no se corta
+        int vigiasPuestas = 0;
         if (vigia != null) for (int idx : idxVigia) {
             int[] c = linM.get(idx);
-            double vx = cx - c[0], vz = cz - c[1];
-            PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, c[0], c[1], vx, vz, "atalaya");
+            double vx = c[0] - cx, vz = c[1] - cz, l = Math.max(1, Math.hypot(vx, vz));
+            int sep = 4 + Math.max(vigia.ancho, vigia.largo) / 2 + 1; // medio muro + media torre
+            int px = (int) Math.round(c[0] + vx / l * sep), pz = (int) Math.round(c[1] + vz / l * sep);
+            PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, px, pz, vx, vz, "atalaya"); // puerta hacia fuera (la de dentro la tapa el muro)
             boolean choca = false;
-            for (int x = pv.x0(); x <= pv.x1() && !choca; x++) for (int z = pv.z0(); z <= pv.z1(); z++)
-                if (celdasPiezas.contains(k(x, z))) { choca = true; break; }
+            for (BlockPos q : muroPuesto) if (q.getX() >= pv.x0() && q.getX() <= pv.x1() && q.getZ() >= pv.z0() && q.getZ() <= pv.z1()) { choca = true; break; }
             if (choca) continue;
             colocar(level, pv, null, protegido, antes, ajustar);
-            // paso del camino de ronda por dentro de la torre: suelo de piedra y 3 de alto libre, 3 de ancho
-            int yr = baseRonda.length > idx ? baseRonda[idx] + 7 : Terreno.superficie(level, c[0], c[1]) + 8;
-            int a0 = Math.max(0, idx - 8), a1 = Math.min(linM.size() - 1, idx + 8);
-            int[] p0 = linM.get(a0), p1 = linM.get(a1);
-            double tx = p1[0] - p0[0], tz = p1[1] - p0[1], tl = Math.max(1, Math.hypot(tx, tz));
-            double nx = -tz / tl, nz = tx / tl;
-            for (int j = a0; j <= a1; j++) {
-                int[] q = linM.get(j);
-                for (int o = -1; o <= 1; o++) {
-                    int x = (int) Math.round(q[0] + nx * o), z = (int) Math.round(q[1] + nz * o);
-                    if (x < pv.x0() - 1 || x > pv.x1() + 1 || z < pv.z0() - 1 || z > pv.z1() + 1) continue;
-                    Caminos.cambiar(level, antes, new BlockPos(x, yr, z), Bloques.estado(level, "minecraft:stone_bricks"));
-                    for (int dy = 1; dy <= 3; dy++) Caminos.cambiar(level, antes, new BlockPos(x, yr + dy, z), Blocks.AIR.defaultBlockState());
-                }
-            }
-            Caminos.cambiar(level, antes, new BlockPos(c[0], yr + 3, c[1]), Bloques.estado(level, "minecraft:lantern[hanging=true,waterlogged=false]"));
             for (int x = pv.x0(); x <= pv.x1(); x++) for (int z = pv.z0(); z <= pv.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
+            vigiasPuestas++;
         }
+        com.mojang.logging.LogUtils.getLogger().info("Pincel: muralla con {} puertas y {} torres de vigía",
+                com.bejota.pincel.nucleo.Trazados.puertas(linM, tm).size(), vigiasPuestas);
 
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
@@ -365,6 +347,9 @@ public final class Pueblo {
         BlockState tierra = Bloques.estado(level, "minecraft:farmland[moisture=7]");
         BlockState trigo = Bloques.estado(level, "minecraft:wheat[age=7]");
         BlockState trigoJoven = Bloques.estado(level, "minecraft:wheat[age=6]");
+        BlockState senda = Bloques.estado(level, "minecraft:dirt_path");
+        // 1) dónde cabe el trigo
+        Set<Long> sitio = new HashSet<>();
         for (int a = -radio - 4; a <= radio + 4; a++) for (int b = -radio - 4; b <= radio + 4; b++) {
             int x = cx + a, z = cz + b;
             double ang = Math.atan2(b, a);
@@ -373,18 +358,37 @@ public final class Pueblo {
             long kk = k(x, z);
             if (protegido.contains(kk) || piezas.contains(kk) || cerca(piezas, x, z, 1)) continue;
             if (Caminos.esAgua(level, x, z)) continue;
+            if (!level.getBlockState(new BlockPos(x, Terreno.superficie(level, x, z), z)).is(BlockTags.DIRT)) continue;
+            sitio.add(kk);
+        }
+        // 2) sin trozos sueltos ni picos (que no se vea cortado): fuera lo que tenga pocos vecinos, rellenar huecos chicos
+        for (int pasada = 0; pasada < 3; pasada++) {
+            Set<Long> quitar = new HashSet<>();
+            for (long kk : sitio) {
+                int x = (int) (kk >> 32), z = (int) kk, v = 0;
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if ((a != 0 || b != 0) && sitio.contains(k(x + a, z + b))) v++;
+                if (v < 5) quitar.add(kk);
+            }
+            sitio.removeAll(quitar);
+        }
+        // 3) el campo con un borde de senda de tierra alrededor, como los campos de verdad
+        for (long kk : sitio) {
+            int x = (int) (kk >> 32), z = (int) kk;
+            boolean orilla = false;
+            for (int d = 0; d < 4 && !orilla; d++) if (!sitio.contains(k(x + (d == 0 ? 1 : d == 1 ? -1 : 0), z + (d == 2 ? 1 : d == 3 ? -1 : 0)))) orilla = true;
             int y = Terreno.superficie(level, x, z);
             BlockPos suelo = new BlockPos(x, y, z);
-            BlockState st = level.getBlockState(suelo);
-            if (!st.is(BlockTags.DIRT)) continue;
             for (int dy = 1; dy <= 3; dy++) {
                 BlockPos q = suelo.above(dy);
                 BlockState sq = level.getBlockState(q);
                 if (!sq.isAir() && (sq.canBeReplaced() || sq.is(BlockTags.LEAVES) || sq.is(BlockTags.FLOWERS))) Caminos.cambiar(level, antes, q, Blocks.AIR.defaultBlockState());
             }
             if (!level.getBlockState(suelo.above()).isAir()) continue;
-            Caminos.cambiar(level, antes, suelo, tierra);
-            Caminos.cambiar(level, antes, suelo.above(), r.nextInt(9) == 0 ? trigoJoven : trigo);
+            if (orilla) Caminos.cambiar(level, antes, suelo, senda);
+            else {
+                Caminos.cambiar(level, antes, suelo, tierra);
+                Caminos.cambiar(level, antes, suelo.above(), r.nextInt(9) == 0 ? trigoJoven : trigo);
+            }
             protegido.add(kk);
         }
     }
