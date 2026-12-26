@@ -379,6 +379,11 @@ public final class ClientePincel {
         if (modo == Modo.ALDEA) {
             Objetivo o = objetivo;
             if (o == null || !o.valido) return o != null;
+            if (CargadorPueblo.activo()) {
+                Minecraft.getInstance().gui.setOverlayMessage(Component.literal("Ya se está construyendo un pueblo: espera a que termine"), false);
+                return true;
+            }
+            CargadorPueblo.empezarLocal();
             PacketDistributor.sendToServer(new Paquetes.CrearAldea(new BlockPos(o.mx, o.base, o.mz), 0, 0, 0, semillaAldea, 0));
             semillaAldea = new java.util.Random().nextLong();
             claveAldea = "";

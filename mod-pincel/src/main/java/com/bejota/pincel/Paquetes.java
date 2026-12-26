@@ -24,7 +24,7 @@ public final class Paquetes {
     }
 
     public static void registrar(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("8");
+        var r = event.registrar("9");
         r.playToServer(PintarCasilla.TYPE, PintarCasilla.CODEC, PintarCasilla::recibir);
         r.playToServer(AccionCasa.TYPE, AccionCasa.CODEC, AccionCasa::recibir);
         r.playToServer(Limpiar.TYPE, Limpiar.CODEC, Limpiar::recibir);
@@ -35,6 +35,7 @@ public final class Paquetes {
         r.playToServer(PegarCasa.TYPE, PegarCasa.CODEC, PegarCasa::recibir);
         r.playToServer(Zona.TYPE, Zona.CODEC, Zona::recibir);
         r.playToClient(Casas.TYPE, Casas.CODEC, Casas::recibir);
+        r.playToClient(CargaPueblo.TYPE, CargaPueblo.CODEC, CargaPueblo::recibir);
     }
 
     /** Pintar una casilla con la herramienta elegida (edificio, porche o marquesina). */
@@ -238,8 +239,31 @@ public final class Paquetes {
 
         static void recibir(CrearAldea m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) Pueblo.crear(sl, p, m.centro, m.semilla);
+                if (ctx.player() instanceof ServerPlayer p && p.level() instanceof ServerLevel sl) ColaPueblo.pedir(sl, p, m.centro, m.semilla);
             });
+        }
+    }
+
+    /** Empieza o termina la construcción de un pueblo: el cliente muestra el cargador mientras tanto. */
+    public record CargaPueblo(boolean activo, String quien) implements CustomPacketPayload {
+        public static final Type<CargaPueblo> TYPE = new Type<>(id("carga_pueblo"));
+        public static final StreamCodec<FriendlyByteBuf, CargaPueblo> CODEC = CustomPacketPayload.codec(CargaPueblo::escribir, CargaPueblo::new);
+
+        CargaPueblo(FriendlyByteBuf b) {
+            this(b.readBoolean(), b.readUtf(64));
+        }
+
+        void escribir(FriendlyByteBuf b) {
+            b.writeBoolean(activo); b.writeUtf(quien, 64);
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(CargaPueblo m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> CargadorPueblo.poner(m.activo, m.quien));
         }
     }
 
