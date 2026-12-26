@@ -54,12 +54,16 @@ public class AgacharseEntrada extends BasicAnimation {
         float[] c = Contoneo.calcular(e, delta);
         float mecido = c[0] * suave, giro = c[1] * suave, abre = c[2] * suave;
         float dx = Contoneo.desplazamiento(mecido);
+        // Valores absolutos: nunca sumar a posiciones, porque Minecraft no las reinicia cada cuadro
+        // (sumar hacía que la cabeza y los brazos salieran volando).
+        float sm = Mth.sin(mecido);
+        boolean golpe = e.swinging;
         switch (part) {
-            case BODY -> { model.body.zRot += mecido; model.body.yRot += giro; model.body.x += dx; }
-            case RIGHT_ARM -> { model.rightArm.zRot += mecido + abre; model.rightArm.yRot += giro; model.rightArm.x += dx; model.rightArm.y -= Mth.sin(mecido) * 5f; model.rightArm.z += giro * 5f; }
-            case LEFT_ARM -> { model.leftArm.zRot += mecido - abre; model.leftArm.yRot += giro; model.leftArm.x += dx; model.leftArm.y += Mth.sin(mecido) * 5f; model.leftArm.z -= giro * 5f; }
-            case RIGHT_LEG -> model.rightLeg.zRot += 0.04f * c[3] * suave;
-            case LEFT_LEG -> model.leftLeg.zRot -= 0.04f * c[3] * suave;
+            case BODY -> { model.body.zRot = mecido; if (!golpe) model.body.yRot = giro; model.body.x = dx; }
+            case RIGHT_ARM -> { if (!golpe) { model.rightArm.zRot = mecido + abre; model.rightArm.x = -5f + dx; model.rightArm.z = giro * 5f; } model.rightArm.y = 5.2f - sm * 5f; }
+            case LEFT_ARM -> { if (!golpe) { model.leftArm.zRot = mecido - abre; model.leftArm.x = 5f + dx; model.leftArm.z = -giro * 5f; } model.leftArm.y = 5.2f + sm * 5f; }
+            case RIGHT_LEG -> model.rightLeg.zRot = 0.005f + 0.04f * c[3] * suave;
+            case LEFT_LEG -> model.leftLeg.zRot = -0.005f - 0.04f * c[3] * suave;
             default -> {}
         }
     }

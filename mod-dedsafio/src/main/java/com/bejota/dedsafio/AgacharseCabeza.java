@@ -31,7 +31,7 @@ public class AgacharseCabeza extends BasicAnimation {
         // Torso vanilla agachado + el mecido de cada paso (calculado aquí para no depender del orden).
         float[] c = Contoneo.calcular(e, delta);
         float mecido = c[0], giro = c[1];
-        model.head.x += Contoneo.desplazamiento(mecido);
+        model.head.x = Contoneo.desplazamiento(mecido); // absoluto, nunca +=
         Quaternionf torso = new Quaternionf().rotationZYX(mecido * 0.6f, giro * 0.5f, 0.5f);
         Quaternionf mira = new Quaternionf().rotationZYX(model.head.zRot, model.head.yRot, model.head.xRot);
         Vector3f v = torso.mul(mira).getEulerAnglesZYX(new Vector3f());

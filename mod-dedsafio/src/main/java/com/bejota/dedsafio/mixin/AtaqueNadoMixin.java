@@ -16,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Golpe nadando o planeando con élitros (AttackOverlay del original), después de Not Enough Animations. */
 @Mixin(value = PlayerModel.class, priority = 2000)
 public abstract class AtaqueNadoMixin {
+    /** Minecraft no reinicia estas posiciones cada cuadro; el mecido al agacharse las mueve. */
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"))
+    private void ded$reiniciar(LivingEntity e, float a, float b, float c, float d, float f, CallbackInfo ci) {
+        PlayerModel<?> m = (PlayerModel<?>) (Object) this;
+        m.head.x = 0f;
+        m.body.x = 0f;
+        m.body.zRot = 0f;
+    }
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("RETURN"))
     private void ded$golpeNadando(LivingEntity e, float a, float b, float c, float d, float f, CallbackInfo ci) {
         PlayerModel<?> m = (PlayerModel<?>) (Object) this;
