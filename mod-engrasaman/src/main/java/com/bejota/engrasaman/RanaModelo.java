@@ -17,6 +17,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         super(ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "engrasaman"), true);
     }
 
+    private void fijar(String hueso, float rad) {
+        GeoBone b = getAnimationProcessor().getBone(hueso);
+        if (b != null) b.setRotX(rad);
+    }
+
     private void girar(String hueso, float rad) {
         GeoBone b = getAnimationProcessor().getBone(hueso);
         if (b != null) b.setRotX(b.getRotX() + rad);
@@ -51,9 +56,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             float t = estado.getPartialTick();
             float pos = rana.portador.walkAnimation.position(t), vel = Math.min(1f, rana.portador.walkAnimation.speed(t));
             float c = Mth.cos(pos * 0.6662f), piernas = c * 1.1f * vel, brazos = c * 0.8f * vel;
-            girar("leg_l", piernas); girar("leg_r", -piernas);
+            // piernas y cuerpo no tienen animación de quieto: se ponen en absoluto (sumar acumulaba el giro de cada fotograma)
+            fijar("leg_l", piernas); fijar("leg_r", -piernas);
+            fijar("body", rana.portador.isCrouching() ? -0.35f : 0f);
+            // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos); girar("arm_r", brazos * 0.5f);
-            if (rana.portador.isCrouching()) girar("body", -0.35f);
         }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);
