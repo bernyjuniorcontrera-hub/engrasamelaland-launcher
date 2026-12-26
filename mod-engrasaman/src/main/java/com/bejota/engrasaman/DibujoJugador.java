@@ -42,7 +42,12 @@ public final class DibujoJugador {
         @SuppressWarnings("unchecked")
         EntityRenderer<RanaEntity> render = (EntityRenderer<RanaEntity>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(r);
         float yaw = Mth.lerp(e.getPartialTick(), p.yRotO, p.getYRot()) + giroPrueba;
-        render.render(r, yaw, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight());
+        // Minecraft baja 2 píxeles al jugador agachado; la rana ya se agacha sola, así que se compensa (si no, se hunden los pies)
+        var pose = e.getPoseStack();
+        pose.pushPose();
+        if (p.isCrouching()) pose.translate(0, 0.125, 0);
+        render.render(r, yaw, e.getPartialTick(), pose, e.getMultiBufferSource(), e.getPackedLight());
+        pose.popPose();
         e.setCanceled(true);
     }
 
