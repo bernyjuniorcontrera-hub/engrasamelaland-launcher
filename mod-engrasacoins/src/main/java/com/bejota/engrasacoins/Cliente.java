@@ -15,6 +15,7 @@ public final class Cliente {
     public static void capasHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
                 HudMonedas::dibujar);
+        event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "waypoints"), Marcas::dibujar);
     }
 
     /** Eventos del juego en el cliente: cada tick mira si cambiaron tus monedas. */
@@ -25,6 +26,12 @@ public final class Cliente {
         @SubscribeEvent
         static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
             HudMonedas.tick();
+            Marcas.tick();
+        }
+
+        @SubscribeEvent
+        static void mundo(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+            Marcas.capturar(e);
         }
     }
 
