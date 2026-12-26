@@ -109,7 +109,7 @@ public final class PlanPueblo {
         }
 
         // edificios de la plaza, en las esquinas entre calles, mirando a la fuente
-        String[] dePlaza = {"iglesia", "taberna", "banco", "posada"};
+        String[] dePlaza = {"iglesia", "taberna", "banco", "torre"};
         for (int i = 0; i < 4; i++) {
             Plantillas.Plantilla p = uno(Plantillas.conRol(dePlaza[i]), r);
             if (p == null) continue;
@@ -135,7 +135,8 @@ public final class PlanPueblo {
         List<Plantillas.Plantilla> casas = new ArrayList<>(Plantillas.conRol("casa"));
         java.util.Collections.shuffle(casas, r);
         int siguiente = 0;
-        List<String> especiales = new ArrayList<>(List.of("herreria", "panaderia"));
+        List<Plantillas.Plantilla> especiales = new ArrayList<>(Plantillas.conRol("herreria"));
+        especiales.addAll(Plantillas.conRol("panaderia"));
         List<Plantillas.Plantilla> huertos = Plantillas.conRol("campo");
         Plantillas.Plantilla huerto = null;
         for (Plantillas.Plantilla h : huertos) if (huerto == null || h.ancho * h.largo < huerto.ancho * huerto.largo) huerto = h;
@@ -153,7 +154,7 @@ public final class PlanPueblo {
                     double nx = -tz * lado, nz = tx * lado;
                     Plantillas.Plantilla p;
                     String rol;
-                    if (c.principal && !especiales.isEmpty() && j > 8) { rol = especiales.remove(0); p = uno(Plantillas.conRol(rol), r); }
+                    if (c.principal && !especiales.isEmpty() && j > 8) { p = especiales.remove(0); rol = p.rol; }
                     else { rol = "casa"; p = casas.get(siguiente % casas.size()); }
                     boolean puesta = false;
                     if (p != null) {
@@ -181,7 +182,7 @@ public final class PlanPueblo {
                             double largoCalle = w * Math.abs(tx) + l * Math.abs(tz);
                             j += (int) largoCalle + 2 + r.nextInt(2);
                             puesta = true;
-                        } else if (!rol.equals("casa")) especiales.add(0, rol);
+                        } else if (!rol.equals("casa")) especiales.add(0, p);
                         else siguiente++;
                     }
                     if (!puesta) j += 3;
@@ -201,6 +202,13 @@ public final class PlanPueblo {
         // almacén junto a la entrada de una calle principal
         Plantillas.Plantilla almacen = uno(Plantillas.conRol("almacen"), r);
         if (almacen != null) colocarCerca(piezas, ocupado, mundo, r, almacen, "almacen", cx, cz, alcance * 0.75, alcance * 0.95, 6, 2);
+        // torres de vigía al final de las calles principales, junto a la entrada
+        Plantillas.Plantilla atalaya = uno(Plantillas.conRol("atalaya"), r);
+        if (atalaya != null) for (Calle c : calles) {
+            if (!c.principal) continue;
+            int[] fin = c.puntos.get(c.puntos.size() - 1);
+            colocarCerca(piezas, ocupado, mundo, r, atalaya, "atalaya", fin[0], fin[1], 7, 16, 4, 1);
+        }
         // molinos en lo alto de los campos, cada uno rodeado de sus sembradíos
         Plantillas.Plantilla molino = uno(Plantillas.conRol("molino"), r);
         Plantillas.Plantilla campoGrande = null;

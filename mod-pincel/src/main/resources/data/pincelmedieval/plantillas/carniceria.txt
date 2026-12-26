@@ -1,0 +1,943 @@
+carniceria	Carnicería	Edificios	panaderia	11	17	14	west
+P	minecraft:cracked_stone_bricks
+P	minecraft:stone_bricks
+P	minecraft:spruce_planks
+P	minecraft:chiseled_stone_bricks
+P	minecraft:stone
+P	minecraft:stripped_spruce_log[axis=y]
+P	minecraft:smooth_quartz
+P	minecraft:grass_block[snowy=false]
+P	minecraft:bricks
+P	minecraft:red_nether_bricks
+P	minecraft:oak_planks
+P	minecraft:stripped_spruce_log[axis=z]
+P	minecraft:stripped_spruce_log[axis=x]
+P	minecraft:bookshelf
+P	minecraft:brick_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=none]
+P	minecraft:scaffolding[bottom=false,distance=0,waterlogged=false]
+P	minecraft:brick_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]
+P	minecraft:spruce_door[facing=west,half=lower,hinge=right,open=false,powered=false]
+P	minecraft:stone_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=true]
+P	minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:red_carpet
+P	minecraft:cauldron[level=3]
+P	minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]
+P	minecraft:brick_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]
+P	minecraft:brick_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:stone_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_fence[east=true,north=false,south=false,waterlogged=false,west=false]
+P	minecraft:potted_blue_orchid
+P	minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]
+P	minecraft:oak_fence[east=false,north=false,south=true,waterlogged=false,west=false]
+P	minecraft:spruce_door[facing=west,half=upper,hinge=right,open=false,powered=false]
+P	minecraft:glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]
+P	minecraft:spruce_pressure_plate[powered=false]
+P	minecraft:oak_pressure_plate[powered=false]
+P	minecraft:blue_orchid
+P	minecraft:glass_pane[east=true,north=false,south=false,waterlogged=false,west=true]
+P	minecraft:tripwire_hook[attached=false,facing=south,powered=false]
+P	minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]
+P	minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]
+P	minecraft:tripwire_hook[attached=false,facing=west,powered=false]
+P	minecraft:spruce_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_fence[east=false,north=false,south=false,waterlogged=false,west=true]
+P	minecraft:lantern[hanging=true,waterlogged=false]
+P	minecraft:smooth_quartz_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:red_nether_brick_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:smooth_quartz_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=east,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:smooth_quartz_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]
+P	minecraft:spruce_slab[type=top,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_slab[type=bottom,waterlogged=false]
+P	minecraft:oak_slab[type=top,waterlogged=false]
+P	minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_slab[type=bottom,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_button[face=wall,facing=west,powered=false]
+P	minecraft:brick_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=none]
+P	minecraft:oak_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_stairs[facing=west,half=top,shape=inner_left,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_fence_gate[facing=south,in_wall=true,open=false,powered=false]
+P	minecraft:chain[axis=y,waterlogged=false]
+P	minecraft:oak_fence_gate[facing=south,in_wall=false,open=false,powered=false]
+P	minecraft:oak_fence[east=true,north=false,south=true,waterlogged=false,west=true]
+P	minecraft:brick_slab[type=top,waterlogged=false]
+P	minecraft:spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:brick_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=tall]
+P	minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_stairs[facing=east,half=top,shape=inner_right,waterlogged=false]
+P	minecraft:oak_button[face=wall,facing=east,powered=false]
+P	minecraft:spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_button[face=wall,facing=north,powered=false]
+P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:oak_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]
+P	minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]
+P	minecraft:spruce_button[face=wall,facing=north,powered=false]
+P	minecraft:spruce_button[face=wall,facing=south,powered=false]
+P	minecraft:chest[facing=west,type=right,waterlogged=false]
+P	minecraft:chest[facing=west,type=left,waterlogged=false]
+P	minecraft:spruce_wall_sign[facing=east,waterlogged=false]
+P	minecraft:smoker[facing=north,lit=false]
+P	minecraft:furnace[facing=west,lit=false]
+P	minecraft:smoker[facing=west,lit=false]
+P	minecraft:campfire[facing=south,lit=true,signal_fire=false,waterlogged=false]
+P	minecraft:red_bed[facing=east,occupied=false,part=foot]
+P	minecraft:red_bed[facing=east,occupied=false,part=head]
+2 0 11 0
+2 0 12 1
+2 0 13 0
+3 0 3 2
+3 0 4 2
+3 0 5 2
+3 0 6 2
+3 0 7 2
+3 0 9 1
+3 0 10 3
+3 0 11 0
+3 0 12 4
+3 0 13 3
+4 0 3 2
+4 0 4 2
+4 0 5 2
+4 0 6 2
+4 0 7 2
+4 0 9 0
+4 0 10 4
+4 0 11 3
+4 0 12 0
+4 0 13 1
+5 0 3 2
+5 0 4 2
+5 0 5 2
+5 0 6 2
+5 0 7 2
+5 0 9 3
+5 0 10 1
+5 0 11 0
+5 0 12 1
+5 0 13 4
+6 0 3 2
+6 0 4 2
+6 0 5 2
+6 0 6 2
+6 0 7 2
+6 0 8 1
+6 0 9 0
+6 0 10 4
+6 0 11 1
+6 0 12 3
+6 0 13 0
+7 0 3 2
+7 0 4 2
+7 0 5 2
+7 0 6 2
+7 0 7 2
+7 0 9 3
+7 0 10 1
+7 0 11 0
+7 0 12 4
+7 0 13 0
+8 0 11 3
+8 0 12 0
+8 0 13 3
+1 1 10 1
+1 1 11 4
+1 1 12 1
+1 1 13 5
+2 1 2 5
+2 1 3 6
+2 1 5 6
+2 1 6 6
+2 1 7 6
+2 1 8 5
+2 1 9 0
+2 1 10 1
+2 1 14 5
+3 1 2 6
+3 1 8 6
+3 1 14 4
+4 1 1 7
+4 1 2 6
+4 1 8 6
+4 1 14 0
+4 1 15 7
+5 1 1 7
+5 1 2 6
+5 1 8 6
+5 1 14 1
+5 1 15 7
+6 1 1 7
+6 1 2 6
+6 1 14 1
+6 1 15 7
+7 1 2 6
+7 1 8 6
+7 1 14 4
+8 1 2 5
+8 1 3 6
+8 1 4 6
+8 1 5 6
+8 1 6 6
+8 1 7 6
+8 1 8 5
+8 1 9 0
+8 1 10 0
+8 1 14 5
+9 1 6 7
+9 1 10 4
+9 1 11 1
+9 1 12 0
+9 1 13 5
+1 2 10 4
+1 2 12 0
+1 2 13 5
+2 2 2 5
+2 2 3 6
+2 2 5 6
+2 2 7 6
+2 2 8 5
+2 2 10 0
+2 2 14 5
+3 2 2 6
+3 2 8 6
+3 2 14 0
+4 2 8 6
+5 2 2 6
+5 2 8 6
+5 2 13 8
+5 2 14 4
+7 2 2 6
+7 2 8 6
+7 2 14 0
+8 2 2 5
+8 2 3 6
+8 2 4 6
+8 2 5 6
+8 2 7 6
+8 2 8 5
+8 2 10 1
+8 2 14 5
+9 2 10 0
+9 2 12 4
+9 2 13 5
+1 3 10 0
+1 3 12 4
+1 3 13 5
+2 3 2 5
+2 3 3 6
+2 3 5 6
+2 3 7 6
+2 3 8 5
+2 3 10 0
+2 3 14 5
+3 3 2 6
+3 3 8 6
+3 3 14 1
+4 3 8 6
+5 3 2 6
+5 3 8 6
+5 3 13 8
+5 3 14 0
+7 3 2 6
+7 3 3 2
+7 3 8 6
+7 3 14 4
+8 3 2 5
+8 3 3 6
+8 3 4 6
+8 3 5 6
+8 3 7 6
+8 3 8 5
+8 3 10 4
+8 3 14 5
+9 3 10 1
+9 3 12 1
+9 3 13 5
+1 4 10 1
+1 4 11 0
+1 4 12 1
+1 4 13 5
+1 4 14 2
+2 4 2 5
+2 4 3 6
+2 4 4 6
+2 4 5 6
+2 4 7 6
+2 4 8 5
+2 4 9 1
+2 4 10 4
+2 4 14 5
+3 4 2 6
+3 4 8 6
+3 4 12 9
+3 4 14 4
+4 4 8 6
+4 4 14 1
+5 4 2 6
+5 4 8 6
+5 4 13 8
+5 4 14 0
+6 4 8 6
+6 4 14 4
+7 4 2 6
+7 4 8 6
+7 4 12 9
+7 4 14 1
+8 4 2 5
+8 4 3 6
+8 4 4 6
+8 4 5 6
+8 4 6 6
+8 4 7 6
+8 4 8 5
+8 4 9 4
+8 4 10 1
+8 4 14 5
+9 4 10 0
+9 4 11 4
+9 4 12 0
+9 4 13 5
+9 4 14 2
+1 5 10 4
+1 5 11 10
+2 5 2 5
+2 5 3 11
+2 5 4 11
+2 5 5 11
+2 5 6 11
+2 5 7 11
+2 5 8 5
+2 5 9 0
+2 5 10 0
+3 5 2 12
+3 5 3 2
+3 5 4 2
+3 5 5 2
+3 5 6 2
+3 5 7 2
+3 5 8 12
+3 5 14 10
+4 5 2 12
+4 5 3 2
+4 5 4 2
+4 5 5 2
+4 5 6 2
+4 5 7 2
+4 5 8 12
+4 5 14 10
+4 5 15 2
+5 5 2 12
+5 5 3 2
+5 5 4 2
+5 5 5 2
+5 5 6 2
+5 5 7 2
+5 5 8 12
+5 5 12 8
+5 5 13 8
+5 5 14 10
+6 5 2 12
+6 5 4 2
+6 5 5 2
+6 5 6 2
+6 5 7 2
+6 5 8 12
+6 5 14 10
+6 5 15 2
+7 5 2 12
+7 5 7 2
+7 5 8 12
+7 5 14 10
+8 5 2 5
+8 5 3 11
+8 5 4 11
+8 5 5 11
+8 5 6 11
+8 5 7 11
+8 5 8 5
+8 5 9 0
+8 5 10 0
+9 5 10 4
+9 5 11 10
+2 6 1 12
+2 6 2 5
+2 6 3 6
+2 6 4 5
+2 6 5 6
+2 6 6 5
+2 6 7 6
+2 6 8 5
+2 6 9 2
+3 6 1 12
+3 6 2 6
+3 6 3 13
+3 6 4 13
+3 6 5 13
+3 6 6 13
+3 6 7 13
+3 6 8 6
+3 6 9 10
+3 6 10 10
+4 6 1 12
+4 6 2 5
+4 6 8 5
+4 6 9 10
+4 6 10 10
+4 6 11 10
+5 6 1 12
+5 6 2 6
+5 6 8 6
+5 6 9 10
+5 6 10 10
+5 6 12 11
+5 6 13 11
+5 6 14 11
+6 6 1 12
+6 6 2 5
+6 6 8 5
+6 6 9 10
+6 6 10 10
+6 6 11 10
+7 6 1 12
+7 6 2 6
+7 6 8 6
+7 6 9 10
+7 6 10 10
+8 6 1 12
+8 6 2 5
+8 6 3 6
+8 6 4 5
+8 6 5 6
+8 6 6 5
+8 6 7 6
+8 6 8 5
+8 6 9 2
+2 7 1 2
+2 7 2 10
+2 7 3 10
+2 7 4 10
+2 7 5 10
+2 7 6 10
+2 7 7 10
+2 7 8 10
+2 7 9 2
+3 7 2 6
+3 7 3 13
+3 7 4 13
+3 7 5 13
+3 7 6 13
+3 7 7 13
+3 7 8 6
+4 7 2 5
+4 7 8 5
+5 7 2 6
+5 7 8 6
+5 7 9 11
+5 7 10 11
+6 7 2 5
+6 7 8 5
+7 7 2 6
+7 7 8 6
+8 7 1 2
+8 7 2 10
+8 7 3 10
+8 7 4 10
+8 7 5 10
+8 7 6 10
+8 7 7 10
+8 7 8 10
+8 7 9 2
+3 8 2 6
+3 8 3 10
+3 8 4 10
+3 8 5 10
+3 8 6 10
+3 8 7 10
+3 8 8 6
+4 8 2 5
+4 8 8 5
+6 8 2 5
+6 8 8 5
+7 8 2 6
+7 8 8 6
+3 9 1 2
+3 9 2 10
+3 9 3 10
+3 9 4 10
+3 9 5 10
+3 9 6 10
+3 9 7 10
+3 9 8 10
+3 9 9 2
+4 9 2 5
+4 9 8 5
+6 9 2 5
+6 9 8 5
+7 9 1 2
+7 9 2 10
+7 9 3 10
+7 9 4 10
+7 9 5 10
+7 9 6 10
+7 9 7 10
+7 9 8 10
+7 9 9 2
+4 10 2 5
+4 10 8 5
+6 10 2 5
+6 10 8 5
+4 11 1 2
+4 11 2 10
+4 11 3 10
+4 11 4 10
+4 11 5 10
+4 11 6 10
+4 11 7 10
+4 11 8 10
+4 11 9 2
+5 11 2 6
+5 11 3 2
+5 11 4 2
+5 11 5 2
+5 11 6 2
+5 11 7 2
+5 11 8 6
+6 11 1 2
+6 11 2 10
+6 11 3 10
+6 11 4 10
+6 11 5 10
+6 11 6 10
+6 11 7 10
+6 11 8 10
+6 11 9 2
+5 12 2 2
+5 12 3 2
+5 12 4 2
+5 12 5 2
+5 12 6 2
+5 12 7 2
+5 12 8 2
+5 13 1 2
+5 13 9 2
+1 1 3 14
+1 1 5 14
+1 1 6 15
+1 1 9 15
+2 1 1 16
+2 1 4 17
+2 1 11 18
+2 1 12 18
+2 1 13 18
+3 1 1 19
+3 1 3 15
+3 1 5 20
+3 1 6 21
+3 1 7 22
+3 1 9 23
+3 1 15 19
+4 1 0 24
+4 1 4 25
+4 1 6 25
+4 1 9 26
+4 1 10 27
+4 1 12 27
+4 1 13 28
+4 1 16 29
+5 1 0 24
+5 1 3 25
+5 1 5 25
+5 1 6 25
+5 1 7 25
+5 1 9 23
+5 1 16 29
+6 1 0 24
+6 1 3 19
+6 1 4 25
+6 1 6 19
+6 1 8 30
+6 1 11 27
+6 1 13 31
+6 1 16 29
+7 1 1 32
+7 1 3 26
+7 1 6 20
+7 1 9 27
+7 1 12 27
+7 1 15 32
+8 1 1 16
+8 1 11 33
+8 1 12 33
+8 1 13 33
+9 1 5 34
+9 1 7 35
+9 1 9 15
+10 1 6 32
+1 2 3 36
+1 2 5 36
+1 2 6 37
+1 2 9 37
+1 2 11 38
+2 2 1 39
+2 2 4 40
+2 2 6 41
+2 2 9 38
+2 2 11 27
+3 2 3 37
+3 2 6 42
+3 2 9 43
+4 2 1 44
+4 2 2 45
+4 2 9 46
+4 2 13 43
+4 2 14 47
+4 2 15 44
+5 2 1 16
+5 2 15 44
+6 2 1 44
+6 2 2 45
+6 2 5 19
+6 2 6 19
+6 2 8 48
+6 2 13 43
+6 2 14 47
+6 2 15 44
+7 2 3 49
+7 2 4 50
+7 2 5 20
+8 2 1 39
+8 2 6 41
+8 2 9 38
+8 2 11 27
+8 2 13 27
+9 2 5 51
+9 2 6 44
+9 2 7 51
+9 2 9 37
+9 2 11 38
+1 3 3 36
+1 3 4 52
+1 3 5 36
+1 3 11 38
+1 3 14 52
+2 3 1 39
+2 3 4 53
+2 3 6 41
+2 3 9 38
+3 3 7 54
+3 3 12 55
+4 3 2 45
+4 3 7 54
+4 3 14 47
+5 3 1 39
+5 3 7 54
+6 3 2 45
+6 3 4 19
+6 3 5 56
+6 3 8 57
+6 3 14 47
+7 3 4 20
+7 3 12 55
+8 3 1 39
+8 3 6 41
+8 3 9 38
+9 3 5 51
+9 3 7 51
+9 3 11 38
+9 3 14 52
+0 4 12 54
+0 4 13 50
+0 4 14 20
+1 4 3 58
+1 4 4 58
+1 4 5 58
+1 4 15 59
+2 4 1 39
+2 4 6 53
+2 4 15 60
+3 4 15 61
+4 4 2 62
+4 4 7 37
+5 4 1 39
+5 4 5 52
+5 4 7 63
+6 4 2 62
+6 4 3 64
+6 4 4 56
+6 4 10 55
+7 4 3 20
+7 4 15 65
+8 4 1 39
+8 4 15 66
+9 4 5 67
+9 4 6 68
+9 4 7 67
+9 4 15 69
+10 4 12 54
+10 4 13 50
+10 4 14 20
+0 5 10 50
+0 5 11 20
+0 5 12 70
+0 5 13 71
+1 5 1 52
+1 5 2 72
+1 5 4 72
+1 5 6 72
+1 5 8 72
+1 5 9 54
+1 5 12 67
+1 5 13 67
+2 5 1 73
+2 5 11 74
+2 5 12 74
+2 5 13 75
+2 5 14 67
+2 5 15 76
+3 5 1 77
+3 5 12 78
+3 5 13 34
+3 5 15 70
+4 5 1 79
+4 5 13 34
+5 5 1 80
+5 5 10 52
+5 5 11 81
+5 5 15 82
+6 5 1 79
+6 5 3 70
+6 5 10 78
+6 5 13 34
+7 5 1 77
+7 5 6 50
+7 5 12 78
+7 5 13 34
+7 5 15 70
+8 5 1 83
+8 5 11 84
+8 5 12 84
+8 5 13 85
+8 5 14 67
+8 5 15 58
+9 5 1 52
+9 5 2 86
+9 5 4 86
+9 5 6 86
+9 5 8 86
+9 5 9 54
+9 5 12 67
+9 5 13 67
+10 5 10 50
+10 5 11 20
+10 5 12 70
+10 5 13 71
+0 6 10 71
+1 6 1 59
+1 6 2 82
+1 6 3 87
+1 6 4 64
+1 6 5 54
+1 6 6 64
+1 6 7 54
+1 6 8 50
+1 6 9 59
+1 6 10 71
+2 6 0 24
+2 6 10 67
+3 6 0 88
+3 6 11 67
+3 6 12 67
+4 6 3 25
+4 6 4 25
+4 6 6 25
+4 6 7 25
+4 6 12 67
+4 6 13 67
+4 6 14 67
+5 6 0 88
+5 6 4 25
+5 6 5 25
+5 6 7 19
+5 6 15 20
+6 6 4 19
+6 6 5 19
+6 6 6 25
+6 6 12 67
+6 6 13 67
+6 6 14 67
+7 6 0 88
+7 6 5 24
+7 6 6 66
+7 6 11 67
+7 6 12 67
+8 6 0 24
+8 6 10 67
+9 6 1 69
+9 6 2 82
+9 6 3 54
+9 6 4 64
+9 6 5 54
+9 6 6 64
+9 6 7 54
+9 6 8 50
+9 6 9 69
+9 6 10 71
+10 6 10 89
+1 7 2 89
+1 7 3 70
+1 7 4 71
+1 7 5 70
+1 7 6 71
+1 7 7 70
+1 7 8 71
+3 7 9 67
+4 7 9 67
+4 7 10 67
+4 7 11 19
+5 7 11 29
+5 7 12 29
+6 7 9 67
+6 7 10 67
+6 7 11 32
+7 7 6 37
+7 7 9 67
+9 7 2 89
+9 7 3 70
+9 7 4 89
+9 7 5 70
+9 7 6 89
+9 7 7 70
+9 7 8 71
+2 8 1 59
+2 8 2 90
+2 8 3 67
+2 8 4 91
+2 8 6 92
+2 8 7 67
+2 8 8 90
+2 8 9 59
+3 8 1 60
+3 8 9 60
+4 8 3 61
+4 8 4 61
+5 8 2 45
+5 8 8 45
+6 8 5 65
+6 8 6 65
+6 8 7 65
+7 8 1 66
+7 8 3 84
+7 8 4 84
+7 8 5 84
+7 8 6 84
+7 8 7 84
+7 8 9 66
+8 8 1 69
+8 8 2 93
+8 8 3 67
+8 8 4 91
+8 8 6 92
+8 8 7 67
+8 8 8 93
+8 8 9 69
+4 9 3 37
+4 9 4 21
+5 9 2 45
+5 9 8 45
+6 9 5 94
+3 10 1 59
+3 10 2 90
+3 10 3 67
+3 10 4 91
+3 10 6 92
+3 10 7 67
+3 10 8 90
+3 10 9 59
+4 10 1 60
+4 10 3 74
+4 10 4 74
+4 10 5 74
+4 10 6 74
+4 10 7 74
+4 10 9 60
+5 10 2 62
+5 10 5 52
+5 10 8 57
+6 10 1 66
+6 10 3 84
+6 10 4 84
+6 10 5 84
+6 10 6 84
+6 10 7 84
+6 10 9 66
+7 10 1 69
+7 10 2 93
+7 10 3 67
+7 10 4 91
+7 10 6 92
+7 10 7 67
+7 10 8 93
+7 10 9 69
+5 11 1 95
+5 11 9 96
+4 12 1 59
+4 12 2 90
+4 12 3 67
+4 12 4 91
+4 12 6 92
+4 12 7 67
+4 12 8 90
+4 12 9 59
+5 12 1 50
+5 12 9 82
+6 12 1 69
+6 12 2 93
+6 12 3 67
+6 12 4 91
+6 12 6 92
+6 12 7 67
+6 12 8 93
+6 12 9 69
+5 13 0 50
+5 13 2 20
+5 13 3 70
+5 13 4 71
+5 13 6 89
+5 13 7 70
+5 13 8 22
+5 13 10 82
+0 1 15 97
+0 1 16 98
+4 1 5 99
+4 1 7 99
+5 1 13 100
+7 1 4 101
+7 1 5 102
+3 4 7 100
+5 6 11 103
+6 6 7 104
+7 6 7 105
+6 9 6 97
+6 9 7 98

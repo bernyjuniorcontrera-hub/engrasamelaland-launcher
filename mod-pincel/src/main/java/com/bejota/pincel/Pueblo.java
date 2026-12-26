@@ -196,9 +196,20 @@ public final class Pueblo {
             hs.sort(null);
             base = hs.get(hs.size() / 2);
         }
-        for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) nivelar(level, x, z, base, p.alto + 3, antes);
-        // borde suave: el terreno de alrededor baja o sube poco a poco hasta la base
-        int m = 3;
+        List<Bloque> bloques = Plantillas.generar(p, pi.x0(), base, pi.z0(), pi.giro());
+        // columnas con edificio (paredes, suelo): debajo van cimientos de piedra, nunca tierra
+        Set<Long> edificio = new HashSet<>();
+        for (Bloque b : bloques) {
+            if (b.y() > base + 2) continue;
+            String e = b.estado();
+            if (e.contains("grass") || e.contains("flower") || e.contains("leaves") || e.contains("dirt") || e.contains("farmland") || e.contains("_crop")
+                    || e.contains("wheat") || e.contains("carrot") || e.contains("potato") || e.contains("fern") || e.contains("tulip") || e.contains("poppy")) continue;
+            edificio.add(k(b.x(), b.z()));
+        }
+        for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++)
+            nivelar(level, x, z, base, p.alto + 3, antes, edificio.contains(k(x, z)));
+        // borde suave: el terreno de alrededor baja o sube poco a poco hasta la base (pendiente ancha, sin muros de tierra contra las paredes)
+        int m = 6;
         for (int x = pi.x0() - m; x <= pi.x1() + m; x++) for (int z = pi.z0() - m; z <= pi.z1() + m; z++) {
             if (x >= pi.x0() && x <= pi.x1() && z >= pi.z0() && z <= pi.z1()) continue;
             if (protegido.contains(k(x, z))) continue;
@@ -206,11 +217,12 @@ public final class Pueblo {
             int d = Math.max(dx, dz);
             int h = Terreno.superficie(level, x, z);
             if (Caminos.esAgua(level, x, z)) continue;
-            double f = d / (double) (m + 1);
+            double f = Math.pow(d / (double) (m + 1), 1.6);
             int y = (int) Math.round(base + (h - base) * f);
+            if (d <= 2 && y > base) y = base; // pegado a la casa, nunca más alto que su suelo
             if (y != h) nivelar(level, x, z, y, 6, antes);
         }
-        for (Bloque b : Plantillas.generar(p, pi.x0(), base, pi.z0(), pi.giro())) {
+        for (Bloque b : bloques) {
             BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
             antes.putIfAbsent(pos, level.getBlockState(pos));
             Bloques.poner(level, pos, b.estado());
@@ -252,12 +264,28 @@ public final class Pueblo {
 
     /** Deja la columna con el suelo a la altura y: quita lo de encima (hasta 'despeje') y rellena lo de debajo. */
     static void nivelar(ServerLevel level, int x, int z, int y, int despeje, Map<BlockPos, BlockState> antes) {
+        nivelar(level, x, z, y, despeje, antes, false);
+    }
+
+    /** Deja la columna con su superficie en y. Con cimientos, el relleno es piedra (y la superficie también). */
+    static void nivelar(ServerLevel level, int x, int z, int y, int despeje, Map<BlockPos, BlockState> antes, boolean cimientos) {
         int h = Terreno.superficie(level, x, z);
         int tope = Math.max(h, y) + despeje;
         for (int yy = y + 1; yy <= tope; yy++) {
             BlockPos q = new BlockPos(x, yy, z);
             BlockState st = level.getBlockState(q);
             if (!st.isAir() && st.getFluidState().isEmpty()) Caminos.cambiar(level, antes, q, Blocks.AIR.defaultBlockState());
+        }
+        if (cimientos) {
+            // cimientos: piedra desde la superficie (o desde abajo si hay que rellenar), y la tierra de la base también se cambia
+            int desde = Math.min(h, y) - 2;
+            for (int yy = desde; yy <= y; yy++) {
+                BlockPos q = new BlockPos(x, yy, z);
+                BlockState st = level.getBlockState(q);
+                if (yy > h || st.is(BlockTags.DIRT) || st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty())
+                    Caminos.cambiar(level, antes, q, ((x * 31 + z * 17 + yy) & 3) == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+            }
+            return;
         }
         for (int yy = h + 1; yy < y; yy++) Caminos.cambiar(level, antes, new BlockPos(x, yy, z), Blocks.DIRT.defaultBlockState());
         BlockPos top = new BlockPos(x, y, z);
