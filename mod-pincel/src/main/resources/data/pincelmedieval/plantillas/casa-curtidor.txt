@@ -17,8 +17,8 @@ P	minecraft:spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false
 P	minecraft:spruce_slab[type=top,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
-P	minecraft:cauldron[level=3]
-P	minecraft:cauldron[level=0]
+P	minecraft:water_cauldron[level=3]
+P	minecraft:cauldron
 P	minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
 P	minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]
 P	minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]

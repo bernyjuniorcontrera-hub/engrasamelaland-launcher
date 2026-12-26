@@ -35,7 +35,7 @@ P	minecraft:spruce_door[facing=south,half=lower,hinge=right,open=false,powered=f
 P	minecraft:stone_button[face=floor,facing=east,powered=false]
 P	minecraft:grindstone[face=floor,facing=south]
 P	minecraft:brick_stairs[facing=north,half=top,shape=straight,waterlogged=false]
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:brick_slab[type=top,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=tall]

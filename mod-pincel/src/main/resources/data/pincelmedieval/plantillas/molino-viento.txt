@@ -29,7 +29,7 @@ P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,wate
 P	minecraft:lime_carpet
 P	minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:composter[level=0]
 P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:ladder[facing=west,waterlogged=false]

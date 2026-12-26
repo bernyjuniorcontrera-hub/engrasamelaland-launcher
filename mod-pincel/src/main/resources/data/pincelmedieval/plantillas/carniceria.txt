@@ -25,7 +25,7 @@ P	minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=fa
 P	minecraft:stone_stairs[facing=north,half=top,shape=straight,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:red_carpet
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]
 P	minecraft:brick_stairs[facing=east,half=top,shape=straight,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]

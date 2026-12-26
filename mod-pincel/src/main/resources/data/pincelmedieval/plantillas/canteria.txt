@@ -34,7 +34,7 @@ P	minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=fal
 P	minecraft:spruce_door[facing=south,half=lower,hinge=right,open=false,powered=false]
 P	minecraft:stonecutter[facing=east]
 P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:stone_brick_stairs[facing=west,half=top,shape=straight,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]

@@ -25,7 +25,7 @@ P	minecraft:stone_brick_wall[east=none,north=tall,south=low,up=true,waterlogged=
 P	minecraft:stone_brick_wall[east=low,north=low,south=none,up=true,waterlogged=false,west=none]
 P	minecraft:light_gray_carpet
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:stone_brick_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=low]
 P	minecraft:stone_brick_wall[east=none,north=low,south=tall,up=true,waterlogged=false,west=none]
 P	minecraft:oak_button[face=wall,facing=south,powered=false]

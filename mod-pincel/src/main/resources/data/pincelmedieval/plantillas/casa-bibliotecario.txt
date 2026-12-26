@@ -16,7 +16,7 @@ P	minecraft:rail[shape=ascending_west]
 P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:scaffolding[bottom=false,distance=0,waterlogged=false]
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
 P	minecraft:orange_carpet
 P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]

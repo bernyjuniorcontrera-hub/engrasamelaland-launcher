@@ -58,7 +58,7 @@ P	minecraft:smooth_quartz_stairs[facing=north,half=bottom,shape=straight,waterlo
 P	minecraft:spruce_fence[east=true,north=false,south=true,waterlogged=false,west=true]
 P	minecraft:spruce_door[facing=north,half=lower,hinge=right,open=false,powered=false]
 P	minecraft:potted_blue_orchid
-P	minecraft:cauldron[level=3]
+P	minecraft:water_cauldron[level=3]
 P	minecraft:spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]
 P	minecraft:andesite_slab[type=top,waterlogged=false]
 P	minecraft:lantern[hanging=false,waterlogged=false]
