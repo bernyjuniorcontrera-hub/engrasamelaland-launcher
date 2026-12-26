@@ -201,6 +201,8 @@ public final class Pueblo {
         d.npcsPueblo.put(id, npcs);
         d.setDirty();
         Obras.sincronizar(level);
+        com.mojang.logging.LogUtils.getLogger().info("Pincel: pueblo con {} piezas, {} trigales, muralla de {} bloques, {} plantas, {} bloques cambiados",
+                plan.piezas().size(), plan.trigales().size(), muroPuesto.size(), plantas, antes.size());
         long cuenta = plan.piezas().stream().filter(x -> !x.rol().startsWith("arbol")).count();
         Bloques.aviso(p, "Pueblo hecho: " + cuenta + " construcciones, " + arboles + " árboles, " + antes.size() + " bloques en "
                 + (System.currentTimeMillis() - t0) / 1000.0 + " s. Ctrl+Z lo quita entero · /npcs colocar pone a los aldeanos.", ChatFormatting.GOLD);
