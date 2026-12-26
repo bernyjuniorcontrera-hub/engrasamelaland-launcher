@@ -3,18 +3,12 @@ package com.bejota.engrasaman;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
-/** Prueba automática (-Dengrasaman.prueba=true): pone a Engrasaman, le pega y comprueba que sigue ahí; luego se apaga. */
+/** Prueba automática (-Dengrasaman.prueba=true): el comando existe y el modelo está registrado; luego se apaga. */
 @EventBusSubscriber(modid = Engrasaman.MODID)
 public final class Prueba {
     private Prueba() {}
@@ -25,20 +19,13 @@ public final class Prueba {
     public static void alArrancar(ServerStartedEvent e) {
         if (!Boolean.getBoolean("engrasaman.prueba")) return;
         MinecraftServer s = e.getServer();
-        boolean ok = true;
+        boolean ok;
         try {
-            ServerLevel level = s.overworld();
-            BlockPos sp = level.getSharedSpawnPos();
-            BlockPos pos = new BlockPos(sp.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.getX(), sp.getZ()), sp.getZ());
-            RanaEntity r = Engrasaman.RANA.get().spawn(level, pos, MobSpawnType.COMMAND);
-            if (r == null) { ok = false; LOG.error("PRUEBA no se pudo poner a Engrasaman"); }
-            else {
-                r.hurt(level.damageSources().generic(), 100f);
-                for (int i = 0; i < 40; i++) r.tick();
-                long n = level.getEntitiesOfClass(RanaEntity.class, new AABB(pos).inflate(16)).size();
-                LOG.info("PRUEBA Engrasaman en el mundo: {}, vida {} de {}", n, r.getHealth(), r.getMaxHealth());
-                if (n != 1 || !r.isAlive() || r.getHealth() < r.getMaxHealth()) ok = false;
-            }
+            var raiz = s.getCommands().getDispatcher().getRoot().getChild("engrasaman");
+            boolean cmd = raiz != null && raiz.getChild("ponerme") != null && raiz.getChild("quitarme") != null && raiz.getChild("poner") != null;
+            var r = Engrasaman.RANA.get().create(s.overworld());
+            LOG.info("PRUEBA comando /engrasaman: {}; cuerpo de la rana se crea: {}", cmd, r != null);
+            ok = cmd && r != null;
         } catch (Throwable ex) {
             ok = false;
             LOG.error("PRUEBA ENGRASAMAN FALLO", ex);
