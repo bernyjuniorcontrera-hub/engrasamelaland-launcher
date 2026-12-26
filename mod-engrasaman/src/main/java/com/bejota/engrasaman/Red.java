@@ -26,7 +26,11 @@ public final class Red {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
         static void recibir(Puesto m, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> { if (m.puesto) Portadores.PUESTOS.add(m.jugador); else Portadores.PUESTOS.remove(m.jugador); });
+            ctx.enqueueWork(() -> {
+                if (m.puesto) Portadores.PUESTOS.add(m.jugador); else Portadores.PUESTOS.remove(m.jugador);
+                var j = ctx.player().level().getPlayerByUUID(m.jugador);
+                if (j != null) j.refreshDimensions();
+            });
         }
     }
 

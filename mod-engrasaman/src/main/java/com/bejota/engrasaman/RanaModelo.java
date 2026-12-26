@@ -17,6 +17,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         super(ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "engrasaman"), true);
     }
 
+    private void girar(String hueso, float rad) {
+        GeoBone b = getAnimationProcessor().getBone(hueso);
+        if (b != null) b.setRotX(b.getRotX() + rad);
+    }
+
     @Override
     public void setCustomAnimations(RanaEntity rana, long id, AnimationState<RanaEntity> estado) {
         super.setCustomAnimations(rana, id, estado);
@@ -40,6 +45,15 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             double t = rana.tickCount + estado.getPartialTick();
             px = (float) Math.sin(t * 0.04) * 0.7f;
             py = (float) Math.sin(t * 0.017) * 0.2f;
+        }
+        // piernas y brazos al paso del jugador que la lleva (como el andar de vanilla)
+        if (rana.portador != null) {
+            float t = estado.getPartialTick();
+            float pos = rana.portador.walkAnimation.position(t), vel = Math.min(1f, rana.portador.walkAnimation.speed(t));
+            float c = Mth.cos(pos * 0.6662f), piernas = c * 1.1f * vel, brazos = c * 0.8f * vel;
+            girar("leg_l", piernas); girar("leg_r", -piernas);
+            girar("arm_l", -brazos); girar("arm_r", brazos * 0.5f);
+            if (rana.portador.isCrouching()) girar("body", -0.35f);
         }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);

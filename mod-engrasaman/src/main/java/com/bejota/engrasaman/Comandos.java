@@ -35,6 +35,7 @@ public final class Comandos {
     static int cambiar(CommandSourceStack src, Collection<ServerPlayer> jugadores, boolean poner) {
         for (ServerPlayer p : jugadores) {
             p.setData(Engrasaman.PUESTO.get(), poner);
+            p.refreshDimensions();
             Red.avisarTodos(p);
             p.sendSystemMessage(Component.literal(poner ? "Ahora eres Engrasaman. Quítatelo con /engrasaman quitarme." : "Ya no eres Engrasaman.")
                     .withStyle(ChatFormatting.GREEN));
@@ -46,6 +47,7 @@ public final class Comandos {
     public static void entra(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         Red.avisarA(p);
+        p.refreshDimensions();
         if (p.getData(Engrasaman.PUESTO.get())) Red.avisarTodos(p);
     }
 

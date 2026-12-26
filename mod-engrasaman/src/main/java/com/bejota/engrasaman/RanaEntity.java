@@ -36,7 +36,7 @@ public class RanaEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
-        controladores.add(new AnimationController<>(this, "main", 5, estado -> estado.setAndContinue(estado.isMoving() ? CAMINA : QUIETO)));
+        controladores.add(new AnimationController<>(this, "main", 5, estado -> estado.setAndContinue(portador == null && estado.isMoving() ? CAMINA : QUIETO)));
     }
 
     @Override
