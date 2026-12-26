@@ -50,6 +50,8 @@ public class DatosObras extends SavedData {
     public final Map<Integer, int[]> aldeas = new LinkedHashMap<>();
     /** NPC de los pueblos hechos con plantillas: obra (id) -> líneas "oficio;edificio;x;y;z;mira". */
     public final Map<Integer, java.util.List<String>> npcsPueblo = new LinkedHashMap<>();
+    /** Punta de la fuente de cada pueblo (obra id -> {x, y, z}): ahí va el waypoint "Villa Engrasa". */
+    public final Map<Integer, int[]> fuentes = new LinkedHashMap<>();
 
     public static final Factory<DatosObras> FACTORY = new Factory<>(DatosObras::new, DatosObras::cargar, null);
 
@@ -64,6 +66,10 @@ public class DatosObras extends SavedData {
         for (Tag t : tag.getList("aldeas", Tag.TAG_COMPOUND)) {
             CompoundTag a = (CompoundTag) t;
             d.aldeas.put(a.getInt("id"), a.getIntArray("zona"));
+        }
+        for (Tag t : tag.getList("fuentes", Tag.TAG_COMPOUND)) {
+            CompoundTag a = (CompoundTag) t;
+            d.fuentes.put(a.getInt("id"), a.getIntArray("p"));
         }
         for (Tag t : tag.getList("npcsPueblo", Tag.TAG_COMPOUND)) {
             CompoundTag a = (CompoundTag) t;
@@ -171,6 +177,14 @@ public class DatosObras extends SavedData {
             np.add(a);
         }
         tag.put("npcsPueblo", np);
+        ListTag fu = new ListTag();
+        for (Map.Entry<Integer, int[]> e : fuentes.entrySet()) {
+            CompoundTag a = new CompoundTag();
+            a.putInt("id", e.getKey());
+            a.putIntArray("p", e.getValue());
+            fu.add(a);
+        }
+        tag.put("fuentes", fu);
         return tag;
     }
 }

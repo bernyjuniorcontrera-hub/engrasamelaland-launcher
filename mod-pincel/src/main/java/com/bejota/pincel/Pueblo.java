@@ -124,11 +124,19 @@ public final class Pueblo {
             for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
         List<String> npcs = new ArrayList<>();
         List<BlockPos> ajustar = new ArrayList<>();
+        int[] puntaFuente = null;
         for (PlanPueblo.Pieza pi : plan.piezas()) {
             if (pi.rol().startsWith("arbol")) continue;
             boolean dePlaza = pi.rol().equals("fuente") || pi.rol().equals("puesto");
             int base = colocar(level, pi, dePlaza ? yPlaza : null, protegido, antes, ajustar);
             npc(level, pi, base, npcs, antes);
+            if (pi.rol().equals("fuente")) {
+                // la punta de la fuente: el bloque más alto de su columna central (aquí va el waypoint dorado)
+                int top = base;
+                for (int yy = base + pi.p().alto + 2; yy >= base; yy--)
+                    if (!level.getBlockState(new BlockPos(pi.cx(), yy, pi.cz())).isAir()) { top = yy; break; }
+                puntaFuente = new int[]{pi.cx(), top + 1, pi.cz()};
+            }
         }
 
         // 3b) trigales: alrededor de cada molino y granja, un campo de trigo seguido que sigue el terreno, sin vallas
@@ -214,6 +222,7 @@ public final class Pueblo {
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);
         d.npcsPueblo.put(id, npcs);
+        if (puntaFuente != null) d.fuentes.put(id, puntaFuente);
         d.setDirty();
         Obras.sincronizar(level);
         com.mojang.logging.LogUtils.getLogger().info("Pincel: pueblo con {} piezas, {} trigales, muralla de {} bloques, {} plantas, {} bloques cambiados",

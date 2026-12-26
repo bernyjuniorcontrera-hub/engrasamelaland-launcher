@@ -1,0 +1,71 @@
+market-stall-bundle-1	Puesto cian	Plaza	puesto	5	6	5	north
+P	minecraft:andesite
+P	minecraft:trapped_chest[facing=north,type=single,waterlogged=false]
+P	minecraft:oak_log[axis=y]
+P	minecraft:oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]
+P	minecraft:potted_fern
+P	minecraft:potted_crimson_fungus
+P	minecraft:blue_carpet
+P	minecraft:smoker[facing=west,lit=false]
+P	minecraft:smoker[facing=north,lit=false]
+P	minecraft:chest[facing=north,type=single,waterlogged=false]
+P	minecraft:nether_wart_block
+P	minecraft:torch
+P	minecraft:cyan_wool
+P	minecraft:white_wool
+3 0 0 0
+0 0 1 0
+1 0 1 0
+2 0 1 0
+3 0 1 0
+0 0 2 0
+4 0 3 1
+4 0 4 2
+0 1 0 3
+4 1 0 3
+4 1 1 4
+1 1 2 5
+2 1 2 6
+4 1 2 3
+1 1 3 6
+3 1 3 7
+0 1 4 2
+1 1 4 8
+2 1 4 9
+3 1 4 1
+4 1 4 2
+0 1 5 10
+1 1 5 10
+0 2 0 3
+4 2 0 3
+4 2 2 11
+0 2 4 3
+4 2 4 3
+1 2 5 10
+0 3 0 12
+1 3 0 13
+2 3 0 12
+3 3 0 13
+4 3 0 12
+0 3 4 3
+4 3 4 3
+0 4 1 12
+1 4 1 13
+2 4 1 12
+3 4 1 13
+4 4 1 12
+0 4 2 12
+1 4 2 13
+2 4 2 12
+3 4 2 13
+4 4 2 12
+0 4 3 12
+1 4 3 13
+2 4 3 12
+3 4 3 13
+4 4 3 12
+0 4 4 12
+1 4 4 13
+2 4 4 12
+3 4 4 13
+4 4 4 12

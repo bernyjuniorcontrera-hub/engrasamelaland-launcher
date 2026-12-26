@@ -74,7 +74,10 @@ public final class Npcs {
                 if (!pr) al.append(",\n");
                 pr = false;
                 al.append("    {\"id\": ").append(e.getKey()).append(", \"nombre\": \"Villa Engrasa\", \"dimension\": \"").append(level.dimension().location())
-                        .append("\", \"x\": ").append(z[0]).append(", \"z\": ").append(z[1]).append(", \"radio\": ").append(z[2]).append("}");
+                        .append("\", \"x\": ").append(z[0]).append(", \"z\": ").append(z[1]).append(", \"radio\": ").append(z[2]);
+                int[] fu = d.fuentes.get(e.getKey());
+                if (fu != null) al.append(", \"fuente\": [").append(fu[0]).append(", ").append(fu[1]).append(", ").append(fu[2]).append("]");
+                al.append("}");
             }
             al.append("\n  ]\n}\n");
             Files.writeString(dir.resolve("aldeas.json"), al.toString(), StandardCharsets.UTF_8);

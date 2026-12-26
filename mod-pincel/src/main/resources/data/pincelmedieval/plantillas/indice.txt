@@ -2,8 +2,12 @@ medieval-stone-fountain-1
 small-medieval-stone-fountain-1
 medieval-well
 old-draw-well
-medieval-market-stall-1
-medieval-market-stall-2
+market-stall-bundle-1
+market-stall-bundle-2
+market-stall-bundle-3
+market-stall-bundle-4
+market-stall-bundle-5
+market-stall-bundle-6
 simple-medieval-bridge
 oak-tree-s
 oak-tree-l
