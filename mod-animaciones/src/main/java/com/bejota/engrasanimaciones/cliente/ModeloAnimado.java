@@ -233,10 +233,8 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
             if (suave < 1f) for (ModelPart q : new ModelPart[]{body, leftArm, rightArm, leftLeg, rightLeg}) {
                 q.xRot *= suave; q.yRot *= suave; q.zRot *= suave;
             }
-            org.joml.Quaternionf torso = new org.joml.Quaternionf().rotationZYX(body.zRot, body.yRot, body.xRot);
-            org.joml.Quaternionf mira = new org.joml.Quaternionf().rotationZYX(head.zRot, head.yRot, head.xRot);
-            org.joml.Vector3f e = torso.mul(mira).getEulerAnglesZYX(new org.joml.Vector3f());
-            head.xRot = e.x; head.yRot = e.y; head.zRot = e.z;
+            // la cabeza se inclina con el torso (solo hacia delante: al mirar a un lado no se ladea)
+            head.xRot += body.xRot;
             return;
         }
         m.agachadoDesde = -1;
