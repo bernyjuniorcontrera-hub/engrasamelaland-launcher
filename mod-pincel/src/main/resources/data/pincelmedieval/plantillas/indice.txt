@@ -45,3 +45,13 @@ lye-torre-pequena
 lye-torre-alta
 lye-puerta
 lye-esquina
+deco-carreta-heno
+deco-grua
+deco-almiar
+deco-carro-heno
+deco-carro-cofres
+deco-lena
+deco-caja-heno
+deco-caja-sandias
+deco-pila
+deco-pacas

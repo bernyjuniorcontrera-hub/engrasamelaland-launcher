@@ -63,11 +63,13 @@ public final class GeneradorCaminos {
                 new int[]{30, 25, 15, 15, 10, 5}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 4, "minecraft:mud_brick_slab"),
         // --- calles de Villa Engrasa (según "17 Must Know Tips For Building Pathways and Roads"): una por zona
         /** Centro del pueblo: piedra, andesita y ladrillo de piedra; adoquín musgoso en los bordes para fundirse con la hierba. */
-        CALLE_CENTRO("Calle de piedra", new String[]{"minecraft:stone", "minecraft:andesite", "minecraft:stone_bricks", "minecraft:cobblestone"},
-                new int[]{30, 30, 25, 15}, new String[]{"minecraft:mossy_cobblestone", "minecraft:mossy_stone_bricks"}, 3, "minecraft:stone_brick_slab"),
+        // empedrado medieval (referencias: adoquín con grava y musgo, piedra asomando, bordes que se comen la hierba a trozos)
+        CALLE_CENTRO("Calle de piedra", new String[]{"minecraft:cobblestone", "minecraft:gravel", "minecraft:andesite", "minecraft:stone_bricks", "minecraft:mossy_cobblestone", "minecraft:cracked_stone_bricks", "minecraft:tuff"},
+                new int[]{30, 18, 14, 14, 10, 8, 6}, new String[]{"minecraft:mossy_cobblestone", "minecraft:coarse_dirt"}, 3, "minecraft:cobblestone_slab"),
         /** Afueras y granjas: tierra gruesa, tierra enraizada y camino de tierra. */
-        CALLE_TIERRA("Calle de tierra", new String[]{"minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:gravel"},
-                new int[]{40, 30, 20, 10}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 2, null),
+        // camino de tierra (referencias: tierra gruesa con tierra enraizada, barro compactado y alguna piedra con musgo que asoma)
+        CALLE_TIERRA("Calle de tierra", new String[]{"minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:packed_mud", "minecraft:gravel", "minecraft:mossy_cobblestone"},
+                new int[]{34, 28, 14, 10, 8, 6}, new String[]{"minecraft:coarse_dirt", "minecraft:rooted_dirt"}, 2, null),
         /** Hacia lo importante (la iglesia): ladrillo con granito y granito pulido, bordeado de andesita pulida. */
         CALLE_REAL("Calle de ladrillo", new String[]{"minecraft:bricks", "minecraft:granite", "minecraft:polished_granite"},
                 new int[]{45, 25, 30}, new String[]{"minecraft:polished_andesite", "minecraft:polished_andesite"}, 3, "minecraft:brick_slab");
@@ -195,7 +197,7 @@ public final class GeneradorCaminos {
             ancho = anchoCalle;
             onda = 0;
             bordillo = estilo != Estilo.CALLE_TIERRA;
-            roto = estilo == Estilo.CALLE_TIERRA ? 15 : 0;
+            roto = estilo == Estilo.CALLE_TIERRA ? 22 : 12; // borde en zigzag irregular: la hierba entra a trozos
             lados = ladosCalle;
         }
         int celda = estilo == Estilo.BARRO ? 2 + r.nextInt(2) : 3 + r.nextInt(4);
@@ -331,7 +333,7 @@ public final class GeneradorCaminos {
             }
             if (dd <= 0) {
                 boolean borde = dd > -0.9;
-                if (borde && !bordillo && az * 100 < roto) continue; // bordes irregulares: dejar el terreno
+                if (borde && (!bordillo || calle) && az * 100 < roto) continue; // bordes irregulares: dejar el terreno
                 String b;
                 if (borde && bordillo) b = estilo.bordillo[az < 0.75 ? 0 : 1];
                 else if (estilo == Estilo.CALZADA && dd < -radio + 1.1) b = "minecraft:polished_andesite"; // línea central

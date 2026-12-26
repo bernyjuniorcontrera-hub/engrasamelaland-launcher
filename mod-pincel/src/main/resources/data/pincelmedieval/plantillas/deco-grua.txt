@@ -1,0 +1,217 @@
+deco-grua	Grúa de madera	Campo	deco_fuera	5	16	12	south
+P	minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_slab[type=bottom,waterlogged=false]
+P	minecraft:mossy_stone_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_slab[type=double,waterlogged=false]
+P	minecraft:stone_brick_slab[type=double,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_slab[type=bottom,waterlogged=false]
+P	minecraft:stone_bricks
+P	minecraft:stone_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:mossy_stone_brick_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=none]
+P	minecraft:stone_brick_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=tall]
+P	minecraft:stone_brick_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=tall]
+P	minecraft:stone_brick_wall[east=tall,north=tall,south=tall,up=true,waterlogged=false,west=none]
+P	minecraft:mossy_stone_bricks
+P	minecraft:stone_brick_wall[east=none,north=tall,south=tall,up=true,waterlogged=false,west=tall]
+P	minecraft:mossy_stone_brick_wall[east=tall,north=tall,south=none,up=true,waterlogged=false,west=none]
+P	minecraft:stone_brick_wall[east=tall,north=tall,south=none,up=true,waterlogged=false,west=tall]
+P	minecraft:stone_brick_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=tall]
+P	minecraft:stone_brick_stairs[facing=east,half=bottom,shape=outer_right,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=south,half=bottom,shape=outer_right,waterlogged=false]
+P	minecraft:mossy_stone_brick_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=east,half=bottom,shape=outer_left,waterlogged=false]
+P	minecraft:mossy_stone_brick_stairs[facing=west,half=bottom,shape=outer_right,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:oak_log[axis=y]
+P	minecraft:spruce_trapdoor[facing=east,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
+P	minecraft:oak_log[axis=z]
+P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_fence[east=true,north=true,south=true,waterlogged=false,west=true]
+P	minecraft:barrel[facing=south,open=false]
+P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_planks
+P	minecraft:chain[axis=y,waterlogged=false]
+P	minecraft:lantern[hanging=false,waterlogged=false]
+P	minecraft:chain[axis=z,waterlogged=false]
+P	minecraft:spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]
+P	minecraft:spruce_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=east,half=top,open=false,powered=false,waterlogged=false]
+P	minecraft:spruce_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_slab[type=double,waterlogged=false]
+P	minecraft:spruce_slab[type=top,waterlogged=false]
+P	minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=none]
+P	minecraft:spruce_slab[type=bottom,waterlogged=false]
+P	minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_stairs[facing=west,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_log[axis=x]
+P	minecraft:spruce_stairs[facing=east,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+P	minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]
+P	minecraft:spruce_fence[east=false,north=true,south=true,waterlogged=false,west=false]
+P	minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]
+P	minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]
+1 0 3 0
+2 0 3 1
+3 0 3 0
+0 0 4 2
+1 0 4 3
+2 0 4 4
+3 0 4 4
+4 0 4 5
+0 0 5 6
+1 0 5 4
+2 0 5 7
+3 0 5 4
+4 0 5 6
+0 0 6 8
+1 0 6 3
+2 0 6 4
+3 0 6 4
+4 0 6 5
+1 0 7 9
+2 0 7 6
+3 0 7 10
+1 1 4 11
+2 1 4 12
+3 1 4 13
+1 1 5 14
+2 1 5 15
+3 1 5 16
+1 1 6 17
+2 1 6 18
+3 1 6 19
+1 2 4 20
+2 2 4 0
+3 2 4 21
+1 2 5 8
+2 2 5 7
+3 2 5 22
+1 2 6 23
+2 2 6 9
+3 2 6 24
+1 2 12 25
+2 2 12 25
+3 2 12 25
+1 2 13 25
+2 2 13 25
+3 2 13 25
+1 2 14 26
+2 2 14 26
+3 2 14 26
+2 3 4 27
+1 3 5 28
+2 3 5 29
+3 3 5 30
+2 3 6 31
+1 3 11 32
+2 3 11 32
+3 3 11 32
+0 3 12 33
+1 3 12 34
+2 3 12 35
+3 3 12 34
+4 3 12 36
+0 3 13 33
+1 3 13 34
+2 3 13 37
+3 3 13 34
+4 3 13 36
+0 3 14 33
+1 3 14 38
+2 3 14 34
+3 3 14 34
+4 3 14 36
+1 3 15 39
+2 3 15 39
+3 3 15 39
+2 4 5 40
+3 4 12 38
+2 4 13 41
+2 5 5 29
+3 5 12 42
+2 5 13 41
+2 6 4 27
+1 6 5 28
+2 6 5 29
+3 6 5 30
+2 6 6 43
+2 6 7 43
+2 6 8 43
+2 6 9 43
+2 6 10 43
+2 6 11 43
+2 6 12 43
+2 6 13 44
+1 7 0 7
+2 7 0 7
+3 7 0 7
+1 7 1 7
+2 7 1 7
+3 7 1 7
+1 7 2 7
+2 7 2 7
+3 7 2 7
+2 7 3 35
+2 7 4 35
+1 7 5 45
+2 7 5 29
+3 7 5 46
+2 7 6 47
+2 7 7 48
+2 7 8 49
+2 7 9 48
+2 7 10 49
+2 7 11 48
+2 7 12 49
+2 7 13 50
+1 8 0 51
+2 8 0 7
+3 8 0 13
+1 8 1 29
+2 8 1 4
+3 8 1 29
+1 8 2 48
+2 8 2 29
+3 8 2 48
+2 8 3 52
+2 8 4 53
+1 8 5 54
+2 8 5 55
+3 8 5 56
+2 8 6 49
+2 8 7 57
+2 8 8 50
+2 8 9 58
+2 8 10 59
+2 8 11 59
+2 8 12 44
+1 9 0 1
+3 9 0 1
+1 9 1 1
+2 9 1 42
+3 9 1 1
+1 9 2 1
+2 9 2 1
+3 9 2 1
+2 9 3 43
+2 9 4 43
+1 9 5 60
+2 9 5 29
+3 9 5 61
+2 9 6 52
+2 9 7 42
+2 10 5 62
+2 11 5 63

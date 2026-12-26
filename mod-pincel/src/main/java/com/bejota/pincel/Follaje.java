@@ -41,26 +41,36 @@ final class Follaje {
             if (!level.getBlockState(suelo).is(Blocks.GRASS_BLOCK) || !level.getBlockState(arriba).isAir()) continue;
             boolean junto = cerca(piezas, x, z, 2);
             double mancha = Ruido.azar(x >> 3, z >> 3, 77);          // manchas de unos 8 bloques
+            double floresAqui = Ruido.azar(x >> 2, z >> 2, 91);      // corros de flores de unos 4 bloques, de un solo tipo
+            String corro = florDeCorro(x >> 2, z >> 2);
             double q = r.nextDouble();
             String planta = null;
             if (d <= dentro) {
-                if (junto) {           // arriates pegados a las casas
-                    if (q < 0.16) planta = flor(r);
-                    else if (q < 0.21) planta = arbusto(r);
-                    else if (q < 0.30) planta = "minecraft:short_grass";
+                if (junto) {           // arriates pegados a las casas: flores en grupo y arbustos
+                    if (q < 0.22) planta = r.nextInt(3) == 0 ? flor(r) : corro;
+                    else if (q < 0.28) planta = arbusto(r);
+                    else if (q < 0.40) planta = "minecraft:short_grass";
+                    else if (q < 0.44) planta = "minecraft:fern";
+                } else if (floresAqui > 0.84) { // un corro de flores en un rincón
+                    if (q < 0.45) planta = corro;
+                    else if (q < 0.65) planta = "minecraft:short_grass";
                 } else {
-                    if (q < 0.035) planta = flor(r);
-                    else if (q < 0.045) planta = arbusto(r);
+                    if (q < 0.012) planta = flor(r);
+                    else if (q < 0.022) planta = arbusto(r);
                     else if (q < 0.20) planta = "minecraft:short_grass";
-                    else if (q < 0.22) planta = "minecraft:fern";
+                    else if (q < 0.23) planta = "minecraft:fern";
+                    else if (q < 0.245) planta = "alta:minecraft:tall_grass";
+                    else if (q < 0.252) planta = "alta:minecraft:large_fern";
                 }
             } else {
-                double dens = mancha > 0.55 ? 1.0 : 0.35;              // en las manchas, matorral espeso
-                if (q < 0.03 * dens) planta = arbusto(r);
-                else if (q < 0.07 * dens) planta = r.nextInt(5) == 0 ? "minecraft:sweet_berry_bush[age=3]" : flor(r);
-                else if (q < 0.10 * dens) planta = "minecraft:fern";
-                else if (q < 0.15 * dens) planta = "alta:minecraft:tall_grass";
-                else if (q < 0.42 * dens) planta = "minecraft:short_grass";
+                double dens = mancha > 0.55 ? 1.0 : 0.4;               // en las manchas, maleza espesa
+                if (floresAqui > 0.86 && q < 0.4) planta = corro;
+                else if (q < 0.025 * dens) planta = arbusto(r);
+                else if (q < 0.04 * dens) planta = r.nextInt(3) == 0 ? "minecraft:sweet_berry_bush[age=3]" : flor(r);
+                else if (q < 0.09 * dens) planta = "minecraft:fern";
+                else if (q < 0.12 * dens) planta = "alta:minecraft:large_fern";
+                else if (q < 0.22 * dens) planta = "alta:minecraft:tall_grass";
+                else if (q < 0.50 * dens) planta = "minecraft:short_grass";
             }
             if (planta == null) continue;
             puestas += poner(level, arriba, planta, antes, r);
@@ -72,6 +82,15 @@ final class Follaje {
         if (r.nextInt(6) == 0) return "alta:minecraft:" + ALTAS[r.nextInt(ALTAS.length)];
         return "minecraft:" + FLORES[r.nextInt(FLORES.length)];
     }
+
+    /** El tipo de flor de un corro (siempre el mismo para la misma zona): así salen en grupos, como en el campo. */
+    private static String florDeCorro(int a, int b) {
+        int i = (int) (Ruido.azar(a, b, 1234) * (FLORES.length + 2));
+        if (i >= FLORES.length) return "minecraft:pink_petals[facing=" + Plantas.DIRS[(int) (Ruido.azar(a, b, 99) * 4) % 4] + ",flower_amount=4]";
+        return "minecraft:" + FLORES[i];
+    }
+
+    private static final class Plantas { static final String[] DIRS = {"north", "east", "south", "west"}; }
 
     private static String arbusto(Random r) {
         String hoja = switch (r.nextInt(4)) {
@@ -92,9 +111,24 @@ final class Follaje {
             return 1;
         }
         if (planta.startsWith("arbusto:")) {
+            // arbusto de verdad: una mata de 2 a 5 hojas (mezcla de roble y azalea), a veces de dos alturas
             String id = planta.substring(8);
+            String otra = r.nextBoolean() ? "minecraft:azalea_leaves" + HOJAS : "minecraft:oak_leaves" + HOJAS;
             Caminos.cambiar(level, antes, pos, Bloques.estado(level, id));
-            if (r.nextInt(3) == 0 && level.getBlockState(pos.above()).isAir()) Caminos.cambiar(level, antes, pos.above(), Bloques.estado(level, id));
+            int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            int extra = 1 + r.nextInt(4);
+            for (int i = 0; i < extra; i++) {
+                int[] l = lados[r.nextInt(4)];
+                BlockPos q = pos.offset(l[0], 0, l[1]);
+                if (!level.getBlockState(q).isAir() || !level.getBlockState(q.below()).is(Blocks.GRASS_BLOCK)) continue;
+                Caminos.cambiar(level, antes, q, Bloques.estado(level, r.nextInt(3) == 0 ? otra : id));
+            }
+            if (r.nextInt(2) == 0 && level.getBlockState(pos.above()).isAir()) Caminos.cambiar(level, antes, pos.above(), Bloques.estado(level, r.nextInt(3) == 0 ? otra : id));
+            if (r.nextInt(4) == 0 && level.getBlockState(pos.above()).isAir()) {
+                BlockPos f = pos.offset(lados[r.nextInt(4)][0], 0, lados[r.nextInt(4)][1]);
+                if (level.getBlockState(f).isAir() && level.getBlockState(f.below()).is(Blocks.GRASS_BLOCK))
+                    Caminos.cambiar(level, antes, f, Bloques.estado(level, "minecraft:fern"));
+            }
             return 1;
         }
         Caminos.cambiar(level, antes, pos, Bloques.estado(level, planta));

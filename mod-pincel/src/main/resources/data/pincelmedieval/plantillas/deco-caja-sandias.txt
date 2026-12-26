@@ -1,0 +1,20 @@
+deco-caja-sandias	Caja de sandías	Campo	deco	3	3	2	south
+P	minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:melon
+P	minecraft:spruce_trapdoor[facing=east,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=top,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]
+P	minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]
+0 0 1 0
+1 0 0 1
+1 0 1 2
+1 0 2 3
+2 0 1 4
+0 1 1 5
+1 1 0 6
+1 1 1 2
+1 1 2 7
+2 1 1 8

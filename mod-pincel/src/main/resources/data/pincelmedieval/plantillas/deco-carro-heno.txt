@@ -1,0 +1,41 @@
+deco-carro-heno	Carro de heno	Campo	deco	4	5	3	south
+P	minecraft:stone_brick_stairs[facing=north,half=top,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=south,half=top,shape=straight,waterlogged=false]
+P	minecraft:oak_slab[type=top,waterlogged=false]
+P	minecraft:oak_fence
+P	minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+P	minecraft:hay_block[axis=y]
+P	minecraft:oak_slab[type=bottom,waterlogged=false]
+0 0 1 0
+0 0 2 1
+1 0 0 2
+1 0 1 2
+1 0 2 2
+1 0 3 2
+1 0 4 3
+2 0 0 2
+2 0 1 2
+2 0 2 2
+2 0 3 2
+2 0 4 3
+3 0 1 0
+3 0 2 1
+0 1 1 4
+0 1 2 5
+1 1 0 3
+1 1 1 6
+1 1 2 6
+1 1 3 6
+1 1 4 7
+2 1 0 3
+2 1 1 6
+2 1 2 6
+2 1 3 6
+2 1 4 7
+3 1 1 4
+3 1 2 5
+1 2 1 6
+1 2 2 6
+2 2 1 6
+2 2 2 6

@@ -267,6 +267,10 @@ public final class Pueblo {
         }
 
         for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
+        // 6b) árboles dentro del pueblo (plazoletas verdes entre las casas) y decoración de verdad dentro y fuera:
+        //     carros, pacas, leña, cajas de fruta, pilas de agua... junto a las casas; carretas, almiares y grúas por fuera
+        int[] dec = decorar(level, traz, cx, cz, plan, protegido, celdasPiezas, columnasMuro, antes, r);
+        com.mojang.logging.LogUtils.getLogger().info("Pincel: {} árboles dentro y {} adornos (dentro y fuera)", dec[0], dec[1]);
         // 7) plantas: flores y arbustos junto a las casas, hierba y matorral alrededor del pueblo
         int plantas = Follaje.plantar(level, cx, cz, (int) radioMuro, Math.min(260, Math.max((int) radioMuro + 40, plan.alcance())),
                 protegido, celdasPiezas, antes, r);
@@ -422,6 +426,121 @@ public final class Pueblo {
             }
         }
         return o;
+    }
+
+    private static boolean libre(ServerLevel level, Set<Long> ocupado, int x0, int z0, int x1, int z1, int margen, int[] alturas) {
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (int x = x0 - margen; x <= x1 + margen; x++) for (int z = z0 - margen; z <= z1 + margen; z++) if (ocupado.contains(k(x, z))) return false;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            if (Caminos.esAgua(level, x, z)) return false;
+            int h = Terreno.superficie(level, x, z);
+            min = Math.min(min, h); max = Math.max(max, h);
+        }
+        if (max - min > 2) return false;
+        alturas[0] = min; alturas[1] = max;
+        return true;
+    }
+
+    /** Pone una plantilla pequeña (adorno) apoyada en el suelo; devuelve si la puso. */
+    private static void ponerAdorno(ServerLevel level, Plantillas.Plantilla p, int x0, int z0, int giro, int ySuelo, Map<BlockPos, BlockState> antes, List<BlockPos> ajustar) {
+        for (Bloque b : Plantillas.generar(p, x0, ySuelo + 1, z0, giro)) {
+            BlockPos q = new BlockPos(b.x(), b.y(), b.z());
+            BlockState st = level.getBlockState(q);
+            if (!(st.isAir() || st.canBeReplaced())) continue;
+            antes.putIfAbsent(q, st);
+            Bloques.poner(level, q, b.estado());
+            ajustar.add(q);
+        }
+        // que no quede flotando: bajo cada columna, tierra hasta el suelo
+        for (int x = x0; x < x0 + p.anchoGirado(giro); x++) for (int z = z0; z < z0 + p.largoGirado(giro); z++) {
+            int h = Terreno.superficie(level, x, z);
+            if (h < ySuelo) for (int yy = h + 1; yy <= ySuelo; yy++) Caminos.cambiar(level, antes, new BlockPos(x, yy, z), Blocks.DIRT.defaultBlockState());
+        }
+    }
+
+    private static int[] decorar(ServerLevel level, com.bejota.pincel.nucleo.MurallaLye.Trazado traz, int cx, int cz, PlanPueblo.Plan plan,
+                                 Set<Long> protegido, Set<Long> celdasPiezas, Set<Long> columnasMuro, Map<BlockPos, BlockState> antes, Random r) {
+        Set<Long> ocupado = new HashSet<>(protegido);
+        ocupado.addAll(celdasPiezas);
+        List<int[]> pol = traz.vertices();
+        List<Plantillas.Plantilla> arboles = new ArrayList<>(Plantillas.conRol("arbol"));
+        List<Plantillas.Plantilla> deco = Plantillas.conRol("deco"), fuera = new ArrayList<>(Plantillas.conRol("deco_fuera"));
+        fuera.addAll(deco);
+        List<BlockPos> ajustar = new ArrayList<>();
+        int[] caja = traz.caja();
+        int[] alt = new int[2];
+        int arb = 0, ado = 0;
+        // árboles: uno por cada ~900 bloques de pueblo, en sitios libres lejos de casas, calles y muralla
+        long area = (long) (caja[2] - caja[0]) * (caja[3] - caja[1]);
+        int objetivo = (int) Math.min(60, area / 900);
+        for (int i = 0; i < objetivo * 30 && arb < objetivo && !arboles.isEmpty(); i++) {
+            Plantillas.Plantilla p = arboles.get(r.nextInt(arboles.size()));
+            int g = r.nextInt(4), w = p.anchoGirado(g), l = p.largoGirado(g);
+            int x0 = caja[0] + r.nextInt(Math.max(1, caja[2] - caja[0] - w)), z0 = caja[1] + r.nextInt(Math.max(1, caja[3] - caja[1] - l));
+            int mx = x0 + w / 2, mz = z0 + l / 2;
+            if (!com.bejota.pincel.nucleo.MurallaLye.enPoligono(pol, mx, mz) || traz.distancia(mx, mz) < 16) continue;
+            // el tronco necesita sitio libre alrededor; la copa puede pasar por encima de la hierba
+            if (!libre(level, ocupado, mx - 2, mz - 2, mx + 2, mz + 2, 2, alt)) continue;
+            int y = Terreno.superficie(level, mx, mz);
+            if (!level.getBlockState(new BlockPos(mx, y, mz)).is(BlockTags.DIRT)) continue;
+            for (Bloque b : Plantillas.generar(p, x0, y, z0, g)) {
+                BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+                BlockState st = level.getBlockState(pos);
+                if (b.y() <= y && !b.estado().contains("log") && !b.estado().contains("wood")) continue;
+                if (!(st.isAir() || st.canBeReplaced() || st.is(BlockTags.LEAVES) || b.y() <= y)) continue;
+                if (ocupado.contains(k(b.x(), b.z())) && b.y() <= y + 4) continue;
+                antes.putIfAbsent(pos, st);
+                Bloques.poner(level, pos, b.estado());
+            }
+            for (int x = mx - 2; x <= mx + 2; x++) for (int z = mz - 2; z <= mz + 2; z++) { ocupado.add(k(x, z)); protegido.add(k(x, z)); }
+            arb++;
+        }
+        // dentro: adornos pegados a las casas (a 1-3 bloques de la pared)
+        List<PlanPueblo.Pieza> casas = new ArrayList<>();
+        for (PlanPueblo.Pieza pi : plan.piezas()) if (!pi.rol().startsWith("arbol") && !pi.rol().equals("fuente") && !pi.rol().equals("puesto")) casas.add(pi);
+        for (int i = 0; i < casas.size() * 6 && ado < casas.size() && !deco.isEmpty(); i++) {
+            PlanPueblo.Pieza pi = casas.get(r.nextInt(casas.size()));
+            Plantillas.Plantilla p = deco.get(r.nextInt(deco.size()));
+            int g = r.nextInt(4), w = p.anchoGirado(g), l = p.largoGirado(g);
+            int lado = r.nextInt(4), sep = 1 + r.nextInt(3);
+            int x0, z0;
+            switch (lado) {
+                case 0 -> { x0 = pi.x1() + 1 + sep; z0 = pi.z0() + r.nextInt(Math.max(1, pi.z1() - pi.z0() - l + 1)); }
+                case 1 -> { x0 = pi.x0() - sep - w; z0 = pi.z0() + r.nextInt(Math.max(1, pi.z1() - pi.z0() - l + 1)); }
+                case 2 -> { z0 = pi.z1() + 1 + sep; x0 = pi.x0() + r.nextInt(Math.max(1, pi.x1() - pi.x0() - w + 1)); }
+                default -> { z0 = pi.z0() - sep - l; x0 = pi.x0() + r.nextInt(Math.max(1, pi.x1() - pi.x0() - w + 1)); }
+            }
+            if (!libre(level, ocupado, x0, z0, x0 + w - 1, z0 + l - 1, 1, alt)) continue;
+            if (!com.bejota.pincel.nucleo.MurallaLye.enPoligono(pol, x0, z0) || traz.distancia(x0, z0) < 14) continue;
+            ponerAdorno(level, p, x0, z0, g, alt[1], antes, ajustar);
+            for (int x = x0 - 1; x <= x0 + w; x++) for (int z = z0 - 1; z <= z0 + l; z++) { ocupado.add(k(x, z)); protegido.add(k(x, z)); }
+            ado++;
+        }
+        // fuera: junto a los caminos que salen por las puertas y repartidos alrededor de la muralla
+        int fueraPuestos = 0, objetivoFuera = 14 + pol.size();
+        for (int i = 0; i < objetivoFuera * 25 && fueraPuestos < objetivoFuera && !fuera.isEmpty(); i++) {
+            Plantillas.Plantilla p = fuera.get(r.nextInt(fuera.size()));
+            int g = r.nextInt(4), w = p.anchoGirado(g), l = p.largoGirado(g);
+            int x0, z0;
+            if (i % 2 == 0) { // junto a un camino de salida
+                int eje = r.nextInt(4), dx = eje == 0 ? 1 : eje == 2 ? -1 : 0, dz = eje == 1 ? 1 : eje == 3 ? -1 : 0;
+                int muro = cruceMuro(pol, cx, cz, dx, dz), a = muro + (dx + dz) * (14 + r.nextInt(18)), lat = (r.nextBoolean() ? 1 : -1) * (5 + r.nextInt(5));
+                if (dx != 0) { x0 = a - w / 2; z0 = cz + lat - l / 2; } else { x0 = cx + lat - w / 2; z0 = a - l / 2; }
+            } else {
+                double ang = r.nextDouble() * Math.PI * 2;
+                int[] v = pol.get(r.nextInt(pol.size()));
+                double d = 18 + r.nextDouble() * 22;
+                x0 = (int) Math.round(v[0] + Math.cos(ang) * d); z0 = (int) Math.round(v[1] + Math.sin(ang) * d);
+            }
+            int mx = x0 + w / 2, mz = z0 + l / 2;
+            if (com.bejota.pincel.nucleo.MurallaLye.enPoligono(pol, mx, mz) || traz.distancia(mx, mz) < 14) continue;
+            if (!libre(level, ocupado, x0, z0, x0 + w - 1, z0 + l - 1, 2, alt)) continue;
+            ponerAdorno(level, p, x0, z0, g, alt[1], antes, ajustar);
+            for (int x = x0 - 2; x <= x0 + w + 1; x++) for (int z = z0 - 2; z <= z0 + l + 1; z++) { ocupado.add(k(x, z)); protegido.add(k(x, z)); }
+            fueraPuestos++;
+        }
+        for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
+        return new int[]{arb, ado + fueraPuestos};
     }
 
     /** Dónde cruza la muralla el eje que sale del centro en la dirección (dx, dz): la x (eje este-oeste) o la z. */

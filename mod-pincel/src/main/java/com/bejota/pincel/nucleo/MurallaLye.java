@@ -231,7 +231,7 @@ public final class MurallaLye {
         return cr > 0;
     }
 
-    static boolean enPoligono(List<int[]> pol, int x, int z) {
+    public static boolean enPoligono(List<int[]> pol, int x, int z) {
         boolean in = false;
         for (int i = 0, j = pol.size() - 1; i < pol.size(); j = i++) {
             int[] a = pol.get(i), b = pol.get(j);
@@ -337,30 +337,41 @@ public final class MurallaLye {
     }
 
     /**
-     * Escalera recta por dentro, justo después de la puerta: 3 de ancho, 10 peldaños bajando en dirección contraria a
-     * la puerta, un rellano arriba pegado al muro y la pared de dentro del camino de ronda abierta en ese tramo.
+     * Escalera de madera por dentro, justo después de la puerta, como el entramado de la propia muralla: peldaños de
+     * abeto sobre postes de roble (abierta por debajo), baranda de valla, un rellano de tablones pegado al muro y la
+     * pared de dentro del camino de ronda abierta en ese tramo. Solo el arranque lleva un poco de piedra.
      */
     private static void escalera(Map<Long, Bloque> out, Lado L, int p1, int y) {
-        String piedra = "minecraft:stone_bricks";
-        String peldano = "minecraft:stone_brick_stairs[facing=" + L.subida() + ",half=bottom,shape=straight,waterlogged=false]";
+        String tablon = "minecraft:spruce_planks", poste = "minecraft:oak_log[axis=y]";
+        String valla = "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]";
+        String peldano = "minecraft:spruce_stairs[facing=" + L.subida() + ",half=bottom,shape=straight,waterlogged=false]";
         // rellano (3 de largo) a la altura del camino de ronda, del muro hasta la escalera
         for (int t = p1 + 1; t <= p1 + 3; t++) {
-            for (int u = 3; u <= 9; u++) {
-                for (int yy = RONDA; yy <= RONDA + 2; yy++) quitar(out, L, u, t, y + yy);
-                if (u >= 4) {
-                    int[] w = L.mundo(u, t);
-                    for (int yy = 0; yy < RONDA; yy++) poner(out, new Bloque(w[0], y + yy, w[1], yy == RONDA - 1 ? piedra : piedraVieja(w[0], y + yy, w[1])));
-                }
-            }
+            for (int u = 3; u <= 9; u++) for (int yy = RONDA; yy <= RONDA + 2; yy++) quitar(out, L, u, t, y + yy);
+            for (int u = 4; u <= 9; u++) { int[] w = L.mundo(u, t); poner(out, new Bloque(w[0], y + RONDA - 1, w[1], tablon)); }
+            int[] w = L.mundo(9, t);
+            poner(out, new Bloque(w[0], y + RONDA, w[1], valla));
         }
-        // peldaños: el más alto pegado al rellano
+        // postes del rellano hasta el suelo
+        for (int[] q : new int[][]{{9, p1 + 1}, {9, p1 + 3}, {6, p1 + 3}}) {
+            int[] w = L.mundo(q[0], q[1]);
+            for (int yy = 0; yy < RONDA - 1; yy++) poner(out, new Bloque(w[0], y + yy, w[1], poste));
+        }
+        // peldaños: el más alto pegado al rellano; baranda en el borde de fuera
         for (int h = RONDA - 1; h >= 0; h--) {
             int t = p1 + 4 + (RONDA - 1 - h);
             for (int u = 7; u <= 9; u++) {
                 int[] w = L.mundo(u, t);
-                for (int yy = 0; yy < h; yy++) poner(out, new Bloque(w[0], y + yy, w[1], piedraVieja(w[0], y + yy, w[1])));
-                poner(out, new Bloque(w[0], y + h, w[1], peldano));
                 for (int yy = h + 1; yy <= h + 3; yy++) quitar(out, L, u, t, y + yy);
+                poner(out, new Bloque(w[0], y + h, w[1], peldano));
+                if (h <= 1) for (int yy = 0; yy < h; yy++) poner(out, new Bloque(w[0], y + yy, w[1], piedraVieja(w[0], y + yy, w[1])));
+            }
+            int[] w = L.mundo(9, t);
+            poner(out, new Bloque(w[0], y + h + 1, w[1], valla));
+            // postes cada 3 peldaños, por debajo, en los dos bordes
+            if ((RONDA - 1 - h) % 3 == 2 && h >= 2) for (int u : new int[]{7, 9}) {
+                int[] q = L.mundo(u, t);
+                for (int yy = 0; yy < h; yy++) poner(out, new Bloque(q[0], y + yy, q[1], poste));
             }
         }
     }

@@ -1,0 +1,40 @@
+deco-lena	Pila de troncos	Campo	deco	10	5	2	south
+P	minecraft:spruce_log[axis=x]
+P	minecraft:ladder[facing=south,waterlogged=false]
+P	minecraft:ladder[facing=north,waterlogged=false]
+P	minecraft:cobblestone_wall
+P	minecraft:hay_block[axis=y]
+P	minecraft:oak_fence
+0 0 2 0
+1 0 2 0
+1 0 3 0
+2 0 1 0
+2 0 2 0
+2 0 3 0
+3 0 0 1
+3 0 1 0
+3 0 2 0
+3 0 3 0
+3 0 4 2
+4 0 1 0
+4 0 2 0
+4 0 3 0
+5 0 0 1
+5 0 1 0
+5 0 2 0
+5 0 3 0
+5 0 4 2
+6 0 1 0
+6 0 2 0
+6 0 3 0
+7 0 1 0
+7 0 2 0
+8 0 2 0
+9 0 0 3
+2 1 2 0
+3 1 2 0
+4 1 2 0
+5 1 2 0
+6 1 2 0
+9 1 0 4
+9 1 1 5
