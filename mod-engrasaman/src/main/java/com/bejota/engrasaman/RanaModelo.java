@@ -43,7 +43,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             float t0 = estado.getPartialTick();
             float lado = Mth.wrapDegrees(Mth.lerp(t0, rana.yHeadRotO, rana.yHeadRot) - Mth.lerp(t0, rana.yBodyRotO, rana.yBodyRot)) + DibujoJugador.yawPrueba;
             float vert = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(t0, rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
-            px = -Mth.clamp(lado / 45f, -1f, 1f) * 0.9f;
+            px = -Mth.clamp(lado / 45f, -1f, 1f) * 0.5f;   // la raya de la pupila no se sale del iris
             py = -Mth.clamp(vert / 40f, -1f, 1f) * 0.5f;
         }
         // piernas y brazos al paso del jugador que la lleva (como el andar de vanilla)
