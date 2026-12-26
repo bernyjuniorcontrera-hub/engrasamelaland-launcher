@@ -48,7 +48,7 @@ public final class Servidor {
     private Servidor() {}
 
     // ----------------------------------------------------------------------------------------- aldeas
-    private record Aldea(String nombre, String dim, int x, int z, int radio) {}
+    private record Aldea(String nombre, String dim, int x, int z, int radio, int[] fuente) {}
 
     private static List<Aldea> aldeas = List.of();
     private static long leidoEn = 0, modificado = -1;
@@ -72,16 +72,32 @@ public final class Servidor {
                     JsonObject o = el.getAsJsonObject();
                     lista.add(new Aldea(o.has("nombre") && !o.get("nombre").getAsString().equals("la aldea") ? o.get("nombre").getAsString() : "Villa Engrasa",
                             o.has("dimension") ? o.get("dimension").getAsString() : "minecraft:overworld",
-                            o.get("x").getAsInt(), o.get("z").getAsInt(), o.get("radio").getAsInt()));
+                            o.get("x").getAsInt(), o.get("z").getAsInt(), o.get("radio").getAsInt(),
+                            o.has("fuente") ? new int[]{o.getAsJsonArray("fuente").get(0).getAsInt(), o.getAsJsonArray("fuente").get(1).getAsInt(), o.getAsJsonArray("fuente").get(2).getAsInt()} : null));
                 }
             }
             aldeas = lista;
+            PacketDistributor.sendToAllPlayers(paqueteMarcas());
         } catch (Exception ex) {
             org.slf4j.LoggerFactory.getLogger(EngrasaCoins.MODID).warn("No se pudo leer aldeas.json", ex);
         }
     }
 
     // (el aviso en pantalla al entrar a la aldea se quitó)
+
+    /** Waypoints dorados "Villa Engrasa" en la punta de la fuente de cada pueblo. */
+    static Red.MarcasAldea paqueteMarcas() {
+        List<Red.MarcaAldea> l = new ArrayList<>();
+        for (Aldea a : aldeas) if (a.fuente() != null) l.add(new Red.MarcaAldea(a.nombre(), a.dim(), a.fuente()[0], a.fuente()[1], a.fuente()[2]));
+        return new Red.MarcasAldea(l);
+    }
+
+    private static int cuentaTicks;
+
+    @SubscribeEvent
+    public static void tickAldeas(ServerTickEvent.Post e) {
+        if (++cuentaTicks % 100 == 0) leerAldeas(e.getServer()); // relee aldeas.json si cambió
+    }
 
     // ----------------------------------------------------------------------------------------- banco
     /** Una línea en engrasamelaland/banco.log por cada movimiento (por si alguien reclama). */
@@ -97,7 +113,11 @@ public final class Servidor {
 
     @SubscribeEvent
     public static void alEntrar(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) Red.saldo(p);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Red.saldo(p);
+            leerAldeas(p.getServer());
+            PacketDistributor.sendToPlayer(p, paqueteMarcas());
+        }
     }
 
     private static final String[] NOMBRES = {"cobre", "plata", "oro"};

@@ -5,14 +5,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     private Config() {}
 
-    public enum Esquina { ARRIBA_IZQUIERDA, ARRIBA_DERECHA }
+    public enum Esquina { JUNTO_A_LA_BARRA, ARRIBA_IZQUIERDA, ARRIBA_DERECHA }
 
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.EnumValue<Esquina> ESQUINA = B
-            .comment("Esquina de la pantalla donde se ve el contador de monedas.",
-                    "Arriba a la derecha esta el minimapa de Xaero, por eso va a la izquierda por defecto.")
-            .defineEnum("esquina", Esquina.ARRIBA_IZQUIERDA);
+            .comment("Donde se ve el contador de monedas: junto a la barra de objetos (a su derecha, por defecto),",
+                    "o en una esquina de arriba.")
+            .defineEnum("posicion", Esquina.JUNTO_A_LA_BARRA);
 
     public static final ModConfigSpec.BooleanValue MOSTRAR = B
             .comment("Mostrar el contador de monedas cuando llevas un monedero.")

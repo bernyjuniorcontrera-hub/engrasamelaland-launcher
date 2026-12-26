@@ -52,11 +52,37 @@ public final class Red {
         }
     }
 
+    public record MarcaAldea(String nombre, String dim, int x, int y, int z) {}
+
+    /** Waypoints de las aldeas (dorados), del servidor a todos. */
+    public record MarcasAldea(java.util.List<MarcaAldea> marcas) implements CustomPacketPayload {
+        public static final Type<MarcasAldea> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "marcas_aldea"));
+        public static final StreamCodec<FriendlyByteBuf, MarcasAldea> CODEC = CustomPacketPayload.codec((m, b) -> {
+            b.writeVarInt(m.marcas.size());
+            for (MarcaAldea a : m.marcas) { b.writeUtf(a.nombre()); b.writeUtf(a.dim()); b.writeInt(a.x()); b.writeInt(a.y()); b.writeInt(a.z()); }
+        }, b -> {
+            int n = b.readVarInt();
+            java.util.List<MarcaAldea> l = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) l.add(new MarcaAldea(b.readUtf(), b.readUtf(), b.readInt(), b.readInt(), b.readInt()));
+            return new MarcasAldea(l);
+        });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void recibir(MarcasAldea m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> Marcas.aldeas = m.marcas);
+        }
+    }
+
     static void registrar(RegisterPayloadHandlersEvent e) {
         // opcional: un cliente sin esta versión del mod puede seguir entrando
         var r = e.registrar("3").optional();
         r.playToClient(Saldo.TYPE, Saldo.CODEC, Saldo::recibir);
         r.playToClient(SonidoMoneda.TYPE, SonidoMoneda.CODEC, SonidoMoneda::recibir);
+        r.playToClient(MarcasAldea.TYPE, MarcasAldea.CODEC, MarcasAldea::recibir);
     }
 
     /** Manda al jugador su saldo actual. */

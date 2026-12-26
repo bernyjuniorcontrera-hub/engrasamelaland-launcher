@@ -28,7 +28,8 @@ public final class HudMonedas {
     /** Sonido de oro elegido en el servidor (índice de Sonidos.ORO). */
     static volatile int sonido = 3;
     private static long valorAnterior = -1;
-    private static long cambioEn = 0;
+    private static long cambioEn = -100000;
+    private static long saldoAnterior = -1;
     private static final long VISIBLE_MS = 5000, FUNDIDO_MS = 1200;
 
     /** Valor en cobre de todas las monedas que llevas (sueltas y en bolsas). */
@@ -59,17 +60,19 @@ public final class HudMonedas {
     /** Cada tick: si subieron tus monedas, suena el oro; si cambiaron, el contador vuelve a verse un rato. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) { valorAnterior = -1; return; }
+        if (mc.player == null) { valorAnterior = -1; saldoAnterior = -1; return; }
         long v = valorLlevado(mc.player);
+        // el contador solo se ve un rato cuando depositas en el banco (sube tu saldo)
+        long saldo = SaldoCliente.conocido ? SaldoCliente.valor() : -1;
+        if (saldoAnterior >= 0 && saldo > saldoAnterior) cambioEn = net.minecraft.Util.getMillis();
+        saldoAnterior = saldo;
         if (valorAnterior >= 0 && v != valorAnterior) {
-            cambioEn = net.minecraft.Util.getMillis();
             org.slf4j.LoggerFactory.getLogger("engrasacoins").info("Monedas: {} -> {} (sonido {})", valorAnterior, v, sonido);
             {   // suena al recoger y al tirar
                 var ev = Sonidos.ORO.get(Math.floorMod(sonido, Sonidos.ORO.size())).get();
                 mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(), ev, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 0.97f + mc.player.getRandom().nextFloat() * 0.06f, false);
             }
         }
-        if (valorAnterior < 0) cambioEn = net.minecraft.Util.getMillis(); // al entrar se ve un momento
         valorAnterior = v;
     }
 
@@ -137,7 +140,8 @@ public final class HudMonedas {
         cuenta[2] = total % 9;
 
         boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
-        int y = 4;
+        boolean barra = Config.ESQUINA.get() == Config.Esquina.JUNTO_A_LA_BARRA;
+        int y = barra ? g.guiHeight() - 15 : 4;
         if (derecha) {
             // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
             boolean buenos = false, malos = false;
@@ -168,7 +172,8 @@ public final class HudMonedas {
             anchoTotal += Math.round(font.width(String.valueOf(cuenta[t])) * escalaTexto) + 3 + lado + 6;
         }
         anchoTotal -= 6;
-        int x = derecha ? g.guiWidth() - 4 - anchoTotal : 4;
+        int x0 = g.guiWidth() / 2 + 91 + 8; // a la derecha de la barra de objetos
+        int x = barra ? x0 : derecha ? g.guiWidth() - 4 - anchoTotal : 4;
 
         for (int t : mostrar) {
             String texto = String.valueOf(cuenta[t]);
@@ -191,8 +196,8 @@ public final class HudMonedas {
             long v = SaldoCliente.valor();
             String linea = "Banco: " + (v / 81 > 0 ? (v / 81) + " oro " : "") + ((v % 81) / 9 > 0 ? ((v % 81) / 9) + " plata " : "") + (v % 9 > 0 || v == 0 ? (v % 9) + " cobre" : "");
             linea = linea.trim();
-            int yb = tieneMonedero ? y + 12 : y + 1;
-            int xb = derecha ? g.guiWidth() - 4 - font.width(linea) : 4;
+            int yb = barra ? (tieneMonedero ? y - 11 : y + 1) : tieneMonedero ? y + 12 : y + 1;
+            int xb = barra ? x0 : derecha ? g.guiWidth() - 4 - font.width(linea) : 4;
             g.drawString(font, linea, xb, yb, a | 0xBFBFBF, true);
         }
     }

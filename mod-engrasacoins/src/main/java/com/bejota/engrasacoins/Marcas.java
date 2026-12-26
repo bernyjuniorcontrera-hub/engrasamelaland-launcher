@@ -32,6 +32,9 @@ public final class Marcas {
     record Marca(String nombre, double x, double y, double z, boolean sinAltura, int color, String clave) {}
 
     private static List<Marca> lista = List.of();
+    /** Waypoints de las aldeas que manda el servidor (dorados, "Villa Engrasa" en la punta de la fuente). */
+    static volatile List<Red.MarcaAldea> aldeas = List.of();
+    private static final int DORADO = 0xFFFFC83D;
     private static int espera;
     private static final Matrix4f PROY = new Matrix4f(), VISTA = new Matrix4f();
     private static Vec3 cam = Vec3.ZERO;
@@ -131,12 +134,17 @@ public final class Marcas {
 
     public static void dibujar(GuiGraphics g, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
-        if (!listo || mc.level == null || mc.player == null || mc.options.hideGui || lista.isEmpty()) return;
+        if (!listo || mc.level == null || mc.player == null || mc.options.hideGui) return;
+        List<Marca> todas = new ArrayList<>(lista);
+        String dimActual = mc.level.dimension().location().toString();
+        for (Red.MarcaAldea a : aldeas)
+            if (a.dim().equals(dimActual)) todas.add(new Marca(a.nombre(), a.x() + 0.5, a.y() + 0.5, a.z() + 0.5, false, DORADO, "aldea@" + a.x() + "," + a.z()));
+        if (todas.isEmpty()) return;
         int ancho = g.guiWidth(), alto = g.guiHeight();
         float cx = ancho / 2f, cy = alto / 2f;
         Marca mirada = null;
         float mx = 0, my = 0, mejor = 14f * 14f;
-        for (Marca m : lista) {
+        for (Marca m : todas) {
             double wy = m.sinAltura() ? mc.player.getY() + 1.5 : m.y();
             Vector4f v = new Vector4f((float) (m.x() - cam.x), (float) (wy - cam.y), (float) (m.z() - cam.z), 1f);
             VISTA.transform(v);
