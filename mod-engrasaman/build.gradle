@@ -27,6 +27,11 @@ neoForge {
         engrasaman { sourceSet sourceSets.main }
     }
     runs {
+        client {
+            client()
+            systemProperty 'engrasaman.pruebacliente', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'prueba', '--width', '960', '--height', '600'
+        }
         server {
             server()
             systemProperty 'engrasaman.prueba', 'true'

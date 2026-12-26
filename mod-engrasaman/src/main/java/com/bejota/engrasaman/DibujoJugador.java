@@ -19,6 +19,9 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 public final class DibujoJugador {
     private DibujoJugador() {}
 
+    /** Solo para la prueba en la nube: gira la rana para fotografiarla de lado. */
+    public static float giroPrueba = 0;
+
     private static final Map<UUID, RanaEntity> CUERPOS = new ConcurrentHashMap<>();
 
     @SubscribeEvent
@@ -34,7 +37,7 @@ public final class DibujoJugador {
         copiar(p, r);
         @SuppressWarnings("unchecked")
         EntityRenderer<RanaEntity> render = (EntityRenderer<RanaEntity>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(r);
-        float yaw = Mth.lerp(e.getPartialTick(), p.yRotO, p.getYRot());
+        float yaw = Mth.lerp(e.getPartialTick(), p.yRotO, p.getYRot()) + giroPrueba;
         render.render(r, yaw, e.getPartialTick(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight());
         e.setCanceled(true);
     }
@@ -43,10 +46,10 @@ public final class DibujoJugador {
         r.portador = p;
         r.setPos(p.getX(), p.getY(), p.getZ());
         r.xo = p.xo; r.yo = p.yo; r.zo = p.zo;
-        r.setYRot(p.getYRot()); r.yRotO = p.yRotO;
+        r.setYRot(p.getYRot() + giroPrueba); r.yRotO = p.yRotO + giroPrueba;
         r.setXRot(p.getXRot()); r.xRotO = p.xRotO;
-        r.yBodyRot = p.yBodyRot; r.yBodyRotO = p.yBodyRotO;
-        r.yHeadRot = p.yHeadRot; r.yHeadRotO = p.yHeadRotO;
+        r.yBodyRot = p.yBodyRot + giroPrueba; r.yBodyRotO = p.yBodyRotO + giroPrueba;
+        r.yHeadRot = p.yHeadRot + giroPrueba; r.yHeadRotO = p.yHeadRotO + giroPrueba;
         r.tickCount = p.tickCount;
         r.walkAnimation.setSpeed(p.walkAnimation.speed());
         r.setOnGround(p.onGround());

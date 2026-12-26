@@ -1,0 +1,84 @@
+package com.bejota.engrasaman;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameRules;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/**
+ * Prueba en la nube del juego de verdad (-Dengrasaman.pruebacliente=true): entra al mundo, se pone la rana, camina de
+ * frente y de lado, se agacha, y saca capturas en run/screenshots; luego cierra el juego.
+ */
+@EventBusSubscriber(modid = Engrasaman.MODID, value = Dist.CLIENT)
+public final class PruebaCliente {
+    private PruebaCliente() {}
+
+    private static final Logger LOG = LoggerFactory.getLogger(Engrasaman.MODID);
+    private static int t = -1;
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post e) {
+        if (!Boolean.getBoolean("engrasaman.pruebacliente")) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        if (mc.screen != null) mc.setScreen(null);
+        t++;
+        if (t == 1) {
+            LOG.info("PRUEBA CLIENTE: en el mundo");
+            var srv = mc.getSingleplayerServer();
+            var id = mc.player.getUUID();
+            srv.execute(() -> {
+                ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+                if (sp == null) return;
+                sp.setData(Engrasaman.PUESTO.get(), true);
+                sp.refreshDimensions();
+                Red.avisarTodos(sp);
+                var nivel = sp.serverLevel();
+                nivel.setDayTime(6000);
+                nivel.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, srv);
+                nivel.setWeatherParameters(6000, 0, false, false);
+            });
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.options.hideGui = true;
+        }
+        if (t >= 2 && t < 20) { mc.player.setYRot(0); mc.player.setXRot(15); }
+        // de frente
+        foto(t, 60, "1-quieto-frente");
+        if (t == 70) mc.options.keyUp.setDown(true);
+        for (int i = 0; i < 6; i++) foto(t, 90 + i * 2, "2-camina-frente-" + i);
+        if (t == 105) mc.options.keyUp.setDown(false);
+        // de lado (la rana girada 90 grados frente a la cámara)
+        if (t == 110) DibujoJugador.giroPrueba = 90;
+        foto(t, 125, "3-quieto-lado");
+        if (t == 130) mc.options.keyUp.setDown(true);
+        for (int i = 0; i < 8; i++) foto(t, 150 + i * 2, "4-camina-lado-" + i);
+        if (t == 168) mc.options.keyUp.setDown(false);
+        // agachado, de lado
+        if (t == 175) mc.options.keyShift.setDown(true);
+        foto(t, 190, "5-agachado-lado");
+        if (t == 195) mc.options.keyUp.setDown(true);
+        foto(t, 210, "6-agachado-camina-lado");
+        if (t == 215) { mc.options.keyUp.setDown(false); mc.options.keyShift.setDown(false); }
+        // de espaldas
+        if (t == 220) DibujoJugador.giroPrueba = 180;
+        foto(t, 235, "7-espalda");
+        if (t == 250) {
+            LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
+            mc.stop();
+        }
+    }
+
+    private static void foto(int t, int cuando, String nombre) {
+        if (t != cuando) return;
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, nombre + ".png", mc.getMainRenderTarget(), c -> LOG.info("PRUEBA CLIENTE foto {}", nombre));
+    }
+}

@@ -33,6 +33,23 @@ jobs:
           timeout 900 gradle runServer --no-daemon > prueba.log 2>&1 || true
           grep -E "PRUEBA|Exception|ERROR" prueba.log | head -60 || true
           grep -q "PRUEBA ENGRASAMAN OK" prueba.log
+      - name: Probar el juego de verdad en la nube (rana puesta, caminar, capturas)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
+          printf "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:6\nguiScale:2\njoinedFirstServer:true\n" > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x800x24" gradle runClient --no-daemon > cliente.log 2>&1 || true
+          grep -E "PRUEBA CLIENTE|Exception|ERROR|Caused by" cliente.log | head -60 || true
+          ls -la run/screenshots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-cliente
+          path: |
+            mod-engrasaman/run/screenshots/*.png
+            mod-engrasaman/cliente.log
       - uses: actions/upload-artifact@v4
         with:
           name: engrasaman-jar
