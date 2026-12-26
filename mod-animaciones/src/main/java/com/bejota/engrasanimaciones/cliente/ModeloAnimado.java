@@ -34,6 +34,10 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         Map<String, float[]> ultima;
         float ultimaEdad;
         float enSueloEdad;
+        // movimiento al estilo DEDsafío 4
+        boolean fase0 = true;
+        float fase, ultimaPos;
+        long agachadoDesde = -1;
     }
 
     public ModeloAnimado(ModelPart raiz, boolean fino) {
@@ -72,6 +76,11 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         if (Estado.NINGUNO.equals(conjunto)) return;
         Biblioteca b = Biblioteca.ACTUAL;
         Mezcla m = mezclas.computeIfAbsent(p.getUUID(), k -> new Mezcla());
+        if (Estado.POR_DEFECTO.equals(conjunto)) {   // el de siempre: el movimiento de DEDsafío 4
+            dedsafio(p, m, paso, cantidad, edad);
+            copiarTodo();
+            return;
+        }
         if (edad < m.ultimaEdad - 40f) { m.estado = ""; m.enSueloEdad = edad; }
         boolean vuela = p.getAbilities().flying;
         boolean enSuelo = p.onGround() || p.isInWater() || p.onClimbable() || riding || vuela;
@@ -167,6 +176,118 @@ public class ModeloAnimado<T extends LivingEntity> extends PlayerModel<T> {
         rightPants.copyFrom(rightLeg);
         leftPants.copyFrom(leftLeg);
         copiarCapas();
+    }
+
+    private void copiarTodo() {
+        hat.copyFrom(head);
+        jacket.copyFrom(body);
+        rightSleeve.copyFrom(rightArm);
+        leftSleeve.copyFrom(leftArm);
+        rightPants.copyFrom(rightLeg);
+        leftPants.copyFrom(leftLeg);
+        copiarCapas();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Movimiento como en DEDsafío Minecraft 4 (mismos números que el mod "DEDsafio Player Animations"):
+    //  - andar/correr: brazos 1,05 y piernas 0,78 del balanceo, con un paso más pausado (0,7; 0,8 al correr),
+    //    brazos abiertos 0,05 rad y piernas 0,0225; quieto, un vaivén muy suave de los brazos.
+    //  - golpe: el cuerpo no gira y el brazo sube con una curva propia (sube rápido, aguanta y baja).
+    //  - agacharse: la postura de Minecraft, pero entrando poco a poco (medio segundo) y con la cabeza
+    //    inclinada junto con el torso (no se queda recta).
+    //  - nadar: los brazos van por delante, como dando brazadas, y las piernas patalean más.
+    private void dedsafio(AbstractClientPlayer p, Mezcla m, float pos, float vel, float edad) {
+        boolean derechaPrincipal = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        // golpe
+        if (attackTime > 0f) {
+            float giro = body.yRot;
+            body.yRot = 0f;
+            ModelPart golpe = derechaPrincipal ? rightArm : leftArm, otro = derechaPrincipal ? leftArm : rightArm;
+            otro.yRot -= giro;
+            if (otro == leftArm) otro.xRot -= giro;
+            rightArm.x = -5f; rightArm.z = 0f; leftArm.x = 5f; leftArm.z = 0f;
+            golpe.yRot -= giro;
+            float t = Math.max(0f, Math.min(1f, attackTime)), inv = 1f - t;
+            float subida = 1.2f * net.minecraft.util.Mth.sin((1f - inv * inv * inv * inv) * (float) Math.PI);
+            golpe.xRot += subida - 1.38f * golpeCurva(t);
+        }
+        var pose = p.getPose();
+        // nadar
+        if (pose == net.minecraft.world.entity.Pose.SWIMMING) {
+            if (p.isInWater()) { leftLeg.xRot *= 2.4f; rightLeg.xRot *= 2.4f; }
+            float prog = 0.5f - 0.5f * net.minecraft.util.Mth.cos(edad * 0.3f);
+            float ang = net.minecraft.util.Mth.lerp(prog, 0.35f, 3.577925f);
+            float baja = Math.max(-1f, Math.min(1f, -net.minecraft.util.Mth.cos(ang) / 0.5f)) * 0.22f;
+            float vuelta = 1.5707964f + baja;
+            rightArm.xRot = -(1.5707964f + ang + 0.2f); rightArm.yRot = vuelta; rightArm.zRot = -1.5707964f; rightArm.y = 1f;
+            leftArm.xRot = -(1.5707964f + ang); leftArm.yRot = -vuelta; leftArm.zRot = 1.5707964f; leftArm.y = 0f;
+            m.agachadoDesde = -1;
+            return;
+        }
+        // agacharse
+        if (pose == net.minecraft.world.entity.Pose.CROUCHING && !riding && !p.isSleeping()) {
+            long ahora = System.nanoTime();
+            if (m.agachadoDesde < 0) m.agachadoDesde = ahora;
+            float t = Math.min(1f, (ahora - m.agachadoDesde) / 5.0E8f);
+            float suave = 1f - (1f - t) * (1f - t);
+            if (suave < 1f) for (ModelPart q : new ModelPart[]{body, leftArm, rightArm, leftLeg, rightLeg}) {
+                q.xRot *= suave; q.yRot *= suave; q.zRot *= suave;
+            }
+            org.joml.Quaternionf torso = new org.joml.Quaternionf().rotationZYX(body.zRot, body.yRot, body.xRot);
+            org.joml.Quaternionf mira = new org.joml.Quaternionf().rotationZYX(head.zRot, head.yRot, head.xRot);
+            org.joml.Vector3f e = torso.mul(mira).getEulerAnglesZYX(new org.joml.Vector3f());
+            head.xRot = e.x; head.yRot = e.y; head.zRot = e.z;
+            return;
+        }
+        m.agachadoDesde = -1;
+        // andar, correr y quieto
+        if (pose != net.minecraft.world.entity.Pose.STANDING || riding || p.isFallFlying() || p.isSleeping() || p.onClimbable()) return;
+        boolean quietoVale = !p.isSprinting() && !p.isUsingItem();
+        if (!(vel > 0.01f || quietoVale)) return;
+        float escala = net.minecraft.util.Mth.lerp(Math.max(0f, Math.min(1f, (vel - 0.2f) / 0.1f)), 0.7f, 0.8f);
+        if (m.fase0) { m.fase = pos * escala; m.ultimaPos = pos; m.fase0 = false; }
+        else {
+            float paso = pos - m.ultimaPos;
+            m.fase = Math.abs(paso) > 8f ? pos * escala : m.fase + paso * escala;
+            m.ultimaPos = pos;
+        }
+        float balanceo = net.minecraft.util.Mth.cos(m.fase * 0.6662f) * vel;
+        float it = Math.max(0f, Math.min(1f, (vel - 0.2f) / 0.15f));
+        float quieto = 1f - it * it * (3f - 2f * it);
+        float vaiven = net.minecraft.util.Mth.sin(edad * 0.11f) * 0.03f;
+        boolean golpeando = attackTime > 0f;
+        if (!(golpeando && derechaPrincipal)) {
+            float o = brazoConObjeto(p, true);
+            rightArm.xRot = net.minecraft.util.Mth.lerp(quieto, -balanceo * 1.05f + o, net.minecraft.util.Mth.lerp(0.45f, rightArm.xRot, vaiven) + o);
+            rightArm.yRot = net.minecraft.util.Mth.lerp(quieto, rightArm.yRot, net.minecraft.util.Mth.lerp(0.45f, rightArm.yRot, 0f));
+            rightArm.zRot = net.minecraft.util.Mth.lerp(quieto, 0.05f, net.minecraft.util.Mth.lerp(0.45f, rightArm.zRot, 0.05f));
+        }
+        if (!(golpeando && !derechaPrincipal)) {
+            float o = brazoConObjeto(p, false);
+            leftArm.xRot = net.minecraft.util.Mth.lerp(quieto, balanceo * 1.05f + o, net.minecraft.util.Mth.lerp(0.45f, leftArm.xRot, -vaiven) + o);
+            leftArm.yRot = net.minecraft.util.Mth.lerp(quieto, leftArm.yRot, net.minecraft.util.Mth.lerp(0.45f, leftArm.yRot, 0f));
+            leftArm.zRot = net.minecraft.util.Mth.lerp(quieto, -0.05f, net.minecraft.util.Mth.lerp(0.45f, leftArm.zRot, -0.05f));
+        }
+        rightLeg.xRot = net.minecraft.util.Mth.lerp(quieto, balanceo * 0.78f, net.minecraft.util.Mth.lerp(0.45f, rightLeg.xRot, 0f));
+        rightLeg.yRot = net.minecraft.util.Mth.lerp(quieto, rightLeg.yRot, net.minecraft.util.Mth.lerp(0.45f, rightLeg.yRot, 0f));
+        rightLeg.zRot = net.minecraft.util.Mth.lerp(quieto, 0.0225f, net.minecraft.util.Mth.lerp(0.45f, rightLeg.zRot, 0.05f));
+        leftLeg.xRot = net.minecraft.util.Mth.lerp(quieto, -balanceo * 0.78f, net.minecraft.util.Mth.lerp(0.45f, leftLeg.xRot, 0f));
+        leftLeg.yRot = net.minecraft.util.Mth.lerp(quieto, leftLeg.yRot, net.minecraft.util.Mth.lerp(0.45f, leftLeg.yRot, 0f));
+        leftLeg.zRot = net.minecraft.util.Mth.lerp(quieto, -0.0225f, net.minecraft.util.Mth.lerp(0.45f, leftLeg.zRot, -0.05f));
+    }
+
+    private static float brazoConObjeto(AbstractClientPlayer p, boolean derecho) {
+        boolean principalDerecha = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        boolean principal = !p.getMainHandItem().isEmpty(), secundaria = !p.getOffhandItem().isEmpty();
+        boolean lleva = derecho ? (principalDerecha ? principal : secundaria) : (principalDerecha ? secundaria : principal);
+        return lleva ? -0.28f : 0f;
+    }
+
+    private static float golpeCurva(float t) {
+        if (t < 0.13f) { float u = t / 0.13f; return 1f - (1f - u) * (1f - u); }
+        if (t < 0.18f) return 1f;
+        if (t < 0.58f) { float u = (t - 0.18f) / 0.39999998f; return 1f - u * u; }
+        return 0f;
     }
 
     private static Map<String, float[]> mezclar(Map<String, float[]> a, Map<String, float[]> b, float f) {
