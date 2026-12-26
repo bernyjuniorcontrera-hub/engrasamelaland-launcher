@@ -63,12 +63,18 @@ public final class PruebaCliente {
         // de lado (la rana girada 90 grados frente a la cámara)
         if (t == 110) DibujoJugador.giroPrueba = 90;
         foto(t, 125, "3-quieto-lado");
+        if (t == 126) DibujoJugador.giroPrueba = -90;
+        foto(t, 128, "3b-lado-baston");
+        if (t == 129) DibujoJugador.giroPrueba = 90;
         if (t == 130) mc.options.keyUp.setDown(true);
         for (int i = 0; i < 8; i++) foto(t, 150 + i * 2, "4-camina-lado-" + i);
         if (t == 168) mc.options.keyUp.setDown(false);
         // agachado, de lado
         if (t == 175) mc.options.keyShift.setDown(true);
         foto(t, 190, "5-agachado-lado");
+        if (t == 191) DibujoJugador.giroPrueba = -90;
+        foto(t, 193, "5b-agachado-lado-baston");
+        if (t == 194) DibujoJugador.giroPrueba = 90;
         if (t == 195) mc.options.keyUp.setDown(true);
         foto(t, 210, "6-agachado-camina-lado");
         if (t == 215) { mc.options.keyUp.setDown(false); mc.options.keyShift.setDown(false); }
