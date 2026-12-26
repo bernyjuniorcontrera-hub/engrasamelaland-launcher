@@ -55,10 +55,13 @@ public final class Pueblo {
 
         // 0) el terreno se adapta: dentro de la muralla se quitan árboles y maleza, se suavizan las cuestas bruscas
         //    y se le dan niveles (lomas y hondonadas suaves), para que no sea una llanura
-        List<int[]> anillo = PlanPueblo.muralla(plan);
+        // muralla rectangular (piezas de la referencia): rect = ejes de los lados {x0, z0, x1, z1}
+        int[] rect = PlanPueblo.rectangulo(plan);
+        List<int[]> anillo = List.of(new int[]{rect[0], rect[1]}, new int[]{rect[2], rect[1]}, new int[]{rect[2], rect[3]},
+                new int[]{rect[0], rect[3]}, new int[]{rect[0], rect[1]});
         double radioMuro = 0;
         for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
-        int rc = Math.max(rp + 62, (int) radioMuro + 12);
+        int rc = Math.max(rp + 62, (int) radioMuro + 34);
         long sem = semilla * 31 + 7;
         for (BlockPos q : Limpieza.zona(level, new BlockPos(cx, Terreno.superficie(level, cx, cz), cz), rc, (x, z) -> false)) {
             antes.putIfAbsent(q, level.getBlockState(q));
@@ -88,6 +91,22 @@ public final class Pueblo {
             if (y != alt[a][b]) nivelar(level, cx + da, cz + db, y, 2, antes);
         }
 
+        // 0b) bajo la muralla el suelo queda a una sola altura (la mediana del contorno): el camino de ronda es
+        //     continuo y no hay saltos; 13 bloques a cada lado del eje llanos y 12 más de transición con el monte
+        List<Integer> contorno = new ArrayList<>();
+        for (int x = rect[0]; x <= rect[2]; x += 3) { contorno.add(Terreno.superficie(level, x, rect[1])); contorno.add(Terreno.superficie(level, x, rect[3])); }
+        for (int z = rect[1]; z <= rect[3]; z += 3) { contorno.add(Terreno.superficie(level, rect[0], z)); contorno.add(Terreno.superficie(level, rect[2], z)); }
+        java.util.Collections.sort(contorno);
+        int yMuro = contorno.get(contorno.size() / 2);
+        for (int x = rect[0] - 26; x <= rect[2] + 26; x++) for (int z = rect[1] - 26; z <= rect[3] + 26; z++) {
+            double dm = distanciaBorde(rect, x, z);
+            if (dm > 25) continue;
+            int h = Terreno.superficie(level, x, z);
+            if (Caminos.esAgua(level, x, z) && dm > 13) continue;
+            int y = dm <= 13 ? yMuro : (int) Math.round(yMuro + (h - yMuro) * (dm - 13) / 12.0);
+            if (y != h || dm <= 13) nivelar(level, x, z, y, dm <= 13 ? 44 : 4, antes);
+        }
+
         // 1) plaza: nivelada y empedrada a mano (mezcla de piedras, más gastada en el centro)
         int[] hs = new int[(2 * rp + 1) * (2 * rp + 1)];
         int n = 0;
@@ -115,23 +134,23 @@ public final class Pueblo {
         List<GeneradorCaminos.Resultado> resCalles = new ArrayList<>();
         Set<Long> celdasCalle = new HashSet<>();
         GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
+        int nCalle = 0;
         for (PlanPueblo.Calle c : plan.calles()) {
+            boolean eje = nCalle++ < 4; // las cuatro calles en cruz: salen por las cuatro puertas
             // un tipo de calle por zona: piedra en las principales (centro), tierra en las secundarias (afueras y granjas)
             GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.CALLE_CENTRO : GeneradorCaminos.Estilo.CALLE_TIERRA;
             // calles angostas: la principal ~3 de ancho, las secundarias ~2
             // ancho fijo como en la referencia: 5 las principales (piedra), 3 las secundarias (tierra)
             // las principales salen por la muralla: se alargan hasta pasar el muro (ahí queda la puerta)
             List<int[]> pc = new ArrayList<>(c.puntos());
-            if (c.principal() && !pc.isEmpty()) {
+            if (eje && !pc.isEmpty()) {
+                // en recto por el eje hasta pasar la puerta y 30 bloques más hacia fuera (camino a los alrededores)
                 int[] fin = pc.get(pc.size() - 1);
-                double ang = Math.atan2(fin[1] - cz, fin[0] - cx), rMuro = 0;
-                for (int[] a : anillo) {
-                    double d = Math.atan2(a[1] - cz, a[0] - cx) - ang;
-                    d = Math.atan2(Math.sin(d), Math.cos(d));
-                    if (Math.abs(d) < 0.15) rMuro = Math.max(rMuro, Math.hypot(a[0] - cx, a[1] - cz));
-                }
-                double rf = Math.hypot(fin[0] - cx, fin[1] - cz);
-                if (rMuro + 10 > rf) pc.add(new int[]{(int) Math.round(cx + Math.cos(ang) * (rMuro + 10)), (int) Math.round(cz + Math.sin(ang) * (rMuro + 10))});
+                int dx = Integer.signum(fin[0] - cx), dz = Integer.signum(fin[1] - cz);
+                if (Math.abs(fin[0] - cx) < Math.abs(fin[1] - cz)) dx = 0; else dz = 0;
+                pc.removeIf(q -> Math.abs(q[0] - cx) > 0 && Math.abs(q[1] - cz) > 0);
+                int[] sale = dx > 0 ? new int[]{rect[2] + 30, cz} : dx < 0 ? new int[]{rect[0] - 30, cz} : dz > 0 ? new int[]{cx, rect[3] + 30} : new int[]{cx, rect[1] - 30};
+                pc.add(sale);
             }
             GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pc, e, terreno, r.nextLong(), c.principal() ? 5.0 : 3.0);
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
@@ -204,48 +223,24 @@ public final class Pueblo {
 
         // (sin arco de madera en las entradas: la puerta es la de la muralla)
 
-        // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
-        com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
-                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> celdasCalle.contains(k(x, z))); // puertas solo donde salen las calles principales
-        // torres de vigía integradas en el muro: ocupan el sitio de algunas torres del kit, repartidas alrededor
-        List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
-        List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
-        Plantillas.Plantilla vigia = null;
-        for (Plantillas.Plantilla pl : Plantillas.conRol("atalaya")) { vigia = pl; break; }
-        Set<Integer> idxVigia = new java.util.LinkedHashSet<>();
-        if (vigia != null && torresM.size() >= 4)
-            for (int q = 0; q < 4; q++) idxVigia.add(torresM.get(q * torresM.size() / 4 + torresM.size() / 8));
-        List<Bloque> muro = com.bejota.pincel.nucleo.Trazados.generar(anillo, com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA, tm, r.nextLong(), idxVigia);
-        int[] baseRonda = com.bejota.pincel.nucleo.Trazados.ultimaBase;
+        // 5b) muralla de la referencia: lados rectos, puerta en medio de cada lado, torres altas en las esquinas
+        com.bejota.pincel.nucleo.MurallaLye.Resultado mr = com.bejota.pincel.nucleo.MurallaLye.generar(rect[0], rect[1], rect[2], rect[3], cx, cz, yMuro);
         List<BlockPos> muroPuesto = new ArrayList<>();
-        for (Bloque b : muro) {
-            if (celdasPiezas.contains(k(b.x(), b.z()))) continue;
+        for (Bloque b : mr.bloques()) {
             BlockPos q = new BlockPos(b.x(), b.y(), b.z());
-            antes.putIfAbsent(q, level.getBlockState(q));
+            BlockState st = level.getBlockState(q);
+            if (b.estado().equals("minecraft:air")) {
+                if (!st.isAir()) { antes.putIfAbsent(q, st); level.setBlock(q, Blocks.AIR.defaultBlockState(), Bloques.FLAGS); }
+                continue;
+            }
+            antes.putIfAbsent(q, st);
             Bloques.poner(level, q, b.estado());
             muroPuesto.add(q);
             protegido.add(k(b.x(), b.z()));
         }
         for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
-
-        // 5c) torres de vigía pegadas al muro por fuera, en el sitio de 4 torres del kit: el muro y su camino de ronda
-        //     siguen enteros y la torre no se corta
-        int vigiasPuestas = 0;
-        if (vigia != null) for (int idx : idxVigia) {
-            int[] c = linM.get(idx);
-            double vx = c[0] - cx, vz = c[1] - cz, l = Math.max(1, Math.hypot(vx, vz));
-            int sep = 4 + Math.max(vigia.ancho, vigia.largo) / 2 + 1; // medio muro + media torre
-            int px = (int) Math.round(c[0] + vx / l * sep), pz = (int) Math.round(c[1] + vz / l * sep);
-            PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, px, pz, vx, vz, "atalaya"); // puerta hacia fuera (la de dentro la tapa el muro)
-            boolean choca = false;
-            for (BlockPos q : muroPuesto) if (q.getX() >= pv.x0() && q.getX() <= pv.x1() && q.getZ() >= pv.z0() && q.getZ() <= pv.z1()) { choca = true; break; }
-            if (choca) continue;
-            colocar(level, pv, null, protegido, antes, ajustar);
-            for (int x = pv.x0(); x <= pv.x1(); x++) for (int z = pv.z0(); z <= pv.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
-            vigiasPuestas++;
-        }
-        com.mojang.logging.LogUtils.getLogger().info("Pincel: muralla con {} puertas y {} torres de vigía",
-                com.bejota.pincel.nucleo.Trazados.puertas(linM, tm).size(), vigiasPuestas);
+        com.mojang.logging.LogUtils.getLogger().info("Pincel: muralla con {} puertas y {} torres de vigía ({} altas en las esquinas, {} pequeñas), {}x{} a y={}",
+                mr.puertas(), mr.torresAltas() + mr.torresPequenas(), mr.torresAltas(), mr.torresPequenas(), rect[2] - rect[0], rect[3] - rect[1], yMuro);
 
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
@@ -277,9 +272,8 @@ public final class Pueblo {
         zona[0] = cx; zona[1] = cz; zona[2] = plan.alcance(); zona[3] = anillo.size();
         for (int i = 0; i < anillo.size(); i++) {
             int[] a = anillo.get(i);
-            double dx = a[0] - cx, dz = a[1] - cz, dd = Math.max(1, Math.hypot(dx, dz));
-            zona[4 + 2 * i] = (int) Math.round(a[0] + dx / dd * 8);
-            zona[5 + 2 * i] = (int) Math.round(a[1] + dz / dd * 8);
+            zona[4 + 2 * i] = a[0] + (a[0] > cx ? 12 : -12); // la muralla y sus torres de esquina quedan dentro
+            zona[5 + 2 * i] = a[1] + (a[1] > cz ? 12 : -12);
         }
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);
@@ -428,6 +422,13 @@ public final class Pueblo {
             }
         }
         return o;
+    }
+
+    /** Distancia de (x, z) al contorno del rectángulo {x0, z0, x1, z1} (dentro o fuera). */
+    static double distanciaBorde(int[] rc, int x, int z) {
+        if (x >= rc[0] && x <= rc[2] && z >= rc[1] && z <= rc[3]) return Math.min(Math.min(x - rc[0], rc[2] - x), Math.min(z - rc[1], rc[3] - z));
+        double dx = Math.max(Math.max(rc[0] - x, 0), x - rc[2]), dz = Math.max(Math.max(rc[1] - z, 0), z - rc[3]);
+        return Math.hypot(dx, dz);
     }
 
     /** Deja la columna con el suelo a la altura y: quita lo de encima (hasta 'despeje') y rellena lo de debajo. */

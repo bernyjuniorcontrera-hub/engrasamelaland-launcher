@@ -53,11 +53,12 @@ public final class PlanPueblo {
 
         // calles: dos principales opuestas y dos secundarias, un poco torcidas (como las de verdad)
         // casi alineadas con los ejes: así las casas (que son rectángulos) quedan en fila con la calle
-        double a0 = (r.nextDouble() - 0.5) * 0.12;
+        double a0 = 0; // calles en recto (norte, sur, este y oeste): llegan derechas a las puertas de la muralla
+        r.nextDouble();
         int[] largos = {180, 140, 180, 140};
         double[] angulos = new double[4];
         for (int i = 0; i < 4; i++) {
-            double ang = a0 + i * Math.PI / 2 + (r.nextDouble() - 0.5) * 0.14;
+            double ang = a0 + i * Math.PI / 2; r.nextDouble();
             angulos[i] = ang;
             boolean principal = i % 2 == 0;
             List<int[]> pts = new ArrayList<>();
@@ -67,7 +68,7 @@ public final class PlanPueblo {
             int largo = largos[i];
             for (double t = rp - 3; t <= largo; t += 13) {
                 lateral = Math.max(-4, Math.min(4, lateral + (r.nextDouble() - 0.5) * 4));
-                double l = t < rp + 6 ? 0 : lateral;
+                double l = 0; // sin quiebros: derechas hasta la puerta
                 pts.add(new int[]{(int) Math.round(cx + dx * t + nx * l), (int) Math.round(cz + dz * t + nz * l)});
             }
             calles.add(new Calle(pts, principal));
@@ -331,6 +332,25 @@ public final class PlanPueblo {
 
     private static void reservar(Pieza pi, Set<Long> ocupado, int margen) {
         for (int x = pi.x0 - margen; x <= pi.x1() + margen; x++) for (int z = pi.z0 - margen; z <= pi.z1() + margen; z++) ocupado.add(k(x, z));
+    }
+
+    /**
+     * Rectángulo de la muralla (ejes de sus lados) que rodea casas, plaza y trigales con holgura para el muro (17 de
+     * ancho en las puertas), las escaleras de dentro y un paso. Devuelve {x0, z0, x1, z1}, ya ajustado a piezas enteras.
+     */
+    public static int[] rectangulo(Plan pl) {
+        int cx = pl.cx(), cz = pl.cz(), rp = pl.radioPlaza();
+        int x0 = cx - rp, x1 = cx + rp, z0 = cz - rp, z1 = cz + rp;
+        for (Pieza e : pl.piezas()) {
+            if (e.rol().startsWith("arbol")) continue;
+            x0 = Math.min(x0, e.x0()); x1 = Math.max(x1, e.x1()); z0 = Math.min(z0, e.z0()); z1 = Math.max(z1, e.z1());
+        }
+        for (int[] tg : pl.trigales()) {
+            x0 = Math.min(x0, tg[0] - tg[2]); x1 = Math.max(x1, tg[0] + tg[2]);
+            z0 = Math.min(z0, tg[1] - tg[2]); z1 = Math.max(z1, tg[1] + tg[2]);
+        }
+        int m = 22;
+        return MurallaLye.ajustar(x0 - m, z0 - m, x1 + m, z1 + m, cx, cz);
     }
 
     /**

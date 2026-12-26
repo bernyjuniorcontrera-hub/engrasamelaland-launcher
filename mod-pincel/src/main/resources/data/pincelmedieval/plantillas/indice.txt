@@ -36,3 +36,11 @@ torre-vigia
 casa-azul-grande
 casa-azul-mediana
 casa-azul-pequena
+lye-muro-1
+lye-muro-2
+lye-muro-3
+lye-muro-4
+lye-muro-5
+lye-torre-pequena
+lye-torre-alta
+lye-puerta
