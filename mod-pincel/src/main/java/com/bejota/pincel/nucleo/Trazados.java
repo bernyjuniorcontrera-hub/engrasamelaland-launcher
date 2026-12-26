@@ -97,6 +97,17 @@ public final class Trazados {
     }
 
     public static List<Bloque> generar(List<int[]> puntos, Estilo estilo, Terreno t, long semilla) {
+        return generar(puntos, estilo, t, semilla, java.util.Set.of());
+    }
+
+    /** Altura del camino de ronda de la última muralla generada (por índice de la línea), y su línea. */
+    public static int[] ultimaBase = new int[0];
+
+    /**
+     * sinTorre: índices de torres donde no se pone la torre del kit (ahí va otra construcción, p. ej. la torre de
+     * vigía integrada en el muro); el muro se corta en su hueco.
+     */
+    public static List<Bloque> generar(List<int[]> puntos, Estilo estilo, Terreno t, long semilla, java.util.Set<Integer> sinTorre) {
         Map<Long, String> m = new LinkedHashMap<>();
         List<int[]> lin = linea(puntos);
         List<int[]> ps = puertas(lin, t);
@@ -155,7 +166,7 @@ public final class Trazados {
                     pon(m, mid[0], top + 3, mid[1], "minecraft:lantern[hanging=true,waterlogged=false]");
                 }
             }
-            case MURALLA -> muralla(m, lin, ps, t);
+            case MURALLA -> muralla(m, lin, ps, t, sinTorre);
         }
         List<Bloque> out = new ArrayList<>(m.size());
         for (Map.Entry<Long, String> e : m.entrySet()) {
@@ -209,7 +220,7 @@ public final class Trazados {
         return lt;
     }
 
-    private static void muralla(Map<Long, String> m, List<int[]> lin, List<int[]> ps, Terreno t) {
+    private static void muralla(Map<Long, String> m, List<int[]> lin, List<int[]> ps, Terreno t, java.util.Set<Integer> sinTorre) {
         int n = lin.size();
         if (n < 4) return;
         // centro de la figura: el lado de dentro es el que mira hacia él
@@ -245,6 +256,7 @@ public final class Trazados {
         }
 
         List<Integer> lt = indicesTorres(lin, ps);
+        ultimaBase = base.clone();
         Map<Long, int[]> torreDe = new java.util.HashMap<>(); // celda -> {índice de la torre, a, b}
         for (int ti : lt) {
             int[] c = lin.get(ti);
@@ -394,6 +406,7 @@ public final class Trazados {
 
         // ---- torres (octógono de 9x9 del kit)
         for (int ti : lt) {
+            if (sinTorre.contains(ti)) continue; // hueco para la torre de vigía
             int[] c = lin.get(ti);
             int y0 = base[ti];
             int ox = (int) Math.round(-nor[ti][0]), oz = (int) Math.round(-nor[ti][1]); // hacia dentro

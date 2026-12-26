@@ -188,7 +188,16 @@ public final class Pueblo {
         // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
         com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
                 (x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z));
-        List<Bloque> muro = com.bejota.pincel.nucleo.Trazados.generar(anillo, com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA, tm, r.nextLong());
+        // torres de vigía integradas en el muro: ocupan el sitio de algunas torres del kit, repartidas alrededor
+        List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
+        List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
+        Plantillas.Plantilla vigia = null;
+        for (Plantillas.Plantilla pl : Plantillas.conRol("atalaya")) { vigia = pl; break; }
+        Set<Integer> idxVigia = new java.util.LinkedHashSet<>();
+        if (vigia != null && torresM.size() >= 4)
+            for (int q = 0; q < 4; q++) idxVigia.add(torresM.get(q * torresM.size() / 4 + torresM.size() / 8));
+        List<Bloque> muro = com.bejota.pincel.nucleo.Trazados.generar(anillo, com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA, tm, r.nextLong(), idxVigia);
+        int[] baseRonda = com.bejota.pincel.nucleo.Trazados.ultimaBase;
         List<BlockPos> muroPuesto = new ArrayList<>();
         for (Bloque b : muro) {
             if (celdasPiezas.contains(k(b.x(), b.z()))) continue;
@@ -200,28 +209,33 @@ public final class Pueblo {
         }
         for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
 
-        // 5c) torres de vigía (plantilla "Torre de vigía") pegadas a la muralla por dentro, junto a sus torres,
-        //     repartidas alrededor; el camino de ronda sigue libre
-        Plantillas.Plantilla vigia = null;
-        for (Plantillas.Plantilla pl : Plantillas.conRol("atalaya")) { vigia = pl; break; }
-        if (vigia != null) {
-            List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
-            List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
-            int quiero = Math.min(4, torresM.size()), puestas = 0;
-            for (int q = 0; q < torresM.size() && puestas < quiero; q++) {
-                int idx = torresM.get((q * torresM.size() / Math.max(1, quiero) + q / quiero) % torresM.size());
-                int[] c = linM.get(idx);
-                double vx = cx - c[0], vz = cz - c[1], l = Math.max(1, Math.hypot(vx, vz));
-                int px = (int) Math.round(c[0] + vx / l * 16), pz = (int) Math.round(c[1] + vz / l * 16);
-                PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, px, pz, vx, vz, "atalaya");
-                boolean choca = false;
-                for (int x = pv.x0() - 2; x <= pv.x1() + 2 && !choca; x++) for (int z = pv.z0() - 2; z <= pv.z1() + 2; z++)
-                    if (celdasPiezas.contains(k(x, z))) { choca = true; break; }
-                if (choca) continue;
-                colocar(level, pv, null, protegido, antes, ajustar);
-                for (int x = pv.x0(); x <= pv.x1(); x++) for (int z = pv.z0(); z <= pv.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
-                puestas++;
+        // 5c) torres de vigía en el sitio reservado del muro, con el camino de ronda atravesándolas
+        if (vigia != null) for (int idx : idxVigia) {
+            int[] c = linM.get(idx);
+            double vx = cx - c[0], vz = cz - c[1];
+            PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, c[0], c[1], vx, vz, "atalaya");
+            boolean choca = false;
+            for (int x = pv.x0(); x <= pv.x1() && !choca; x++) for (int z = pv.z0(); z <= pv.z1(); z++)
+                if (celdasPiezas.contains(k(x, z))) { choca = true; break; }
+            if (choca) continue;
+            colocar(level, pv, null, protegido, antes, ajustar);
+            // paso del camino de ronda por dentro de la torre: suelo de piedra y 3 de alto libre, 3 de ancho
+            int yr = baseRonda.length > idx ? baseRonda[idx] + 7 : Terreno.superficie(level, c[0], c[1]) + 8;
+            int a0 = Math.max(0, idx - 8), a1 = Math.min(linM.size() - 1, idx + 8);
+            int[] p0 = linM.get(a0), p1 = linM.get(a1);
+            double tx = p1[0] - p0[0], tz = p1[1] - p0[1], tl = Math.max(1, Math.hypot(tx, tz));
+            double nx = -tz / tl, nz = tx / tl;
+            for (int j = a0; j <= a1; j++) {
+                int[] q = linM.get(j);
+                for (int o = -1; o <= 1; o++) {
+                    int x = (int) Math.round(q[0] + nx * o), z = (int) Math.round(q[1] + nz * o);
+                    if (x < pv.x0() - 1 || x > pv.x1() + 1 || z < pv.z0() - 1 || z > pv.z1() + 1) continue;
+                    Caminos.cambiar(level, antes, new BlockPos(x, yr, z), Bloques.estado(level, "minecraft:stone_bricks"));
+                    for (int dy = 1; dy <= 3; dy++) Caminos.cambiar(level, antes, new BlockPos(x, yr + dy, z), Blocks.AIR.defaultBlockState());
+                }
             }
+            Caminos.cambiar(level, antes, new BlockPos(c[0], yr + 3, c[1]), Bloques.estado(level, "minecraft:lantern[hanging=true,waterlogged=false]"));
+            for (int x = pv.x0(); x <= pv.x1(); x++) for (int z = pv.z0(); z <= pv.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
         }
 
         // 6) árboles, sobre el terreno tal cual
