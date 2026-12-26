@@ -111,7 +111,7 @@ public final class Marcas {
         try (Stream<Path> s = Files.list(carpeta)) {
             for (Path f : (Iterable<Path>) s::iterator) {
                 String fn = f.getFileName().toString();
-                if (!fn.startsWith("mw") || !fn.endsWith(".txt")) continue;
+                if (!fn.endsWith(".txt") || fn.equals("config.txt")) continue; // mw$default_1.txt (servidor) o waypoints.txt (un jugador, versiones nuevas)
                 for (String linea : Files.readAllLines(f, StandardCharsets.UTF_8)) {
                     if (!linea.startsWith("waypoint:")) continue;
                     String[] p = linea.split(":");
