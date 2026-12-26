@@ -143,7 +143,7 @@ public final class Pueblo {
             res.adornos.removeIf(a -> huellas.contains(k(a.x(), a.z())));
             Caminos.poner(level, res, antes);
             resCalles.add(res);
-            for (GeneradorCaminos.Columna col : res.columnas) { protegido.add(k(col.x(), col.z())); celdasCalle.add(k(col.x(), col.z())); }
+            for (GeneradorCaminos.Columna col : res.columnas) { protegido.add(k(col.x(), col.z())); if (c.principal()) celdasCalle.add(k(col.x(), col.z())); }
         }
         // tramo final hacia la iglesia en ladrillo y granito (lo importante del pueblo)
         for (PlanPueblo.Pieza pi : plan.piezas()) {
@@ -206,7 +206,7 @@ public final class Pueblo {
 
         // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
         com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
-                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> celdasCalle.contains(k(x, z)) || Caminos.esCamino(level, x, z));
+                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> celdasCalle.contains(k(x, z))); // puertas solo donde salen las calles principales
         // torres de vigía integradas en el muro: ocupan el sitio de algunas torres del kit, repartidas alrededor
         List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
         List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
