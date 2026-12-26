@@ -121,6 +121,9 @@ public final class Pueblo {
             npc(level, pi, base, npcs, antes);
         }
 
+        // 3b) trigales: alrededor de cada molino y granja, un campo de trigo seguido que sigue el terreno, sin vallas
+        for (int[] tg : plan.trigales()) trigal(level, tg[0], tg[1], tg[2], protegido, celdasPiezas, antes, r);
+
         // 4) faroles a lo largo de las calles
         for (int[] f : plan.faroles()) {
             int x = f[0], z = f[1];
@@ -252,6 +255,40 @@ public final class Pueblo {
                 ajustar.add(pos);
         }
         return base;
+    }
+
+    /** Trigo maduro sobre tierra de cultivo en un círculo de borde irregular; deja libres calles y construcciones. */
+    static void trigal(ServerLevel level, int cx, int cz, int radio, Set<Long> protegido, Set<Long> piezas, Map<BlockPos, BlockState> antes, Random r) {
+        BlockState tierra = Bloques.estado(level, "minecraft:farmland[moisture=7]");
+        BlockState trigo = Bloques.estado(level, "minecraft:wheat[age=7]");
+        BlockState trigoJoven = Bloques.estado(level, "minecraft:wheat[age=6]");
+        for (int a = -radio - 4; a <= radio + 4; a++) for (int b = -radio - 4; b <= radio + 4; b++) {
+            int x = cx + a, z = cz + b;
+            double ang = Math.atan2(b, a);
+            double borde = radio * (0.86 + 0.14 * Math.sin(ang * 3 + cx) + 0.08 * Math.sin(ang * 7 + cz));
+            if (a * a + b * b > borde * borde) continue;
+            long kk = k(x, z);
+            if (protegido.contains(kk) || piezas.contains(kk) || cerca(piezas, x, z, 1)) continue;
+            if (Caminos.esAgua(level, x, z)) continue;
+            int y = Terreno.superficie(level, x, z);
+            BlockPos suelo = new BlockPos(x, y, z);
+            BlockState st = level.getBlockState(suelo);
+            if (!st.is(BlockTags.DIRT)) continue;
+            for (int dy = 1; dy <= 3; dy++) {
+                BlockPos q = suelo.above(dy);
+                BlockState sq = level.getBlockState(q);
+                if (!sq.isAir() && (sq.canBeReplaced() || sq.is(BlockTags.LEAVES) || sq.is(BlockTags.FLOWERS))) Caminos.cambiar(level, antes, q, Blocks.AIR.defaultBlockState());
+            }
+            if (!level.getBlockState(suelo.above()).isAir()) continue;
+            Caminos.cambiar(level, antes, suelo, tierra);
+            Caminos.cambiar(level, antes, suelo.above(), r.nextInt(9) == 0 ? trigoJoven : trigo);
+            protegido.add(kk);
+        }
+    }
+
+    private static boolean cerca(Set<Long> s, int x, int z, int d) {
+        for (int a = -d; a <= d; a++) for (int b = -d; b <= d; b++) if (s.contains(k(x + a, z + b))) return true;
+        return false;
     }
 
     /** Media móvil cuadrada de radio r (dos pasadas = casi gaussiana). */

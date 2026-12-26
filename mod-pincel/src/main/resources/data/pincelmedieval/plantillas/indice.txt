@@ -4,8 +4,6 @@ medieval-well
 old-draw-well
 medieval-market-stall-1
 medieval-market-stall-2
-old-grain-field
-grain-fields
 simple-medieval-bridge
 oak-tree-s
 oak-tree-l

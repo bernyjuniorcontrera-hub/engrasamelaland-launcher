@@ -32,7 +32,7 @@ public final class PlanPueblo {
     /** Calle: puntos del eje y si es principal (más ancha). */
     public record Calle(List<int[]> puntos, boolean principal) {}
 
-    public record Plan(int cx, int cz, int radioPlaza, List<Calle> calles, List<Pieza> piezas, List<int[]> faroles, int alcance) {}
+    public record Plan(int cx, int cz, int radioPlaza, List<Calle> calles, List<Pieza> piezas, List<int[]> faroles, int alcance, List<int[]> trigales) {}
 
     public static final int RADIO_PLAZA = 20;
 
@@ -42,6 +42,7 @@ public final class PlanPueblo {
         List<Pieza> piezas = new ArrayList<>();
         List<Calle> calles = new ArrayList<>();
         List<int[]> faroles = new ArrayList<>();
+        List<int[]> trigales = new ArrayList<>();
         int rp = RADIO_PLAZA;
         for (int a = -rp - 1; a <= rp + 1; a++) for (int b = -rp - 1; b <= rp + 1; b++)
             if (a * a + b * b <= (rp + 1) * (rp + 1)) ocupado.add(k(cx + a, cz + b));
@@ -137,9 +138,6 @@ public final class PlanPueblo {
         int siguiente = 0;
         List<Plantillas.Plantilla> especiales = new ArrayList<>(Plantillas.conRol("herreria"));
         especiales.addAll(Plantillas.conRol("panaderia"));
-        List<Plantillas.Plantilla> huertos = Plantillas.conRol("campo");
-        Plantillas.Plantilla huerto = null;
-        for (Plantillas.Plantilla h : huertos) if (huerto == null || h.ancho * h.largo < huerto.ancho * huerto.largo) huerto = h;
         for (int i = 0; i < calles.size(); i++) {
             Calle c = calles.get(i);
             List<int[]> eje = Trazados.linea(c.puntos);
@@ -169,16 +167,6 @@ public final class PlanPueblo {
                             reservar(pi, ocupado, 1);
                             piezas.add(pi);
                             if (rol.equals("casa")) siguiente++;
-                            // huerto detrás de la casa (la parcela medieval: casa delante, huerto detrás)
-                            if (rol.equals("casa") && huerto != null && r.nextInt(5) < 3) {
-                                int gh = r.nextInt(4);
-                                int hwd = huerto.anchoGirado(gh), hld = huerto.largoGirado(gh);
-                                double fondoH = hwd * Math.abs(nx) + hld * Math.abs(nz);
-                                double dh = d + fondo / 2.0 + 2 + fondoH / 2.0;
-                                int hx = (int) Math.round(q[0] + nx * dh), hz = (int) Math.round(q[1] + nz * dh);
-                                Pieza ph = new Pieza(huerto, hx - hwd / 2, hz - hld / 2, gh, "huerto");
-                                if (cabe(ph, ocupado, mundo, 4)) { reservar(ph, ocupado, 1); piezas.add(ph); }
-                            }
                             double largoCalle = w * Math.abs(tx) + l * Math.abs(tz);
                             j += (int) largoCalle + 2 + r.nextInt(2);
                             puesta = true;
@@ -211,8 +199,6 @@ public final class PlanPueblo {
         }
         // molinos en lo alto de los campos, cada uno rodeado de sus sembradíos
         Plantillas.Plantilla molino = uno(Plantillas.conRol("molino"), r);
-        Plantillas.Plantilla campoGrande = null;
-        for (Plantillas.Plantilla h : huertos) if (campoGrande == null || h.ancho * h.largo > campoGrande.ancho * campoGrande.largo) campoGrande = h;
         double base = r.nextDouble() * Math.PI * 2;
         for (int m = 0; m < 3 && molino != null; m++) {
             double ang = base + m * Math.PI * 2 / 3 + (r.nextDouble() - 0.5) * 0.4;
@@ -221,14 +207,15 @@ public final class PlanPueblo {
                 double d = alcance + 18 + r.nextDouble() * 30;
                 int px = (int) Math.round(cx + Math.cos(ang) * d), pz = (int) Math.round(cz + Math.sin(ang) * d);
                 Pieza p0 = mirando(molino, px, pz, cx - px, cz - pz, "molino");
-                if (cabe(p0, ocupado, mundo, 6)) pm = p0;
+                if (cabe(p0, ocupado, mundo, 6) && discoLibre(p0.cx(), p0.cz(), TRIGAL_MOLINO, ocupado)) pm = p0;
                 ang += 0.15;
             }
             if (pm == null) continue;
             reservar(pm, ocupado, 2);
             piezas.add(pm);
-            for (int c2 = 0; c2 < 7 && campoGrande != null; c2++)
-                colocarCerca(piezas, ocupado, mundo, r, campoGrande, "campo", pm.cx(), pm.cz(), 14, 34, 4, 1);
+            // el molino en medio de un trigal grande y seguido, que sigue el terreno (sin vallas)
+            trigales.add(new int[]{pm.cx(), pm.cz(), TRIGAL_MOLINO});
+            reservarDisco(pm.cx(), pm.cz(), TRIGAL_MOLINO, ocupado);
         }
         // granjas: casa de campo con su establo y sus campos
         Plantillas.Plantilla granja = uno(Plantillas.conRol("granja"), r), establo = uno(Plantillas.conRol("establo"), r);
@@ -239,15 +226,15 @@ public final class PlanPueblo {
                 double d = alcance + 10 + r.nextDouble() * 34;
                 int px = (int) Math.round(cx + Math.cos(ang) * d), pz = (int) Math.round(cz + Math.sin(ang) * d);
                 Pieza p0 = mirando(granja, px, pz, cx - px, cz - pz, "granja");
-                if (cabe(p0, ocupado, mundo, 6)) pg = p0;
+                if (cabe(p0, ocupado, mundo, 6) && discoLibre(p0.cx(), p0.cz(), TRIGAL_GRANJA, ocupado)) pg = p0;
                 ang += 0.15;
             }
             if (pg == null) continue;
             reservar(pg, ocupado, 2);
             piezas.add(pg);
             if (establo != null) colocarCerca(piezas, ocupado, mundo, r, establo, "establo", pg.cx(), pg.cz(), 14, 24, 6, 2);
-            for (int c2 = 0; c2 < 4 && campoGrande != null; c2++)
-                colocarCerca(piezas, ocupado, mundo, r, campoGrande, "campo", pg.cx(), pg.cz(), 16, 34, 4, 1);
+            trigales.add(new int[]{pg.cx(), pg.cz(), TRIGAL_GRANJA});
+            reservarDisco(pg.cx(), pg.cz(), TRIGAL_GRANJA, ocupado);
         }
         // senderos de tierra desde cada molino, granja y establo hasta la calle más cercana
         List<int[]> ejes = new ArrayList<>();
@@ -277,7 +264,7 @@ public final class PlanPueblo {
             if (cabeCentro(pi, ocupado, mundo)) { reservar(pi, ocupado, -2); piezas.add(pi); puestosA++; }
         }
         alcance += 90;
-        return new Plan(cx, cz, rp, calles, piezas, faroles, alcance);
+        return new Plan(cx, cz, rp, calles, piezas, faroles, alcance, trigales);
     }
 
     /** Pone una plantilla a una distancia entre dmin y dmax de (ox, oz), mirando hacia allí; true si cupo. */
@@ -331,6 +318,22 @@ public final class PlanPueblo {
         int rx = Math.max(1, pi.p.anchoGirado(pi.giro) / 2 - 2), rz = Math.max(1, pi.p.largoGirado(pi.giro) / 2 - 2);
         for (int x = cx - rx; x <= cx + rx; x++) for (int z = cz - rz; z <= cz + rz; z++) if (ocupado.contains(k(x, z))) return false;
         return !m.agua(cx, cz);
+    }
+
+    public static final int TRIGAL_MOLINO = 26, TRIGAL_GRANJA = 18;
+
+    private static boolean discoLibre(int x, int z, int r, Set<Long> ocupado) {
+        int total = 0, ocup = 0;
+        for (int a = -r; a <= r; a += 2) for (int b = -r; b <= r; b += 2) {
+            if (a * a + b * b > r * r) continue;
+            total++;
+            if (ocupado.contains(k(x + a, z + b))) ocup++;
+        }
+        return ocup <= total * 0.12;
+    }
+
+    private static void reservarDisco(int x, int z, int r, Set<Long> ocupado) {
+        for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) if (a * a + b * b <= r * r) ocupado.add(k(x + a, z + b));
     }
 
     private static void reservar(Pieza pi, Set<Long> ocupado, int margen) {

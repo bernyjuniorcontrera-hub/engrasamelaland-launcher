@@ -391,6 +391,14 @@ public class EditorPincel extends Screen {
                     g.fill(px - r, pz - r, px + r + 1, pz + r + 1, col);
                 }
             }
+            for (int[] tg : pl.trigales()) {
+                int tx = ox + (int) Math.floor((tg[0] - pl.cx()) * esc), tz = oz + (int) Math.floor((tg[1] - pl.cz()) * esc);
+                int tr = Math.max(1, (int) Math.round(tg[2] * 0.9 * esc));
+                for (int a = -tr; a <= tr; a++) {
+                    int h = (int) Math.sqrt(tr * tr - a * a);
+                    g.fill(Math.max(x, tx + a), Math.max(y, tz - h), Math.min(x + lado, tx + a + 1), Math.min(y + lado, tz + h + 1), C_CAMPO);
+                }
+            }
             if (pl != planMuro) { planMuro = pl; muro = com.bejota.pincel.nucleo.PlanPueblo.muralla(pl); }
             for (int[] q : com.bejota.pincel.nucleo.Trazados.linea(muro)) {
                 int px = ox + (int) Math.floor((q[0] - pl.cx()) * esc), pz = oz + (int) Math.floor((q[1] - pl.cz()) * esc);
