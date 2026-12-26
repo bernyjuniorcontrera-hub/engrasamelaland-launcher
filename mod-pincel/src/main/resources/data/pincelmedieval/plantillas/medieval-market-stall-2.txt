@@ -1,5 +1,5 @@
 medieval-market-stall-2	Puesto pequeño	Plaza	puesto	5	5	5	south
-P	minecraft:chest[facing=west,type=single,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
 P	minecraft:cobblestone_slab[type=bottom]
 P	minecraft:oak_fence
 P	minecraft:oak_log[axis=y]

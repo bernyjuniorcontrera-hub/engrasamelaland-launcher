@@ -123,7 +123,7 @@ P	minecraft:warped_fence[east=true,north=false,south=false,waterlogged=false,wes
 P	minecraft:composter[level=0]
 P	minecraft:crafting_table
 P	minecraft:barrel[facing=south,open=false]
-P	minecraft:chest[facing=south,type=single,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
 P	minecraft:cauldron
 P	minecraft:warped_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]
 P	minecraft:stonecutter[facing=east]
@@ -138,7 +138,7 @@ P	minecraft:anvil[facing=east]
 P	minecraft:grindstone[face=floor,facing=north]
 P	minecraft:loom[facing=south]
 P	minecraft:warped_trapdoor[facing=east,half=bottom,open=false,powered=false,waterlogged=false]
-P	minecraft:chest[facing=west,type=single,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
 P	minecraft:andesite_stairs[facing=east,half=top,shape=straight,waterlogged=false]
 P	minecraft:polished_granite
 P	minecraft:dark_oak_fence_gate[facing=west,in_wall=false,open=true,powered=false]

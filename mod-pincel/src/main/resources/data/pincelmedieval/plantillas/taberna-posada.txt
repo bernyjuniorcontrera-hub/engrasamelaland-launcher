@@ -130,8 +130,8 @@ P	minecraft:barrel[facing=north,open=false]
 P	minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]
 P	minecraft:red_bed[facing=north,occupied=false,part=head]
 P	minecraft:red_bed[facing=north,occupied=false,part=foot]
-P	minecraft:chest[facing=north,type=left,waterlogged=false]
-P	minecraft:chest[facing=north,type=right,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
+P	minecraft:barrel[facing=up,open=false]
 3 0 6 0
 3 0 7 0
 3 0 8 0

@@ -72,15 +72,15 @@ P	minecraft:oak_stairs[facing=north,half=bottom,shape=inner_right,waterlogged=fa
 P	minecraft:oak_stairs[facing=south,half=bottom,shape=inner_right,waterlogged=false]
 P	minecraft:oak_stairs[facing=north,half=bottom,shape=inner_left,waterlogged=false]
 P	minecraft:spruce_trapdoor[facing=east,half=bottom,open=false,powered=false,waterlogged=false]
-P	minecraft:chest[facing=west,type=right,waterlogged=false]
-P	minecraft:chest[facing=west,type=left,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
+P	minecraft:barrel[facing=up,open=false]
 P	minecraft:spruce_wall_sign[facing=west,waterlogged=false]
 P	minecraft:furnace[facing=south,lit=false]
 P	minecraft:spruce_wall_sign[facing=east,waterlogged=false]
 P	minecraft:green_bed[facing=south,occupied=false,part=foot]
 P	minecraft:green_bed[facing=south,occupied=false,part=head]
-P	minecraft:chest[facing=east,type=single,waterlogged=false]
-P	minecraft:chest[facing=west,type=single,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
+P	minecraft:barrel[facing=up,open=false]
 2 0 3 0
 2 0 4 0
 2 0 5 0

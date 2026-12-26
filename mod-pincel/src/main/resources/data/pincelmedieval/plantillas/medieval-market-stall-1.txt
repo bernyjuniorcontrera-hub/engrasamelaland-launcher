@@ -1,6 +1,6 @@
 medieval-market-stall-1	Puesto grande	Plaza	puesto	11	7	7	south
 P	minecraft:blue_wool
-P	minecraft:chest[facing=east,type=single,waterlogged=false]
+P	minecraft:barrel[facing=up,open=false]
 P	minecraft:cobblestone_slab[type=bottom]
 P	minecraft:crafting_table
 P	minecraft:glowstone
