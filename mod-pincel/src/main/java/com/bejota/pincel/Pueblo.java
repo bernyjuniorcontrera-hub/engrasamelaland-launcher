@@ -53,8 +53,13 @@ public final class Pueblo {
         Set<Long> protegido = new HashSet<>();
         int cx = plan.cx(), cz = plan.cz(), rp = plan.radioPlaza();
 
-        // 0) el terreno se adapta: en el centro del pueblo se quitan árboles y maleza y se suavizan las cuestas
-        int rc = rp + 62;
+        // 0) el terreno se adapta: dentro de la muralla se quitan árboles y maleza, se suavizan las cuestas bruscas
+        //    y se le dan niveles (lomas y hondonadas suaves), para que no sea una llanura
+        List<int[]> anillo = PlanPueblo.muralla(plan);
+        double radioMuro = 0;
+        for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
+        int rc = Math.max(rp + 62, (int) radioMuro + 12);
+        long sem = semilla * 31 + 7;
         for (BlockPos q : Limpieza.zona(level, new BlockPos(cx, Terreno.superficie(level, cx, cz), cz), rc, (x, z) -> false)) {
             antes.putIfAbsent(q, level.getBlockState(q));
             level.setBlock(q, Blocks.AIR.defaultBlockState(), Bloques.FLAGS);
@@ -72,9 +77,14 @@ public final class Pueblo {
             int da = a - rc, db = b - rc;
             double dist = Math.sqrt(da * da + db * db);
             if (dist > rc || agua[a][b]) continue;
-            double peso = dist < rc - 16 ? 1 : (rc - dist) / 16.0; // borde que se funde con el monte
-            int y = (int) Math.round(alt[a][b] + (liso[a][b] - alt[a][b]) * peso);
-            y = Math.max(alt[a][b] - 6, Math.min(alt[a][b] + 6, y));
+            double peso = dist < rc - 20 ? 1 : (rc - dist) / 20.0; // borde que se funde con el monte
+            int x = cx + da, z = cz + db;
+            // niveles: lomas grandes (celdas de 56) y ondulación pequeña (celdas de 22); la plaza queda llana
+            double relieve = (com.bejota.pincel.nucleo.Ruido.suave(x, z, 56, sem) * 2 - 1) * 7
+                    + (com.bejota.pincel.nucleo.Ruido.suave(x, z, 22, sem + 1) * 2 - 1) * 2.5;
+            double llano = Math.max(0, Math.min(1, (dist - rp - 6) / 18.0));
+            int y = (int) Math.round(alt[a][b] + (liso[a][b] + relieve * llano - alt[a][b]) * peso);
+            y = Math.max(alt[a][b] - 9, Math.min(alt[a][b] + 9, y));
             if (y != alt[a][b]) nivelar(level, cx + da, cz + db, y, 2, antes);
         }
 
@@ -156,7 +166,6 @@ public final class Pueblo {
         }
 
         // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
-        List<int[]> anillo = PlanPueblo.muralla(plan);
         com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
                 (x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z));
         List<Bloque> muro = com.bejota.pincel.nucleo.Trazados.generar(anillo, com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA, tm, r.nextLong());
@@ -170,8 +179,6 @@ public final class Pueblo {
             protegido.add(k(b.x(), b.z()));
         }
         for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
-        double radioMuro = 0;
-        for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
 
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
