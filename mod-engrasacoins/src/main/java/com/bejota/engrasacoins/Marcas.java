@@ -48,7 +48,7 @@ public final class Marcas {
 
     /** Guarda la cámara de este cuadro para pasar las marcas del mundo a la pantalla. */
     public static void capturar(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        // cualquier etapa sirve: la cámara es la misma en todo el cuadro (con Sodium algunas etapas no llegan)
         PROY.set(e.getProjectionMatrix());
         VISTA.set(e.getModelViewMatrix());
         cam = e.getCamera().getPosition();
