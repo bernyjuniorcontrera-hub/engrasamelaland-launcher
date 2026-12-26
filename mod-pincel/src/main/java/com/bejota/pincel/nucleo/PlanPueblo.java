@@ -334,58 +334,6 @@ public final class PlanPueblo {
         for (int x = pi.x0 - margen; x <= pi.x1() + margen; x++) for (int z = pi.z0 - margen; z <= pi.z1() + margen; z++) ocupado.add(k(x, z));
     }
 
-    /** Lo que va fuera de la muralla, en los alrededores: molinos, granjas, invernaderos, canteras y sus trigales. */
-    static boolean deFuera(Pieza e) {
-        return switch (e.rol()) { case "molino", "granja", "establo", "almacen" -> true; default -> e.rol().startsWith("arbol"); };
-    }
-
-    /**
-     * Rectángulo de la muralla (ejes de sus lados) alrededor del casco: casas, plaza, iglesia, taberna, herrerías... con
-     * holgura para el muro (17 de ancho en las puertas), las escaleras de dentro y un paso. Los molinos, granjas y sus
-     * trigales quedan fuera (como en los pueblos de verdad); si alguno cae sobre la línea del muro, el muro se aparta y
-     * lo deja dentro. Devuelve {x0, z0, x1, z1}, ya ajustado a piezas enteras.
-     */
-    public static int[] rectangulo(Plan pl) {
-        int cx = pl.cx(), cz = pl.cz(), rp = pl.radioPlaza();
-        int x0 = cx - rp, x1 = cx + rp, z0 = cz - rp, z1 = cz + rp;
-        for (Pieza e : pl.piezas()) {
-            if (deFuera(e)) continue;
-            x0 = Math.min(x0, e.x0()); x1 = Math.max(x1, e.x1()); z0 = Math.min(z0, e.z0()); z1 = Math.max(z1, e.z1());
-        }
-        int m = 22;
-        int[] r = MurallaLye.ajustar(x0 - m, z0 - m, x1 + m, z1 + m, cx, cz);
-        List<int[]> cajas = new ArrayList<>();
-        for (Pieza e : pl.piezas()) if (deFuera(e) && !e.rol().startsWith("arbol")) cajas.add(new int[]{e.x0(), e.z0(), e.x1(), e.z1()});
-        for (int[] tg : pl.trigales()) cajas.add(new int[]{tg[0] - tg[2], tg[1] - tg[2], tg[0] + tg[2], tg[1] + tg[2]});
-        for (int vuelta = 0; vuelta < 12; vuelta++) {
-            boolean cambio = false;
-            for (int[] c : cajas) {
-                // ¿toca la franja del muro (14 a cada lado del eje)?
-                boolean fueraDeTodo = c[2] < r[0] - 14 || c[0] > r[2] + 14 || c[3] < r[1] - 14 || c[1] > r[3] + 14;
-                boolean dentroDeTodo = c[0] > r[0] + 14 && c[2] < r[2] - 14 && c[1] > r[1] + 14 && c[3] < r[3] - 14;
-                if (fueraDeTodo || dentroDeTodo) continue;
-                r = MurallaLye.ajustar(Math.min(r[0], c[0] - 18), Math.min(r[1], c[1] - 18), Math.max(r[2], c[2] + 18), Math.max(r[3], c[3] + 18), cx, cz);
-                cambio = true;
-            }
-            if (!cambio) break;
-        }
-        return r;
-    }
-
-    /** Zona protegida: el rectángulo de la muralla con sus torres y todo lo de los alrededores (molinos, granjas, trigales). */
-    public static int[] zonaProtegida(Plan pl, int[] muro) {
-        int x0 = muro[0] - 12, z0 = muro[1] - 12, x1 = muro[2] + 12, z1 = muro[3] + 12;
-        for (Pieza e : pl.piezas()) {
-            if (e.rol().startsWith("arbol")) continue;
-            x0 = Math.min(x0, e.x0() - 8); x1 = Math.max(x1, e.x1() + 8); z0 = Math.min(z0, e.z0() - 8); z1 = Math.max(z1, e.z1() + 8);
-        }
-        for (int[] tg : pl.trigales()) {
-            x0 = Math.min(x0, tg[0] - tg[2] - 4); x1 = Math.max(x1, tg[0] + tg[2] + 4);
-            z0 = Math.min(z0, tg[1] - tg[2] - 4); z1 = Math.max(z1, tg[1] + tg[2] + 4);
-        }
-        return new int[]{x0, z0, x1, z1};
-    }
-
     /**
      * Muralla alrededor de todo el pueblo: casas, plaza, herrerías, molinos, granjas y sus trigales. Devuelve el anillo cerrado de puntos (x, z).
      */

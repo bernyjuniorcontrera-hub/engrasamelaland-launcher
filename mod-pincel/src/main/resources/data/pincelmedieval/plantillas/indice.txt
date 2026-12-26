@@ -44,3 +44,4 @@ lye-muro-5
 lye-torre-pequena
 lye-torre-alta
 lye-puerta
+lye-esquina

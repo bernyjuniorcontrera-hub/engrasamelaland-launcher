@@ -55,10 +55,13 @@ public final class Pueblo {
 
         // 0) el terreno se adapta: dentro de la muralla se quitan árboles y maleza, se suavizan las cuestas bruscas
         //    y se le dan niveles (lomas y hondonadas suaves), para que no sea una llanura
-        // muralla rectangular (piezas de la referencia): rect = ejes de los lados {x0, z0, x1, z1}
-        int[] rect = PlanPueblo.rectangulo(plan);
-        List<int[]> anillo = List.of(new int[]{rect[0], rect[1]}, new int[]{rect[2], rect[1]}, new int[]{rect[2], rect[3]},
-                new int[]{rect[0], rect[3]}, new int[]{rect[0], rect[1]});
+        // muralla de piezas de la referencia con la forma irregular del pueblo (todo dentro: casas, granjas, molinos y trigales)
+        List<int[]> cajasM = new ArrayList<>();
+        for (PlanPueblo.Pieza pi : plan.piezas()) if (!pi.rol().startsWith("arbol")) cajasM.add(new int[]{pi.x0(), pi.z0(), pi.x1(), pi.z1()});
+        for (int[] tg : plan.trigales()) cajasM.add(new int[]{tg[0] - tg[2], tg[1] - tg[2], tg[0] + tg[2], tg[1] + tg[2]});
+        com.bejota.pincel.nucleo.MurallaLye.Trazado traz = com.bejota.pincel.nucleo.MurallaLye.trazar(PlanPueblo.muralla(plan), cx, cz, cajasM);
+        List<int[]> anillo = traz.vertices();
+        int[] rect = traz.caja();
         double radioMuro = 0;
         for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
         int rc = Math.max(rp + 62, (int) radioMuro + 30);
@@ -94,12 +97,11 @@ public final class Pueblo {
         // 0b) bajo la muralla el suelo queda a una sola altura (la mediana del contorno): el camino de ronda es
         //     continuo y no hay saltos; 13 bloques a cada lado del eje llanos y 12 más de transición con el monte
         List<Integer> contorno = new ArrayList<>();
-        for (int x = rect[0]; x <= rect[2]; x += 3) { contorno.add(Terreno.superficie(level, x, rect[1])); contorno.add(Terreno.superficie(level, x, rect[3])); }
-        for (int z = rect[1]; z <= rect[3]; z += 3) { contorno.add(Terreno.superficie(level, rect[0], z)); contorno.add(Terreno.superficie(level, rect[2], z)); }
+        for (int[] q : com.bejota.pincel.nucleo.Trazados.linea(anillo)) contorno.add(Terreno.superficie(level, q[0], q[1]));
         java.util.Collections.sort(contorno);
         int yMuro = contorno.get(contorno.size() / 2);
         for (int x = rect[0] - 22; x <= rect[2] + 22; x++) for (int z = rect[1] - 22; z <= rect[3] + 22; z++) {
-            double dm = distanciaBorde(rect, x, z);
+            double dm = traz.distancia(x, z);
             if (dm > 21) continue;
             int h = Terreno.superficie(level, x, z);
             if (Caminos.esAgua(level, x, z) && dm > 11) continue;
@@ -149,7 +151,8 @@ public final class Pueblo {
                 int dx = Integer.signum(fin[0] - cx), dz = Integer.signum(fin[1] - cz);
                 if (Math.abs(fin[0] - cx) < Math.abs(fin[1] - cz)) dx = 0; else dz = 0;
                 pc.removeIf(q -> Math.abs(q[0] - cx) > 0 && Math.abs(q[1] - cz) > 0);
-                int[] sale = dx > 0 ? new int[]{rect[2] + 30, cz} : dx < 0 ? new int[]{rect[0] - 30, cz} : dz > 0 ? new int[]{cx, rect[3] + 30} : new int[]{cx, rect[1] - 30};
+                int muroEje = cruceMuro(anillo, cx, cz, dx, dz);
+                int[] sale = dx != 0 ? new int[]{muroEje + dx * 30, cz} : new int[]{cx, muroEje + dz * 30};
                 pc.add(sale);
             }
             GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pc, e, terreno, r.nextLong(), c.principal() ? 5.0 : 3.0);
@@ -224,7 +227,7 @@ public final class Pueblo {
         // (sin arco de madera en las entradas: la puerta es la de la muralla)
 
         // 5b) muralla de la referencia: lados rectos, puerta en medio de cada lado, torres altas en las esquinas
-        com.bejota.pincel.nucleo.MurallaLye.Resultado mr = com.bejota.pincel.nucleo.MurallaLye.generar(rect[0], rect[1], rect[2], rect[3], cx, cz, yMuro);
+        com.bejota.pincel.nucleo.MurallaLye.Resultado mr = com.bejota.pincel.nucleo.MurallaLye.generar(traz, cx, cz, yMuro);
         List<BlockPos> muroPuesto = new ArrayList<>();
         for (Bloque b : mr.bloques()) {
             BlockPos q = new BlockPos(b.x(), b.y(), b.z());
@@ -268,14 +271,10 @@ public final class Pueblo {
         int plantas = Follaje.plantar(level, cx, cz, (int) radioMuro, Math.min(260, Math.max((int) radioMuro + 40, plan.alcance())),
                 protegido, celdasPiezas, antes, r);
         // zona: centro, alcance (aviso de entrada) y la muralla ensanchada 8 bloques (muro de 7 y torres de 9: protección de la aldea)
-        int[] zona = new int[4 + 2 * anillo.size()];
-        zona[0] = cx; zona[1] = cz; zona[2] = plan.alcance(); zona[3] = anillo.size();
-        int[] zp = PlanPueblo.zonaProtegida(plan, rect); // la muralla con sus torres y los alrededores (granjas, molinos, trigales)
-        for (int i = 0; i < anillo.size(); i++) {
-            int[] a = anillo.get(i);
-            zona[4 + 2 * i] = a[0] > cx ? zp[2] : zp[0];
-            zona[5 + 2 * i] = a[1] > cz ? zp[3] : zp[1];
-        }
+        List<int[]> zonaM = traz.octogono(); // el contorno de la muralla ensanchado 12 hacia fuera (torres incluidas)
+        int[] zona = new int[4 + 2 * zonaM.size()];
+        zona[0] = cx; zona[1] = cz; zona[2] = plan.alcance(); zona[3] = zonaM.size();
+        for (int i = 0; i < zonaM.size(); i++) { zona[4 + 2 * i] = zonaM.get(i)[0]; zona[5 + 2 * i] = zonaM.get(i)[1]; }
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);
         d.npcsPueblo.put(id, npcs);
@@ -423,6 +422,19 @@ public final class Pueblo {
             }
         }
         return o;
+    }
+
+    /** Dónde cruza la muralla el eje que sale del centro en la dirección (dx, dz): la x (eje este-oeste) o la z. */
+    static int cruceMuro(List<int[]> v, int cx, int cz, int dx, int dz) {
+        int mejor = dx != 0 ? cx : cz;
+        for (int i = 0; i + 1 < v.size(); i++) {
+            int[] a = v.get(i), b = v.get(i + 1);
+            if (dx != 0 && a[0] == b[0] && Math.min(a[1], b[1]) <= cz && Math.max(a[1], b[1]) >= cz && (a[0] - cx) * dx > 0)
+                mejor = dx > 0 ? Math.max(mejor, a[0]) : Math.min(mejor, a[0]);
+            if (dz != 0 && a[1] == b[1] && Math.min(a[0], b[0]) <= cx && Math.max(a[0], b[0]) >= cx && (a[1] - cz) * dz > 0)
+                mejor = dz > 0 ? Math.max(mejor, a[1]) : Math.min(mejor, a[1]);
+        }
+        return mejor;
     }
 
     /** Distancia de (x, z) al contorno del rectángulo {x0, z0, x1, z1} (dentro o fuera). */
