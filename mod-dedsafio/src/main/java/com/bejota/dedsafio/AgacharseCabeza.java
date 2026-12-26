@@ -28,7 +28,11 @@ public class AgacharseCabeza extends BasicAnimation {
     @SuppressWarnings("rawtypes")
     public void apply(AbstractClientPlayer e, PlayerData data, PlayerModel model, BodyPart part, float delta, float tick) {
         if (part != BodyPart.HEAD) return;
-        Quaternionf torso = new Quaternionf().rotationZYX(model.body.zRot, model.body.yRot, model.body.xRot);
+        // Torso vanilla agachado + el mecido de cada paso (calculado aquí para no depender del orden).
+        float[] c = Contoneo.calcular(e, delta);
+        float mecido = c[0], giro = c[1];
+        model.head.x += Contoneo.desplazamiento(mecido);
+        Quaternionf torso = new Quaternionf().rotationZYX(mecido * 0.6f, giro * 0.5f, 0.5f);
         Quaternionf mira = new Quaternionf().rotationZYX(model.head.zRot, model.head.yRot, model.head.xRot);
         Vector3f v = torso.mul(mira).getEulerAnglesZYX(new Vector3f());
         model.head.xRot = v.x;

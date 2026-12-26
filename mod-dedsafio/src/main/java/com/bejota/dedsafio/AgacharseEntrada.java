@@ -9,6 +9,7 @@ import dev.tr7zw.notenoughanimations.versionless.animations.BodyPart;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
 /** Al agacharse, la postura entra poco a poco en medio segundo (CrouchEnterBlendAnimation). */
@@ -44,9 +45,22 @@ public class AgacharseEntrada extends BasicAnimation {
             case RIGHT_LEG -> model.rightLeg;
             default -> null;
         };
-        if (p == null || suave >= 1f) return;
-        p.xRot *= suave;
-        p.yRot *= suave;
-        p.zRot *= suave;
+        if (p == null) return;
+        if (suave < 1f) {
+            p.xRot *= suave;
+            p.yRot *= suave;
+            p.zRot *= suave;
+        }
+        float[] c = Contoneo.calcular(e, delta);
+        float mecido = c[0] * suave, giro = c[1] * suave, abre = c[2] * suave;
+        float dx = Contoneo.desplazamiento(mecido);
+        switch (part) {
+            case BODY -> { model.body.zRot += mecido; model.body.yRot += giro; model.body.x += dx; }
+            case RIGHT_ARM -> { model.rightArm.zRot += mecido + abre; model.rightArm.yRot += giro; model.rightArm.x += dx; model.rightArm.y -= Mth.sin(mecido) * 5f; model.rightArm.z += giro * 5f; }
+            case LEFT_ARM -> { model.leftArm.zRot += mecido - abre; model.leftArm.yRot += giro; model.leftArm.x += dx; model.leftArm.y += Mth.sin(mecido) * 5f; model.leftArm.z -= giro * 5f; }
+            case RIGHT_LEG -> model.rightLeg.zRot += 0.04f * c[3] * suave;
+            case LEFT_LEG -> model.leftLeg.zRot -= 0.04f * c[3] * suave;
+            default -> {}
+        }
     }
 }
