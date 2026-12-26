@@ -1,0 +1,25 @@
+name: Obtener Not Enough Animations (NeoForge 1.21.1)
+
+on:
+  push:
+    branches: [mod-dedsafio]
+    paths:
+      - '.github/workflows/obtener-nea.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p mod-dedsafio/libs
+          curl -sSL -o mod-dedsafio/libs/notenoughanimations-neoforge-1.12.8-mc1.21.1.jar https://cdn.modrinth.com/data/MPCX6s5C/versions/wu7rqD9A/notenoughanimations-neoforge-1.12.8-mc1.21.1.jar
+          ls -la mod-dedsafio/libs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+          git add -f mod-dedsafio/libs
+          git diff --cached --quiet || (git commit -m "NEA para compilar [skip ci]" && git push)
