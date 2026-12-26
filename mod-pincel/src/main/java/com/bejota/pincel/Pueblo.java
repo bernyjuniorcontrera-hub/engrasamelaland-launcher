@@ -113,13 +113,27 @@ public final class Pueblo {
 
         // 2) calles: la principal de piedra, las secundarias de tierra (con puentes si cruzan agua)
         List<GeneradorCaminos.Resultado> resCalles = new ArrayList<>();
+        Set<Long> celdasCalle = new HashSet<>();
         GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
         for (PlanPueblo.Calle c : plan.calles()) {
             // un tipo de calle por zona: piedra en las principales (centro), tierra en las secundarias (afueras y granjas)
             GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.CALLE_CENTRO : GeneradorCaminos.Estilo.CALLE_TIERRA;
             // calles angostas: la principal ~3 de ancho, las secundarias ~2
             // ancho fijo: 3 las principales, 2 las secundarias
-            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(c.puntos(), e, terreno, r.nextLong(), c.principal() ? 3.0 : 2.0);
+            // las principales salen por la muralla: se alargan hasta pasar el muro (ahí queda la puerta)
+            List<int[]> pc = new ArrayList<>(c.puntos());
+            if (c.principal() && !pc.isEmpty()) {
+                int[] fin = pc.get(pc.size() - 1);
+                double ang = Math.atan2(fin[1] - cz, fin[0] - cx), rMuro = 0;
+                for (int[] a : anillo) {
+                    double d = Math.atan2(a[1] - cz, a[0] - cx) - ang;
+                    d = Math.atan2(Math.sin(d), Math.cos(d));
+                    if (Math.abs(d) < 0.15) rMuro = Math.max(rMuro, Math.hypot(a[0] - cx, a[1] - cz));
+                }
+                double rf = Math.hypot(fin[0] - cx, fin[1] - cz);
+                if (rMuro + 10 > rf) pc.add(new int[]{(int) Math.round(cx + Math.cos(ang) * (rMuro + 10)), (int) Math.round(cz + Math.sin(ang) * (rMuro + 10))});
+            }
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pc, e, terreno, r.nextLong(), c.principal() ? 3.0 : 2.0);
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
             // la calle llega hasta el borde de la plaza, sin meterse en el círculo empedrado
             final int rr = (rp + 1) * (rp + 1);
@@ -129,7 +143,7 @@ public final class Pueblo {
             res.adornos.removeIf(a -> huellas.contains(k(a.x(), a.z())));
             Caminos.poner(level, res, antes);
             resCalles.add(res);
-            for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
+            for (GeneradorCaminos.Columna col : res.columnas) { protegido.add(k(col.x(), col.z())); celdasCalle.add(k(col.x(), col.z())); }
         }
         // tramo final hacia la iglesia en ladrillo y granito (lo importante del pueblo)
         for (PlanPueblo.Pieza pi : plan.piezas()) {
@@ -200,7 +214,7 @@ public final class Pueblo {
 
         // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
         com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
-                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z));
+                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> celdasCalle.contains(k(x, z)) || Caminos.esCamino(level, x, z));
         // torres de vigía integradas en el muro: ocupan el sitio de algunas torres del kit, repartidas alrededor
         List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
         List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
