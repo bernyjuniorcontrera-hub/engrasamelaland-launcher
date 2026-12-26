@@ -31,8 +31,12 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
     public void setCustomAnimations(RanaEntity rana, long id, AnimationState<RanaEntity> estado) {
         super.setCustomAnimations(rana, id, estado);
         // GeckoLib gira la cabeza al revés en vertical con este modelo (mirabas abajo y la rana miraba arriba): se invierte y se limita
+        // cabeza arriba/abajo con la mirada, calculado aquí mismo (más suave que el jugador y con tope)
         GeoBone cabeza = getAnimationProcessor().getBone("head");
-        if (cabeza != null) cabeza.setRotX(Mth.clamp(-cabeza.getRotX(), -0.45f, 0.45f));
+        if (cabeza != null) {
+            float pitch = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(estado.getPartialTick(), rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
+            cabeza.setRotX(Mth.clamp(-pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
+        }
         float px, py;
         Player p = null; // el jugador más cercano que no sea el que lleva puesta la rana
         double mejor = 100;
@@ -65,6 +69,9 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos); girar("arm_r", brazos * 0.5f);
         }
+        // el bastón siempre recto en la mano, aunque el brazo se balancee o el cuerpo se incline
+        GeoBone baston = getAnimationProcessor().getBone("staff"), brazo = getAnimationProcessor().getBone("arm_r"), cuerpo = getAnimationProcessor().getBone("body");
+        if (baston != null && brazo != null && cuerpo != null) { baston.setRotX(-(brazo.getRotX() + cuerpo.getRotX())); baston.setRotZ(-(brazo.getRotZ() + cuerpo.getRotZ())); }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);
             if (b != null) { b.setPosX(px); b.setPosY(py); }

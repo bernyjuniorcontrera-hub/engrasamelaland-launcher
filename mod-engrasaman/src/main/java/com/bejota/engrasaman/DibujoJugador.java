@@ -21,6 +21,8 @@ public final class DibujoJugador {
 
     /** Solo para la prueba en la nube: gira la rana para fotografiarla de lado. */
     public static float giroPrueba = 0;
+    /** Solo para la prueba: hacia dónde mira la rana en vertical (NaN = como el jugador). */
+    public static float pitchPrueba = Float.NaN;
 
     private static final Map<UUID, RanaEntity> CUERPOS = new ConcurrentHashMap<>();
 

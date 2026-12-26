@@ -82,11 +82,12 @@ public final class PruebaCliente {
         foto(t, 260, "9-primera-persona-golpe");
         // mirando abajo, de lado, para la cabeza
         if (t == 265) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; DibujoJugador.giroPrueba = 90; }
-        if (t >= 265 && t < 285) mc.player.setXRot(35);
+        if (t >= 265) mc.player.setXRot(10);
+        if (t == 266) DibujoJugador.pitchPrueba = 40;    // la rana mira abajo
         foto(t, 280, "a-mira-abajo-lado");
-        if (t == 285) mc.player.setXRot(-35);
-        if (t >= 285) mc.player.setXRot(-35);
+        if (t == 285) DibujoJugador.pitchPrueba = -40;   // la rana mira arriba
         foto(t, 295, "b-mira-arriba-lado");
+        if (t == 297) DibujoJugador.pitchPrueba = Float.NaN;
         if (t == 300) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
