@@ -21,6 +21,10 @@ jobs:
           timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" python3 lanzar.py 26.3 > juego.log 2>&1 || true
           tail -60 juego.log
           ls juego/screenshots | head -80 || true
+          mkdir -p ../capturas/original && rm -f ../capturas/original/*
+          for f in juego/screenshots/*.png; do [ -f "$f" ] && convert "$f" -resize 640x "../capturas/original/$(basename "${f%.png}" | sed 's/^[0-9]*_//').jpg"; done || true
+          tail -200 juego/logs/latest.log > ../capturas/original/latest.log 2>/dev/null || cp juego.log ../capturas/original/latest.log
+          cd $GITHUB_WORKSPACE && git config user.name ci && git config user.email ci@x && git add mod-dedsafio/capturas && git commit -qm "capturas original [skip ci]" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: original, path: "mod-dedsafio/prueba-original/juego/screenshots\nmod-dedsafio/prueba-original/juego.log\nmod-dedsafio/prueba-original/juego/logs/latest.log" }
@@ -41,6 +45,9 @@ jobs:
           DEDSAFIO_PRUEBA=1 timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > juego.log 2>&1 || true
           grep -E "DEDSAFIO|Exception|ERROR" juego.log | head -40 || true
           ls run/screenshots | head -80 || true
+          mkdir -p capturas/nuestro && rm -f capturas/nuestro/*
+          for f in run/screenshots/*.png; do [ -f "$f" ] && convert "$f" -resize 640x "capturas/nuestro/$(basename "${f%.png}").jpg"; done || true
+          cd $GITHUB_WORKSPACE && git config user.name ci && git config user.email ci@x && git add mod-dedsafio/capturas && git commit -qm "capturas nuestro [skip ci]" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: nuestro, path: "mod-dedsafio/run/screenshots\nmod-dedsafio/juego.log" }

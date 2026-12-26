@@ -52,8 +52,21 @@ shutil.copy('dedsafio-player-animations-1.0.4.jar', mods)
 gt = os.path.join(BASE, 'gametest'); os.makedirs(gt, exist_ok=True)
 z = zipfile.ZipFile(fapi); mcp = []
 for n in z.namelist():
-    if n.startswith('META-INF/jars/') and ('client-gametest' in n or 'api-base' in n):
+    if n.startswith('META-INF/jars/') and 'api-base' in n:
         p = os.path.join(gt, os.path.basename(n)); open(p, 'wb').write(z.read(n)); mcp.append(p)
+# el módulo de pruebas no viene dentro de fabric-api: se baja aparte del maven de Fabric
+import re
+fv = json.load(z.open('fabric.mod.json'))
+modv = None
+for n in z.namelist():
+    if 'client-gametest' in n: modv = n
+gtver = re.search(r'fabric-client-gametest-api-v1-version=([^\n]+)', urllib.request.urlopen(f'https://raw.githubusercontent.com/FabricMC/fabric-api/{VER}/gradle.properties').read().decode()).group(1).strip()
+meta = urllib.request.urlopen('https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-client-gametest-api-v1/maven-metadata.xml').read().decode()
+cands = [v for v in re.findall(r'<version>([^<]+)</version>', meta) if v.startswith(gtver + '+')]
+print('gametest', gtver, cands)
+gv = cands[-1]
+gjar = get(f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-client-gametest-api-v1/{gv}/fabric-client-gametest-api-v1-{gv}.jar', os.path.join(mods, f'fabric-client-gametest-api-v1-{gv}.jar'))
+mcp.append(gjar)
 os.makedirs('clases', exist_ok=True)
 subprocess.check_call(['javac', '-d', 'clases', '-cp', os.pathsep.join(cp + mcp), 'src/com/bejota/prueba/PruebaAgachar.java'])
 with zipfile.ZipFile(os.path.join(mods, 'pruebaagachar.jar'), 'w') as o:
