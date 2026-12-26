@@ -44,6 +44,9 @@ final class Iconos {
             case CALZADA -> new ItemStack(Items.POLISHED_ANDESITE);
             case SENDERO -> new ItemStack(Items.GRAVEL);
             case BARRO -> new ItemStack(Items.MUD_BRICKS);
+            case CALLE_CENTRO -> new ItemStack(Items.ANDESITE);
+            case CALLE_TIERRA -> new ItemStack(Items.COARSE_DIRT);
+            case CALLE_REAL -> new ItemStack(Items.BRICKS);
         };
     }
 
