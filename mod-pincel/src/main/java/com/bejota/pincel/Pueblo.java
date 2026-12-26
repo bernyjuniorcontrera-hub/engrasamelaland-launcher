@@ -61,7 +61,7 @@ public final class Pueblo {
                 new int[]{rect[0], rect[3]}, new int[]{rect[0], rect[1]});
         double radioMuro = 0;
         for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
-        int rc = Math.max(rp + 62, (int) radioMuro + 34);
+        int rc = Math.max(rp + 62, (int) radioMuro + 30);
         long sem = semilla * 31 + 7;
         for (BlockPos q : Limpieza.zona(level, new BlockPos(cx, Terreno.superficie(level, cx, cz), cz), rc, (x, z) -> false)) {
             antes.putIfAbsent(q, level.getBlockState(q));
@@ -98,13 +98,13 @@ public final class Pueblo {
         for (int z = rect[1]; z <= rect[3]; z += 3) { contorno.add(Terreno.superficie(level, rect[0], z)); contorno.add(Terreno.superficie(level, rect[2], z)); }
         java.util.Collections.sort(contorno);
         int yMuro = contorno.get(contorno.size() / 2);
-        for (int x = rect[0] - 26; x <= rect[2] + 26; x++) for (int z = rect[1] - 26; z <= rect[3] + 26; z++) {
+        for (int x = rect[0] - 22; x <= rect[2] + 22; x++) for (int z = rect[1] - 22; z <= rect[3] + 22; z++) {
             double dm = distanciaBorde(rect, x, z);
-            if (dm > 25) continue;
+            if (dm > 21) continue;
             int h = Terreno.superficie(level, x, z);
-            if (Caminos.esAgua(level, x, z) && dm > 13) continue;
-            int y = dm <= 13 ? yMuro : (int) Math.round(yMuro + (h - yMuro) * (dm - 13) / 12.0);
-            if (y != h || dm <= 13) nivelar(level, x, z, y, dm <= 13 ? 44 : 4, antes);
+            if (Caminos.esAgua(level, x, z) && dm > 11) continue;
+            int y = dm <= 11 ? yMuro : (int) Math.round(yMuro + (h - yMuro) * (dm - 11) / 10.0);
+            if (y != h || dm <= 11) nivelar(level, x, z, y, dm <= 11 ? 6 : 3, antes);
         }
 
         // 1) plaza: nivelada y empedrada a mano (mezcla de piedras, más gastada en el centro)
@@ -270,10 +270,11 @@ public final class Pueblo {
         // zona: centro, alcance (aviso de entrada) y la muralla ensanchada 8 bloques (muro de 7 y torres de 9: protección de la aldea)
         int[] zona = new int[4 + 2 * anillo.size()];
         zona[0] = cx; zona[1] = cz; zona[2] = plan.alcance(); zona[3] = anillo.size();
+        int[] zp = PlanPueblo.zonaProtegida(plan, rect); // la muralla con sus torres y los alrededores (granjas, molinos, trigales)
         for (int i = 0; i < anillo.size(); i++) {
             int[] a = anillo.get(i);
-            zona[4 + 2 * i] = a[0] + (a[0] > cx ? 12 : -12); // la muralla y sus torres de esquina quedan dentro
-            zona[5 + 2 * i] = a[1] + (a[1] > cz ? 12 : -12);
+            zona[4 + 2 * i] = a[0] > cx ? zp[2] : zp[0];
+            zona[5 + 2 * i] = a[1] > cz ? zp[3] : zp[1];
         }
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);
