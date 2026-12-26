@@ -194,6 +194,21 @@ public final class Trazados {
         return dz >= 0 ? "south" : "north";
     }
 
+    /** Índices (en la línea) de las torres de la muralla: cada 32 bloques, en los extremos y junto a cada puerta. */
+    public static List<Integer> indicesTorres(List<int[]> lin, List<int[]> ps) {
+        int n = lin.size();
+        java.util.TreeSet<Integer> torres = new java.util.TreeSet<>();
+        for (int i = 0; i < n; i += 32) if (!cercaDePuerta(ps, i, 6)) torres.add(i);
+        if (!cercaDePuerta(ps, n - 1, 6)) torres.add(n - 1);
+        for (int[] p : ps) {
+            if (p[0] - 6 >= 0) torres.add(p[0] - 6);
+            if (p[1] + 6 < n) torres.add(p[1] + 6);
+        }
+        List<Integer> lt = new ArrayList<>();
+        for (int i : torres) if (lt.isEmpty() || i - lt.get(lt.size() - 1) >= 12) lt.add(i);
+        return lt;
+    }
+
     private static void muralla(Map<Long, String> m, List<int[]> lin, List<int[]> ps, Terreno t) {
         int n = lin.size();
         if (n < 4) return;
@@ -221,18 +236,15 @@ public final class Trazados {
             for (int d = -8; d <= 8; d++) { int j = i + d; if (j < 0 || j >= n) continue; sum += suelo[j]; c++; }
             base[i] = (int) Math.round(sum / c);
         }
-
-        // torres: cada 32 bloques, en los extremos y a los dos lados de cada puerta
-        java.util.TreeSet<Integer> torres = new java.util.TreeSet<>();
-        for (int i = 0; i < n; i += 32) if (!cercaDePuerta(ps, i, 6)) torres.add(i);
-        if (!cercaDePuerta(ps, n - 1, 6)) torres.add(n - 1);
-        for (int[] p : ps) {
-            if (p[0] - 6 >= 0) torres.add(p[0] - 6);
-            if (p[1] + 6 < n) torres.add(p[1] + 6);
+        List<Integer> lt0 = indicesTorres(lin, ps);
+        for (int ti : lt0) for (int d = -6; d <= 6; d++) { int j = ti + d; if (j >= 0 && j < n) base[j] = base[ti]; }
+        // que el camino de ronda nunca suba o baje más de 1 de un bloque al siguiente (con escalón en cada subida)
+        for (int pasada = 0; pasada < 4; pasada++) {
+            for (int i = 1; i < n; i++) base[i] = Math.max(base[i - 1] - 1, Math.min(base[i - 1] + 1, base[i]));
+            for (int i = n - 2; i >= 0; i--) base[i] = Math.max(base[i + 1] - 1, Math.min(base[i + 1] + 1, base[i]));
         }
-        // quitar torres demasiado juntas
-        List<Integer> lt = new ArrayList<>();
-        for (int i : torres) if (lt.isEmpty() || i - lt.get(lt.size() - 1) >= 12) lt.add(i);
+
+        List<Integer> lt = indicesTorres(lin, ps);
         Map<Long, int[]> torreDe = new java.util.HashMap<>(); // celda -> {índice de la torre, a, b}
         for (int ti : lt) {
             int[] c = lin.get(ti);
@@ -342,6 +354,22 @@ public final class Trazados {
             }
         }
 
+        // ---- escalones del camino de ronda donde sube un bloque (para andar sin saltar)
+        for (int[] q : celda.values()) {
+            int x = q[0], z = q[1], i = q[2], o = q[3];
+            if (Math.abs(o) > 1 || torreDe.containsKey(GeneradorCasas.clave(x, z))) continue;
+            for (int d = -1; d <= 1; d += 2) {
+                int j = i + d;
+                if (j < 0 || j >= n || base[j] != base[i] + 1) continue;
+                int sx = (int) Math.round(tan[i][0] * d), sz = (int) Math.round(tan[i][1] * d);
+                if (sx != 0 && sz != 0) { if (Math.abs(tan[i][0]) >= Math.abs(tan[i][1])) sz = 0; else sx = 0; }
+                pon(m, x, base[i] + SUELO_RONDA + 1, z, "minecraft:stone_brick_stairs[facing=" + haciaNombre(sx, sz) + ",half=bottom,shape=straight,waterlogged=false]");
+                pon(m, x, base[i] + SUELO_RONDA + 2, z, "minecraft:air");
+                pon(m, x, base[i] + SUELO_RONDA + 3, z, "minecraft:air");
+                break;
+            }
+        }
+
         // ---- escaleras
         for (Map.Entry<Long, int[]> e : escalon.entrySet()) {
             int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
@@ -382,7 +410,7 @@ public final class Trazados {
                     if (anillo) {
                         if (dy <= 12) st = piedra(x, y, z);
                         else st = Math.floorMod(a + b, 2) == 0 ? "minecraft:stone_brick_slab[type=bottom,waterlogged=false]" : null;
-                        if (puertaRonda && (dy == 8 || dy == 9)) st = "minecraft:air";
+                        if (puertaRonda && (dy >= 8 && dy <= 10)) st = "minecraft:air";
                         // aspilleras en los cuatro lados
                         if (!puertaRonda && dy == 9 && ((a == 0 && Math.abs(b) == 4) || (b == 0 && Math.abs(a) == 4))) st = "minecraft:air";
                     } else {

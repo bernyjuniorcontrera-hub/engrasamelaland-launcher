@@ -192,7 +192,7 @@ public final class PlanPueblo {
         if (almacen != null) colocarCerca(piezas, ocupado, mundo, r, almacen, "almacen", cx, cz, alcance * 0.75, alcance * 0.95, 6, 2);
         // torres de vigía al final de las calles principales, junto a la entrada
         Plantillas.Plantilla atalaya = uno(Plantillas.conRol("atalaya"), r);
-        if (atalaya != null) for (Calle c : calles) {
+        if (atalaya != null && false) for (Calle c : calles) { // ahora van pegadas a la muralla (Pueblo, tras hacerla)
             if (!c.principal) continue;
             int[] fin = c.puntos.get(c.puntos.size() - 1);
             colocarCerca(piezas, ocupado, mundo, r, atalaya, "atalaya", fin[0], fin[1], 7, 16, 4, 1);
@@ -286,7 +286,7 @@ public final class PlanPueblo {
         return dz > 0 ? 2 : 0;
     }
 
-    private static Pieza mirando(Plantillas.Plantilla p, int cxp, int czp, double vx, double vz, String rol) {
+    public static Pieza mirando(Plantillas.Plantilla p, int cxp, int czp, double vx, double vz, String rol) {
         int giro = Plantillas.giroPara(p, cardinal(vx, vz));
         return new Pieza(p, cxp - p.anchoGirado(giro) / 2, czp - p.largoGirado(giro) / 2, giro, rol);
     }

@@ -106,6 +106,11 @@ public final class Pueblo {
             protegido.add(k(x, z));
         }
 
+        // huellas de los edificios: las calles no pasan por dentro de ninguno
+        Set<Long> huellas = new HashSet<>();
+        for (PlanPueblo.Pieza pi : plan.piezas()) if (!pi.rol().startsWith("arbol"))
+            for (int x = pi.x0(); x <= pi.x1(); x++) for (int z = pi.z0(); z <= pi.z1(); z++) huellas.add(k(x, z));
+
         // 2) calles: la principal de piedra, las secundarias de tierra (con puentes si cruzan agua)
         List<GeneradorCaminos.Resultado> resCalles = new ArrayList<>();
         GeneradorCaminos.Terreno terreno = Caminos.terreno(level);
@@ -117,6 +122,8 @@ public final class Pueblo {
             final int rr = (rp + 1) * (rp + 1);
             res.columnas.removeIf(col -> (col.x() - cx) * (col.x() - cx) + (col.z() - cz) * (col.z() - cz) <= rr);
             res.adornos.removeIf(a -> (a.x() - cx) * (a.x() - cx) + (a.z() - cz) * (a.z() - cz) <= rr);
+            res.columnas.removeIf(col -> huellas.contains(k(col.x(), col.z())));
+            res.adornos.removeIf(a -> huellas.contains(k(a.x(), a.z())));
             Caminos.poner(level, res, antes);
             resCalles.add(res);
             for (GeneradorCaminos.Columna col : res.columnas) protegido.add(k(col.x(), col.z()));
@@ -191,6 +198,30 @@ public final class Pueblo {
             protegido.add(k(b.x(), b.z()));
         }
         for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
+
+        // 5c) torres de vigía (plantilla "Torre de vigía") pegadas a la muralla por dentro, junto a sus torres,
+        //     repartidas alrededor; el camino de ronda sigue libre
+        Plantillas.Plantilla vigia = null;
+        for (Plantillas.Plantilla pl : Plantillas.conRol("atalaya")) { vigia = pl; break; }
+        if (vigia != null) {
+            List<int[]> linM = com.bejota.pincel.nucleo.Trazados.linea(anillo);
+            List<Integer> torresM = com.bejota.pincel.nucleo.Trazados.indicesTorres(linM, com.bejota.pincel.nucleo.Trazados.puertas(linM, tm));
+            int quiero = Math.min(4, torresM.size()), puestas = 0;
+            for (int q = 0; q < torresM.size() && puestas < quiero; q++) {
+                int idx = torresM.get((q * torresM.size() / Math.max(1, quiero) + q / quiero) % torresM.size());
+                int[] c = linM.get(idx);
+                double vx = cx - c[0], vz = cz - c[1], l = Math.max(1, Math.hypot(vx, vz));
+                int px = (int) Math.round(c[0] + vx / l * 16), pz = (int) Math.round(c[1] + vz / l * 16);
+                PlanPueblo.Pieza pv = PlanPueblo.mirando(vigia, px, pz, vx, vz, "atalaya");
+                boolean choca = false;
+                for (int x = pv.x0() - 2; x <= pv.x1() + 2 && !choca; x++) for (int z = pv.z0() - 2; z <= pv.z1() + 2; z++)
+                    if (celdasPiezas.contains(k(x, z))) { choca = true; break; }
+                if (choca) continue;
+                colocar(level, pv, null, protegido, antes, ajustar);
+                for (int x = pv.x0(); x <= pv.x1(); x++) for (int z = pv.z0(); z <= pv.z1(); z++) { protegido.add(k(x, z)); celdasPiezas.add(k(x, z)); }
+                puestas++;
+            }
+        }
 
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
