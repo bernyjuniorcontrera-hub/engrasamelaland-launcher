@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+version = '1.0.0'
+group = 'com.bejota.engrasaman'
+base { archivesName = 'engrasaman-1.21.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // GeckoLib 4.9.6 para NeoForge 1.21.1 (la misma que trae el modpack)
+    implementation 'maven.modrinth:geckolib:k7D9pAsm'
+}
+
+neoForge {
+    version = '21.1.268'
+    mods {
+        engrasaman { sourceSet sourceSets.main }
+    }
+    runs {
+        server {
+            server()
+            systemProperty 'engrasaman.prueba', 'true'
+            programArgument '--nogui'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
