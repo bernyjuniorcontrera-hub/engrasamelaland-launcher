@@ -29,7 +29,7 @@ out vec2 texCoord0;
 
 // dos tonos duros, como dibujo animado: luz plena o sombra fría (tira a morado, como se sombrea en las skins)
 vec3 bandas(float l) {
-    if (l > 0.72) return vec3(1.0);
+    if (l > 0.5) return vec3(1.0);
     return vec3(0.66, 0.62, 0.82);
 }
 
