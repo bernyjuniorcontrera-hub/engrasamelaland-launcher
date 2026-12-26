@@ -84,14 +84,14 @@ public final class PlanPueblo {
             for (int j = 0; j < eje.size(); j++) {
                 int[] q = eje.get(j);
                 double dc = Math.hypot(q[0] - cx, q[1] - cz);
-                if (dc < rp + 34 || j % 46 != 0 || j > eje.size() - 20) continue;
+                if (dc < rp + 26 || j % 30 != 0 || j > eje.size() - 16) continue;
                 int[] q2 = eje.get(Math.min(eje.size() - 1, j + 4)), q0 = eje.get(Math.max(0, j - 4));
                 double tx = q2[0] - q0[0], tz = q2[1] - q0[1], tl = Math.max(1e-6, Math.hypot(tx, tz));
                 tx /= tl; tz /= tl;
                 for (int ld = -1; ld <= 1; ld += 2) {
                     if (ld != lado && r.nextInt(3) == 0) continue;
                     double nx = -tz * ld, nz = tx * ld;
-                    int largo = 46 + r.nextInt(22);
+                    int largo = 52 + r.nextInt(30);
                     List<int[]> pts = new ArrayList<>();
                     double lat = 0;
                     for (double t = 4; t <= largo; t += 12) {
@@ -197,44 +197,37 @@ public final class PlanPueblo {
             int[] fin = c.puntos.get(c.puntos.size() - 1);
             colocarCerca(piezas, ocupado, mundo, r, atalaya, "atalaya", fin[0], fin[1], 7, 16, 4, 1);
         }
-        // molinos en lo alto de los campos, cada uno rodeado de sus sembradíos
+        // molinos y granjas, cada uno con su trigal, en las cuñas que quedan entre las calles principales
+        // (dentro del pueblo: así no quedan huecos vacíos y todo cabe dentro de la muralla)
         Plantillas.Plantilla molino = uno(Plantillas.conRol("molino"), r);
-        double base = r.nextDouble() * Math.PI * 2;
-        for (int m = 0; m < 3 && molino != null; m++) {
-            double ang = base + m * Math.PI * 2 / 3 + (r.nextDouble() - 0.5) * 0.4;
-            Pieza pm = null;
-            for (int intento = 0; intento < 40 && pm == null; intento++) {
-                double d = alcance + 18 + r.nextDouble() * 30;
-                int px = (int) Math.round(cx + Math.cos(ang) * d), pz = (int) Math.round(cz + Math.sin(ang) * d);
-                Pieza p0 = mirando(molino, px, pz, cx - px, cz - pz, "molino");
-                if (cabe(p0, ocupado, mundo, 6) && discoLibre(p0.cx(), p0.cz(), TRIGAL_MOLINO, ocupado)) pm = p0;
-                ang += 0.15;
-            }
-            if (pm == null) continue;
-            reservar(pm, ocupado, 2);
-            piezas.add(pm);
-            // el molino en medio de un trigal grande y seguido, que sigue el terreno (sin vallas)
-            trigales.add(new int[]{pm.cx(), pm.cz(), TRIGAL_MOLINO});
-            reservarDisco(pm.cx(), pm.cz(), TRIGAL_MOLINO, ocupado);
-        }
-        // granjas: casa de campo con su establo y sus campos
         Plantillas.Plantilla granja = uno(Plantillas.conRol("granja"), r), establo = uno(Plantillas.conRol("establo"), r);
-        for (int g = 0; g < 3 && granja != null; g++) {
-            double ang = base + Math.PI / 3 + g * Math.PI * 2 / 3;
-            Pieza pg = null;
-            for (int intento = 0; intento < 40 && pg == null; intento++) {
-                double d = alcance + 10 + r.nextDouble() * 34;
-                int px = (int) Math.round(cx + Math.cos(ang) * d), pz = (int) Math.round(cz + Math.sin(ang) * d);
-                Pieza p0 = mirando(granja, px, pz, cx - px, cz - pz, "granja");
-                if (cabe(p0, ocupado, mundo, 6) && discoLibre(p0.cx(), p0.cz(), TRIGAL_GRANJA, ocupado)) pg = p0;
-                ang += 0.15;
+        List<double[]> cunas = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            double a1 = angulos[i], a2 = angulos[(i + 1) % 4];
+            if (a2 < a1) a2 += Math.PI * 2;
+            cunas.add(new double[]{(a1 + a2) / 2, a2 - a1});
+        }
+        for (int i = 0; i < 4; i++) {
+            boolean esMolino = i % 2 == 0;
+            Plantillas.Plantilla tp = esMolino ? molino : granja;
+            if (tp == null) continue;
+            int radioT = esMolino ? TRIGAL_MOLINO : TRIGAL_GRANJA;
+            Pieza elegida = null;
+            for (double d = rp + 30; d <= alcance + 25 && elegida == null; d += 4) {
+                for (double desv = 0; desv <= 0.5 && elegida == null; desv += 0.1) for (int sg = -1; sg <= 1 && elegida == null; sg += 2) {
+                    double ang = cunas.get(i)[0] + sg * desv * cunas.get(i)[1] * 0.5;
+                    int px = (int) Math.round(cx + Math.cos(ang) * d), pz = (int) Math.round(cz + Math.sin(ang) * d);
+                    Pieza p0 = mirando(tp, px, pz, cx - px, cz - pz, esMolino ? "molino" : "granja");
+                    if (cabe(p0, ocupado, mundo, 6) && discoLibre(p0.cx(), p0.cz(), radioT, ocupado)) elegida = p0;
+                    if (desv == 0) break;
+                }
             }
-            if (pg == null) continue;
-            reservar(pg, ocupado, 2);
-            piezas.add(pg);
-            if (establo != null) colocarCerca(piezas, ocupado, mundo, r, establo, "establo", pg.cx(), pg.cz(), 14, 24, 6, 2);
-            trigales.add(new int[]{pg.cx(), pg.cz(), TRIGAL_GRANJA});
-            reservarDisco(pg.cx(), pg.cz(), TRIGAL_GRANJA, ocupado);
+            if (elegida == null) continue;
+            reservar(elegida, ocupado, 2);
+            piezas.add(elegida);
+            if (!esMolino && establo != null) colocarCerca(piezas, ocupado, mundo, r, establo, "establo", elegida.cx(), elegida.cz(), 13, 20, 6, 2);
+            trigales.add(new int[]{elegida.cx(), elegida.cz(), radioT});
+            reservarDisco(elegida.cx(), elegida.cz(), radioT, ocupado);
         }
         // senderos de tierra desde cada molino, granja y establo hasta la calle más cercana
         List<int[]> ejes = new ArrayList<>();
@@ -341,21 +334,25 @@ public final class PlanPueblo {
     }
 
     /**
-     * Muralla alrededor del casco del pueblo (casas, plaza, huertos, herrerías...): los molinos, granjas y campos
-     * quedan fuera, como en los pueblos medievales. Devuelve el anillo cerrado de puntos (x, z).
+     * Muralla alrededor de todo el pueblo: casas, plaza, herrerías, molinos, granjas y sus trigales. Devuelve el anillo cerrado de puntos (x, z).
      */
     public static List<int[]> muralla(Plan pl) {
         int n = 40;
         double[] rad = new double[n];
         for (Pieza e : pl.piezas()) {
             String rol = e.rol();
-            if (rol.startsWith("arbol") || rol.equals("campo") || rol.equals("molino") || rol.equals("granja") || rol.equals("establo") || rol.equals("atalaya")) continue;
+            if (rol.startsWith("arbol")) continue;
             int[][] esq = {{e.x0(), e.z0()}, {e.x1(), e.z0()}, {e.x0(), e.z1()}, {e.x1(), e.z1()}};
             for (int[] q : esq) {
                 double dx = q[0] - pl.cx(), dz = q[1] - pl.cz();
                 int s = (int) Math.floor((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI) * n) % n;
                 rad[s] = Math.max(rad[s], Math.hypot(dx, dz));
             }
+        }
+        for (int[] tg : pl.trigales()) for (int t = 0; t < 16; t++) {
+            double a = t * Math.PI / 8, dx = tg[0] + Math.cos(a) * tg[2] - pl.cx(), dz = tg[1] + Math.sin(a) * tg[2] - pl.cz();
+            int s = (int) Math.floor((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI) * n) % n;
+            rad[s] = Math.max(rad[s], Math.hypot(dx, dz));
         }
         double base = pl.radioPlaza() + 30;
         for (int i = 0; i < n; i++) rad[i] = Math.max(rad[i], base);
