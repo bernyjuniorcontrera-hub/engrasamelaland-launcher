@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class NpcPresets {
     private NpcPresets() {}
 
-    public static final List<String> PRESETS = List.of("banquero", "herrero", "tabernero", "panadero", "granjero", "pastor",
+    public static final List<String> PRESETS = List.of("engrasaman", "banquero", "herrero", "tabernero", "panadero", "granjero", "pastor",
             "cantero", "cura", "molinero", "jardinero", "guardia",
             "mision-guerrero", "mision-carnicero", "mision-minero", "mision-lenador", "mision-pescador", "mision-granjero", "mision-cazador");
 
@@ -70,6 +70,10 @@ public final class NpcPresets {
             return 0;
         }
         BlockPos p = BlockPos.containing(src.getPosition());
+        if (nombre.equals("engrasaman")) { // la rana sabia es un mod aparte (GeckoLib), no un preset de Easy NPC
+            src.getServer().getCommands().performPrefixedCommand(src.withPermission(4), "summon engrasaman:engrasaman " + p.getX() + " " + p.getY() + " " + p.getZ());
+            return 1;
+        }
         String cmd = "easy_npc preset import_new data engrasacoins:easy_npc/preset/villager/" + nombre + ".npc.snbt "
                 + p.getX() + " " + p.getY() + " " + p.getZ();
         src.getServer().getCommands().performPrefixedCommand(src.withPermission(4), cmd);
