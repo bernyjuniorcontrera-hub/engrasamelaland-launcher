@@ -118,9 +118,13 @@ public final class Proteccion {
         if (e.getLevel() instanceof Level l && dentro(l, e.getPos())) e.setCanceled(true);
     }
 
-    /** Dentro de la aldea no aparecen monstruos (los aldeanos, animales y NPC sí; los generadores de mazmorra también). */
+    /**
+     * Dentro de la aldea no aparecen monstruos ni murciélagos (la muralla y las torres son huecas y oscuras por dentro);
+     * los aldeanos, animales y NPC sí; los generadores de mazmorra también.
+     */
     private static void aparicion(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) {
-        if (!(e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)) return;
+        boolean murcielago = e.getEntity() instanceof net.minecraft.world.entity.ambient.AmbientCreature;
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) && !murcielago) return;
         var tipo = e.getSpawnType();
         if (tipo == net.minecraft.world.entity.MobSpawnType.SPAWNER || tipo == net.minecraft.world.entity.MobSpawnType.SPAWN_EGG
                 || tipo == net.minecraft.world.entity.MobSpawnType.COMMAND || tipo == net.minecraft.world.entity.MobSpawnType.TRIAL_SPAWNER) return;
