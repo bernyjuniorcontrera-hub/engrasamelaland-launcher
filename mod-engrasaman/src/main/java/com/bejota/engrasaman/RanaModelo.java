@@ -35,28 +35,16 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         GeoBone cabeza = getAnimationProcessor().getBone("head");
         if (cabeza != null) {
             float pitch = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(estado.getPartialTick(), rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
-            cabeza.setRotX(Mth.clamp(pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
+            cabeza.setRotX(Mth.clamp(-pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
         }
-        float px, py;
-        Player p = null; // el jugador más cercano que no sea el que lleva puesta la rana
-        double mejor = 100;
-        for (Player o : rana.level().players()) {
-            if (o == rana.portador || o.isSpectator()) continue;
-            double d2 = o.distanceToSqr(rana);
-            if (d2 < mejor) { mejor = d2; p = o; }
-        }
-        if (p != null) {
-            Vec3 d = p.getEyePosition().subtract(rana.getEyePosition());
-            float hacia = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-            float lado = Mth.wrapDegrees(hacia - rana.getYHeadRot());
-            float arriba = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
-            float vert = arriba - rana.getXRot();
-            px = -Mth.clamp(lado / 40f, -1f, 1f) * 0.8f;
-            py = -Mth.clamp(vert / 40f, -1f, 1f) * 0.45f;
-        } else {
-            double t = rana.tickCount + estado.getPartialTick();
-            px = (float) Math.sin(t * 0.04) * 0.7f;
-            py = (float) Math.sin(t * 0.017) * 0.2f;
+        // pupilas negras que miran hacia donde mira el que lleva la rana (además del giro de la cabeza)
+        float px = 0, py = 0;
+        if (rana.portador != null) {
+            float t0 = estado.getPartialTick();
+            float lado = Mth.wrapDegrees(Mth.lerp(t0, rana.yHeadRotO, rana.yHeadRot) - Mth.lerp(t0, rana.yBodyRotO, rana.yBodyRot)) + DibujoJugador.yawPrueba;
+            float vert = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(t0, rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
+            px = -Mth.clamp(lado / 45f, -1f, 1f) * 0.9f;
+            py = -Mth.clamp(vert / 40f, -1f, 1f) * 0.5f;
         }
         // piernas y brazos al paso del jugador que la lleva (como el andar de vanilla)
         if (rana.portador != null) {

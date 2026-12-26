@@ -23,6 +23,8 @@ public final class DibujoJugador {
     public static float giroPrueba = 0;
     /** Solo para la prueba: hacia dónde mira la rana en vertical (NaN = como el jugador). */
     public static float pitchPrueba = Float.NaN;
+    /** Solo para la prueba: giro extra de la cabeza a los lados. */
+    public static float yawPrueba = 0;
 
     private static final Map<UUID, RanaEntity> CUERPOS = new ConcurrentHashMap<>();
 
@@ -51,7 +53,7 @@ public final class DibujoJugador {
         r.setYRot(p.getYRot() + giroPrueba); r.yRotO = p.yRotO + giroPrueba;
         r.setXRot(p.getXRot()); r.xRotO = p.xRotO;
         r.yBodyRot = p.yBodyRot + giroPrueba; r.yBodyRotO = p.yBodyRotO + giroPrueba;
-        r.yHeadRot = p.yHeadRot + giroPrueba; r.yHeadRotO = p.yHeadRotO + giroPrueba;
+        r.yHeadRot = p.yHeadRot + giroPrueba + yawPrueba; r.yHeadRotO = p.yHeadRotO + giroPrueba + yawPrueba;
         r.tickCount = p.tickCount;
         r.walkAnimation.setSpeed(p.walkAnimation.speed());
         r.setOnGround(p.onGround());

@@ -88,7 +88,17 @@ public final class PruebaCliente {
         if (t == 285) DibujoJugador.pitchPrueba = -40;   // la rana mira arriba
         foto(t, 295, "b-mira-arriba-lado");
         if (t == 297) DibujoJugador.pitchPrueba = Float.NaN;
-        if (t == 300) {
+        // de frente: la cabeza y las pupilas siguen la mirada
+        if (t == 300) DibujoJugador.giroPrueba = 0;
+        if (t == 301) DibujoJugador.yawPrueba = 40;
+        foto(t, 310, "c-mira-a-su-derecha");
+        if (t == 312) DibujoJugador.yawPrueba = -40;
+        foto(t, 320, "d-mira-a-su-izquierda");
+        if (t == 322) { DibujoJugador.yawPrueba = 0; DibujoJugador.pitchPrueba = -40; }
+        foto(t, 330, "e-mira-arriba-frente");
+        if (t == 332) DibujoJugador.pitchPrueba = 40;
+        foto(t, 340, "f-mira-abajo-frente");
+        if (t == 345) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
         }
