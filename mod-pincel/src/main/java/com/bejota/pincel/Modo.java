@@ -18,7 +18,7 @@ public enum Modo {
 
     public final String nombre, ayuda;
 
-    private static final Modo[] FICHAS = {DECORAR, ALDEA, CAMINO, TRAZADO, TERRENO, BOSQUE, BORRADOR};
+    private static final Modo[] FICHAS = {DECORAR, ALDEA, CAMINO, TRAZADO, TERRENO, BORRADOR};
 
     /** Las herramientas del menú radial. */
     public static Modo[] fichas() {
