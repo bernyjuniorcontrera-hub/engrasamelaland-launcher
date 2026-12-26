@@ -51,7 +51,8 @@ public final class AnimacionesDedsafio {
         }
         NotEnoughAnimationsApi.registerAnimation(new Andar());
         NotEnoughAnimationsApi.registerAnimation(new AgacharseEntrada());
-        NotEnoughAnimationsApi.registerAnimation(new AgacharseCabeza());
+        // la cabeza girando con el torso se veía rota en 1.21.1: se queda la de Minecraft
+        // NotEnoughAnimationsApi.registerAnimation(new AgacharseCabeza());
         NotEnoughAnimationsApi.registerAnimation(new NadarBrazos());
         NotEnoughAnimationsApi.refreshEnabledAnimations();
         com.mojang.logging.LogUtils.getLogger().info("DEDSAFIO ANIMACIONES REGISTRADAS");
