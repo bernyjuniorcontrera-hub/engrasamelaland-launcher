@@ -212,7 +212,7 @@ public class EditorPincel extends Screen {
             int lado = ANCHO_PANEL - 12;
             y += lado + 8;
             leyendaY = y;
-            y += 4 * 12 + 4;
+            y += 5 * 12 + 4;
             titulos.add("Clic en el mundo: construir|" + y); y += 11;
             titulos.add("R: otra distribución|" + y); y += 14;
         } else if (m == Modo.CAMINO) {
@@ -358,6 +358,10 @@ public class EditorPincel extends Screen {
     private static final int C_CALLE = 0xFFB8B0A0, C_SENDERO = 0xFF8A7458, C_PLAZA = 0xFFD8D4CC, C_CASA = 0xFFFFFFFF,
             C_EDIF = 0xFFF5C56B, C_CAMPO = 0xFFB9D27A, C_ARBOL = 0xFF3F7A3A, C_GRANJA = 0xFF9C7A50;
 
+    private static final int C_MURO = 0xFF9AA3AE;
+    private static com.bejota.pincel.nucleo.PlanPueblo.Plan planMuro;
+    private static java.util.List<int[]> muro = java.util.List.of();
+
     private static int colorPieza(String rol) {
         if (rol.startsWith("arbol")) return C_ARBOL;
         return switch (rol) {
@@ -387,6 +391,11 @@ public class EditorPincel extends Screen {
                     g.fill(px - r, pz - r, px + r + 1, pz + r + 1, col);
                 }
             }
+            if (pl != planMuro) { planMuro = pl; muro = com.bejota.pincel.nucleo.PlanPueblo.muralla(pl); }
+            for (int[] q : com.bejota.pincel.nucleo.Trazados.linea(muro)) {
+                int px = ox + (int) Math.floor((q[0] - pl.cx()) * esc), pz = oz + (int) Math.floor((q[1] - pl.cz()) * esc);
+                g.fill(px - 1, pz - 1, px + 1, pz + 1, C_MURO);
+            }
             int rp = pl.radioPlaza();
             g.fill(ox - (int) (rp * esc), oz - (int) (rp * esc), ox + (int) (rp * esc) + 1, oz + (int) (rp * esc) + 1, C_PLAZA);
             for (var e : pl.piezas()) {
@@ -400,8 +409,8 @@ public class EditorPincel extends Screen {
             g.drawString(this.font, "N", x + lado - 9, y + 3, Tema.TEXTO_2, false);
         }
         // leyenda en dos columnas
-        String[] nombres = {"Casas", "Edificios", "Plaza", "Calles", "Granjas", "Campos", "Senderos", "Árboles"};
-        int[] colores = {C_CASA, C_EDIF, C_PLAZA, C_CALLE, C_GRANJA, C_CAMPO, C_SENDERO, C_ARBOL};
+        String[] nombres = {"Casas", "Edificios", "Plaza", "Calles", "Granjas", "Campos", "Senderos", "Árboles", "Muralla"};
+        int[] colores = {C_CASA, C_EDIF, C_PLAZA, C_CALLE, C_GRANJA, C_CAMPO, C_SENDERO, C_ARBOL, C_MURO};
         for (int i = 0; i < nombres.length; i++) {
             int lx = x + (i % 2) * (lado / 2), ly = leyendaY + (i / 2) * 12;
             g.fill(lx, ly + 2, lx + 7, ly + 9, colores[i]);

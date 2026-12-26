@@ -152,6 +152,24 @@ public final class Pueblo {
             Aldeas.arco(level, resCalles.get(i), cx, cz, radio, casasVacias, antes);
         }
 
+        // 5b) muralla de piedra alrededor del casco, con puertas donde la cruzan las calles
+        List<int[]> anillo = PlanPueblo.muralla(plan);
+        com.bejota.pincel.nucleo.Trazados.Terreno tm = com.bejota.pincel.nucleo.Trazados.Terreno.con(
+                (x, z) -> Terreno.superficie(level, x, z), (x, z) -> Caminos.esCamino(level, x, z));
+        List<Bloque> muro = com.bejota.pincel.nucleo.Trazados.generar(anillo, com.bejota.pincel.nucleo.Trazados.Estilo.MURALLA, tm, r.nextLong());
+        List<BlockPos> muroPuesto = new ArrayList<>();
+        for (Bloque b : muro) {
+            if (celdasPiezas.contains(k(b.x(), b.z()))) continue;
+            BlockPos q = new BlockPos(b.x(), b.y(), b.z());
+            antes.putIfAbsent(q, level.getBlockState(q));
+            Bloques.poner(level, q, b.estado());
+            muroPuesto.add(q);
+            protegido.add(k(b.x(), b.z()));
+        }
+        for (BlockPos q : muroPuesto) Bloques.ajustarForma(level, q);
+        double radioMuro = 0;
+        for (int[] a : anillo) radioMuro = Math.max(radioMuro, Math.hypot(a[0] - cx, a[1] - cz));
+
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
         for (PlanPueblo.Pieza pi : plan.piezas()) {
@@ -171,6 +189,9 @@ public final class Pueblo {
         }
 
         for (BlockPos q : ajustar) Bloques.ajustarForma(level, q);
+        // 7) plantas: flores y arbustos junto a las casas, hierba y matorral alrededor del pueblo
+        int plantas = Follaje.plantar(level, cx, cz, (int) radioMuro, Math.min(260, Math.max((int) radioMuro + 40, plan.alcance())),
+                protegido, celdasPiezas, antes, r);
         int[] zona = {cx, cz, plan.alcance()};
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);

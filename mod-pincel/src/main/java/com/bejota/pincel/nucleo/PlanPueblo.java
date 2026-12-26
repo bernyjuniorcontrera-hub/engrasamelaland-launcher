@@ -336,4 +336,57 @@ public final class PlanPueblo {
     private static void reservar(Pieza pi, Set<Long> ocupado, int margen) {
         for (int x = pi.x0 - margen; x <= pi.x1() + margen; x++) for (int z = pi.z0 - margen; z <= pi.z1() + margen; z++) ocupado.add(k(x, z));
     }
+
+    /**
+     * Muralla alrededor del casco del pueblo (casas, plaza, huertos, herrerías...): los molinos, granjas y campos
+     * quedan fuera, como en los pueblos medievales. Devuelve el anillo cerrado de puntos (x, z).
+     */
+    public static List<int[]> muralla(Plan pl) {
+        int n = 40;
+        double[] rad = new double[n];
+        for (Pieza e : pl.piezas()) {
+            String rol = e.rol();
+            if (rol.startsWith("arbol") || rol.equals("campo") || rol.equals("molino") || rol.equals("granja") || rol.equals("establo") || rol.equals("atalaya")) continue;
+            int[][] esq = {{e.x0(), e.z0()}, {e.x1(), e.z0()}, {e.x0(), e.z1()}, {e.x1(), e.z1()}};
+            for (int[] q : esq) {
+                double dx = q[0] - pl.cx(), dz = q[1] - pl.cz();
+                int s = (int) Math.floor((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI) * n) % n;
+                rad[s] = Math.max(rad[s], Math.hypot(dx, dz));
+            }
+        }
+        double base = pl.radioPlaza() + 30;
+        for (int i = 0; i < n; i++) rad[i] = Math.max(rad[i], base);
+        // suavizar: cada lado al menos casi tan lejos como sus vecinos (sin entrantes bruscos)
+        for (int pasada = 0; pasada < 3; pasada++) {
+            double[] t = rad.clone();
+            for (int i = 0; i < n; i++) t[i] = Math.max(rad[i], 0.92 * Math.max(rad[(i + 1) % n], rad[(i + n - 1) % n]));
+            rad = t;
+        }
+        for (int i = 0; i < n; i++) rad[i] += 9;
+        // que no atraviese ninguna construcción de fuera
+        for (int intento = 0; intento < 12; intento++) {
+            boolean choca = false;
+            for (int i = 0; i < n; i++) {
+                int[] a = punto(pl, rad, i, n), b = punto(pl, rad, (i + 1) % n, n);
+                for (int[] c : Trazados.linea(List.of(a, b))) {
+                    for (Pieza e : pl.piezas()) {
+                        if (e.rol().startsWith("arbol")) continue;
+                        if (c[0] >= e.x0() - 2 && c[0] <= e.x1() + 2 && c[1] >= e.z0() - 2 && c[1] <= e.z1() + 2) {
+                            rad[i] += 4; rad[(i + 1) % n] += 4; choca = true; break;
+                        }
+                    }
+                    if (choca) break;
+                }
+            }
+            if (!choca) break;
+        }
+        List<int[]> anillo = new ArrayList<>();
+        for (int i = 0; i <= n; i++) anillo.add(punto(pl, rad, i % n, n));
+        return anillo;
+    }
+
+    private static int[] punto(Plan pl, double[] rad, int i, int n) {
+        double ang = (i + 0.5) / n * 2 * Math.PI - Math.PI;
+        return new int[]{(int) Math.round(pl.cx() + Math.cos(ang) * rad[i]), (int) Math.round(pl.cz() + Math.sin(ang) * rad[i])};
+    }
 }
