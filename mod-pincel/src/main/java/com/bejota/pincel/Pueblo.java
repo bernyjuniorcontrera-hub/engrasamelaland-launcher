@@ -210,14 +210,14 @@ public final class Pueblo {
         // 7) plantas: flores y arbustos junto a las casas, hierba y matorral alrededor del pueblo
         int plantas = Follaje.plantar(level, cx, cz, (int) radioMuro, Math.min(260, Math.max((int) radioMuro + 40, plan.alcance())),
                 protegido, celdasPiezas, antes, r);
-        // zona: centro, alcance (aviso de entrada) y la muralla ensanchada 3 bloques (protección de la aldea)
+        // zona: centro, alcance (aviso de entrada) y la muralla ensanchada 8 bloques (muro de 7 y torres de 9: protección de la aldea)
         int[] zona = new int[4 + 2 * anillo.size()];
         zona[0] = cx; zona[1] = cz; zona[2] = plan.alcance(); zona[3] = anillo.size();
         for (int i = 0; i < anillo.size(); i++) {
             int[] a = anillo.get(i);
             double dx = a[0] - cx, dz = a[1] - cz, dd = Math.max(1, Math.hypot(dx, dz));
-            zona[4 + 2 * i] = (int) Math.round(a[0] + dx / dd * 3);
-            zona[5 + 2 * i] = (int) Math.round(a[1] + dz / dd * 3);
+            zona[4 + 2 * i] = (int) Math.round(a[0] + dx / dd * 8);
+            zona[5 + 2 * i] = (int) Math.round(a[1] + dz / dd * 8);
         }
         int id = Obras.registrarAldea(level, p, casasAntes, antes, zona);
         DatosObras d = DatosObras.de(level);
