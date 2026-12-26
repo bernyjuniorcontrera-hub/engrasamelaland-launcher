@@ -43,6 +43,13 @@ jobs:
           timeout 1500 xvfb-run -a -s "-screen 0 1280x800x24" gradle runClient --no-daemon > cliente.log 2>&1 || true
           grep -E "PRUEBA CLIENTE|Exception|ERROR|Caused by" cliente.log | head -60 || true
           ls -la run/screenshots || true
+      - name: Subir las capturas a la rama capturas-engrasaman
+        continue-on-error: true
+        run: |
+          rm -rf /tmp/cap && mkdir -p /tmp/cap && cp run/screenshots/*.png /tmp/cap/ && grep -E "PRUEBA CLIENTE" cliente.log > /tmp/cap/resumen.txt || true
+          cd /tmp/cap && git init -q -b capturas-engrasaman && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "capturas $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-engrasaman
       - uses: actions/upload-artifact@v4
         if: always()
         with:
