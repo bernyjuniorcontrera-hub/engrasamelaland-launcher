@@ -15,10 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '25' }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libegl1 imagemagick > /dev/null
       - name: Abrir 26.3 + Fabric + NEA + DEDsafio Player Animations y sacar capturas
         run: |
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" python3 lanzar.py 26.3 > juego.log 2>&1 || true
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEODRIVER=x11; xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" glxinfo -B | head -20 || true
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python3 lanzar.py 26.3 > juego.log 2>&1 || true
           tail -60 juego.log
           ls juego/screenshots | head -80 || true
           mkdir -p ../capturas/original && rm -f ../capturas/original/*
@@ -37,7 +38,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick > /dev/null
       - name: Abrir 1.21.1 NeoForge + NEA + nuestro port y sacar capturas
         run: |
           mkdir -p run/mods && cp libs/*.jar run/mods/
