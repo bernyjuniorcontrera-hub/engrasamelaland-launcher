@@ -30,6 +30,9 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
     @Override
     public void setCustomAnimations(RanaEntity rana, long id, AnimationState<RanaEntity> estado) {
         super.setCustomAnimations(rana, id, estado);
+        // GeckoLib gira la cabeza al revés en vertical con este modelo (mirabas abajo y la rana miraba arriba): se invierte y se limita
+        GeoBone cabeza = getAnimationProcessor().getBone("head");
+        if (cabeza != null) cabeza.setRotX(Mth.clamp(-cabeza.getRotX(), -0.45f, 0.45f));
         float px, py;
         Player p = null; // el jugador más cercano que no sea el que lleva puesta la rana
         double mejor = 100;

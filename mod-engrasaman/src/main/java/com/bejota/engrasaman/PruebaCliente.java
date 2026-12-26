@@ -75,7 +75,19 @@ public final class PruebaCliente {
         // de espaldas
         if (t == 220) DibujoJugador.giroPrueba = 180;
         foto(t, 235, "7-espalda");
-        if (t == 250) {
+        // primera persona: los brazos de la rana (quieto y dando un golpe)
+        if (t == 245) { DibujoJugador.giroPrueba = 0; mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
+        foto(t, 255, "8-primera-persona");
+        if (t == 258) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        foto(t, 260, "9-primera-persona-golpe");
+        // mirando abajo, de lado, para la cabeza
+        if (t == 265) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; DibujoJugador.giroPrueba = 90; }
+        if (t >= 265 && t < 285) mc.player.setXRot(35);
+        foto(t, 280, "a-mira-abajo-lado");
+        if (t == 285) mc.player.setXRot(-35);
+        if (t >= 285) mc.player.setXRot(-35);
+        foto(t, 295, "b-mira-arriba-lado");
+        if (t == 300) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
         }
