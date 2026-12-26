@@ -74,7 +74,9 @@ public final class PruebaCliente {
         foto(t, 190, "5-agachado-lado");
         if (t == 191) DibujoJugador.giroPrueba = -90;
         foto(t, 193, "5b-agachado-lado-baston");
-        if (t == 194) DibujoJugador.giroPrueba = 90;
+        if (t == 194) DibujoJugador.giroPrueba = 0;
+        foto(t, 196, "5c-agachado-frente");
+        if (t == 197) DibujoJugador.giroPrueba = 90;
         if (t == 195) mc.options.keyUp.setDown(true);
         foto(t, 210, "6-agachado-camina-lado");
         if (t == 215) { mc.options.keyUp.setDown(false); mc.options.keyShift.setDown(false); }

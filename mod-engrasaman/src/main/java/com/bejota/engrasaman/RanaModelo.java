@@ -53,7 +53,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             float c = Mth.cos(pos * 0.6662f), piernas = c * 1.1f * vel, brazos = c * 0.8f * vel;
             // piernas y cuerpo no tienen animación de quieto: se ponen en absoluto (sumar acumulaba el giro de cada fotograma)
             fijar("leg_l", piernas); fijar("leg_r", -piernas);
-            fijar("body", rana.portador.isCrouching() ? 0.28f : 0f);   // agachado: el cuerpo hacia delante
+            fijar("body", rana.portador.isCrouching() ? -0.3f : 0f);   // agachado: el cuerpo hacia delante
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
         }
