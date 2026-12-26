@@ -119,7 +119,7 @@ public final class Pueblo {
             // un tipo de calle por zona: piedra en las principales (centro), tierra en las secundarias (afueras y granjas)
             GeneradorCaminos.Estilo e = c.principal() ? GeneradorCaminos.Estilo.CALLE_CENTRO : GeneradorCaminos.Estilo.CALLE_TIERRA;
             // calles angostas: la principal ~3 de ancho, las secundarias ~2
-            // ancho fijo: 3 las principales, 2 las secundarias
+            // ancho fijo como en la referencia: 5 las principales (piedra), 3 las secundarias (tierra)
             // las principales salen por la muralla: se alargan hasta pasar el muro (ahí queda la puerta)
             List<int[]> pc = new ArrayList<>(c.puntos());
             if (c.principal() && !pc.isEmpty()) {
@@ -133,7 +133,7 @@ public final class Pueblo {
                 double rf = Math.hypot(fin[0] - cx, fin[1] - cz);
                 if (rMuro + 10 > rf) pc.add(new int[]{(int) Math.round(cx + Math.cos(ang) * (rMuro + 10)), (int) Math.round(cz + Math.sin(ang) * (rMuro + 10))});
             }
-            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pc, e, terreno, r.nextLong(), c.principal() ? 3.0 : 2.0);
+            GeneradorCaminos.Resultado res = GeneradorCaminos.generarCalle(pc, e, terreno, r.nextLong(), c.principal() ? 5.0 : 3.0);
             res.adornos.removeIf(a -> a.estado().contains("lantern") || a.estado().contains("fence") || a.estado().contains("wall"));
             // la calle llega hasta el borde de la plaza, sin meterse en el círculo empedrado
             final int rr = (rp + 1) * (rp + 1);
@@ -249,8 +249,11 @@ public final class Pueblo {
 
         // 6) árboles, sobre el terreno tal cual
         int arboles = 0;
+        Set<Long> columnasMuro = new HashSet<>();
+        for (BlockPos q : muroPuesto) columnasMuro.add(k(q.getX(), q.getZ()));
         for (PlanPueblo.Pieza pi : plan.piezas()) {
             if (!pi.rol().startsWith("arbol")) continue;
+            if (cerca(columnasMuro, pi.cx(), pi.cz(), 9)) continue; // ningún árbol pegado a la muralla
             int y = Terreno.superficie(level, pi.cx(), pi.cz());
             if (!level.getBlockState(new BlockPos(pi.cx(), y, pi.cz())).is(BlockTags.DIRT)) continue;
             for (Bloque b : Plantillas.generar(pi.p(), pi.x0(), y, pi.z0(), pi.giro())) {

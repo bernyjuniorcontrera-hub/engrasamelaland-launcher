@@ -49,6 +49,10 @@ public final class ClientePincel {
     private static final String CATEGORIA = "key.categories.pincelmedieval";
     static final KeyMapping EDITOR = new KeyMapping("key.pincelmedieval.editor", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORIA);
     static final KeyMapping NOCLIP = new KeyMapping("key.pincelmedieval.noclip", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
+    /** Vuelo rápido para vigilar las construcciones: cambia la velocidad de vuelo (x1, x3, x6, x10). */
+    static final KeyMapping VOLAR = new KeyMapping("key.pincelmedieval.volar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
+    private static final float[] VELOCIDADES = {1f, 3f, 6f, 10f};
+    private static int velocidad = 0;
     static final KeyMapping BORRAR = new KeyMapping("key.pincelmedieval.borrar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORIA);
     static final KeyMapping PUERTA = new KeyMapping("key.pincelmedieval.puerta", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
     static final KeyMapping CONSTRUIR = new KeyMapping("key.pincelmedieval.construir", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_ENTER, CATEGORIA);
@@ -70,6 +74,7 @@ public final class ClientePincel {
             e.register(PEGAR);
             e.register(EDITOR);
             e.register(NOCLIP);
+            e.register(VOLAR);
             e.register(BORRAR);
             e.register(PUERTA);
             e.register(CONSTRUIR);
@@ -536,7 +541,15 @@ public final class ClientePincel {
         if (mc.screen == null) {
             while (EDITOR.consumeClick()) EditorPincel.abrir();
             while (NOCLIP.consumeClick()) alternarNoclip();
+            while (VOLAR.consumeClick()) {
+                velocidad = (velocidad + 1) % VELOCIDADES.length;
+                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        velocidad == 0 ? "Vuelo normal" : "Vuelo rápido x" + (int) VELOCIDADES[velocidad] + " (V para cambiar)")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
         }
+        // vuelo rápido: solo cuando puedes volar (creativo o espectador)
+        if (mc.player.getAbilities().mayfly) mc.player.getAbilities().setFlyingSpeed(0.05f * VELOCIDADES[velocidad]);
         if (EditorPincel.abierto() || mc.screen != null) return;
         if (!llevaPincel(mc)) {
             objetivo = null;
