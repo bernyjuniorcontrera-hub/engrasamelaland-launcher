@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Vende pociones curativas y cosas de la iglesia.",
+    entityTypeId:"easy_npc:villager",
+    name:"Cura",
+    variantType:"PLAINS_CLERIC",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#9B6FD1","text":"Cura"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"},{Type:"OPEN_TRADING_SCREEN"}],Label:"comerciar",Name:"Comerciar"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"Que la paz esté contigo, @initiator. ¿Necesitas sanar?"}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:candle"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[{buy:{Count:1b,id:"treasure2:silver_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:1b,id:"minecraft:golden_apple"},specialPrice:0,uses:0,xp:0},{buy:{Count:6b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:experience_bottle"},specialPrice:0,uses:0,xp:0},{buy:{Count:4b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"minecraft:glistering_melon_slice"},specialPrice:0,uses:0,xp:0},{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:candle"},specialPrice:0,uses:0,xp:0},{buy:{Count:32b,id:"minecraft:rotten_flesh"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0}]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;1032138404,-1937226038,-1465059505,1193903404],
+    Profession:"CLERIC",
+    SkinData:{Name:"PLAINS_CLERIC",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_CLERIC",
+    VillagerData:{level:5,profession:"minecraft:cleric",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

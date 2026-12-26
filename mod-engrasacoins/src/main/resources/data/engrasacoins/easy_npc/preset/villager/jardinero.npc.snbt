@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Vende flores, plantas y árboles.",
+    entityTypeId:"easy_npc:villager",
+    name:"Jardinero",
+    variantType:"PLAINS_FARMER",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#5FAF6B","text":"Jardinero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"},{Type:"OPEN_TRADING_SCREEN"}],Label:"comerciar",Name:"Comerciar"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"Una villa sin flores es una villa triste, @initiator."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:poppy"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[{buy:{Count:1b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:poppy"},specialPrice:0,uses:0,xp:0},{buy:{Count:1b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:dandelion"},specialPrice:0,uses:0,xp:0},{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:oak_sapling"},specialPrice:0,uses:0,xp:0},{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:birch_sapling"},specialPrice:0,uses:0,xp:0},{buy:{Count:3b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:flower_pot"},specialPrice:0,uses:0,xp:0},{buy:{Count:4b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"minecraft:azalea"},specialPrice:0,uses:0,xp:0}]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;-1159116754,-1272232248,-2036805961,-1574112844],
+    Profession:"FARMER",
+    SkinData:{Name:"PLAINS_FARMER",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_FARMER",
+    VillagerData:{level:5,profession:"minecraft:farmer",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

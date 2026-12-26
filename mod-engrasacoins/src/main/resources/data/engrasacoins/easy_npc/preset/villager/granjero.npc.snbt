@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Vende semillas y cultivos; compra cosechas.",
+    entityTypeId:"easy_npc:villager",
+    name:"Granjero",
+    variantType:"PLAINS_FARMER",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#7FB24F","text":"Granjero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"},{Type:"OPEN_TRADING_SCREEN"}],Label:"comerciar",Name:"Comerciar"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"La tierra da si uno la trabaja, @initiator. Te compro lo que coseches."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_hoe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[{buy:{Count:1b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:wheat_seeds"},specialPrice:0,uses:0,xp:0},{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:8b,id:"minecraft:carrot"},specialPrice:0,uses:0,xp:0},{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:8b,id:"minecraft:potato"},specialPrice:0,uses:0,xp:0},{buy:{Count:3b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:bone_meal"},specialPrice:0,uses:0,xp:0},{buy:{Count:5b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:melon_seeds"},specialPrice:0,uses:0,xp:0},{buy:{Count:5b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:pumpkin_seeds"},specialPrice:0,uses:0,xp:0},{buy:{Count:20b,id:"minecraft:wheat"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0},{buy:{Count:24b,id:"minecraft:carrot"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0},{buy:{Count:24b,id:"minecraft:potato"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0},{buy:{Count:24b,id:"minecraft:sugar_cane"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0}]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;-1556957518,459951924,-2135496149,668475177],
+    Profession:"FARMER",
+    SkinData:{Name:"PLAINS_FARMER",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_FARMER",
+    VillagerData:{level:5,profession:"minecraft:farmer",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

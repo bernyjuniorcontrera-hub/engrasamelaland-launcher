@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Guardia de la puerta de la muralla. Solo saluda.",
+    entityTypeId:"easy_npc:villager",
+    name:"Guardia",
+    variantType:"PLAINS_WEAPONSMITH",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#5B7DB1","text":"Guardia"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"Alto ahí... ah, eres tú, @initiator. Pasa, que Villa Engrasa está tranquila."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:iron_sword"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;775255972,889406855,-1816515642,-407182035],
+    Profession:"WEAPONSMITH",
+    SkinData:{Name:"PLAINS_WEAPONSMITH",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_WEAPONSMITH",
+    VillagerData:{level:5,profession:"minecraft:weaponsmith",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Vende bloques de piedra para construir.",
+    entityTypeId:"easy_npc:villager",
+    name:"Cantero",
+    variantType:"PLAINS_MASON",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#9A9A9A","text":"Cantero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"},{Type:"OPEN_TRADING_SCREEN"}],Label:"comerciar",Name:"Comerciar"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"Piedra buena pa' construir, @initiator. Aquí nada se cae."}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:stone_pickaxe"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[{buy:{Count:3b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:stone_bricks"},specialPrice:0,uses:0,xp:0},{buy:{Count:3b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:32b,id:"minecraft:cobblestone"},specialPrice:0,uses:0,xp:0},{buy:{Count:4b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:smooth_stone"},specialPrice:0,uses:0,xp:0},{buy:{Count:4b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:polished_andesite"},specialPrice:0,uses:0,xp:0},{buy:{Count:5b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:16b,id:"minecraft:bricks"},specialPrice:0,uses:0,xp:0},{buy:{Count:64b,id:"minecraft:cobblestone"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0}]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;-1583119742,-1891349609,-1193098467,529992101],
+    Profession:"MASON",
+    SkinData:{Name:"PLAINS_MASON",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_MASON",
+    VillagerData:{level:5,profession:"minecraft:mason",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}

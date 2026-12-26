@@ -1,0 +1,31 @@
+{
+  PresetMetadata:{
+    author:"Villa Engrasa",
+    category:"Villa Engrasa",
+    description:"Vende pan y dulces; compra trigo.",
+    entityTypeId:"easy_npc:villager",
+    name:"Panadero",
+    variantType:"PLAINS_FARMER",
+    version:"1.0.0"
+  },
+  data:{
+    ActionData:{ActionEventSet:{ON_INTERACTION:[{Type:"OPEN_DEFAULT_DIALOG"}]}},
+    Attributes:[{Base:0.0d,Name:"minecraft:generic.movement_speed"}],
+    CustomName:'{"color":"#E0B070","text":"Panadero"}',
+    CustomNameVisible:1b,
+    DialogData:{DialogDataSet:[{Buttons:[{Actions:[{Type:"CLOSE_DIALOG"},{Type:"OPEN_TRADING_SCREEN"}],Label:"comerciar",Name:"Comerciar"},{Actions:[{Type:"CLOSE_DIALOG"}],Label:"adios",Name:"Adiós"}],Label:"default",Name:"Saludo",Texts:[{Text:"Pan caliente recién salido del horno, @initiator. ¿Te llevas algo?"}]}],Type:"CUSTOM"},
+    EasyNPCVersion:3,
+    HandItems:[{Count:1b,id:"minecraft:bread"},{}],
+    Invulnerable:1b,
+    ObjectiveData:{ObjectiveDataSet:[{Prio:9,Type:"LOOK_AT_PLAYER"},{Prio:10,Type:"LOOK_AT_MOB"},{Prio:9,Type:"LOOK_AT_RESET"}]},
+    Offers:{Inventory:{},Recipes:{Recipes:[{buy:{Count:2b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:4b,id:"minecraft:bread"},specialPrice:0,uses:0,xp:0},{buy:{Count:3b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:8b,id:"minecraft:cookie"},specialPrice:0,uses:0,xp:0},{buy:{Count:6b,id:"treasure2:copper_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"minecraft:pumpkin_pie"},specialPrice:0,uses:0,xp:0},{buy:{Count:1b,id:"treasure2:silver_coin"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:1b,id:"minecraft:cake"},specialPrice:0,uses:0,xp:0},{buy:{Count:20b,id:"minecraft:wheat"},buyB:{},demand:0,maxUses:999,priceMultiplier:0.0f,rewardExp:0b,sell:{Count:2b,id:"treasure2:copper_coin"},specialPrice:0,uses:0,xp:0}]}},
+    PersistenceRequired:1b,
+    PresetUUID:[I;1145947275,892814119,-1784613037,-527794768],
+    Profession:"FARMER",
+    SkinData:{Name:"PLAINS_FARMER",Type:"DEFAULT"},
+    TradingData:{TradingDataSet:{LastReset:0L,MaxUses:999,ResetsEveryMin:0,RewardedXP:0,Type:"BASIC"}},
+    VariantType:"PLAINS_FARMER",
+    VillagerData:{level:5,profession:"minecraft:farmer",type:"minecraft:plains"},
+    id:"easy_npc:villager"
+  }
+}
