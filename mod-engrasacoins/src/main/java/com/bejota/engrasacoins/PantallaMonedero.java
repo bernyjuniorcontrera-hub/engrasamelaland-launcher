@@ -14,7 +14,7 @@ public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
     public PantallaMonedero(MenuMonedero menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         imageWidth = 176;
-        imageHeight = 140;
+        imageHeight = 154;
         inventoryLabelY = MenuMonedero.INV_Y - 11;
     }
 
