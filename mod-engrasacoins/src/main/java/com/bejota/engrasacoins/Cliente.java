@@ -29,6 +29,20 @@ public final class Cliente {
             Marcas.tick();
         }
 
+        /** Monedero: fuera el texto de la bolsa de Treasure2, y lo que lleva dentro. */
+        @SubscribeEvent
+        static void textoMonedero(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) {
+            if (!Bolsa.esBolsa(e.getItemStack())) return;
+            e.getToolTip().removeIf(l -> l.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc && tc.getKey().startsWith("tooltip.treasure2.pouch")
+                    || l.getSiblings().stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc2 && tc2.getKey().startsWith("tooltip.treasure2.pouch")));
+            var dentro = Bolsa.contenidoCompleto(e.getItemStack());
+            int[] n = new int[3];
+            for (var s : dentro) { int t = Monedas.tipo(s); if (t >= 0) n[t] += s.getCount(); }
+            e.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.engrasacoins.monedero").withStyle(net.minecraft.ChatFormatting.GRAY));
+            for (int t = 2; t >= 0; t--)
+                e.getToolTip().add(net.minecraft.network.chat.Component.literal(Monedas.NOMBRES[t] + ": " + n[t] + "/" + Bolsa.LIMITE).withStyle(net.minecraft.ChatFormatting.WHITE));
+        }
+
         @SubscribeEvent
         static void mundo(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
             Marcas.capturar(e);
@@ -38,5 +52,6 @@ public final class Cliente {
     @SubscribeEvent
     public static void pantallas(RegisterMenuScreensEvent event) {
         event.register(Registro.MENU_BANCO.get(), PantallaBanco::new);
+        event.register(Registro.MENU_MONEDERO.get(), PantallaMonedero::new);
     }
 }

@@ -101,6 +101,25 @@ public final class Prueba {
         LOG.info("PRUEBA C ladrón: robó {} cobre, quedan {}, al morir soltó {} (había {} en el suelo antes)", robadas, Bolsa.llevadas(p, 0), soltadas, antes);
         if (robadas < 1 || Bolsa.llevadas(p, 0) != 41 - robadas || soltadas < robadas) ok = false;
         v.discard();
+        // 7. Monedero: nombre, y una bolsa vieja de 9 huecos se ordena en 3 (uno por moneda, máx 64)
+        var nombre = new net.minecraft.world.item.ItemStack(bolsaItem).get(net.minecraft.core.component.DataComponents.ITEM_NAME);
+        String clave = nombre != null && nombre.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc ? tc.getKey() : String.valueOf(nombre);
+        var p2 = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "PruebaMonedero"));
+        var vieja = new net.minecraft.world.item.ItemStack(bolsaItem);
+        var lista = net.minecraft.core.NonNullList.withSize(9, net.minecraft.world.item.ItemStack.EMPTY);
+        lista.set(5, new net.minecraft.world.item.ItemStack(Monedas.item(0), 50));
+        lista.set(6, new net.minecraft.world.item.ItemStack(Monedas.item(0), 20));
+        lista.set(7, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 2));
+        Bolsa.guardarLista(vieja, lista);
+        p2.getInventory().selected = 0;
+        p2.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, vieja);
+        MenuMonedero mm = new MenuMonedero(2, p2.getInventory(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        var nuevo = Bolsa.contenidoCompleto(p2.getMainHandItem());
+        int fuera = 0, diamantes = 0;
+        for (int i = 1; i < p2.getInventory().getContainerSize(); i++) { var it = p2.getInventory().getItem(i); if (Monedas.tipo(it) == 0) fuera += it.getCount(); if (it.is(net.minecraft.world.item.Items.DIAMOND)) diamantes += it.getCount(); }
+        boolean mOk = "item.engrasacoins.monedero".equals(clave) && mm.monedas().getItem(0).getCount() == 64 && nuevo.get(0).getCount() == 64 && nuevo.get(5).isEmpty() && fuera == 6 && diamantes == 2;
+        LOG.info("PRUEBA C monedero: nombre {}, hueco de cobre {}, guardado {}, sobrantes fuera {}, diamantes devueltos {}", clave, mm.monedas().getItem(0).getCount(), nuevo.get(0).getCount(), fuera, diamantes);
+        if (!mOk) ok = false;
         LOG.info("PRUEBA C bolsa {}", ok ? "bien" : "MAL");
         return ok;
     }

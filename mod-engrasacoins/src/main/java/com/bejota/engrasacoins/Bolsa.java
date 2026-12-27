@@ -50,7 +50,8 @@ public final class Bolsa {
     private Bolsa() {}
 
     public static final int LIMITE = 64;
-    public static final int HUECOS = 9;
+    /** El Monedero Engrasacoins: un hueco por moneda (0 cobre, 1 plata, 2 oro). */
+    public static final int HUECOS = 3;
     public static final float PERDIDA_MUERTE = 0.25f;
     public static final float PROB_ROBO = 0.35f;
     private static final String ROBADO = "engrasacoins_robado";
@@ -82,6 +83,20 @@ public final class Bolsa {
         return lista;
     }
 
+    /** Todo lo que haya en la bolsa, también lo de antes de ser monedero (hasta 9 huecos de Treasure2). */
+    public static NonNullList<ItemStack> contenidoCompleto(ItemStack bolsa) {
+        NonNullList<ItemStack> lista = NonNullList.withSize(9, ItemStack.EMPTY);
+        DataComponentType<ItemContainerContents> c = componente();
+        if (c == null) return lista;
+        ItemContainerContents cc = bolsa.get(c);
+        if (cc != null) cc.copyInto(lista);
+        return lista;
+    }
+
+    public static void guardarLista(ItemStack bolsa, NonNullList<ItemStack> lista) {
+        guardar(bolsa, lista);
+    }
+
     private static void guardar(ItemStack bolsa, NonNullList<ItemStack> lista) {
         DataComponentType<ItemContainerContents> c = componente();
         if (c != null) bolsa.set(c, ItemContainerContents.fromItems(lista));
@@ -94,7 +109,7 @@ public final class Bolsa {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack b = inv.getItem(i);
             if (!esBolsa(b)) continue;
-            for (ItemStack s : contenido(b)) if (Monedas.tipo(s) == tipo) n += s.getCount();
+            for (ItemStack s : contenidoCompleto(b)) if (Monedas.tipo(s) == tipo) n += s.getCount();
         }
         return n;
     }
@@ -112,53 +127,40 @@ public final class Bolsa {
         return n;
     }
 
-    /** Cuántas monedas del tipo caben todavía en sus bolsas (respetando el límite y los huecos). */
+    /** Cuántas monedas del tipo caben todavía: en el hueco de su tipo de cada monedero y dentro del límite. */
     public static int espacio(Player p, int tipo) {
-        Item item = Monedas.item(tipo);
-        if (item == Items.AIR) return 0;
-        int max = new ItemStack(item).getMaxStackSize();
+        if (Monedas.item(tipo) == Items.AIR) return 0;
         int hueco = 0;
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack b = inv.getItem(i);
             if (!esBolsa(b)) continue;
-            for (ItemStack s : contenido(b)) {
-                if (s.isEmpty()) hueco += max;
-                else if (Monedas.tipo(s) == tipo) hueco += Math.max(0, max - s.getCount());
-            }
+            ItemStack s = contenido(b).get(tipo);
+            if (s.isEmpty()) hueco += LIMITE;
+            else if (Monedas.tipo(s) == tipo) hueco += Math.max(0, LIMITE - s.getCount());
         }
         return Math.max(0, Math.min(hueco, LIMITE - llevadas(p, tipo) - enMano(p, tipo)));
     }
 
-    /** Mete hasta 'n' monedas del tipo en sus bolsas. Devuelve cuántas metió. */
+    /** Mete hasta 'n' monedas del tipo en el hueco de su tipo. Devuelve cuántas metió. */
     public static int meter(Player p, int tipo, int n) {
         int quedan = Math.min(n, espacio(p, tipo));
         int metidas = 0;
-        Item item = Monedas.item(tipo);
-        if (quedan <= 0 || item == Items.AIR) return 0;
+        if (quedan <= 0) return 0;
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize() && quedan > 0; i++) {
             ItemStack b = inv.getItem(i);
             if (!esBolsa(b)) continue;
-            NonNullList<ItemStack> lista = contenido(b);
-            boolean cambio = false;
-            // primero completar montones del mismo tipo, luego huecos vacíos
-            for (int pasada = 0; pasada < 2 && quedan > 0; pasada++) {
-                for (int k = 0; k < lista.size() && quedan > 0; k++) {
-                    ItemStack s = lista.get(k);
-                    if (pasada == 0 && Monedas.tipo(s) == tipo) {
-                        int add = Math.min(quedan, s.getMaxStackSize() - s.getCount());
-                        if (add > 0) { s.grow(add); quedan -= add; metidas += add; cambio = true; }
-                    } else if (pasada == 1 && s.isEmpty()) {
-                        ItemStack nuevo = new ItemStack(item, Math.min(quedan, item.getDefaultMaxStackSize()));
-                        lista.set(k, nuevo);
-                        quedan -= nuevo.getCount();
-                        metidas += nuevo.getCount();
-                        cambio = true;
-                    }
-                }
-            }
-            if (cambio) guardar(b, lista);
+            NonNullList<ItemStack> lista = contenidoCompleto(b);
+            ItemStack s = lista.get(tipo);
+            if (!s.isEmpty() && Monedas.tipo(s) != tipo) continue;   // hueco ocupado por otra cosa (bolsa vieja)
+            int ya = s.isEmpty() ? 0 : s.getCount();
+            int add = Math.min(quedan, LIMITE - ya);
+            if (add <= 0) continue;
+            lista.set(tipo, new ItemStack(Monedas.item(tipo), ya + add));
+            quedan -= add;
+            metidas += add;
+            guardar(b, lista);
         }
         if (metidas > 0) inv.setChanged();
         return metidas;
@@ -171,7 +173,7 @@ public final class Bolsa {
         for (int i = 0; i < inv.getContainerSize() && sacadas < max; i++) {
             ItemStack b = inv.getItem(i);
             if (!esBolsa(b)) continue;
-            NonNullList<ItemStack> lista = contenido(b);
+            NonNullList<ItemStack> lista = contenidoCompleto(b);
             boolean cambio = false;
             for (ItemStack s : lista) {
                 if (sacadas >= max) break;
@@ -236,6 +238,21 @@ public final class Bolsa {
             }
         }
         if (tirado) aviso(p, tieneBolsa(p) ? "No puedes llevar más de " + LIMITE + " monedas de cada tipo: las que sobran caen al suelo" : "Necesitas una bolsa para llevar monedas");
+    }
+
+    // ---------- abrir el monedero ----------
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void usar(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e) {
+        if (!esBolsa(e.getItemStack())) return;
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            net.minecraft.world.InteractionHand mano = e.getHand();
+            sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new MenuMonedero(id, inv, mano),
+                    Component.translatable("container.engrasacoins.monedero")), buf -> buf.writeEnum(mano));
+            sp.level().playSound(null, sp.blockPosition(), net.minecraft.sounds.SoundEvents.BUNDLE_INSERT, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.2f);
+        }
     }
 
     // ---------- recoger del suelo ----------

@@ -33,6 +33,9 @@ public final class Registro {
             () -> new BloqueBanco(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).sound(SoundType.STONE)));
     public static final DeferredItem<BlockItem> BANCO_ITEM = ITEMS.register("banco", () -> new BlockItem(BANCO.get(), new Item.Properties()));
 
+    public static final Supplier<MenuType<MenuMonedero>> MENU_MONEDERO = MENUS.register("monedero",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMonedero::new));
+
     public static final Supplier<MenuType<MenuBanco>> MENU_BANCO = MENUS.register("banco", () -> new MenuType<>(MenuBanco::new, FeatureFlags.DEFAULT_FLAGS));
 
     /** Se guarda con el jugador y no se pierde al morir. */
@@ -45,6 +48,15 @@ public final class Registro {
         MENUS.register(bus);
         ADJUNTOS.register(bus);
         bus.addListener(Registro::pestana);
+        bus.addListener(Registro::nombreMonedero);
+    }
+
+    /** La bolsa de Treasure2 se llama Monedero Engrasacoins en todas partes. */
+    private static void nombreMonedero(net.neoforged.neoforge.event.ModifyDefaultComponentsEvent e) {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("treasure2", "pouch");
+        if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id)) return;
+        e.modify(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id),
+                b -> b.set(net.minecraft.core.component.DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.translatable("item.engrasacoins.monedero")));
     }
 
     private static void pestana(BuildCreativeModeTabContentsEvent e) {

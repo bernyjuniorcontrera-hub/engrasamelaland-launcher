@@ -1,5 +1,8 @@
 {
   "block.engrasacoins.banco": "Mostrador del banco",
   "container.engrasacoins.banco": "Banco Engrasacoins",
-  "subtitulo.engrasacoins.moneda": "Monedas"
+  "subtitulo.engrasacoins.moneda": "Monedas",
+  "item.engrasacoins.monedero": "Monedero Engrasacoins",
+  "container.engrasacoins.monedero": "Monedero Engrasacoins",
+  "tooltip.engrasacoins.monedero": "Un hueco por moneda, hasta 64 de cada una"
 }
