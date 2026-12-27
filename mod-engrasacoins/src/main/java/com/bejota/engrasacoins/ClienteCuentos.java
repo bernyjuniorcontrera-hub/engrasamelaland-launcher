@@ -18,7 +18,6 @@ public final class ClienteCuentos {
 
     private static int entra, negro, sale, t = -1;
     private static String texto = "";
-    private static int textoNegro = 0;
 
     public static void abrirLibro() {
         Minecraft mc = Minecraft.getInstance();
@@ -92,63 +91,6 @@ public final class ClienteCuentos {
 
     private static net.minecraft.world.level.Level ultimoNivel;
 
-    // ---------- texto letra a letra con bip (como Undertale) ----------
-    private static String frase = "";
-    private static int tf = -1, fEspera, fDura, letrasSonadas;
-    /** Letras por tick al escribir. */
-    private static final float VELOCIDAD = 1.2f;
-
-    public static void texto(String txt, int espera, int dura) {
-        frase = txt; fEspera = espera; fDura = dura; tf = 0; letrasSonadas = 0;
-    }
-
-    /** Cuántas letras se ven de 'txt' tras 'x' ticks escribiendo. */
-    private static int letras(String txt, float x) {
-        return Math.max(0, Math.min(txt.length(), (int) (x * VELOCIDAD)));
-    }
-
-    /** Un bip por letra (no por espacio ni signo), con un tono que varía un poco. */
-    private static int bips(String txt, int ya, int ahora) {
-        Minecraft mc = Minecraft.getInstance();
-        for (int i = ya; i < ahora && i < txt.length(); i++) {
-            char c = txt.charAt(i);
-            if (!Character.isLetterOrDigit(c)) continue;
-            if (i % 2 == 1) continue;   // uno de cada dos, como Undertale a esta velocidad
-            float tono = 0.95f + (c % 5) * 0.03f;
-            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                    net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(), tono, 0.28f));
-        }
-        return Math.max(ya, ahora);
-    }
-
-    private static void tickTexto() {
-        if (tf < 0) return;
-        tf++;
-        int x = tf - fEspera;
-        if (x >= 0) letrasSonadas = bips(frase, letrasSonadas, letras(frase, x));
-        if (tf > fEspera + fDura) tf = -1;
-    }
-
-    /** La frase en el centro de la pantalla, cursiva y blanca, apareciendo letra a letra. */
-    private static void dibujarTexto(GuiGraphics g, DeltaTracker d) {
-        if (tf < 0 || tf < fEspera) return;
-        float x = tf - fEspera + d.getGameTimeDeltaPartialTick(true);
-        String vis = frase.substring(0, letras(frase, x));
-        float a = Mth.clamp((fEspera + fDura - (tf + d.getGameTimeDeltaPartialTick(true))) / 8f, 0f, 1f);
-        if (vis.isEmpty() || a <= 0.02f) return;
-        var f = Minecraft.getInstance().font;
-        var comp = Component.literal(vis).withStyle(net.minecraft.ChatFormatting.ITALIC);
-        int ancho = f.width(Component.literal(frase).withStyle(net.minecraft.ChatFormatting.ITALIC));
-        int w = g.guiWidth(), h = g.guiHeight();
-        float escala = Math.min(2f, (w - 20f) / Math.max(1, ancho));
-        g.pose().pushPose();
-        g.pose().translate(w / 2f, h / 2f + 4, 0);
-        g.pose().scale(escala, escala, 1f);
-        // se escribe desde la izquierda de la frase completa, así no baila mientras aparecen letras
-        g.drawString(f, comp, -ancho / 2, 0, ((int) (a * 255) << 24) | 0xFFFFFF, true);
-        g.pose().popPose();
-    }
-
     public static boolean activo() {
         return t >= 0;
     }
@@ -172,9 +114,6 @@ public final class ClienteCuentos {
     public static void tick() {
         if (t >= 0) { t++; if (t > entra + negro + sale) t = -1; }
         tickCamara();
-        tickTexto();
-        if (t >= 0 && t >= (int) (entra * 0.9f)) textoNegro = bips(texto, textoNegro, letras(texto, t - entra * 0.9f));
-        if (t < 0) textoNegro = 0;
         // al entrar o salir del cuento, siempre en primera persona
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != ultimoNivel) {
@@ -189,7 +128,7 @@ public final class ClienteCuentos {
      * se quedan cerrados con el texto en medio y se vuelven a abrir.
      */
     public static void dibujar(GuiGraphics g, DeltaTracker d) {
-        if (t < 0) { dibujarTexto(g, d); return; }
+        if (t < 0) return;
         float x = t + d.getGameTimeDeltaPartialTick(true);
         float abierto;
         if (x < entra) abierto = cerrando(x / entra);
@@ -206,12 +145,10 @@ public final class ClienteCuentos {
                 g.pose().pushPose();
                 g.pose().translate(w / 2f, h / 2f - 6, 0);
                 g.pose().scale(1.5f, 1.5f, 1f);
-                String vis = texto.substring(0, letras(texto, x - entra * 0.9f));
-                g.drawString(f, vis, -f.width(texto) / 2, 0, col, false);
+                g.drawString(f, texto, -f.width(texto) / 2, 0, col, false);
                 g.pose().popPose();
             }
         }
-        dibujarTexto(g, d);   // la frase por encima de los párpados
     }
 
     private static net.minecraft.client.renderer.PostChain desenfoque;

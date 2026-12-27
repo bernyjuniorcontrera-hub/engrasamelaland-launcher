@@ -143,24 +143,28 @@ public final class PruebaCliente {
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");
         if (t == 434) mc.options.setCameraType(CameraType.FIRST_PERSON);
-        if (t == 436) {   // tocar el fuego azul
-            BlockPos f = new BlockPos(0, 65, -3);
-            LOG.info("PRUEBA C fuego azul: {}", mc.level.getBlockState(f));
-            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(f).add(0, 0.3, 0), Direction.UP, f, false));
+        if (t == 436) {   // salir antes con la Brasa del regreso: seleccionarla y mantener pulsado
+            int h = -1;
+            for (int i = 0; i < 9; i++) if (mc.player.getInventory().getItem(i).is(Registro.BRASA.get())) h = i;
+            LOG.info("PRUEBA C brasa del regreso en la barra: {}", h);
+            if (h >= 0) { mc.player.getInventory().selected = h; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(h)); }
         }
-        if (t == 450) LOG.info("PRUEBA C cámara al salir: {}", ClienteCuentos.conCamara());
-        if (t >= 438 && t <= 560 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
-        if (t == 545) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}, primera persona {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento, mc.options.getCameraType() == CameraType.FIRST_PERSON && mc.getCameraEntity() == mc.player);
-        if (t == 566) {
+        if (t == 438) net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), true);
+        foto(t, 456, "cuento-8-brasa");
+        if (t == 486) net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), false);
+        if (t == 495) LOG.info("PRUEBA C cámara al salir: {}", ClienteCuentos.conCamara());
+        if (t >= 438 && t <= 605 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
+        if (t == 590) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}, primera persona {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento, mc.options.getCameraType() == CameraType.FIRST_PERSON && mc.getCameraEntity() == mc.player);
+        if (t == 611) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camara.setInvisible(true);
             mc.options.hideGui = true;
             mc.setCameraEntity(camara);
         }
-        if (t >= 566 && t < 588 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
-        foto(t, 580, "cuento-10-vuelta");
+        if (t >= 611 && t < 633 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
+        foto(t, 625, "cuento-10-vuelta");
         // ---------- el monedero en el juego y comprar con él ----------
-        if (t == 588) {
+        if (t == 633) {
             mc.setCameraEntity(mc.player); camara = null; mc.options.hideGui = false;
             srv.execute(() -> {
                 ServerPlayer sp = srv.getPlayerList().getPlayer(id);
@@ -171,12 +175,12 @@ public final class PruebaCliente {
                 Bolsa.meter(sp, 1, 3);
             });
         }
-        if (t == 594) { mc.player.getInventory().selected = 1; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(1)); }
-        if (t == 598) mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
-        if (t == 604) LOG.info("PRUEBA C pantalla del monedero: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
-        foto(t, 606, "monedero-1-pantalla");
-        if (t == 608) mc.player.closeContainer();
-        if (t == 610) srv.execute(() -> {
+        if (t == 639) { mc.player.getInventory().selected = 1; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(1)); }
+        if (t == 643) mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+        if (t == 649) LOG.info("PRUEBA C pantalla del monedero: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
+        foto(t, 651, "monedero-1-pantalla");
+        if (t == 653) mc.player.closeContainer();
+        if (t == 655) srv.execute(() -> {
             ServerPlayer sp = srv.getPlayerList().getPlayer(id);
             Villager v = EntityType.VILLAGER.create(sp.serverLevel());
             Vec3 a = sp.position().add(sp.getLookAngle().multiply(1.6, 0, 1.6));
@@ -188,23 +192,23 @@ public final class PruebaCliente {
             v.addTag("prueba_comercio");
             sp.serverLevel().addFreshEntity(v);
         });
-        if (t == 616) {
+        if (t == 661) {
             for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && !v.hasCustomName()) { mc.gameMode.interact(mc.player, v, InteractionHand.MAIN_HAND); break; }
         }
-        if (t == 624) {
+        if (t == 669) {
             int cobre = 0;
             for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) if (Monedas.tipo(mc.player.getInventory().getItem(i)) == 0) cobre += mc.player.getInventory().getItem(i).getCount();
             LOG.info("PRUEBA C comercio: pantalla {}, cobre sacado a la mano para pagar {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName(), cobre);
         }
-        foto(t, 626, "monedero-2-comercio");
-        if (t == 630) mc.player.closeContainer();
-        if (t == 640) srv.execute(() -> {
+        foto(t, 671, "monedero-2-comercio");
+        if (t == 675) mc.player.closeContainer();
+        if (t == 685) srv.execute(() -> {
             ServerPlayer sp = srv.getPlayerList().getPlayer(id);
             int sueltas = 0;
             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (Monedas.tipo(sp.getInventory().getItem(i)) == 0) sueltas += sp.getInventory().getItem(i).getCount();
             LOG.info("PRUEBA C al cerrar el comercio: cobre en el monedero {}, sueltas {}", Bolsa.llevadas(sp, 0), sueltas);
         });
-        if (t == 650) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 695) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {

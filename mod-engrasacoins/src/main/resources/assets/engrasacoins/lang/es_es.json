@@ -6,5 +6,6 @@
   "container.engrasacoins.monedero": "Bolsa",
   "tooltip.engrasacoins.monedero": "Un hueco por moneda, hasta 64 de cada una",
   "item.engrasacoins.libro_cuentos": "Libro de cuentos",
-  "entity.engrasacoins.asiento": "Asiento"
+  "entity.engrasacoins.asiento": "Asiento",
+  "item.engrasacoins.brasa_regreso": "Brasa del regreso"
 }

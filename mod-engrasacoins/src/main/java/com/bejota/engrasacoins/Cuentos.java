@@ -317,6 +317,15 @@ public final class Cuentos {
             }
             if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original); it.remove(); }   // todos se levantaron
         }
+        for (Iterator<Aviso> it = AVISOS.iterator(); it.hasNext(); ) {
+            Aviso x = it.next();
+            if (x.p.getServer().getTickCount() < x.cuando) continue;
+            if (!x.p.hasDisconnected()) {
+                titulo(x.p, "", x.texto);
+                x.p.displayClientMessage(Component.literal("Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
+            }
+            it.remove();
+        }
         for (Iterator<Sentar> it = SENTAR.iterator(); it.hasNext(); ) {
             Sentar x = it.next();
             if (x.p.getServer().getTickCount() < x.cuando) continue;
@@ -358,14 +367,15 @@ public final class Cuentos {
         }
     }
 
-    /** Texto en pantalla letra a letra, con un bip por letra como en Undertale (lo dibuja el cliente). */
     private static void titulo(ServerPlayer p, String t, String sub) {
-        titulo(p, sub, 0);
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 38, 8));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(t)));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
     }
 
-    private static void titulo(ServerPlayer p, String texto, int espera) {
-        PacketDistributor.sendToPlayer(p, new RedCuentos.Texto(texto, espera, LINEA - 4));
-    }
+    /** Un aviso que sale cuando ya se abrieron los ojos. */
+    private record Aviso(ServerPlayer p, int cuando, String texto) {}
+    private static final List<Aviso> AVISOS = new ArrayList<>();
 
     private static void viajar(ServerPlayer p, Ritual r) {
         Asiento a = p.getVehicle() instanceof Asiento x ? x : null;
@@ -379,7 +389,8 @@ public final class Cuentos {
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
-        titulo(p, "Toca el fuego azul para despertar (prueba)", 22);
+        AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, "Completa la mazmorra para despertar"));
+        if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
@@ -402,27 +413,23 @@ public final class Cuentos {
 
     // ---------- despertar ----------
 
+    /** Todo el grupo despierta (al completar la mazmorra). */
     public static void despertar(ServerPlayer p) {
+        despertar(p, false);
+    }
+
+    /** soloEl: sale antes de tiempo con la Brasa del regreso; el resto del grupo sigue en el cuento. */
+    public static void despertar(ServerPlayer p, boolean soloEl) {
         if (p.level().dimension() != DIM) return;
-        for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12))) {
+        List<ServerPlayer> quienes = soloEl ? List.of(p) : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12));
+        for (ServerPlayer sp : quienes) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
-            // al salir también: la cámara se separa y gira alrededor del fuego azul hasta que se cierran los ojos
-            BlockPos fuegoAzul = hoguera(sp.level(), sp.blockPosition());
-            if (fuegoAzul == null) fuegoAzul = new BlockPos(0, 65, -3);
-            PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(fuegoAzul, 60));
+            // al salir también: la cámara se separa y gira hasta que se cierran los ojos
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(sp.blockPosition(), 60));   // la cámara se aleja girando alrededor del jugador
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
             VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }
-    }
-
-    /** En la prueba se despierta tocando el fuego azul; en la mazmorra de verdad será al vencer al jefe. */
-    @SubscribeEvent
-    public static void tocarFuego(PlayerInteractEvent.RightClickBlock e) {
-        if (e.getLevel().dimension() != DIM || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof CampfireBlock)) return;
-        e.setCanceled(true);
-        e.setCancellationResult(InteractionResult.SUCCESS);
-        if (e.getEntity() instanceof ServerPlayer sp && e.getHand() == InteractionHand.MAIN_HAND) despertar(sp);
     }
 
     /** Si alguien se desconecta dentro del cuento, al volver a entrar despierta junto a la hoguera. */
@@ -446,6 +453,7 @@ public final class Cuentos {
         BlockPos b = d.contains("x") ? new BlockPos(d.getInt("x"), d.getInt("y"), d.getInt("z")) : n.getSharedSpawnPos();
         p.teleportTo(n, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, p.getYRot(), 0f);
         datos(p).remove("vuelta");
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.BRASA.get())) p.getInventory().setItem(i, ItemStack.EMPTY);   // la brasa solo sirve dentro
         if (n.getBlockState(b).is(BlockTags.LOGS)) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
     }
 }
