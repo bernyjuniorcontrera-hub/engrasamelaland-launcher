@@ -67,7 +67,10 @@ public final class Cliente {
         @SubscribeEvent
         static void sinMano(net.neoforged.neoforge.client.event.RenderHandEvent e) {
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player != null && (mc.player.getVehicle() instanceof Asiento || ClienteCuentos.activo())) e.setCanceled(true);
+            if (mc.player == null) return;
+            boolean libro = mc.player.isUsingItem() && mc.player.getUseItem().is(Registro.LIBRO.get());   // el libro abriéndose sí se ve
+            if (libro) { if (e.getHand() != mc.player.getUsedItemHand()) e.setCanceled(true); return; }
+            if (mc.player.getVehicle() instanceof Asiento || ClienteCuentos.activo()) e.setCanceled(true);
         }
 
         @SubscribeEvent
