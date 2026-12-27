@@ -61,6 +61,7 @@ public final class PruebaCPM {
             mc.options.hideGui = true;
         }
         if (t >= 2 && t < 60) { mc.player.setYRot(0); mc.player.setXRot(0); mc.player.yBodyRot = 0; mc.player.yHeadRot = 0; }
+        if (t == 70) contarBailes();
         if (t == 60) mc.player.connection.sendCommand("engrasaman ponerme");   // la rana de GeckoLib de nuestro mod
         if (t == 62) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
@@ -180,6 +181,16 @@ public final class PruebaCPM {
         } catch (Throwable ex) {
             LOG.error("PRUEBA CPM FALLO al poner el modelo", ex);
         }
+    }
+
+    private static void contarBailes() {
+        try {
+            Class<?> api = Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI");
+            java.util.List<String> n = new java.util.ArrayList<>();
+            for (Object anim : (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null))
+                n.add(String.valueOf(((java.util.Map<?, ?>) anim.getClass().getField("extraData").get(anim)).get("name")).replace("\"", ""));
+            LOG.info("PRUEBA CPM hay {} bailes: {}", n.size(), n);
+        } catch (Throwable e) { LOG.info("PRUEBA CPM no pude contar los bailes: {}", e.toString()); }
     }
 
     private static void bailar(String nombre) {

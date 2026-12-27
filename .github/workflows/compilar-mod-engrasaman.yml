@@ -40,7 +40,7 @@ jobs:
           mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
           printf "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:6\nguiScale:2\njoinedFirstServer:true\n" > run/options.txt
           gradle modsDePrueba --no-daemon -q && ls run/mods
-          mkdir -p run/emotes run/player_models && cp prueba/emotes/*.json run/emotes/ && cp prueba/player_models/* run/player_models/
+          mkdir -p run/emotes run/config && cp prueba/emotes/*.json run/emotes/ && printf '{"config_version": 4, "loadbuiltin": false}' > run/config/emotecraft.json
           export LIBGL_ALWAYS_SOFTWARE=1
           timeout 1500 xvfb-run -a -s "-screen 0 1280x800x24" gradle runClient --no-daemon > cliente.log 2>&1 || true
           grep -E "PRUEBA C|Exception|ERROR|Caused by" cliente.log | head -80 || true
