@@ -50,7 +50,11 @@ public class BrasaRegreso extends Item {
     public void onUseTick(Level nivel, LivingEntity e, ItemStack s, int quedan) {
         if (nivel instanceof ServerLevel sl && quedan % 2 == 0) {
             float k = 1f - quedan / (float) DURACION;
-            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + 0.2 + k * 1.6, e.getZ(), 3, 0.35, 0.1, 0.35, 0.01);
+            // un anillo de llamas azules que sube alrededor del jugador (no por delante de la cara)
+            for (int i = 0; i < 3; i++) {
+                double a = (quedan * 0.4) + i * (Math.PI * 2 / 3);
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX() + Math.cos(a) * 0.9, e.getY() + 0.1 + k * 1.2, e.getZ() + Math.sin(a) * 0.9, 1, 0, 0.02, 0, 0.0);
+            }
             if (quedan % 10 == 0) sl.playSound(null, e.blockPosition(), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.PLAYERS, 1f, 0.8f + k);
         }
     }
