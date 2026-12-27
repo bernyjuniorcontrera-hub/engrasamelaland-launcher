@@ -41,7 +41,21 @@ public final class RedCuentos {
         }
     }
 
+    /** Al cliente: la cámara orbita alrededor de la hoguera durante 'ticks' (como el modo construcción del pincel). */
+    public record Camara(net.minecraft.core.BlockPos fuego, int ticks) implements CustomPacketPayload {
+        public static final Type<Camara> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_camara"));
+        public static final StreamCodec<FriendlyByteBuf, Camara> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeBlockPos(m.fuego); b.writeVarInt(m.ticks); }, b -> new Camara(b.readBlockPos(), b.readVarInt()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Camara c, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> ClienteCuentos.camaraRitual(c.fuego, c.ticks));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Camara.TYPE, Camara.CODEC, Camara::recibir);
         r.playToServer(Accion.TYPE, Accion.CODEC, Accion::recibir);
         r.playToClient(Fundido.TYPE, Fundido.CODEC, Fundido::recibir);
     }

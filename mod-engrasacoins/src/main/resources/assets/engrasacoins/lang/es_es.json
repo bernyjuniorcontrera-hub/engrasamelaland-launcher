@@ -2,10 +2,9 @@
   "block.engrasacoins.banco": "Mostrador del banco",
   "container.engrasacoins.banco": "Banco Engrasacoins",
   "subtitulo.engrasacoins.moneda": "Monedas",
-  "item.engrasacoins.monedero": "Monedero Engrasacoins",
-  "container.engrasacoins.monedero": "Monedero Engrasacoins",
+  "item.engrasacoins.monedero": "Bolsa",
+  "container.engrasacoins.monedero": "Bolsa",
   "tooltip.engrasacoins.monedero": "Un hueco por moneda, hasta 64 de cada una",
   "item.engrasacoins.libro_cuentos": "Libro de cuentos",
-  "entity.engrasacoins.asiento": "Asiento",
-  "subtitulo.engrasacoins.narrador": "Narrador habla"
+  "entity.engrasacoins.asiento": "Asiento"
 }

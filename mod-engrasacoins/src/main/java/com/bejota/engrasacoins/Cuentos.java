@@ -166,13 +166,10 @@ public final class Cuentos {
         CompoundTag d = datos(p);
         if (!tiene && hoy.equals(d.getString("dia_cuento"))) {   // el cuento es una vez al día
             decir(p, "Ya te di el cuento de hoy. Vuelve mañana, guerrero.");
-            voz(p, "npc_ya");
             return;
         }
         decir(p, "Guerrero, ¿has oído hablar de la Cripta de los Olvidados? Toma este libro.");
         decir(p, "Siéntate en un tronco junto a la hoguera y ábrelo. Los que estén sentados viajarán contigo dentro del cuento.");
-        voz(p, "npc1");
-        PENDIENTES.add(new Voz(p, p.server.getTickCount() + 85, "npc2"));
         if (!tiene) {
             p.getInventory().placeItemBackInInventory(new ItemStack(Registro.LIBRO.get()));
             p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.9f);
@@ -188,16 +185,6 @@ public final class Cuentos {
         per.put("engrasacoins_cuentos", d);
         return d;
     }
-
-    /** La voz del narrador (Google), en el canal de voz para que se pueda bajar en las opciones de sonido. */
-    public static void voz(ServerPlayer p, String linea) {
-        var ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "narrador." + linea));
-        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(ev), SoundSource.VOICE,
-                p.getX(), p.getEyeY(), p.getZ(), 1f, 1f, p.getRandom().nextLong()));
-    }
-
-    private record Voz(ServerPlayer p, int cuando, String linea) {}
-    private static final List<Voz> PENDIENTES = new ArrayList<>();
 
     public static final String NOMBRE_NARRADOR = "Tizón, el guardián del fuego";
 
@@ -294,14 +281,16 @@ public final class Cuentos {
         if (libro.is(Registro.LIBRO.get())) libro.shrink(1);
         else for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { p.getInventory().getItem(i).shrink(1); break; }
         r.nivel.sendParticles(ParticleTypes.POOF, p.getX(), p.getEyeY() - 0.3, p.getZ(), 12, 0.2, 0.2, 0.2, 0.02);
+        // la cámara se separa y gira alrededor de la hoguera, como en el modo construcción del pincel
+        for (ServerPlayer sp : r.grupo) PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(fuego, DURACION + 5));
         if (r.original.getBlock() instanceof CampfireBlock)
             r.nivel.setBlockAndUpdate(fuego, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.FACING, r.original.getValue(CampfireBlock.FACING)));
         r.nivel.playSound(null, fuego, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.2f, 0.6f);
         r.nivel.playSound(null, fuego, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 0.5f);
     }
 
-    /** Una frase cada LINEA ticks (con la voz del narrador); los ojos se cierran después de la última. */
-    public static final int LINEA = 55, NEGRO = 3 * LINEA + 50, DURACION = NEGRO + 30;
+    /** Una frase cada LINEA ticks; los ojos se cierran después de la última. */
+    public static final int LINEA = 50, NEGRO = 3 * LINEA + 50, DURACION = NEGRO + 30;
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
@@ -313,7 +302,7 @@ public final class Cuentos {
             List<ServerPlayer> s = r.grupo.stream().filter(sentadosAhora::contains).toList();   // si se levanta, se queda
             if (r.t % LINEA == 1 && r.t / LINEA < NARRACION.length) {
                 int i = r.t / LINEA;
-                for (ServerPlayer sp : s) { titulo(sp, "", NARRACION[i]); voz(sp, "linea" + (i + 1)); }
+                for (ServerPlayer sp : s) titulo(sp, "", NARRACION[i]);
             }
             if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, TITULO));
             if (r.t >= DURACION) {
@@ -322,12 +311,6 @@ public final class Cuentos {
                 it.remove();
             }
             if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original); it.remove(); }   // todos se levantaron
-        }
-        for (Iterator<Voz> it = PENDIENTES.iterator(); it.hasNext(); ) {
-            Voz v = it.next();
-            if (v.p.getServer().getTickCount() < v.cuando) continue;
-            if (!v.p.hasDisconnected()) voz(v.p, v.linea);
-            it.remove();
         }
         for (Iterator<Viaje> it = VIAJES.iterator(); it.hasNext(); ) {
             Viaje v = it.next();
@@ -410,7 +393,6 @@ public final class Cuentos {
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
-            PENDIENTES.add(new Voz(sp, sp.getServer().getTickCount() + 38, "despertar"));
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
             VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }

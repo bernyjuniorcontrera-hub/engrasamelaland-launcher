@@ -129,15 +129,16 @@ public final class PruebaCliente {
         foto(t, 90, "cuento-4-libro");
         
         foto(t, 100, "cuento-5-libro-final");
-        if (t == 104) {
+        if (t == 104) {   // la cámara del ritual la pone el mod (vista del modo construcción)
             if (mc.screen instanceof ClienteCuentos.Libro l) l.pulsarAccion();
-            mc.setCameraEntity(camara);
+            camara = null;
             mc.options.hideGui = false;
         }
+        if (t == 150) LOG.info("PRUEBA C cámara del ritual: {}", ClienteCuentos.conCamara());
         if (t >= 110 && t <= 430 && (t % 6 == 0 || (t >= 270 && t <= 330 && t % 2 == 0) || (t >= 350 && t <= 420 && t % 2 == 0))) foto(t, t, String.format("rit-%03d", t));
         if (t == 300) LOG.info("PRUEBA C mano oculta sentado: {}", mc.player.getVehicle() instanceof Asiento);
-        if (t == 340) { mc.setCameraEntity(mc.player); camara = null; }
-        if (t == 400) LOG.info("PRUEBA C en la dimensión del cuento: {}; libro gastado: {}", mc.level.dimension() == Cuentos.DIM, !mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.LIBRO.get())));
+        
+        if (t == 400) LOG.info("PRUEBA C en la dimensión del cuento: {}; primera persona: {}; libro gastado: {}", mc.level.dimension() == Cuentos.DIM, mc.options.getCameraType() == CameraType.FIRST_PERSON && mc.getCameraEntity() == mc.player, !mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.LIBRO.get())));
         foto(t, 425, "cuento-7-dimension");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");

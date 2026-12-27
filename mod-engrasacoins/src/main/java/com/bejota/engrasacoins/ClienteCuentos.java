@@ -31,6 +31,64 @@ public final class ClienteCuentos {
         entra = e; negro = n; sale = s; texto = txt; t = 0;
     }
 
+    // ---------- cámara del ritual: la vista del modo construcción del pincel ----------
+    private static net.minecraft.world.entity.Marker camara;
+    private static net.minecraft.world.phys.Vec3 desde, foco;
+    private static int tc = -1, tcMax;
+    private static net.minecraft.world.level.Level nivelCamara;
+
+    public static void camaraRitual(net.minecraft.core.BlockPos fuego, int ticks) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        camara = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER, mc.level);
+        nivelCamara = mc.level;
+        foco = net.minecraft.world.phys.Vec3.atCenterOf(fuego).add(0, 0.3, 0);
+        desde = mc.player.getEyePosition();
+        tc = 0; tcMax = ticks;
+        mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        colocar(0f);
+        mc.setCameraEntity(camara);
+    }
+
+    public static boolean conCamara() {
+        return tc >= 0;
+    }
+
+    /** Del jugador a la órbita (sube y se aleja en 2 s) y luego gira despacio alrededor del fuego, mirando desde arriba. */
+    private static void colocar(float parcial) {
+        float x = tc + parcial;
+        double ang = Math.toRadians(Math.atan2(-(desde.x - foco.x), desde.z - foco.z) * 180 / Math.PI + 180 + x * 0.6);
+        double dist = 9.0, alto = 6.5;
+        var orbita = foco.add(-Math.sin(ang) * dist * Math.cos(Math.toRadians(0)), alto, Math.cos(ang) * dist);
+        float k = suave(Math.min(1f, x / 40f));
+        var p = desde.lerp(orbita, k);
+        var d = foco.subtract(p);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+        camara.setPos(p.x, p.y, p.z);
+        camara.setYRot(yaw); camara.setXRot(pitch);
+    }
+
+    private static void tickCamara() {
+        if (tc < 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        // al cambiar de mundo (entrar al cuento) o al acabar: vuelve a primera persona
+        if (mc.level == null || mc.level != nivelCamara || mc.player == null || ++tc > tcMax) {
+            tc = -1;
+            camara = null;
+            if (mc.player != null) mc.setCameraEntity(mc.player);
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            return;
+        }
+        camara.xo = camara.getX(); camara.yo = camara.getY(); camara.zo = camara.getZ();
+        camara.xOld = camara.getX(); camara.yOld = camara.getY(); camara.zOld = camara.getZ();
+        camara.yRotO = camara.getYRot(); camara.xRotO = camara.getXRot();
+        colocar(0f);
+        if (mc.getCameraEntity() != camara) mc.setCameraEntity(camara);
+    }
+
+    private static net.minecraft.world.level.Level ultimoNivel;
+
     public static boolean activo() {
         return t >= 0;
     }
@@ -53,6 +111,14 @@ public final class ClienteCuentos {
 
     public static void tick() {
         if (t >= 0) { t++; if (t > entra + negro + sale) t = -1; }
+        tickCamara();
+        // al entrar o salir del cuento, siempre en primera persona
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != ultimoNivel) {
+            if (ultimoNivel != null && (mc.level != null && (mc.level.dimension() == Cuentos.DIM || ultimoNivel.dimension() == Cuentos.DIM)))
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            ultimoNivel = mc.level;
+        }
     }
 
     /**

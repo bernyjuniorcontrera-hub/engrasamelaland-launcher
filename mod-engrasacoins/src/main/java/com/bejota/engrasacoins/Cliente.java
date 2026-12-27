@@ -47,6 +47,15 @@ public final class Cliente {
             if (!(e.getScreen() instanceof ClienteCuentos.Libro)) ClienteCuentos.dibujar(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getTimer());
         }
 
+        /** Con la cámara del ritual solo se ven las frases y los ojos: nada de barra, vida ni chat. */
+        @SubscribeEvent
+        static void soloFrases(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
+            if (!ClienteCuentos.conCamara()) return;
+            var n = e.getName();
+            if (n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TITLE) || n.getNamespace().equals(EngrasaCoins.MODID)) return;
+            e.setCanceled(true);
+        }
+
         /** Sentado junto a la hoguera o con los ojos cerrándose, no se ve la mano (deja ver el fuego y la historia). */
         @SubscribeEvent
         static void sinMano(net.neoforged.neoforge.client.event.RenderHandEvent e) {
