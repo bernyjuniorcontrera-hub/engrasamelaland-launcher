@@ -34,7 +34,10 @@ public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
             Slot s = menu.slots.get(t);
             if (s.hasItem()) continue;
             g.renderItem(new ItemStack(Monedas.item(t)), x + s.x, y + s.y);
-            g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xAA8B8B8B);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 250);   // por encima del dibujo de la moneda: se ve apagada
+            g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xB08B8B8B);
+            g.pose().popPose();
         }
     }
 

@@ -58,7 +58,7 @@ public final class ClienteCuentos {
     private static void colocar(float parcial) {
         float x = tc + parcial;
         double ang = Math.toRadians(Math.atan2(-(desde.x - foco.x), desde.z - foco.z) * 180 / Math.PI + 180 + x * 0.6);
-        double dist = 9.0, alto = 6.5;
+        double dist = 6.0, alto = 4.0;
         var orbita = foco.add(-Math.sin(ang) * dist * Math.cos(Math.toRadians(0)), alto, Math.cos(ang) * dist);
         float k = suave(Math.min(1f, x / 40f));
         var p = desde.lerp(orbita, k);
