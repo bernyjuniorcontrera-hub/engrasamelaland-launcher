@@ -41,7 +41,7 @@ public final class Grimorio3D {
         int lado = (mano == InteractionHand.MAIN_HAND) == (p.getMainArm() == HumanoidArm.RIGHT) ? 1 : -1;
         ps.pushPose();
         // de la mano al centro, delante de la cara
-        ps.translate(lado * Mth.lerp(sube, 0.55f, 0.0f), Mth.lerp(sube, -0.6f, -0.22f), Mth.lerp(sube, -0.75f, -0.62f));
+        ps.translate(lado * Mth.lerp(sube, 0.55f, 0.0f), Mth.lerp(sube, -0.6f, -0.1f), Mth.lerp(sube, -0.75f, -0.72f));
         ps.mulPose(Axis.YP.rotationDegrees(Mth.lerp(sube, lado * -35f, 0f) + Cliente3D.GIRO_Y));
         ps.mulPose(Axis.XP.rotationDegrees(Mth.lerp(sube, 30f, Cliente3D.INCLINA)));
         ps.mulPose(Axis.ZP.rotationDegrees(Cliente3D.GIRO_Z));
@@ -55,6 +55,6 @@ public final class Grimorio3D {
 
     /** Ángulos para ajustar la orientación del libro. */
     static final class Cliente3D {
-        static float GIRO_Y = 90f, INCLINA = -10f, GIRO_Z = 0f;
+        static float GIRO_Y = -90f, INCLINA = 12f, GIRO_Z = 0f;
     }
 }
