@@ -98,7 +98,19 @@ public final class PruebaCPM {
             if (t == t0) bailar(bailes[i]);
             if (t == t0 + 22) foto(t, t, "cpm-5-baile-" + i + "-" + bailes[i].replace(' ', '_'));
         }
-        if (t == 165 + bailes.length * 40 + 5) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
+        // bailes con la rana de otros tamaños y la antorcha en la mano izquierda
+        int f = 165 + bailes.length * 40;
+        if (t == f + 1) { mc.player.connection.sendCommand("engrasaman tamano 2"); angulo = 30; }
+        if (t == f + 5) bailar("Sit");
+        if (t == f + 27) foto(t, t, "cpm-8-grande-sit");
+        if (t == f + 35) bailar("Dab");
+        if (t == f + 57) foto(t, t, "cpm-8-grande-dab");
+        if (t == f + 65) mc.player.connection.sendCommand("engrasaman tamano 0.5");
+        if (t == f + 67) bailar("Sit");
+        if (t == f + 89) foto(t, t, "cpm-8-chica-sit");
+        if (t == f + 95) { mc.player.connection.sendCommand("engrasaman tamano 1"); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); angulo = -50; }
+        foto(t, f + 101, "cpm-9-antorcha");
+        if (t == f + 105) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
     }
 
     /** La cámara (un soporte invisible) da vueltas alrededor del jugador a 3,2 bloques, mirándolo. */
