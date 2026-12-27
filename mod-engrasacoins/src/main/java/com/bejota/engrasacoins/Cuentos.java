@@ -286,7 +286,7 @@ public final class Cuentos {
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 3.5, 180f, 0f);
-        titulo(p, TITULO, "Aquí empezaría la mazmorra (prueba)");
+        titulo(p, "", TITULO + " · aquí empezaría la mazmorra (prueba)");
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */

@@ -105,7 +105,7 @@ public final class PruebaCliente {
             camara.setInvisible(true);
             mc.options.hideGui = true;
         }
-        if (camara != null && t < 280) {
+        if (camara != null && t < 268) {
             mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego).add(0, -0.1, 0));
             if (t == 48) mc.setCameraEntity(camara);
         }
@@ -136,7 +136,7 @@ public final class PruebaCliente {
         }
         if (t >= 110 && t <= 340 && (t % 6 == 0 || (t >= 196 && t <= 250 && t % 2 == 0) || (t >= 300 && t % 2 == 0))) foto(t, t, String.format("rit-%03d", t));
         if (t >= 366 && t <= 488 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
-        if (t == 280) { mc.setCameraEntity(mc.player); camara = null; }
+        if (t == 268) { mc.setCameraEntity(mc.player); camara = null; }
         if (t == 300) LOG.info("PRUEBA C en la dimensión del cuento: {}", mc.level.dimension() == Cuentos.DIM);
         foto(t, 347, "cuento-7-dimension");
         if (t == 348) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

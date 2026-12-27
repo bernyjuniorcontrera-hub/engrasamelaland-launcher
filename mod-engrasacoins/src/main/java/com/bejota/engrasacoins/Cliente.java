@@ -32,6 +32,12 @@ public final class Cliente {
         }
 
         /** Monedero: fuera el texto de la bolsa de Treasure2, y lo que lleva dentro. */
+        /** Los párpados también por encima de las pantallas (p. ej. "Cargando terreno" al cambiar de dimensión). */
+        @SubscribeEvent
+        static void ojosSobrePantallas(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
+            if (!(e.getScreen() instanceof ClienteCuentos.Libro)) ClienteCuentos.dibujar(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getTimer());
+        }
+
         @SubscribeEvent
         static void textoMonedero(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) {
             if (!Bolsa.esBolsa(e.getItemStack())) return;
