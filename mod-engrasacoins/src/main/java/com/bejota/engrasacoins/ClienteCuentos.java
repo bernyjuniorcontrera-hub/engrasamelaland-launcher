@@ -74,7 +74,7 @@ public final class ClienteCuentos {
             this.enCuento = enCuento;
             this.sentado = sentado;
             this.paginas = enCuento
-                    ? List.of("Aquí estaría la Cripta de los Olvidados, con sus tumbas, sus soldados de hueso y el Rey Esqueleto esperando al fondo.\n\nEsto es solo una prueba: cierra el libro para despertar junto a la hoguera.")
+                    ? List.of("Aquí estaría la Cripta de los Olvidados, con sus tumbas, sus soldados de hueso y el Rey Esqueleto esperando al fondo.\n\nEsto es solo una prueba: pulsa el botón para despertar junto a la hoguera con tu grupo.")
                     : Cuentos.PAGINAS;
         }
 
@@ -94,7 +94,7 @@ public final class ClienteCuentos {
             accion = addRenderableWidget(Button.builder(Component.literal(txt), b -> {
                 PacketDistributor.sendToServer(new RedCuentos.Accion(!enCuento));
                 onClose();
-            }).bounds(x + ANCHO / 2 - 70, y + ALTO - 28, 140, 20).build());
+            }).bounds(x + ANCHO / 2 - 85, y + ALTO - 28, 170, 20).build());
             actualizar();
         }
 
