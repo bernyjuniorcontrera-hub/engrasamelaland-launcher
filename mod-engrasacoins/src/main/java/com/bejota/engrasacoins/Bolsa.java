@@ -209,15 +209,16 @@ public final class Bolsa {
     public static void guardarSueltas(Player p, boolean todas) {
         Inventory inv = p.getInventory();
         boolean tirado = false;
+        boolean bolsa = tieneBolsa(p);   // sin bolsa no se pueden llevar monedas, ni en la mano
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             int t = Monedas.tipo(s);
-            if (t < 0 || (!todas && esMano(i))) continue;
+            if (t < 0 || (!todas && bolsa && esMano(i))) continue;
             ItemStack c = s.copy();
             inv.setItem(i, ItemStack.EMPTY);   // fuera mientras se mete, para no contarla dos veces
             c.shrink(meter(p, t, c.getCount()));
             if (!c.isEmpty()) {
-                if (esMano(i) && llevadas(p, t) + enMano(p, t) + c.getCount() <= LIMITE) { inv.setItem(i, c); continue; }   // en la mano y dentro del límite: se queda
+                if (bolsa && esMano(i) && llevadas(p, t) + enMano(p, t) + c.getCount() <= LIMITE) { inv.setItem(i, c); continue; }   // en la mano y dentro del límite: se queda
                 p.drop(c, false);
                 tirado = true;
             }
