@@ -43,9 +43,9 @@ public final class Prueba {
         LOG.info("PRUEBA C sin bolsa: monedas sueltas que quedan {} (debe ser 0), espacio {}", sueltas, Bolsa.espacio(p, 0));
         if (sueltas != 0 || Bolsa.espacio(p, 0) != 0) ok = false;
         // 2. con bolsa: el límite de 64 de cada tipo
-        inv.add(new net.minecraft.world.item.ItemStack(bolsaItem));
+        inv.setItem(9, new net.minecraft.world.item.ItemStack(bolsaItem));   // la bolsa en el inventario, fuera de la barra
         int metidas = Bolsa.meter(p, 0, 70);
-        inv.add(new net.minecraft.world.item.ItemStack(Monedas.item(1), 10));
+        inv.setItem(21, new net.minecraft.world.item.ItemStack(Monedas.item(1), 10));
         Bolsa.guardarSueltas(p);
         LOG.info("PRUEBA C con bolsa: metidas {} de 70 cobre (límite 64), llevadas cobre {} plata {}, espacio cobre {}", metidas, Bolsa.llevadas(p, 0), Bolsa.llevadas(p, 1), Bolsa.espacio(p, 0));
         if (metidas != 64 || Bolsa.llevadas(p, 0) != 64 || Bolsa.llevadas(p, 1) != 10 || Bolsa.espacio(p, 0) != 0) ok = false;
