@@ -24,6 +24,8 @@ public final class Humo {
             if ((p.tickCount + p.getId()) % 9 != 0) continue;
             if (Portadores.de(p.getUUID()).variante() != 0) continue;   // solo con la pipa
             float k = Portadores.de(p.getUUID()).escala();
+            // el humo es de tamaño fijo: en una rana pequeña le taparía la cara; y bailando la pipa no está donde se calcula
+            if (k < 0.75f || BailesRana.de(p, 0f) != null) continue;
             boolean diestro = p.getMainArm() == HumanoidArm.RIGHT;
             boolean ocupada = !(diestro ? p.getMainHandItem() : p.getOffhandItem()).isEmpty();
             // posición de la cazoleta en el modelo (en píxeles): derecha, altura, delante
