@@ -32,10 +32,26 @@ public final class Cliente {
         }
 
         /** Monedero: fuera el texto de la bolsa de Treasure2, y lo que lleva dentro. */
-        /** Los párpados también por encima de las pantallas (p. ej. "Cargando terreno" al cambiar de dimensión). */
+        /** Con los ojos cerrados, la pantalla de "Cargando terreno" no se ve: solo negro y el título del cuento. */
+        @SubscribeEvent
+        static void taparCarga(net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre e) {
+            if (e.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen && ClienteCuentos.activo()) {
+                ClienteCuentos.dibujarNegro(e.getGuiGraphics());
+                e.setCanceled(true);
+            }
+        }
+
+        /** Los párpados también por encima de otras pantallas. */
         @SubscribeEvent
         static void ojosSobrePantallas(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
             if (!(e.getScreen() instanceof ClienteCuentos.Libro)) ClienteCuentos.dibujar(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getTimer());
+        }
+
+        /** Sentado junto a la hoguera o con los ojos cerrándose, no se ve la mano (deja ver el fuego y la historia). */
+        @SubscribeEvent
+        static void sinMano(net.neoforged.neoforge.client.event.RenderHandEvent e) {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player != null && (mc.player.getVehicle() instanceof Asiento || ClienteCuentos.activo())) e.setCanceled(true);
         }
 
         @SubscribeEvent

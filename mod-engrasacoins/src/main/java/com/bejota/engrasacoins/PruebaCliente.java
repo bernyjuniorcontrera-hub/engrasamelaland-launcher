@@ -105,7 +105,7 @@ public final class PruebaCliente {
             camara.setInvisible(true);
             mc.options.hideGui = true;
         }
-        if (camara != null && t < 268) {
+        if (camara != null && t < 340) {
             mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego).add(0, -0.1, 0));
             if (t == 48) mc.setCameraEntity(camara);
         }
@@ -134,27 +134,75 @@ public final class PruebaCliente {
             mc.setCameraEntity(camara);
             mc.options.hideGui = false;
         }
-        if (t >= 110 && t <= 340 && (t % 6 == 0 || (t >= 196 && t <= 250 && t % 2 == 0) || (t >= 300 && t % 2 == 0))) foto(t, t, String.format("rit-%03d", t));
-        if (t >= 366 && t <= 488 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
-        if (t == 268) { mc.setCameraEntity(mc.player); camara = null; }
-        if (t == 300) LOG.info("PRUEBA C en la dimensión del cuento: {}", mc.level.dimension() == Cuentos.DIM);
-        foto(t, 347, "cuento-7-dimension");
-        if (t == 348) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        foto(t, 352, "cuento-7b-dimension-fuera");
-        if (t == 354) { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); }
-        foto(t, 362, "cuento-8-despertar");
-        if (t == 366 && mc.screen instanceof ClienteCuentos.Libro l) l.pulsarAccion();
-        
-        if (t == 470) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento);
-        if (t == 492) {
+        if (t >= 110 && t <= 430 && (t % 6 == 0 || (t >= 270 && t <= 330 && t % 2 == 0) || (t >= 350 && t <= 420 && t % 2 == 0))) foto(t, t, String.format("rit-%03d", t));
+        if (t == 300) LOG.info("PRUEBA C mano oculta sentado: {}", mc.player.getVehicle() instanceof Asiento);
+        if (t == 340) { mc.setCameraEntity(mc.player); camara = null; }
+        if (t == 400) LOG.info("PRUEBA C en la dimensión del cuento: {}; libro gastado: {}", mc.level.dimension() == Cuentos.DIM, !mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.LIBRO.get())));
+        foto(t, 425, "cuento-7-dimension");
+        if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        foto(t, 432, "cuento-7b-dimension-fuera");
+        if (t == 434) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (t == 436) {   // tocar el fuego azul
+            BlockPos f = new BlockPos(0, 65, -3);
+            LOG.info("PRUEBA C fuego azul: {}", mc.level.getBlockState(f));
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(f).add(0, 0.3, 0), Direction.UP, f, false));
+        }
+        if (t >= 438 && t <= 560 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
+        if (t == 545) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento);
+        if (t == 566) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camara.setInvisible(true);
             mc.options.hideGui = true;
             mc.setCameraEntity(camara);
         }
-        if (t >= 492 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
-        foto(t, 506, "cuento-10-vuelta");
-        if (t == 516) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t >= 566 && t < 588 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
+        foto(t, 580, "cuento-10-vuelta");
+        // ---------- el monedero en el juego y comprar con él ----------
+        if (t == 588) {
+            mc.setCameraEntity(mc.player); camara = null; mc.options.hideGui = false;
+            srv.execute(() -> {
+                ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+                sp.stopRiding();
+                var bolsa = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("treasure2", "pouch"));
+                sp.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(bolsa));
+                Bolsa.meter(sp, 0, 20);
+                Bolsa.meter(sp, 1, 3);
+            });
+        }
+        if (t == 594) { mc.player.getInventory().selected = 1; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(1)); }
+        if (t == 598) mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+        if (t == 604) LOG.info("PRUEBA C pantalla del monedero: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
+        foto(t, 606, "monedero-1-pantalla");
+        if (t == 608) mc.player.closeContainer();
+        if (t == 610) srv.execute(() -> {
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            Villager v = EntityType.VILLAGER.create(sp.serverLevel());
+            Vec3 a = sp.position().add(sp.getLookAngle().multiply(1.6, 0, 1.6));
+            v.moveTo(a.x, sp.getY(), a.z, sp.getYRot() + 180f, 0f);
+            v.setNoAi(true);
+            v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER).setLevel(1));
+            v.getOffers().add(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Monedas.item(0), 3),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 10, 1, 0f));
+            v.addTag("prueba_comercio");
+            sp.serverLevel().addFreshEntity(v);
+        });
+        if (t == 616) {
+            for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && !v.hasCustomName()) { mc.gameMode.interact(mc.player, v, InteractionHand.MAIN_HAND); break; }
+        }
+        if (t == 624) {
+            int cobre = 0;
+            for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) if (Monedas.tipo(mc.player.getInventory().getItem(i)) == 0) cobre += mc.player.getInventory().getItem(i).getCount();
+            LOG.info("PRUEBA C comercio: pantalla {}, cobre sacado a la mano para pagar {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName(), cobre);
+        }
+        foto(t, 626, "monedero-2-comercio");
+        if (t == 630) mc.player.closeContainer();
+        if (t == 640) srv.execute(() -> {
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            int sueltas = 0;
+            for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (Monedas.tipo(sp.getInventory().getItem(i)) == 0) sueltas += sp.getInventory().getItem(i).getCount();
+            LOG.info("PRUEBA C al cerrar el comercio: cobre en el monedero {}, sueltas {}", Bolsa.llevadas(sp, 0), sueltas);
+        });
+        if (t == 650) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {

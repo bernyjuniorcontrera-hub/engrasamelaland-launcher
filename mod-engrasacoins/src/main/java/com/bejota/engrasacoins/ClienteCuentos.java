@@ -31,6 +31,26 @@ public final class ClienteCuentos {
         entra = e; negro = n; sale = s; texto = txt; t = 0;
     }
 
+    public static boolean activo() {
+        return t >= 0;
+    }
+
+    /** Ojos cerrados del todo: negro con el texto (para tapar la pantalla de carga al cambiar de dimensión). */
+    public static boolean cerrados() {
+        return t >= 0 && t >= entra && t < entra + negro;
+    }
+
+    public static void dibujarNegro(GuiGraphics g) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        g.fill(0, 0, w, h, 0xFF000000);
+        var f = Minecraft.getInstance().font;
+        g.pose().pushPose();
+        g.pose().translate(w / 2f, h / 2f - 6, 0);
+        g.pose().scale(1.5f, 1.5f, 1f);
+        g.drawString(f, texto, -f.width(texto) / 2, 0, 0xFFFFFFFF, false);
+        g.pose().popPose();
+    }
+
     public static void tick() {
         if (t >= 0) { t++; if (t > entra + negro + sale) t = -1; }
     }
@@ -169,7 +189,7 @@ public final class ClienteCuentos {
             this.enCuento = enCuento;
             this.sentado = sentado;
             this.paginas = enCuento
-                    ? List.of("Aquí estaría la mazmorra. Esto es solo una prueba.")
+                    ? List.of("Aquí estaría la mazmorra. En la prueba, toca el fuego azul para despertar.")
                     : Cuentos.PAGINAS;
         }
 

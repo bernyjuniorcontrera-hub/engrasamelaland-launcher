@@ -56,7 +56,6 @@ public final class Cuentos {
 
     public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_prueba"));
     public static final String NARRADOR = "engrasa_narrador";
-    private static final String VUELTA = "engrasacoins_vuelta";
 
     /** El cuento de prueba: título y páginas del libro. */
     public static final String TITULO = "La Cripta de los Olvidados";
@@ -78,8 +77,9 @@ public final class Cuentos {
         final ServerLevel nivel;
         final BlockPos fuego;
         final BlockState original;
+        final List<ServerPlayer> grupo;   // los que estaban sentados al abrir el libro
         int t;
-        Ritual(ServerLevel nivel, BlockPos fuego) { this.nivel = nivel; this.fuego = fuego; this.original = nivel.getBlockState(fuego); }
+        Ritual(ServerLevel nivel, BlockPos fuego, List<ServerPlayer> grupo) { this.nivel = nivel; this.fuego = fuego; this.original = nivel.getBlockState(fuego); this.grupo = grupo; }
     }
 
     /** Despertar: espera a que la pantalla esté negra y lleva al jugador de vuelta a su asiento. */
@@ -87,10 +87,38 @@ public final class Cuentos {
 
     // ---------- sentarse ----------
 
-    /** La hoguera más cercana (a RADIO bloques) o null. */
+    /** Solo las hogueras de los cuentos (las de la aldea, puestas por un admin), no cualquier fogata. */
+    public static final class Hogueras extends net.minecraft.world.level.saveddata.SavedData {
+        final java.util.Set<String> lista = new java.util.HashSet<>();
+
+        static Hogueras de(MinecraftServer s) {
+            return s.overworld().getDataStorage().computeIfAbsent(new Factory<>(Hogueras::new, (t, r) -> {
+                Hogueras h = new Hogueras();
+                var l = t.getList("hogueras", net.minecraft.nbt.Tag.TAG_STRING);
+                for (int i = 0; i < l.size(); i++) h.lista.add(l.getString(i));
+                return h;
+            }, null), "engrasacoins_hogueras_cuentos");
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
+            var l = new net.minecraft.nbt.ListTag();
+            for (String x : lista) l.add(net.minecraft.nbt.StringTag.valueOf(x));
+            t.put("hogueras", l);
+            return t;
+        }
+
+        static String clave(Level n, BlockPos b) { return n.dimension().location() + "|" + b.getX() + "," + b.getY() + "," + b.getZ(); }
+        boolean es(Level n, BlockPos b) { return lista.contains(clave(n, b)); }
+        void poner(Level n, BlockPos b) { lista.add(clave(n, b)); setDirty(); }
+        boolean quitar(Level n, BlockPos b) { boolean r = lista.remove(clave(n, b)); setDirty(); return r; }
+    }
+
+    /** En el cliente no se sabe cuáles están registradas: se acepta cualquier fogata y el servidor decide. */
     public static BlockPos hoguera(Level nivel, BlockPos cerca) {
+        Hogueras h = nivel instanceof ServerLevel sl ? Hogueras.de(sl.getServer()) : null;
         for (BlockPos b : BlockPos.betweenClosed(cerca.offset(-RADIO, -2, -RADIO), cerca.offset(RADIO, 2, RADIO)))
-            if (nivel.getBlockState(b).getBlock() instanceof CampfireBlock) return b.immutable();
+            if (nivel.getBlockState(b).getBlock() instanceof CampfireBlock && (h == null || h.es(nivel, b))) return b.immutable();
         return null;
     }
 
@@ -101,7 +129,8 @@ public final class Cuentos {
         if (!p.getMainHandItem().isEmpty() && !p.getMainHandItem().is(Registro.LIBRO.get())) return;   // con la mano vacía o con el libro
         BlockPos b = e.getPos();
         Level nivel = e.getLevel();
-        if (!nivel.getBlockState(b).is(BlockTags.LOGS) || !nivel.getBlockState(b.above()).isAir() || hoguera(nivel, b) == null) return;
+        if (!nivel.getBlockState(b).is(BlockTags.LOGS) || !nivel.getBlockState(b.above()).isAir()) return;
+        if (hoguera(nivel, b) == null) return;   // en el cliente vale cualquier fogata; el servidor solo acepta las de los cuentos
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (!nivel.isClientSide) sentar((ServerPlayer) p, b);
@@ -131,18 +160,49 @@ public final class Cuentos {
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (e.getLevel().isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
         var p = (ServerPlayer) e.getEntity();
-        decir(p, "Guerrero, ¿has oído hablar de la Cripta de los Olvidados? Toma este libro.");
-        decir(p, "Siéntate en un tronco junto a la hoguera y ábrelo. Los que estén sentados alrededor viajarán contigo dentro del cuento.");
         boolean tiene = false;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) tiene = true;
+        String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Santo_Domingo")).toString();
+        CompoundTag d = datos(p);
+        if (!tiene && hoy.equals(d.getString("dia_cuento"))) {   // el cuento es una vez al día
+            decir(p, "Ya te di el cuento de hoy. Vuelve mañana, guerrero.");
+            voz(p, "npc_ya");
+            return;
+        }
+        decir(p, "Guerrero, ¿has oído hablar de la Cripta de los Olvidados? Toma este libro.");
+        decir(p, "Siéntate en un tronco junto a la hoguera y ábrelo. Los que estén sentados viajarán contigo dentro del cuento.");
+        voz(p, "npc1");
+        PENDIENTES.add(new Voz(p, p.server.getTickCount() + 85, "npc2"));
         if (!tiene) {
             p.getInventory().placeItemBackInInventory(new ItemStack(Registro.LIBRO.get()));
             p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.9f);
+            d.putString("dia_cuento", hoy);
         }
     }
 
+    /** Datos que sobreviven a la muerte (la vuelta a la hoguera y el día del último cuento). */
+    private static CompoundTag datos(ServerPlayer p) {
+        CompoundTag per = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        p.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, per);
+        CompoundTag d = per.getCompound("engrasacoins_cuentos");
+        per.put("engrasacoins_cuentos", d);
+        return d;
+    }
+
+    /** La voz del narrador (Google), en el canal de voz para que se pueda bajar en las opciones de sonido. */
+    public static void voz(ServerPlayer p, String linea) {
+        var ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "narrador." + linea));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(ev), SoundSource.VOICE,
+                p.getX(), p.getEyeY(), p.getZ(), 1f, 1f, p.getRandom().nextLong()));
+    }
+
+    private record Voz(ServerPlayer p, int cuando, String linea) {}
+    private static final List<Voz> PENDIENTES = new ArrayList<>();
+
+    public static final String NOMBRE_NARRADOR = "Tizón, el guardián del fuego";
+
     private static void decir(ServerPlayer p, String texto) {
-        p.sendSystemMessage(Component.literal("<Narrador> ").withStyle(ChatFormatting.GRAY).append(Component.literal(texto).withStyle(ChatFormatting.WHITE)));
+        p.sendSystemMessage(Component.literal("<Tizón> ").withStyle(ChatFormatting.GRAY).append(Component.literal(texto).withStyle(ChatFormatting.WHITE)));
     }
 
     // ---------- /cuento prueba: hoguera con troncos y el narrador ----------
@@ -150,6 +210,21 @@ public final class Cuentos {
     @SubscribeEvent
     public static void comandos(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("cuento").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("hoguera").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    BlockPos f = fogataCerca(p);
+                    if (f == null) { ctx.getSource().sendFailure(Component.literal("Ponte a menos de 4 bloques de una fogata.")); return 0; }
+                    Hogueras.de(p.server).poner(p.level(), f);
+                    ctx.getSource().sendSuccess(() -> Component.literal("Esta fogata ahora es una hoguera de los cuentos: sus troncos son asientos."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("quitar").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    BlockPos f = fogataCerca(p);
+                    boolean ok = f != null && Hogueras.de(p.server).quitar(p.level(), f);
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Ya no es una hoguera de los cuentos." : "No hay ninguna hoguera de los cuentos cerca."), true);
+                    return ok ? 1 : 0;
+                }))
                 .then(Commands.literal("prueba").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     Direction d = p.getDirection();
@@ -160,12 +235,20 @@ public final class Cuentos {
                 })));
     }
 
+    private static BlockPos fogataCerca(ServerPlayer p) {
+        BlockPos c = p.blockPosition(), mejor = null;
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-RADIO, -2, -RADIO), c.offset(RADIO, 2, RADIO)))
+            if (p.level().getBlockState(b).getBlock() instanceof CampfireBlock && (mejor == null || b.distSqr(c) < mejor.distSqr(c))) mejor = b.immutable();
+        return mejor;
+    }
+
     public static void construirPrueba(ServerLevel nivel, BlockPos c, Direction haciaJugador) {
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
             nivel.setBlockAndUpdate(c.offset(x, -1, z), (Math.abs(x) + Math.abs(z)) <= 3 ? Blocks.COARSE_DIRT.defaultBlockState() : nivel.getBlockState(c.offset(x, -1, z)));
             for (int y = 0; y <= 2; y++) nivel.setBlockAndUpdate(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
         }
         nivel.setBlockAndUpdate(c, Blocks.CAMPFIRE.defaultBlockState());
+        Hogueras.de(nivel.getServer()).poner(nivel, c);
         for (Direction d : Direction.Plane.HORIZONTAL) {
             Direction.Axis eje = d.getClockWise().getAxis();   // troncos tumbados alrededor, como bancos
             BlockPos t = c.relative(d, 2);
@@ -183,7 +266,7 @@ public final class Cuentos {
         v.addTag(NARRADOR);
         v.addTag("engrasa_npc");
         v.setVillagerData(v.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setLevel(5));
-        v.setCustomName(Component.literal("Narrador (prueba)").withStyle(ChatFormatting.WHITE));
+        v.setCustomName(Component.literal(NOMBRE_NARRADOR + " (prueba)").withStyle(ChatFormatting.WHITE));
         v.setCustomNameVisible(true);
         float yaw = (float) Math.toDegrees(Math.atan2(-(c.getX() - np.getX()), c.getZ() - np.getZ()));
         v.setYRot(yaw); v.setYHeadRot(yaw); v.yBodyRot = yaw;
@@ -204,15 +287,21 @@ public final class Cuentos {
         if (!(p.getVehicle() instanceof Asiento)) { decir(p, "Siéntate junto a la hoguera para que el cuento te lleve."); return; }
         BlockPos fuego = hoguera(p.level(), p.getVehicle().blockPosition());
         if (fuego == null || RITUALES.containsKey(fuego)) return;
-        Ritual r = new Ritual(p.serverLevel(), fuego);
+        Ritual r = new Ritual(p.serverLevel(), fuego, sentados(p.serverLevel(), fuego));
         RITUALES.put(fuego, r);
+        // el libro se gasta: se cierra y se va en humo
+        ItemStack libro = p.getMainHandItem().is(Registro.LIBRO.get()) ? p.getMainHandItem() : p.getOffhandItem();
+        if (libro.is(Registro.LIBRO.get())) libro.shrink(1);
+        else for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { p.getInventory().getItem(i).shrink(1); break; }
+        r.nivel.sendParticles(ParticleTypes.POOF, p.getX(), p.getEyeY() - 0.3, p.getZ(), 12, 0.2, 0.2, 0.2, 0.02);
         if (r.original.getBlock() instanceof CampfireBlock)
             r.nivel.setBlockAndUpdate(fuego, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.FACING, r.original.getValue(CampfireBlock.FACING)));
         r.nivel.playSound(null, fuego, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.2f, 0.6f);
         r.nivel.playSound(null, fuego, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 0.5f);
     }
 
-    public static final int DURACION = 170, NEGRO = 140;
+    /** Una frase cada LINEA ticks (con la voz del narrador); los ojos se cierran después de la última. */
+    public static final int LINEA = 55, NEGRO = 3 * LINEA + 50, DURACION = NEGRO + 30;
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
@@ -220,9 +309,11 @@ public final class Cuentos {
             Ritual r = it.next();
             r.t++;
             efectos(r);
-            List<ServerPlayer> s = sentados(r.nivel, r.fuego);
-            if (r.t % 40 == 1 && r.t / 40 < NARRACION.length) {
-                for (ServerPlayer sp : s) titulo(sp, "", NARRACION[r.t / 40]);
+            List<ServerPlayer> sentadosAhora = sentados(r.nivel, r.fuego);
+            List<ServerPlayer> s = r.grupo.stream().filter(sentadosAhora::contains).toList();   // si se levanta, se queda
+            if (r.t % LINEA == 1 && r.t / LINEA < NARRACION.length) {
+                int i = r.t / LINEA;
+                for (ServerPlayer sp : s) { titulo(sp, "", NARRACION[i]); voz(sp, "linea" + (i + 1)); }
             }
             if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, TITULO));
             if (r.t >= DURACION) {
@@ -232,10 +323,16 @@ public final class Cuentos {
             }
             if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original); it.remove(); }   // todos se levantaron
         }
+        for (Iterator<Voz> it = PENDIENTES.iterator(); it.hasNext(); ) {
+            Voz v = it.next();
+            if (v.p.getServer().getTickCount() < v.cuando) continue;
+            if (!v.p.hasDisconnected()) voz(v.p, v.linea);
+            it.remove();
+        }
         for (Iterator<Viaje> it = VIAJES.iterator(); it.hasNext(); ) {
             Viaje v = it.next();
             if (v.p.getServer().getTickCount() < v.cuando) continue;
-            volver(v.p);
+            if (!v.p.hasDisconnected()) volver(v.p);
             it.remove();
         }
     }
@@ -243,7 +340,7 @@ public final class Cuentos {
     private static void efectos(Ritual r) {
         ServerLevel n = r.nivel;
         double cx = r.fuego.getX() + 0.5, cy = r.fuego.getY() + 0.6, cz = r.fuego.getZ() + 0.5;
-        float k = Math.min(1f, r.t / 100f);
+        float k = Math.min(1f, r.t / (float) NEGRO);
         // remolino de llamas azules que sube
         for (int i = 0; i < 3; i++) {
             double a = (r.t * 0.35) + i * (Math.PI * 2 / 3);
@@ -258,9 +355,9 @@ public final class Cuentos {
             Vec3 d = new Vec3(cx - sp.getX(), cy + 0.5 - sp.getEyeY(), cz - sp.getZ());
             n.sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getEyeY(), sp.getZ(), 0, d.x, d.y, d.z, 1.0);
         }
-        if (r.t > 60 && r.t % 2 == 0) n.sendParticles(ParticleTypes.SOUL, cx, cy + 0.3, cz, (int) (1 + k * 2), 0.4, 0.2, 0.4, 0.02);
-        if (r.t == 40 || r.t == 80 || r.t == 120) n.playSound(null, r.fuego, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5f, 0.7f);
-        if (r.t == 100) n.playSound(null, r.fuego, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1f, 0.8f);
+        if (r.t > LINEA && r.t % 2 == 0) n.sendParticles(ParticleTypes.SOUL, cx, cy + 0.3, cz, (int) (1 + k * 2), 0.4, 0.2, 0.4, 0.02);
+        if (r.t % LINEA == 20) n.playSound(null, r.fuego, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5f, 0.7f);
+        if (r.t == 2 * LINEA + 10) n.playSound(null, r.fuego, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1f, 0.8f);
         if (r.t == NEGRO) {
             n.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy + 1, cz, 60, 0.5, 1.0, 0.5, 0.08);
             n.playSound(null, r.fuego, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.BLOCKS, 1.5f, 0.6f);
@@ -268,7 +365,7 @@ public final class Cuentos {
     }
 
     private static void titulo(ServerPlayer p, String t, String sub) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 30, 8));
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 42, 8));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(t)));
         p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
     }
@@ -279,13 +376,13 @@ public final class Cuentos {
         d.putString("dim", p.level().dimension().location().toString());
         BlockPos asiento = a != null ? BlockPos.containing(a.getX(), a.getY() - 0.5, a.getZ()) : p.blockPosition();
         d.putInt("x", asiento.getX()); d.putInt("y", asiento.getY()); d.putInt("z", asiento.getZ());
-        p.getPersistentData().put(VUELTA, d);
+        datos(p).put("vuelta", d);
         p.stopRiding();
         ServerLevel cuento = p.server.getLevel(DIM);
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
-        p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 3.5, 180f, 0f);
-        titulo(p, "", "Aquí empezaría la mazmorra (prueba)");
+        p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
+        titulo(p, "", "Toca el fuego azul para despertar (prueba)");
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
@@ -313,19 +410,42 @@ public final class Cuentos {
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
+            PENDIENTES.add(new Voz(sp, sp.getServer().getTickCount() + 38, "despertar"));
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
             VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }
     }
 
+    /** En la prueba se despierta tocando el fuego azul; en la mazmorra de verdad será al vencer al jefe. */
+    @SubscribeEvent
+    public static void tocarFuego(PlayerInteractEvent.RightClickBlock e) {
+        if (e.getLevel().dimension() != DIM || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof CampfireBlock)) return;
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        if (e.getEntity() instanceof ServerPlayer sp && e.getHand() == InteractionHand.MAIN_HAND) despertar(sp);
+    }
+
+    /** Si alguien se desconecta dentro del cuento, al volver a entrar despierta junto a la hoguera. */
+    @SubscribeEvent
+    public static void entrar(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && sp.level().dimension() == DIM) VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 20));
+    }
+
+    /** Si muere dentro del cuento, reaparece sentado junto a la hoguera (no en su cama). */
+    @SubscribeEvent
+    public static void reaparecer(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) {
+        if (e.isEndConquered() || !(e.getEntity() instanceof ServerPlayer sp)) return;
+        if (datos(sp).contains("vuelta")) VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 2));
+    }
+
     private static void volver(ServerPlayer p) {
-        CompoundTag d = p.getPersistentData().getCompound(VUELTA);
+        CompoundTag d = datos(p).getCompound("vuelta");
         MinecraftServer s = p.server;
         ServerLevel n = d.contains("dim") ? s.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(d.getString("dim")))) : null;
         if (n == null) n = s.overworld();
         BlockPos b = d.contains("x") ? new BlockPos(d.getInt("x"), d.getInt("y"), d.getInt("z")) : n.getSharedSpawnPos();
         p.teleportTo(n, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, p.getYRot(), 0f);
-        p.getPersistentData().remove(VUELTA);
+        datos(p).remove("vuelta");
         if (n.getBlockState(b).is(BlockTags.LOGS)) sentar(p, b);   // despierta sentado en su tronco
     }
 }

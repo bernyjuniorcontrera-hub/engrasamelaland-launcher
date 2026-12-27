@@ -6,5 +6,6 @@
   "container.engrasacoins.monedero": "Engrasacoins Purse",
   "tooltip.engrasacoins.monedero": "One slot per coin, up to 64 each",
   "item.engrasacoins.libro_cuentos": "Book of Tales",
-  "entity.engrasacoins.asiento": "Seat"
+  "entity.engrasacoins.asiento": "Seat",
+  "subtitulo.engrasacoins.narrador": "Narrator speaks"
 }
