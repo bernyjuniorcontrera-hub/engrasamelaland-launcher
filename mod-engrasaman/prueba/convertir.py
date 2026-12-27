@@ -75,6 +75,15 @@ boca=None
 for r in raices:
     boca=boca or buscar(r,'pipe_mouth')
 boca['show']=False                                                  # la pipa de la boca solo con algo en la mano
+# dónde se dibujan los objetos de las manos: el juego baja 10 px desde este punto, así que va 10 px por encima del puño
+def mano(slot, x, y):
+    e=elemento('item_'+slot,(x,y,0),(0,0,0),(0,0,0)); e['itemRenderer']=slot; e['texture']=False
+    return e
+puno_d=(-6.5-(-5)) ; puno_i=(6.5-5)
+brazo['children'].append(mano('right_hand', puno_d+1.0, (24-6.3-12)-10))      # puño derecho: centro a 5,7 px del hombro
+li=next(r for r in raices if r['id']=='left_arm')
+li['children'].append(mano('left_hand', puno_i-1.0, (24-6.75-12)-10))         # mano izquierda: a 5,25 px del hombro
+
 def anim_holding():
     comp=lambda e,rot,show: {'color':'0','pos':v(0,0,0),'rotation':v(*rot),'show':show,'scale':v(1,1,1),'storeID':e['storeID']}
     return {'duration':1000,'layerDefault':0.0,'frames':[{'components':[comp(brazo,(-BRAZO_X,0,0),True),comp(pipa,(0,0,0),False),comp(boca,(0,0,0),True)]}],

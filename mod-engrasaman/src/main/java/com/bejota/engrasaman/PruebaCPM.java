@@ -79,12 +79,12 @@ public final class PruebaCPM {
         for (int i = 0; i < 4; i++) foto(t, 132 + i * 3, "cpm-4-camina-" + i);
         if (t == 145) mc.options.keyUp.setDown(false);
         // con espada en la mano: la pipa pasa a la boca y el brazo baja
-        if (t == 147) mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        if (t == 147) { mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); }
         if (t == 148) angulo = 0;
         foto(t, 152, "cpm-6-espada-frente");
         if (t == 153) angulo = 90;
         foto(t, 157, "cpm-6-espada-lado");
-        if (t == 158) mano(mc, net.minecraft.world.item.ItemStack.EMPTY);
+        if (t == 158) { mano(mc, net.minecraft.world.item.ItemStack.EMPTY); otraMano(mc, net.minecraft.world.item.ItemStack.EMPTY); }
         if (t == 158) angulo = 30;
         String[] bailes = {"Dab", "Take the L", "Orange Justice", "Hug", "Sit", "Naruto", "Twerk", "The floss"};
         for (int i = 0; i < bailes.length; i++) {
@@ -185,6 +185,11 @@ public final class PruebaCPM {
     private static void mano(Minecraft mc, net.minecraft.world.item.ItemStack cosa) {
         var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
         srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cosa); });
+    }
+
+    private static void otraMano(Minecraft mc, net.minecraft.world.item.ItemStack cosa) {
+        var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+        srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, cosa); });
     }
 
     private static void foto(int t, int cuando, String nombre) {
