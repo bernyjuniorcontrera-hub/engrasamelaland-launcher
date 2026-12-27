@@ -554,7 +554,7 @@ public final class Cuentos {
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (e.getLevel().isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
         ServerPlayer p = (ServerPlayer) e.getEntity();
-        if (p.getInventory().contains(new ItemStack(Registro.HOJA.get()))) return;
+        if (p.getInventory().contains(st -> st.is(Registro.HOJA.get()))) return;
         CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(p).getString("cuento"));
         ItemStack hoja = new ItemStack(Registro.HOJA.get());
         if (cu != null) { CompoundTag t = new CompoundTag(); t.putString("cuento", cu.id()); hoja.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t)); }

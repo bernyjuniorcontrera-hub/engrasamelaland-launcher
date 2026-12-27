@@ -151,7 +151,7 @@ public final class PruebaCliente {
             BlockPos atril = new BlockPos(3, 65, -3);   // la última hoja está en el atril
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(atril).add(0, 0.4, 0), Direction.UP, atril, false));
         }
-        if (t == 437) LOG.info("PRUEBA C última hoja del atril: {}", mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.HOJA.get())));
+        if (t == 437) LOG.info("PRUEBA C última hoja del atril: {}", mc.player.getInventory().contains(st -> st.is(Registro.HOJA.get())));
         if (t == 436) {   // salir antes con la Brasa del regreso: seleccionarla y mantener pulsado
             int h = -1;
             for (int i = 0; i < 9; i++) if (mc.player.getInventory().getItem(i).is(Registro.BRASA.get())) h = i;
