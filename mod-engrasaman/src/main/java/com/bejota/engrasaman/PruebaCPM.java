@@ -31,6 +31,7 @@ public final class PruebaCPM {
     private static final Logger LOG = LoggerFactory.getLogger(Engrasaman.MODID);
     private static int t = -1;
     private static ArmorStand camara;
+    private static boolean camaraLibre = true;
     private static double angulo = 0;   // 0 = de frente, 90 = de lado
     private static Object editor;
     private static CompletableFuture<?> carga;
@@ -68,17 +69,19 @@ public final class PruebaCPM {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.setCameraEntity(camara);
         }
-        if (camara != null) mirar(mc);
+        if (camara != null && camaraLibre) mirar(mc);
         foto(t, 100, "cpm-1-frente");
         if (t == 101) angulo = 90;
         foto(t, 106, "cpm-2-lado");
         if (t == 107) angulo = 180;
         foto(t, 112, "cpm-3-espalda");
         if (t == 113) angulo = 90;
+        // para caminar la cámara vuelve al jugador (si no, Minecraft no lo deja moverse): vista de frente con F5
+        if (t == 118) { mc.setCameraEntity(mc.player); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); camaraLibre = false; }
         if (t == 120) mc.options.keyUp.setDown(true);
         if (t == 121) angulo = 0;
         for (int i = 0; i < 6; i++) foto(t, 128 + i * 2, "cpm-4-camina-frente-" + i);
-        if (t == 145) mc.options.keyUp.setDown(false);
+        if (t == 145) { mc.options.keyUp.setDown(false); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.setCameraEntity(camara); camaraLibre = true; }
         // con espada en la mano: la pipa pasa a la boca y el brazo baja
         if (t == 147) { mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); }
         if (t == 148) angulo = 0;
