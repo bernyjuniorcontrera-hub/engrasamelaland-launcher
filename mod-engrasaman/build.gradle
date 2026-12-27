@@ -16,7 +16,13 @@ repositories {
     }
 }
 
+configurations { pruebaMods }
+
 dependencies {
+    // solo para la prueba en la nube: Emotecraft 2.4.12 (el mismo del modpack) en run/mods
+    pruebaMods 'maven.modrinth:emotecraft:fu6N0NgM'
+    // y Customizable Player Models 0.6.28a para NeoForge 1.21.1
+    pruebaMods 'maven.modrinth:custom-player-models:MgXxTnW7'
     // GeckoLib 4.9.6 para NeoForge 1.21.1 (la misma que trae el modpack)
     implementation 'maven.modrinth:geckolib:k7D9pAsm'
 }
@@ -29,7 +35,7 @@ neoForge {
     runs {
         client {
             client()
-            systemProperty 'engrasaman.pruebacliente', 'true'
+            systemProperty 'engrasaman.pruebacpm', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'prueba', '--width', '960', '--height', '600'
         }
         server {
@@ -41,3 +47,8 @@ neoForge {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.register('modsDePrueba', Copy) {
+    from configurations.pruebaMods
+    into 'run/mods'
+}
