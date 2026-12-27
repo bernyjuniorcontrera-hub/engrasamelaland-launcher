@@ -46,6 +46,7 @@ public final class ClienteCuentos {
         if (x < entra) abierto = cerrando(x / entra);
         else if (x < entra + negro) abierto = 0f;
         else abierto = abriendo((x - entra - negro) / sale);
+        desenfocar(g, d, 1f - abierto);
         parpados(g, abierto);
         if (x > entra * 0.9f && x < entra + negro + sale * 0.25f) {
             var f = Minecraft.getInstance().font;
@@ -60,6 +61,31 @@ public final class ClienteCuentos {
                 g.pose().popPose();
             }
         }
+    }
+
+    private static net.minecraft.client.renderer.PostChain desenfoque;
+    private static int dw, dh;
+
+    /** Todo se ve borroso mientras los ojos se cierran (y al abrirlos): el desenfoque de Minecraft con más o menos radio. */
+    private static void desenfocar(GuiGraphics g, DeltaTracker d, float cuanto) {
+        if (cuanto < 0.02f) return;
+        Minecraft mc = Minecraft.getInstance();
+        var rt = mc.getMainRenderTarget();
+        try {
+            if (desenfoque == null) {
+                desenfoque = new net.minecraft.client.renderer.PostChain(mc.getTextureManager(), mc.getResourceManager(), rt,
+                        net.minecraft.resources.ResourceLocation.withDefaultNamespace("shaders/post/blur.json"));
+                dw = dh = -1;
+            }
+            if (dw != rt.width || dh != rt.height) { desenfoque.resize(rt.width, rt.height); dw = rt.width; dh = rt.height; }
+        } catch (Exception ex) {
+            desenfoque = null;
+            return;
+        }
+        g.flush();
+        desenfoque.setUniform("Radius", 2f + 14f * suave(cuanto));
+        desenfoque.process(d.getGameTimeDeltaTicks());
+        rt.bindWrite(false);
     }
 
     private static float suave(float a) {
