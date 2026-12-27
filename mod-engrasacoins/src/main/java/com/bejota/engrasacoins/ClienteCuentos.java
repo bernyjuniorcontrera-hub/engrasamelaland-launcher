@@ -118,24 +118,41 @@ public final class ClienteCuentos {
         float cy = h / 2f;
         float alto = abierto * h * 0.95f;              // media altura del ojo en el centro
         float ancho = w * (0.62f + 0.5f * abierto);    // media anchura del ojo
-        int paso = 2, borde = Math.max(3, (int) (h * 0.05f));
-        for (int x0 = 0; x0 < w; x0 += paso) {
-            float dx = (x0 + paso / 2f - w / 2f) / ancho;
+        float borde = h * 0.07f;                       // difuminado del borde
+        // malla de cuadriláteros con el borde interpolado: sin escalones (antes eran columnas de 2 píxeles)
+        var m = g.pose().last().pose();
+        var vc = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        int n = 192;
+        float xa = 0, arribaA = 0, abajoA = 0;
+        for (int i = 0; i <= n; i++) {
+            float x = w * i / (float) n;
+            float dx = (x - w / 2f) / ancho;
             float forma = dx * dx >= 1f ? 0f : (float) Math.pow(1f - dx * dx, 0.75);
-            int a = Math.round(alto * forma);
-            int arriba = Math.round(cy - a), abajo = Math.round(cy + a * 0.92f);
-            if (arriba > 0) g.fill(x0, 0, x0 + paso, arriba, 0xFF000000);
-            if (abajo < h) g.fill(x0, abajo, x0 + paso, h, 0xFF000000);
-            // borde suave hacia dentro
-            if (a > 0) for (int i = 0; i < borde; i += 1) {
-                int al = (int) (200 * (1f - (float) i / borde)) << 24;
-                g.fill(x0, arriba + i, x0 + paso, arriba + i + 1, al);
-                g.fill(x0, abajo - i - 1, x0 + paso, abajo - i, al);
+            float a = alto * forma;
+            float arriba = cy - a, abajo = cy + a * 0.92f;
+            if (i > 0) {
+                float fA = Math.min(borde, (abajoA - arribaA) / 2f), fB = Math.min(borde, (abajo - arriba) / 2f);
+                // párpado de arriba (negro) y su borde
+                quad(vc, m, xa, 0, 255, xa, arribaA, 255, x, arriba, 255, x, 0, 255);
+                quad(vc, m, xa, arribaA, 255, xa, arribaA + fA, 0, x, arriba + fB, 0, x, arriba, 255);
+                // párpado de abajo y su borde
+                quad(vc, m, xa, abajoA, 255, xa, h, 255, x, h, 255, x, abajo, 255);
+                quad(vc, m, xa, abajoA - fA, 0, xa, abajoA, 255, x, abajo, 255, x, abajo - fB, 0);
             }
+            xa = x; arribaA = arriba; abajoA = abajo;
         }
+        g.flush();
         // oscurece un poco todo mientras se cierran (sueño)
         int sombra = (int) (110 * (1f - abierto)) << 24;
         g.fill(0, 0, w, h, sombra);
+    }
+
+    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m,
+                             float x1, float y1, int a1, float x2, float y2, int a2, float x3, float y3, int a3, float x4, float y4, int a4) {
+        vc.addVertex(m, x1, y1, 0).setColor(0, 0, 0, a1);
+        vc.addVertex(m, x2, y2, 0).setColor(0, 0, 0, a2);
+        vc.addVertex(m, x3, y3, 0).setColor(0, 0, 0, a3);
+        vc.addVertex(m, x4, y4, 0).setColor(0, 0, 0, a4);
     }
 
     /** El libro de cuentos: páginas del cuento y, al final, el botón para empezarlo (o para despertar dentro del cuento). */
