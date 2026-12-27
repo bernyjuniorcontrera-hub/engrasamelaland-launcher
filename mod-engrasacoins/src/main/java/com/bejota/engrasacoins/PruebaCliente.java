@@ -28,7 +28,7 @@ public final class PruebaCliente {
     private PruebaCliente() {}
 
     private static final Logger LOG = LoggerFactory.getLogger(EngrasaCoins.MODID);
-    private static int t = -1;
+    private static int t = -1, espera = 0;
     private static ArmorStand camara;
     private static BlockPos fuego;
 
@@ -36,7 +36,24 @@ public final class PruebaCliente {
     public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("engrasacoins.pruebacliente")) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
+            // pantallas de aviso antes de entrar (p. ej. mundo con dimensiones de datapack): pulsar seguir
+            espera++;
+            if (mc.screen != null && espera % 40 == 0) {
+                LOG.info("PRUEBA C pantalla antes de entrar: {} \"{}\"", mc.screen.getClass().getName(), mc.screen.getTitle().getString());
+                for (var w : mc.screen.children()) {
+                    if (w instanceof net.minecraft.client.gui.components.Button b) {
+                        String m = b.getMessage().getString().toLowerCase();
+                        LOG.info("PRUEBA C   botón: {}", m);
+                        if (!m.contains("backup") && !m.contains("cancel") && !m.contains("back") && (m.contains("proceed") || m.contains("load") || m.contains("continue") || m.contains("yes") || m.contains("ok") || m.contains("i understand"))) {
+                            b.onPress();
+                            break;
+                        }
+                    }
+                }
+            }
+            return;
+        }
         t++;
         var srv = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
