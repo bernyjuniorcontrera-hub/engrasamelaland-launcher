@@ -61,7 +61,7 @@ for rid in ['head','body','left_arm','right_arm','left_leg','right_leg']:
     base['children']=h['children']
     raices.append(base)
 # brazo derecho: todo dentro de una pieza "brazo" levantada hacia la boca, con la pipa derecha en el puño
-BRAZO_X=-105.0
+BRAZO_X=-45.0   # la pipa se sostiene delante de la barriga, lejos de la boca
 def buscar(e,n):
     for c in e.get('children',[]):
         if c.get('name')==n: return c
@@ -70,7 +70,7 @@ def buscar(e,n):
 rd=next(r for r in raices if r['id']=='right_arm')
 brazo=elemento('brazo',(0,0,0),(0,0,0),(0,0,0)); brazo['rotation']=v(BRAZO_X,0,0)
 brazo['children']=rd['children']; rd['children']=[brazo]
-pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)      # la pipa queda derecha aunque el brazo esté levantado
+pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)      # la pipa queda derecha aunque el brazo esté adelantado
 boca=None
 for r in raices:
     boca=boca or buscar(r,'pipe_mouth')

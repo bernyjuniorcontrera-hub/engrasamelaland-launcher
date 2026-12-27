@@ -19,7 +19,7 @@ public final class PosturaRana {
     private PosturaRana() {}
 
     static final float BALANCEO = 6f;      // grados de lado a lado al caminar
-    static final float INCLINACION = 14f;  // grados hacia delante al agacharse
+    static final float INCLINACION = 10f;  // grados hacia delante al agacharse
     private static final ThreadLocal<Boolean> empujado = ThreadLocal.withInitial(() -> false);
 
     public static boolean lleva(Player p) {
@@ -42,7 +42,7 @@ public final class PosturaRana {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(giro));
         ps.mulPose(Axis.ZP.rotationDegrees(lado));
-        ps.mulPose(Axis.XP.rotationDegrees(-delante));   // la cabeza va hacia -Z, que es el frente
+        ps.mulPose(Axis.XP.rotationDegrees(delante));    // signo comprobado en la prueba en la nube: así se inclina hacia delante
         ps.mulPose(Axis.YP.rotationDegrees(-giro));
         empujado.set(true);
     }
