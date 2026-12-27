@@ -35,7 +35,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Los NPC de la aldea: /npcs colocar pone un aldeano en cada sitio de engrasamelaland/npcs.json (lo escribe el pincel),
- * quieto, sin poder morir, con su nombre y mirando a su puesto. El banquero cambia monedas (9 por 1, en los dos sentidos);
+ * quieto, sin poder morir, con su nombre y mirando a su puesto. El banquero explica el banco (los cambios solo se hacen en el mostrador);
  * los demás saludan hasta que se les programe el comercio.
  */
 @EventBusSubscriber(modid = EngrasaCoins.MODID)
@@ -90,13 +90,7 @@ public final class Aldeanos {
                 v.setCustomName(Component.literal(nombre(oficio)).withStyle(ChatFormatting.WHITE));
                 v.setCustomNameVisible(true);
                 MerchantOffers ofertas = new MerchantOffers();
-                if (oficio.equals("banquero")) {
-                    // cambio de monedas: lo único que el aldeano del banco hace por ahora
-                    ofertas.add(oferta(0, 9, 1, 1));
-                    ofertas.add(oferta(1, 1, 0, 9));
-                    ofertas.add(oferta(1, 9, 2, 1));
-                    ofertas.add(oferta(2, 1, 1, 9));
-                }
+                // el banquero ya no cambia monedas sueltas: solo el mostrador del banco cambia, con el dinero guardado
                 v.setOffers(ofertas);
                 level.addFreshEntity(v);
                 n++;
@@ -129,7 +123,7 @@ public final class Aldeanos {
 
     private static String nombre(String oficio) {
         return switch (oficio) {
-            case "banquero" -> "Banquero · cambio de monedas";
+            case "banquero" -> "Banquero";
             case "aldeano" -> "Aldeano";
             default -> Character.toUpperCase(oficio.charAt(0)) + oficio.substring(1);
         };
@@ -137,6 +131,7 @@ public final class Aldeanos {
 
     private static String saludo(String oficio, int q) {
         String[][] f = {
+                {"banquero", "Guarda tus monedas en el mostrador: lo del banco nunca se pierde.", "Los cambios de monedas se hacen en el mostrador, con lo que tengas guardado."},
                 {"tabernero", "¡Bienvenido! Pronto tendré algo bueno para ti.", "Siéntate donde quieras, la casa invita a la charla."},
                 {"herrero", "El yunque está caliente. Vuelve pronto.", "Buen acero, buen viaje."},
                 {"granjero", "Este año la cosecha viene buena.", "¿Has visto qué trigo más alto?"},
