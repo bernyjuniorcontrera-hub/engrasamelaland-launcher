@@ -61,7 +61,7 @@ for rid in ['head','body','left_arm','right_arm','left_leg','right_leg']:
     base['children']=h['children']
     raices.append(base)
 # brazo derecho: todo dentro de una pieza "brazo" levantada hacia la boca, con la pipa derecha en el puño
-BRAZO_X=-45.0   # la pipa se sostiene delante de la barriga, lejos de la boca
+BRAZO_X=-105.0   # como en el modelo de GeckoLib: brazo levantado con la pipa en el puño
 def buscar(e,n):
     for c in e.get('children',[]):
         if c.get('name')==n: return c
