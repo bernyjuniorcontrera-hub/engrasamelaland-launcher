@@ -68,6 +68,8 @@ public final class SueloBailes {
 
     /** Si el jugador lleva el modelo de Engrasaman en CPM (se mira como mucho una vez por segundo). */
     static boolean llevaRana(Player p) {
+        if (!listo) preparar();
+        if (!hayCPM) return false;
         long ahora = System.currentTimeMillis();
         Long antes = comprobado.get(p.getUUID());
         if (antes != null && ahora - antes < 1000) return esRana.getOrDefault(p.getUUID(), false);

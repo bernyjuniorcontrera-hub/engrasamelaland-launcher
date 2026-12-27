@@ -76,6 +76,9 @@ public final class PruebaCPM {
         if (t == 107) angulo = 180;
         foto(t, 112, "cpm-3-espalda");
         if (t == 113) angulo = 90;
+        if (t >= 113 && t <= 116) { mc.options.keyShift.setDown(true); mc.player.setShiftKeyDown(true); mc.player.setPose(net.minecraft.world.entity.Pose.CROUCHING); }
+        foto(t, 116, "cpm-7-agachado-lado");
+        if (t == 117) { mc.options.keyShift.setDown(false); mc.player.setShiftKeyDown(false); mc.player.setPose(net.minecraft.world.entity.Pose.STANDING); }
         // para caminar la cámara vuelve al jugador (si no, Minecraft no lo deja moverse): vista de frente con F5
         if (t == 118) { mc.setCameraEntity(mc.player); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); camaraLibre = false; }
         if (t == 120) mc.options.keyUp.setDown(true);

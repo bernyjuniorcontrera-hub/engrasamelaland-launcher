@@ -80,8 +80,6 @@ def envolver(rid, nombre):
     r=next(x for x in raices if x['id']==rid)
     g=elemento(nombre,(0,0,0),(0,0,0),(0,0,0)); g['children']=r['children']; r['children']=[g]
     return g
-torso_bal=envolver('body','torso_bal')
-cabeza_bal=envolver('head','cabeza_bal')
 def anim_balanceo(dur, grados, bote):
     def comp(e,rz,py): return {'color':'0','pos':v(0,py,0),'rotation':v(0,0,rz),'show':True,'scale':v(1,1,1),'storeID':e['storeID']}
     fr=[]
@@ -114,8 +112,6 @@ with zipfile.ZipFile('cpm/Engrasaman.cpmproject','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('config.json',json.dumps(cfg,indent=1))
     z.write('engrasaman.png','skin.png')
     z.writestr('description.json',json.dumps({'name':'Engrasaman','desc':'La rana sabia de Villa Engrasa','cam':json.load(open('/tmp/cpmex/a/description.json'))['cam']}))
-    z.writestr('animations/v_walking__engrasaman.json',json.dumps(anim_balanceo(800,8.0,0.5),indent=1))
-    z.writestr('animations/v_running__engrasaman.json',json.dumps(anim_balanceo(560,9.0,0.7),indent=1))
     z.writestr('animations/v_holding_right__engrasaman.json',json.dumps(anim_holding(),indent=1))
     z.writestr('anim_enc.json',open('/tmp/cpmex/a/anim_enc.json').read())
 print('ok', sum(1 for _ in cubos))
