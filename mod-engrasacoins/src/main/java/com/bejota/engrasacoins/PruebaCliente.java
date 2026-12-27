@@ -45,7 +45,7 @@ public final class PruebaCliente {
                     if (w instanceof net.minecraft.client.gui.components.Button b) {
                         String m = b.getMessage().getString().toLowerCase();
                         LOG.info("PRUEBA C   botón: {}", m);
-                        if (!m.contains("backup") && !m.contains("cancel") && !m.contains("back") && (m.contains("proceed") || m.contains("load") || m.contains("continue") || m.contains("yes") || m.contains("ok") || m.contains("i understand"))) {
+                        if (!m.contains("backup") && !m.contains("cancel") && !m.contains("back") && (m.contains("proceed") || m.contains("load") || m.contains("continue") || m.contains("yes") || m.contains("ok") || m.contains("i understand") || m.contains("know what"))) {
                             b.onPress();
                             break;
                         }
