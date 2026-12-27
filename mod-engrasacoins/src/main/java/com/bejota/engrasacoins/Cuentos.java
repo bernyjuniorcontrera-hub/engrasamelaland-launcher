@@ -72,6 +72,8 @@ public final class Cuentos {
     public static final int RADIO = 4;
     private static final Map<BlockPos, Ritual> RITUALES = new HashMap<>();
     private static final List<Viaje> VIAJES = new ArrayList<>();
+    private record Sentar(ServerPlayer p, BlockPos tronco, int cuando) {}
+    private static final List<Sentar> SENTAR = new ArrayList<>();
 
     private static final class Ritual {
         final ServerLevel nivel;
@@ -315,6 +317,12 @@ public final class Cuentos {
             }
             if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original); it.remove(); }   // todos se levantaron
         }
+        for (Iterator<Sentar> it = SENTAR.iterator(); it.hasNext(); ) {
+            Sentar x = it.next();
+            if (x.p.getServer().getTickCount() < x.cuando) continue;
+            if (!x.p.hasDisconnected() && !x.p.isPassenger() && x.p.level().getBlockState(x.tronco).is(BlockTags.LOGS)) sentar(x.p, x.tronco);
+            it.remove();
+        }
         for (Iterator<Viaje> it = VIAJES.iterator(); it.hasNext(); ) {
             Viaje v = it.next();
             if (v.p.getServer().getTickCount() < v.cuando) continue;
@@ -438,6 +446,6 @@ public final class Cuentos {
         BlockPos b = d.contains("x") ? new BlockPos(d.getInt("x"), d.getInt("y"), d.getInt("z")) : n.getSharedSpawnPos();
         p.teleportTo(n, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, p.getYRot(), 0f);
         datos(p).remove("vuelta");
-        if (n.getBlockState(b).is(BlockTags.LOGS)) sentar(p, b);   // despierta sentado en su tronco
+        if (n.getBlockState(b).is(BlockTags.LOGS)) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
     }
 }

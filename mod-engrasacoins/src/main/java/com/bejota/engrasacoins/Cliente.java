@@ -56,6 +56,13 @@ public final class Cliente {
             e.setCanceled(true);
         }
 
+        /** Con la cámara del ritual no se ve tu propio nombre encima de la cabeza. */
+        @SubscribeEvent
+        static void sinNombrePropio(net.neoforged.neoforge.client.event.RenderNameTagEvent e) {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (ClienteCuentos.conCamara() && e.getEntity() == mc.player) e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+        }
+
         /** Sentado junto a la hoguera o con los ojos cerrándose, no se ve la mano (deja ver el fuego y la historia). */
         @SubscribeEvent
         static void sinMano(net.neoforged.neoforge.client.event.RenderHandEvent e) {
