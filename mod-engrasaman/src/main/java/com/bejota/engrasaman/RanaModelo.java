@@ -65,11 +65,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             boolean ocupada = !(diestro ? rana.portador.getMainHandItem() : rana.portador.getOffhandItem()).isEmpty();
             boolean conBaston = Portadores.de(rana.portador.getUUID()).variante() == 1;
             // con algo en la mano derecha, el brazo lo sostiene hacia delante; con bastón, el brazo baja a agarrarlo
-            if (ocupada) fijar("arm_r", -0.87f);
-            else if (conBaston) fijar("arm_r", -0.87f);
+            if (ocupada) fijar("arm_r", 0.87f);
+            else if (conBaston) fijar("arm_r", 0.87f);
             // golpe al atacar o usar: el brazo de la mano principal baja de golpe, como el jugador
             float golpe = rana.portador.getAttackAnim(t);
-            if (golpe > 0) girar(diestro ? "arm_r" : "arm_l", -Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
+            if (golpe > 0) girar(diestro ? "arm_r" : "arm_l", Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
             GeoBone pipa = getAnimationProcessor().getBone("pipe"), pipaBoca = getAnimationProcessor().getBone("pipe_mouth"),
                     brazoD = getAnimationProcessor().getBone("arm_r"), baston = getAnimationProcessor().getBone("staff");
             if (pipa != null && brazoD != null) {
