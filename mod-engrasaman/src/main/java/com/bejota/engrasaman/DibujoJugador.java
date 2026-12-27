@@ -61,7 +61,7 @@ public final class DibujoJugador {
                 float giro = 180f - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) - giroPrueba;
                 pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(giro));
                 pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(lado));
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(delante));   // signo comprobado en la nube: hacia delante
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-delante));   // signo comprobado en la nube con la rana de GeckoLib: hacia delante
                 pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-giro));
             }
         }
