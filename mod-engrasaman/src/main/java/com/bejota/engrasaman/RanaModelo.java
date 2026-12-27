@@ -36,6 +36,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         if (cabeza != null) {
             float pitch = Float.isNaN(DibujoJugador.pitchPrueba) ? Mth.lerp(estado.getPartialTick(), rana.xRotO, rana.getXRot()) : DibujoJugador.pitchPrueba;
             cabeza.setRotX(Mth.clamp(-pitch * Mth.DEG_TO_RAD * 0.6f, -0.4f, 0.4f));
+            // la barba sigue colgando recta aunque la cabeza (o el cuerpo al agacharse) se incline: así no se mete en el pecho
+            GeoBone barba = getAnimationProcessor().getBone("beard");
+            GeoBone cuerpo = getAnimationProcessor().getBone("body");
+            float inclinado = cabeza.getRotX() + (cuerpo != null && rana.portador != null && rana.portador.isCrouching() ? -0.3f : 0f);
+            if (barba != null) barba.setRotX(barba.getRotX() - inclinado);
         }
         // pupilas negras que miran hacia donde mira el que lleva la rana (además del giro de la cabeza)
         float px = 0, py = 0;
