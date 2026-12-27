@@ -74,7 +74,9 @@ pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)      # la pipa queda
 boca=None
 for r in raices:
     boca=boca or buscar(r,'pipe_mouth')
-boca['show']=False                                                  # la pipa de la boca solo con algo en la mano
+# la pipa de la boca solo con algo en la mano. En CPM esconder una pieza no esconde sus hijas: se esconden las hijas también
+boca['show']=False
+for c in boca['children']: c['show']=False
 # tambaleo al caminar: el cuerpo y la cabeza van dentro de una pieza de balanceo que se mece de lado a lado
 def envolver(rid, nombre):
     r=next(x for x in raices if x['id']==rid)
@@ -99,7 +101,8 @@ li['children'].append(mano('left_hand', puno_i-1.0, (24-6.75-12)-10))         # 
 
 def anim_holding():
     comp=lambda e,rot,show: {'color':'0','pos':v(0,0,0),'rotation':v(*rot),'show':show,'scale':v(1,1,1),'storeID':e['storeID']}
-    return {'duration':1000,'layerDefault':0.0,'frames':[{'components':[comp(brazo,(-BRAZO_X,0,0),True),comp(pipa,(0,0,0),False),comp(boca,(0,0,0),True)]}],
+    return {'duration':1000,'layerDefault':0.0,'frames':[{'components':[comp(brazo,(-BRAZO_X,0,0),True),comp(pipa,(0,0,0),False),comp(boca,(0,0,0),True)]
+               +[comp(c,(0,0,0),False) for c in pipa['children']]+[comp(c,(0,0,0),True) for c in boca['children']]}],
             'interpolator':'poly_loop','loop':False,'name':'','layerControlled':True,'isProperty':False,'priority':0,'command':False,'additive':True,'order':0}
 
 # armadura: se dejan las partes de armadura del ejemplo, sin cubos (vanilla la dibuja sobre las partes movidas)
