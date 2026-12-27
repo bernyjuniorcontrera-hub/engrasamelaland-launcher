@@ -48,6 +48,23 @@ public final class Prueba {
             boolean esm = Sonidos.esMoneda(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT));
             LOG.info("PRUEBA sonido de moneda registrado: {}; lingote no cuenta como moneda: {}", snd, !esm);
             if (!snd || esm) ok = false;
+            // cofres de la aldea: se llenan, no se renuevan dos veces el mismo día, sí al día siguiente, y fuera de la aldea no
+            Servidor.leerAldeas(s);
+            BlockPos c1 = new BlockPos(sp.getX() + 6, y + 3, sp.getZ() + 6), c2 = new BlockPos(sp.getX() + 120, y + 3, sp.getZ());
+            level.setBlockAndUpdate(c1, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            level.setBlockAndUpdate(c2, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
+            CofresAldea.monedaPrueba = net.minecraft.world.item.Items.EMERALD;
+            CofresAldea.probPrueba = 1f;
+            boolean r1 = CofresAldea.renovar(level, c1, null);
+            var cofre = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(c1);
+            int llenos = 0, esmeraldas = 0;
+            for (int i = 0; i < cofre.getContainerSize(); i++) { var it = cofre.getItem(i); if (!it.isEmpty()) { llenos++; if (it.is(net.minecraft.world.item.Items.EMERALD)) esmeraldas += it.getCount(); } }
+            boolean r2 = CofresAldea.renovar(level, c1, null);
+            CofresAldea.Datos.de(level).dias.replaceAll((k, v) -> "2000-01-01");
+            boolean r3 = CofresAldea.renovar(level, c1, null);
+            boolean r4 = CofresAldea.renovar(level, c2, null);
+            LOG.info("PRUEBA cofres: renovado {} con {} huecos llenos y {} monedas de prueba; mismo día {}; día siguiente {}; fuera de la aldea {}", r1, llenos, esmeraldas, r2, r3, r4);
+            if (!r1 || llenos < 2 || esmeraldas < 1 || r2 || !r3 || r4) ok = false;
         } catch (Throwable ex) {
             ok = false;
             LOG.error("PRUEBA ENGRASACOINS FALLO", ex);

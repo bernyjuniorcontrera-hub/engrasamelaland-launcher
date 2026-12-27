@@ -58,7 +58,7 @@ public final class Servidor {
         return s.getWorldPath(LevelResource.ROOT).resolve("engrasamelaland");
     }
 
-    private static void leerAldeas(MinecraftServer s) {
+    static void leerAldeas(MinecraftServer s) {
         Path f = carpeta(s).resolve("aldeas.json");
         try {
             if (!Files.exists(f)) { aldeas = List.of(); return; }
@@ -81,6 +81,17 @@ public final class Servidor {
         } catch (Exception ex) {
             org.slf4j.LoggerFactory.getLogger(EngrasaCoins.MODID).warn("No se pudo leer aldeas.json", ex);
         }
+    }
+
+    /** ¿Está esta posición dentro de alguna aldea (círculo de aldeas.json)? */
+    static boolean enAldea(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        String dim = level.dimension().location().toString();
+        for (Aldea a : aldeas) {
+            if (!a.dim().equals(dim)) continue;
+            long dx = pos.getX() - a.x(), dz = pos.getZ() - a.z();
+            if (dx * dx + dz * dz <= (long) a.radio() * a.radio()) return true;
+        }
+        return false;
     }
 
     // (el aviso en pantalla al entrar a la aldea se quitó)
