@@ -123,13 +123,14 @@ public final class PruebaCliente {
         if (t == 80) {
             mc.setCameraEntity(mc.player);
             mc.options.hideGui = false;
-            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), true);   // el libro se abre en la mano
         }
-        if (t == 86) LOG.info("PRUEBA C pantalla del libro: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
-        foto(t, 90, "cuento-4-libro");
-        
-        foto(t, 100, "cuento-5-libro-final");
-        if (t == 104) {   // la cámara del ritual la pone el mod (vista del modo construcción)
+        foto(t, 84, "cuento-4a-libro-abriendo");
+        foto(t, 89, "cuento-4b-libro-abriendo");
+        if (t == 99) net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), false);
+        if (t == 100) LOG.info("PRUEBA C pantalla del libro: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
+        foto(t, 102, "cuento-5-libro-final");
+        if (t == 106) {   // la cámara del ritual la pone el mod (vista del modo construcción)
             if (mc.screen instanceof ClienteCuentos.Libro l) l.pulsarAccion();
             camara = null;
             mc.options.hideGui = false;

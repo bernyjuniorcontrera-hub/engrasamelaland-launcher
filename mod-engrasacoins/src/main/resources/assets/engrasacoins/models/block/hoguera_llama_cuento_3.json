@@ -1,0 +1,104 @@
+{
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "engrasacoins:block/hoguera_fuego_cuento_muy_alto",
+  "fuego": "engrasacoins:block/hoguera_fuego_cuento_muy_alto"
+ },
+ "elements": [
+  {
+   "from": [
+    -3.0,
+    1,
+    8
+   ],
+   "to": [
+    19.0,
+    32,
+    8
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "rescale": true
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    -3.0,
+    1,
+    8
+   ],
+   "to": [
+    19.0,
+    32,
+    8
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "rescale": true
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}

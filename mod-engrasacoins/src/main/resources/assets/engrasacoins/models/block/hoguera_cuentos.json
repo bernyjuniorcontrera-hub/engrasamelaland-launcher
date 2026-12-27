@@ -5,7 +5,7 @@
  "textures": {
   "particle": "engrasacoins:block/hoguera_corteza",
   "piedras": "engrasacoins:block/hoguera_piedras",
-  "corteza": "engrasacoins:block/hoguera_corteza",
+  "corteza": "engrasacoins:block/hoguera_corteza_brasas",
   "corte": "engrasacoins:block/hoguera_corte",
   "fuego": "engrasacoins:block/hoguera_fuego"
  },

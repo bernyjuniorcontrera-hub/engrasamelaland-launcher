@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "engrasacoins:item/libro_cuentos"
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "engrasacoins:item/libro_cuentos"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "engrasacoins:abriendo": 0.2
+   },
+   "model": "engrasacoins:item/libro_cuentos_1"
+  },
+  {
+   "predicate": {
+    "engrasacoins:abriendo": 0.5
+   },
+   "model": "engrasacoins:item/libro_cuentos_2"
+  },
+  {
+   "predicate": {
+    "engrasacoins:abriendo": 0.8
+   },
+   "model": "engrasacoins:item/libro_cuentos_3"
   }
+ ]
 }

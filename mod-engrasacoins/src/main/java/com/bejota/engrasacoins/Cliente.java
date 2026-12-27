@@ -89,6 +89,34 @@ public final class Cliente {
         }
     }
 
+    /** El libro cambia de modelo mientras se abre en la mano. */
+    @SubscribeEvent
+    public static void propiedades(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
+        e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Registro.LIBRO.get(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "abriendo"),
+                (s, nivel, ent, semilla) -> LibroCuentos.abriendo(s, ent)));
+    }
+
+    /** En primera persona el libro sube delante de la cara mientras se abre. */
+    @SubscribeEvent
+    public static void extensiones(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) {
+        e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.player.LocalPlayer p,
+                                                   net.minecraft.world.entity.HumanoidArm brazo, net.minecraft.world.item.ItemStack s,
+                                                   float pt, float equip, float swing) {
+                if (!p.isUsingItem() || p.getUseItem() != s) return false;
+                float k = Math.min(1f, (LibroCuentos.ABRIR - p.getUseItemRemainingTicks() + pt) / 6f);
+                k = k * k * (3 - 2 * k);
+                int lado = brazo == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
+                ps.translate(lado * (0.56f - 0.5f * k), -0.52f + 0.22f * k, -0.72f + 0.05f * k);
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(lado * -12f * k));
+                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-8f * k));
+                return true;
+            }
+        }, Registro.LIBRO.get());
+    }
+
     @SubscribeEvent
     public static void particulas(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) {
         ClienteParticulas.proveedores(e);

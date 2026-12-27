@@ -251,6 +251,7 @@ public final class ClienteCuentos {
         private final List<String> paginas;
         private int pagina = 0;
         private Button atras, adelante, accion;
+        private final long abierto = net.minecraft.Util.getMillis();   // para la entrada animada
 
         public Libro(boolean enCuento, boolean sentado) {
             super(Component.literal(Cuentos.TITULO));
@@ -300,6 +301,18 @@ public final class ClienteCuentos {
 
         @Override
         public void render(GuiGraphics g, int mx, int my, float pt) {
+            // entrada: el libro crece un poco desde el centro (0,22 s)
+            float k = Math.min(1f, (net.minecraft.Util.getMillis() - abierto) / 220f);
+            k = 1 - (1 - k) * (1 - k) * (1 - k);
+            g.pose().pushPose();
+            g.pose().translate(width / 2f, height / 2f, 0);
+            g.pose().scale(0.82f + 0.18f * k, 0.82f + 0.18f * k, 1f);
+            g.pose().translate(-width / 2f, -height / 2f, 0);
+            pintar(g, mx, my, pt);
+            g.pose().popPose();
+        }
+
+        private void pintar(GuiGraphics g, int mx, int my, float pt) {
             super.render(g, mx, my, pt);
             int x = x0(), y = y0();
             g.drawString(font, "Libro de cuentos", x + ANCHO / 2 - font.width("Libro de cuentos") / 2, y + 10, TEXTO_2, false);

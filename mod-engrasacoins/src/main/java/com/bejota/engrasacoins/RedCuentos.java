@@ -54,7 +54,22 @@ public final class RedCuentos {
         }
     }
 
+    /** Al cliente: estos jugadores (por id) hacen la pose del cuento durante 'ticks'. Vacío = se acaba. */
+    public record Pose(java.util.List<Integer> ids, int ticks) implements CustomPacketPayload {
+        public static final Type<Pose> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_pose"));
+        public static final StreamCodec<FriendlyByteBuf, Pose> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeVarInt(m.ids.size()); for (int i : m.ids) b.writeVarInt(i); b.writeVarInt(m.ticks); },
+                b -> { int n = b.readVarInt(); java.util.List<Integer> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readVarInt()); return new Pose(l, b.readVarInt()); });
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Pose p, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> PoseCuentos.empezar(p.ids, p.ticks));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Pose.TYPE, Pose.CODEC, Pose::recibir);
         r.playToClient(Camara.TYPE, Camara.CODEC, Camara::recibir);
         r.playToServer(Accion.TYPE, Accion.CODEC, Accion::recibir);
         r.playToClient(Fundido.TYPE, Fundido.CODEC, Fundido::recibir);
