@@ -47,6 +47,21 @@ public final class DibujoJugador {
         pose.pushPose();
         if (p.isCrouching()) pose.translate(0, 0.125, 0);
         float k = Portadores.de(p.getUUID()).escala();
+        r.baile = BailesRana.de(p, e.getPartialTick());
+        if (r.baile != null) {
+            // el cuerpo entero se mueve con el baile, como hace Emotecraft con el jugador, pero a la medida de la rana:
+            // sus piernas miden un tercio de las de un jugador, así que baja un tercio (si no, se hunde al sentarse)
+            var b = r.baile;
+            float giro = 180f - Mth.rotLerp(e.getPartialTick(), p.yBodyRotO, p.yBodyRot) - giroPrueba;
+            float pivote = 0.7f * (1.4f / 1.8f) * k;
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(giro));
+            pose.translate(b.cx * k, b.cy * k / 3f + pivote, b.cz * k);
+            pose.mulPose(com.mojang.math.Axis.ZP.rotation(b.grz));
+            pose.mulPose(com.mojang.math.Axis.YP.rotation(b.gry));
+            pose.mulPose(com.mojang.math.Axis.XP.rotation(b.grx));
+            pose.translate(0, -pivote, 0);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-giro));
+        }
         pose.scale(k, k, k);   // tamaño elegido con /engrasaman tamano
         render.render(r, yaw, e.getPartialTick(), pose, e.getMultiBufferSource(), e.getPackedLight());
         pose.popPose();

@@ -61,8 +61,7 @@ public final class PruebaCPM {
             mc.options.hideGui = true;
         }
         if (t >= 2 && t < 60) { mc.player.setYRot(0); mc.player.setXRot(0); mc.player.yBodyRot = 0; mc.player.yHeadRot = 0; }
-        if (t == 20) cargar(mc);
-        if (t == 60) ponerModelo();
+        if (t == 60) mc.player.connection.sendCommand("engrasaman ponerme");   // la rana de GeckoLib de nuestro mod
         if (t == 62) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camara.setInvisible(true);

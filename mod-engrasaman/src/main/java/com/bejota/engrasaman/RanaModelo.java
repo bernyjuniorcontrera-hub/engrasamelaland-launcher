@@ -79,6 +79,18 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             if (pipaBoca != null) pipaBoca.setHidden(!ocupada || conBaston);
             if (baston != null) baston.setHidden(ocupada || !conBaston);
         }
+        // bailes de Emotecraft: cada parte del jugador mueve el hueso de la rana que le toca (vanilla → GeckoLib: x y y al revés)
+        if (rana.baile != null) {
+            String[] huesos = {"head", "body", "arm_r", "arm_l", "leg_r", "leg_l"};
+            for (int i = 0; i < huesos.length; i++) {
+                float[] g = rana.baile.giro[i];
+                GeoBone b = getAnimationProcessor().getBone(huesos[i]);
+                if (g == null || b == null) continue;
+                b.setRotX(-g[0]); b.setRotY(-g[1]); b.setRotZ(g[2]);
+            }
+            GeoBone pipa = getAnimationProcessor().getBone("pipe"), brazoD = getAnimationProcessor().getBone("arm_r");
+            if (pipa != null && brazoD != null && rana.baile.giro[2] != null) pipa.setRotX(0);   // en el baile la pipa sigue al brazo
+        }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);
             if (b != null) { b.setPosX(px); b.setPosY(py); }

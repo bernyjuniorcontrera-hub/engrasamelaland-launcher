@@ -25,6 +25,8 @@ public class RanaEntity extends PathfinderMob implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     /** El jugador que lleva puesta la rana (sus pupilas miran a los demás, no a él). */
     public Player portador;
+    /** El baile de Emotecraft que hace ahora quien la lleva (null si no baila). */
+    public BailesRana.Baile baile;
 
     public RanaEntity(EntityType<? extends PathfinderMob> tipo, Level level) {
         super(tipo, level);
