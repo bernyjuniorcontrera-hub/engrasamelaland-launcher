@@ -206,7 +206,7 @@ public final class PruebaCliente {
     }
 
     private static Villager narrador(Minecraft mc) {
-        for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && v.hasCustomName() && v.getCustomName().getString().startsWith("Narrador")) return v;
+        for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && v.hasCustomName() && v.getCustomName().getString().startsWith("Tizón")) return v;
         return null;
     }
 
