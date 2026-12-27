@@ -70,7 +70,9 @@ def buscar(e,n):
 rd=next(r for r in raices if r['id']=='right_arm')
 brazo=elemento('brazo',(0,0,0),(0,0,0),(0,0,0)); brazo['rotation']=v(BRAZO_X,0,0)
 brazo['children']=rd['children']; rd['children']=[brazo]
-pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)      # la pipa queda derecha aunque el brazo esté adelantado
+pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)
+# la boquilla de la pipa de la mano apunta hacia fuera (no hacia la cara), para que no parezca que la tiene en la boca
+bq=buscar(pipa,'pipe_pipa_0'); bq['offset']['x']=-(bq['offset']['x']+bq['size']['x'])      # la pipa queda derecha aunque el brazo esté adelantado
 boca=None
 for r in raices:
     boca=boca or buscar(r,'pipe_mouth')
