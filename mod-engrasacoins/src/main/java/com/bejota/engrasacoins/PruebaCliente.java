@@ -148,8 +148,9 @@ public final class PruebaCliente {
             LOG.info("PRUEBA C fuego azul: {}", mc.level.getBlockState(f));
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(f).add(0, 0.3, 0), Direction.UP, f, false));
         }
+        if (t == 450) LOG.info("PRUEBA C cámara al salir: {}", ClienteCuentos.conCamara());
         if (t >= 438 && t <= 560 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
-        if (t == 545) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento);
+        if (t == 545) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}, primera persona {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento, mc.options.getCameraType() == CameraType.FIRST_PERSON && mc.getCameraEntity() == mc.player);
         if (t == 566) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camara.setInvisible(true);

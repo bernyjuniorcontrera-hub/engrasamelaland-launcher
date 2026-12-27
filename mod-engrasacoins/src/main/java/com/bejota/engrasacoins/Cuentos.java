@@ -164,7 +164,7 @@ public final class Cuentos {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) tiene = true;
         String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Santo_Domingo")).toString();
         CompoundTag d = datos(p);
-        if (!tiene && hoy.equals(d.getString("dia_cuento"))) {   // el cuento es una vez al día
+        if (UNA_VEZ_AL_DIA && !tiene && hoy.equals(d.getString("dia_cuento"))) {   // el cuento es una vez al día
             decir(p, "Ya te di el cuento de hoy. Vuelve mañana, guerrero.");
             return;
         }
@@ -185,6 +185,9 @@ public final class Cuentos {
         per.put("engrasacoins_cuentos", d);
         return d;
     }
+
+    /** Un cuento por día y jugador. Apagado mientras estamos en pruebas. */
+    public static final boolean UNA_VEZ_AL_DIA = false;
 
     public static final String NOMBRE_NARRADOR = "Tizón, el guardián del fuego";
 
@@ -393,6 +396,10 @@ public final class Cuentos {
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
+            // al salir también: la cámara se separa y gira alrededor del fuego azul hasta que se cierran los ojos
+            BlockPos fuegoAzul = hoguera(sp.level(), sp.blockPosition());
+            if (fuegoAzul == null) fuegoAzul = new BlockPos(0, 65, -3);
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(fuegoAzul, 60));
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
             VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }
