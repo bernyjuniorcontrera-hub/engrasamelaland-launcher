@@ -60,15 +60,14 @@ public final class Cuentos {
 
     /** El cuento de prueba: título y páginas del libro. */
     public static final String TITULO = "La Cripta de los Olvidados";
-    public static final List<String> PAGINAS = List.of(
-            "Hace mucho tiempo, cuando Villa Engrasa era solo un fuego en medio del bosque, un rey fue enterrado bajo la colina con su corona de hueso.",
-            "Dicen que nunca quiso morir. Cada noche sus soldados se levantan de las tumbas y vigilan la cripta, esperando a que alguien se atreva a bajar.",
-            "Los viejos guerreros contaban esta historia junto al fuego, en voz baja, para que el rey no los oyera...",
-            "...y los que la escuchaban sentados hasta el final despertaban lejos de la hoguera, frente a la puerta de la cripta.");
+    /** La portada del libro: una sola frase. La historia se cuenta sola en el ritual, nadie tiene que leer. */
+    public static final String GANCHO = "Un rey enterrado bajo la colina que nunca quiso morir.";
+    public static final List<String> PAGINAS = List.of(GANCHO);
+    /** Lo que se cuenta en pantalla mientras el fuego se vuelve azul (frases cortas, una cada 2 segundos). */
     private static final String[] NARRACION = {
-            "Las llamas se vuelven frías y azules...",
-            "El humo sube y dibuja la silueta de una colina.",
-            "Bajo la tierra se oyen pasos de hueso.",
+            "Hace mucho tiempo, enterraron a un rey...",
+            "Dicen que nunca quiso morir.",
+            "Sus soldados de hueso aún vigilan la cripta.",
             "Cierras los ojos..."};
 
     public static final int RADIO = 4;

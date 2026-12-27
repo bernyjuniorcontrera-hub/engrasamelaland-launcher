@@ -157,7 +157,7 @@ public final class ClienteCuentos {
 
     /** El libro de cuentos: páginas del cuento y, al final, el botón para empezarlo (o para despertar dentro del cuento). */
     public static final class Libro extends Screen {
-        private static final int ANCHO = 230, ALTO = 190;
+        private static final int ANCHO = 230, ALTO = 120;
         private static final int FONDO = 0xF0141414, BORDE = 0xFFFFFFFF, TEXTO = 0xFFFFFF, TEXTO_2 = 0xBFBFBF;
         private final boolean enCuento, sentado;
         private final List<String> paginas;
@@ -169,7 +169,7 @@ public final class ClienteCuentos {
             this.enCuento = enCuento;
             this.sentado = sentado;
             this.paginas = enCuento
-                    ? List.of("Aquí estaría la Cripta de los Olvidados, con sus tumbas, sus soldados de hueso y el Rey Esqueleto esperando al fondo.\n\nEsto es solo una prueba: pulsa el botón para despertar junto a la hoguera con tu grupo.")
+                    ? List.of("Aquí estaría la mazmorra. Esto es solo una prueba.")
                     : Cuentos.PAGINAS;
         }
 
@@ -224,7 +224,7 @@ public final class ClienteCuentos {
             int ty = y + 50;
             for (String parrafo : paginas.get(pagina).split("\n", -1)) {
                 for (FormattedCharSequence l : font.split(Component.literal(parrafo), ANCHO - 36)) {
-                    g.drawString(font, l, x + 18, ty, TEXTO, false);
+                    g.drawString(font, l, x + ANCHO / 2 - font.width(l) / 2, ty, TEXTO_2, false);
                     ty += 11;
                 }
                 if (parrafo.isEmpty()) ty += 2;
@@ -234,11 +234,11 @@ public final class ClienteCuentos {
             if (!ultima) g.drawString(font, num, x + ANCHO / 2 - font.width(num) / 2, y + ALTO - 22, TEXTO_2, false);
             if (ultima && !enCuento && !sentado) {
                 String aviso = "Siéntate junto a la hoguera para empezar";
-                g.drawString(font, aviso, x + ANCHO / 2 - font.width(aviso) / 2, y + ALTO - 40, TEXTO_2, false);
+                g.drawString(font, aviso, x + ANCHO / 2 - font.width(aviso) / 2, y + ALTO - 42, TEXTO, false);
             }
             if (ultima && !enCuento && sentado) {
                 String aviso = "Viajarán todos los que estén sentados";
-                g.drawString(font, aviso, x + ANCHO / 2 - font.width(aviso) / 2, y + ALTO - 40, TEXTO_2, false);
+                g.drawString(font, aviso, x + ANCHO / 2 - font.width(aviso) / 2, y + ALTO - 42, TEXTO_2, false);
             }
         }
 

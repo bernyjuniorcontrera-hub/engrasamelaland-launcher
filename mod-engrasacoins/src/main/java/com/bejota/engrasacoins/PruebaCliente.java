@@ -127,7 +127,7 @@ public final class PruebaCliente {
         }
         if (t == 86) LOG.info("PRUEBA C pantalla del libro: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
         foto(t, 90, "cuento-4-libro");
-        if (t == 94 && mc.screen instanceof ClienteCuentos.Libro l) l.irA(Cuentos.PAGINAS.size() - 1);
+        
         foto(t, 100, "cuento-5-libro-final");
         if (t == 104) {
             if (mc.screen instanceof ClienteCuentos.Libro l) l.pulsarAccion();
