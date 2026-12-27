@@ -246,7 +246,7 @@ public final class ClienteCuentos {
     /** El libro de cuentos: páginas del cuento y, al final, el botón para empezarlo (o para despertar dentro del cuento). */
     public static final class Libro extends Screen {
         private static final int ANCHO = 230, ALTO = 120;
-        private static final int FONDO = 0xF0141414, BORDE = 0xFFFFFFFF, TEXTO = 0xFFFFFF, TEXTO_2 = 0xBFBFBF;
+        private static final int CUERO = 0xFF222A3A, CUERO_2 = 0xFF394257, HOJA = 0xFFDDCFAF, HOJA_2 = 0xFFC5B598, PLATA = 0xFFCED1D4, PLATA_2 = 0xFF808081, TEXTO = 0x2A2018, TEXTO_2 = 0x5A4A36;
         private final boolean enCuento, sentado;
         private final List<String> paginas;
         private int pagina = 0;
@@ -294,9 +294,18 @@ public final class ClienteCuentos {
         public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
             super.renderBackground(g, mx, my, pt);
             int x = x0(), y = y0();
-            g.fill(x, y, x + ANCHO, y + ALTO, FONDO);
-            g.renderOutline(x, y, ANCHO, ALTO, BORDE);
-            g.renderOutline(x + 3, y + 3, ANCHO - 6, ALTO - 6, 0x40FFFFFF);
+            // grimorio abierto: tapas de cuero, hojas de pergamino, esquinas de plata y un marco de tinta
+            g.fill(x - 6, y - 6, x + ANCHO + 6, y + ALTO + 6, 0xFF000000);
+            g.fill(x - 5, y - 5, x + ANCHO + 5, y + ALTO + 5, CUERO);
+            g.fill(x - 5, y - 5, x + ANCHO + 5, y - 3, CUERO_2);
+            g.fill(x, y, x + ANCHO, y + ALTO, HOJA);
+            g.fill(x, y + ALTO - 3, x + ANCHO, y + ALTO, HOJA_2);
+            g.renderOutline(x + 4, y + 4, ANCHO - 8, ALTO - 8, 0x405A4A36);
+            for (int[] e : new int[][]{{x - 6, y - 6}, {x + ANCHO - 2, y - 6}, {x - 6, y + ALTO - 2}, {x + ANCHO - 2, y + ALTO - 2}}) {
+                g.fill(e[0], e[1], e[0] + 8, e[1] + 8, PLATA_2);
+                g.fill(e[0] + 1, e[1] + 1, e[0] + 7, e[1] + 7, PLATA);
+                g.fill(e[0] + 3, e[1] + 3, e[0] + 5, e[1] + 5, PLATA_2);
+            }
         }
 
         @Override
@@ -315,13 +324,13 @@ public final class ClienteCuentos {
         private void pintar(GuiGraphics g, int mx, int my, float pt) {
             super.render(g, mx, my, pt);
             int x = x0(), y = y0();
-            g.drawString(font, "Libro de cuentos", x + ANCHO / 2 - font.width("Libro de cuentos") / 2, y + 10, TEXTO_2, false);
+            g.drawString(font, "Grimorio de los cuentos", x + ANCHO / 2 - font.width("Grimorio de los cuentos") / 2, y + 10, TEXTO_2, false);
             g.pose().pushPose();
             g.pose().translate(x + ANCHO / 2f, y + 24, 0);
             g.pose().scale(1.25f, 1.25f, 1f);
             g.drawString(font, Cuentos.TITULO, -font.width(Cuentos.TITULO) / 2, 0, TEXTO, false);
             g.pose().popPose();
-            g.fill(x + 30, y + 40, x + ANCHO - 30, y + 41, 0x60FFFFFF);
+            g.fill(x + 30, y + 40, x + ANCHO - 30, y + 41, 0x805A4A36);
             int ty = y + 50;
             for (String parrafo : paginas.get(pagina).split("\n", -1)) {
                 for (FormattedCharSequence l : font.split(Component.literal(parrafo), ANCHO - 36)) {
