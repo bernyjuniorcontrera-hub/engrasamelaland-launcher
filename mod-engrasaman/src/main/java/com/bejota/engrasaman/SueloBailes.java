@@ -87,7 +87,8 @@ public final class SueloBailes {
         return r;
     }
 
-    @SubscribeEvent
+    // la última en ejecutarse: si otro cancela el dibujo antes, aquí no se empuja nada (y no queda la pila descuadrada)
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void antes(RenderPlayerEvent.Pre e) {
         if (!listo) preparar();
         if (!hayBailes || !hayCPM) return;
