@@ -61,18 +61,19 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             fijar("body", rana.portador.isCrouching() ? -0.3f : 0f);   // agachado: el cuerpo hacia delante
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
+            boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            boolean ocupada = !(diestro ? rana.portador.getMainHandItem() : rana.portador.getOffhandItem()).isEmpty();
+            // con algo en la mano derecha, el brazo baja a sostenerlo y la pipa pasa a la boca
+            if (ocupada) fijar("arm_r", -0.55f);
             // golpe al atacar o usar: el brazo de la mano principal baja de golpe, como el jugador
             float golpe = rana.portador.getAttackAnim(t);
-            if (golpe > 0) {
-                boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
-                girar(diestro ? "arm_r" : "arm_l", -Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
+            if (golpe > 0) girar(diestro ? "arm_r" : "arm_l", -Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
+            GeoBone pipa = getAnimationProcessor().getBone("pipe"), pipaBoca = getAnimationProcessor().getBone("pipe_mouth"), brazoD = getAnimationProcessor().getBone("arm_r");
+            if (pipa != null && brazoD != null) {
+                pipa.setHidden(ocupada);
+                pipa.setRotX(-brazoD.getRotX());   // la pipa queda derecha en el puño aunque el brazo esté levantado
             }
-            // con algo en la mano derecha, el bastón se guarda
-            GeoBone baston = getAnimationProcessor().getBone("staff");
-            if (baston != null) {
-                boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
-                baston.setHidden(!(diestro ? rana.portador.getMainHandItem() : rana.portador.getOffhandItem()).isEmpty());
-            }
+            if (pipaBoca != null) pipaBoca.setHidden(!ocupada);
         }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);
