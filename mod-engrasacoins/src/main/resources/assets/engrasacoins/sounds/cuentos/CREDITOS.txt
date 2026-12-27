@@ -1,0 +1,6 @@
+Sonidos de la hoguera de los cuentos, todos con licencia CC0 (dominio público) de OpenGameArt.org:
+- hoguera_crepitar: "Fire Crackling" de AntumDeluge — https://opengameart.org/content/fire-crackling
+- hoguera_activar: "Catching fire" (https://opengameart.org/content/catching-fire) + "Magic Spell SFX" magical_3 de JaggedStone (https://opengameart.org/content/magic-spell-sfx)
+- brasa_carga: "Magic Spell SFX" magical_1 de JaggedStone
+- cuento_despertar: "Magic Spell SFX" magical_5 de JaggedStone
+- cuento_viaje: "Teleport Spell" de Ogrebane — https://opengameart.org/content/teleport-spell
