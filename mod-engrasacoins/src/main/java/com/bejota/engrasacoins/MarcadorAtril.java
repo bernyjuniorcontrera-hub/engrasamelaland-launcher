@@ -62,7 +62,7 @@ public final class MarcadorAtril {
         PoseStack ps = e.getPoseStack();
         for (BlockPos b : atriles) {
             ps.pushPose();
-            ps.translate(b.getX() + 0.5 - cam.x, b.getY() + 1.75 + Math.sin(t * 0.08) * 0.12 - cam.y, b.getZ() + 0.5 - cam.z);
+            ps.translate(b.getX() + 0.5 - cam.x, b.getY() + 1.45 + Math.sin(t * 0.08) * 0.12 - cam.y, b.getZ() + 0.5 - cam.z);
             ps.mulPose(Axis.YP.rotationDegrees(t * 3f));
             ps.scale(0.9f, 0.9f, 0.9f);
             mc.getItemRenderer().renderStatic(HOJA, ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ps, buf, mc.level, 0);
