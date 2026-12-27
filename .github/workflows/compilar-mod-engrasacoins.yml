@@ -30,6 +30,7 @@ jobs:
       - name: Probar en un servidor de verdad (NPC, aldeas, comandos)
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
+          gradle modsDePrueba --no-daemon -q && ls run/mods
           timeout 900 gradle runServer --no-daemon > prueba.log 2>&1 || true
           grep -E "PRUEBA|Exception|ERROR" prueba.log | head -60 || true
           grep -q "PRUEBA ENGRASACOINS OK" prueba.log

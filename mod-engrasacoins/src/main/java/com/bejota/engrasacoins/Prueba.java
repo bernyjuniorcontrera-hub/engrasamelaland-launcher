@@ -23,6 +23,72 @@ public final class Prueba {
 
     private static final Logger LOG = LoggerFactory.getLogger(EngrasaCoins.MODID);
 
+    /** Dinero físico: bolsa, límite, sin /pagar, cambio solo en el banco, pérdida al morir y ladrones. */
+    private static boolean pruebaBolsa(MinecraftServer s, ServerLevel level, BlockPos pos) {
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var bolsaItem = item.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("treasure2", "pouch"));
+        boolean hay = bolsaItem != net.minecraft.world.item.Items.AIR && Monedas.item(0) != net.minecraft.world.item.Items.AIR;
+        LOG.info("PRUEBA C treasure2 cargado (bolsa y monedas): {}", hay);
+        if (!hay) return false;
+        var p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "PruebaBolsa"));
+        p.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var inv = p.getInventory();
+        boolean ok = true;
+        // 1. sin bolsa no se pueden llevar monedas
+        inv.add(new net.minecraft.world.item.ItemStack(Monedas.item(0), 5));
+        Bolsa.guardarSueltas(p);
+        int sueltas = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) if (Monedas.tipo(inv.getItem(i)) >= 0) sueltas++;
+        LOG.info("PRUEBA C sin bolsa: monedas sueltas que quedan {} (debe ser 0), espacio {}", sueltas, Bolsa.espacio(p, 0));
+        if (sueltas != 0 || Bolsa.espacio(p, 0) != 0) ok = false;
+        // 2. con bolsa: el límite de 64 de cada tipo
+        inv.add(new net.minecraft.world.item.ItemStack(bolsaItem));
+        int metidas = Bolsa.meter(p, 0, 70);
+        inv.add(new net.minecraft.world.item.ItemStack(Monedas.item(1), 10));
+        Bolsa.guardarSueltas(p);
+        LOG.info("PRUEBA C con bolsa: metidas {} de 70 cobre (límite 64), llevadas cobre {} plata {}, espacio cobre {}", metidas, Bolsa.llevadas(p, 0), Bolsa.llevadas(p, 1), Bolsa.espacio(p, 0));
+        if (metidas != 64 || Bolsa.llevadas(p, 0) != 64 || Bolsa.llevadas(p, 1) != 10 || Bolsa.espacio(p, 0) != 0) ok = false;
+        // 3. sin /pagar
+        boolean sinPagar = s.getCommands().getDispatcher().getRoot().getChild("pagar") == null;
+        LOG.info("PRUEBA C /pagar quitado: {}", sinPagar);
+        if (!sinPagar) ok = false;
+        // 4. banco: depositar, cambiar dentro de la cuenta, retirar solo lo que cabe en la bolsa
+        MenuBanco m = new MenuBanco(1, inv, p, null);
+        m.clickMenuButton(p, 0 * 10 + MenuBanco.DEPOSITAR);
+        Cuenta c = p.getData(Registro.CUENTA);
+        m.clickMenuButton(p, MenuBanco.SUBIR + 1);   // 9 cobre -> 1 plata
+        Cuenta c2 = p.getData(Registro.CUENTA);
+        m.clickMenuButton(p, MenuBanco.BAJAR + 2);   // sin oro: no hace nada
+        Cuenta c3 = p.getData(Registro.CUENTA);
+        LOG.info("PRUEBA C banco: depositado cobre {} (bolsa {}), tras cambiar cobre {} plata {}, cambio sin oro igual {}", c.cobre(), Bolsa.llevadas(p, 0), c2.cobre(), c2.plata(), c3.equals(c2));
+        if (c.cobre() != 64 || Bolsa.llevadas(p, 0) != 0 || c2.cobre() != 55 || c2.plata() != 1 || !c3.equals(c2)) ok = false;
+        m.clickMenuButton(p, 0 * 10 + MenuBanco.RETIRAR_64);
+        m.clickMenuButton(p, 0 * 10 + MenuBanco.RETIRAR_64);
+        LOG.info("PRUEBA C retirar: cobre en la bolsa {} (máx 64), en el banco {}", Bolsa.llevadas(p, 0), p.getData(Registro.CUENTA).cobre());
+        if (Bolsa.llevadas(p, 0) != 55 || p.getData(Registro.CUENTA).cobre() != 0) ok = false;
+        // 5. al morir se pierde la cuarta parte de lo que llevas (55 cobre -> 14, 10 plata -> 3)
+        int perdidas = Bolsa.perderAlMorir(p);
+        LOG.info("PRUEBA C morir: perdidas {} (deben ser 17), quedan cobre {} plata {}; banco intacto plata {}", perdidas, Bolsa.llevadas(p, 0), Bolsa.llevadas(p, 1), p.getData(Registro.CUENTA).plata());
+        if (perdidas != 17 || Bolsa.llevadas(p, 0) != 41 || Bolsa.llevadas(p, 1) != 7 || p.getData(Registro.CUENTA).plata() != 1) ok = false;
+        // 6. un saqueador roba y al matarlo suelta lo robado
+        var v = net.minecraft.world.entity.EntityType.VINDICATOR.create(level);
+        v.moveTo(pos.getX() + 2.5, pos.getY(), pos.getZ() + 0.5);
+        level.addFreshEntity(v);
+        Bolsa.probRoboPrueba = 1f;
+        int robadas = Bolsa.robar(p, v);
+        Bolsa.probRoboPrueba = -1f;
+        java.util.function.IntSupplier cobreSuelo = () -> level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(pos).inflate(6), it -> Monedas.tipo(it.getItem()) == 0).stream().mapToInt(it -> it.getItem().getCount()).sum();
+        int antes = cobreSuelo.getAsInt();
+        Bolsa.soltarRobado(v);
+        int soltadas = cobreSuelo.getAsInt() - antes;
+        LOG.info("PRUEBA C ladrón: robó {} cobre, quedan {}, al morir soltó {} (había {} en el suelo antes)", robadas, Bolsa.llevadas(p, 0), soltadas, antes);
+        if (robadas < 1 || Bolsa.llevadas(p, 0) != 41 - robadas || soltadas < robadas) ok = false;
+        v.discard();
+        LOG.info("PRUEBA C bolsa {}", ok ? "bien" : "MAL");
+        return ok;
+    }
+
     @SubscribeEvent
     public static void alArrancar(ServerStartedEvent e) {
         if (!Boolean.getBoolean("engrasacoins.prueba")) return;
@@ -43,7 +109,7 @@ public final class Prueba {
             long n = level.getEntitiesOfClass(Villager.class, new AABB(sp).inflate(8), v -> v.getTags().contains("engrasa_npc")).size();
             Villager b = level.getEntitiesOfClass(Villager.class, new AABB(sp).inflate(8), v -> v.getTags().contains("engrasa_npc_banquero_1")).stream().findFirst().orElse(null);
             LOG.info("PRUEBA npcs en el mundo: {} (deben ser 2); ofertas del banquero: {}", n, b == null ? -1 : b.getOffers().size());
-            if (n != 2 || b == null || b.getOffers().size() != 4) ok = false;
+            if (n != 2 || b == null || b.getOffers().size() != 0) ok = false;   // el banquero ya no cambia monedas
             boolean snd = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(Sonidos.ORO.get(5).getId()) && s.getCommands().getDispatcher().getRoot().getChild("sonidomoneda") != null;
             boolean esm = Sonidos.esMoneda(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT));
             LOG.info("PRUEBA sonido de moneda registrado: {}; lingote no cuenta como moneda: {}", snd, !esm);
@@ -65,6 +131,7 @@ public final class Prueba {
             boolean r4 = CofresAldea.renovar(level, c2, null);
             LOG.info("PRUEBA cofres: renovado {} con {} huecos llenos y {} monedas de prueba; mismo día {}; día siguiente {}; fuera de la aldea {}", r1, llenos, esmeraldas, r2, r3, r4);
             if (!r1 || llenos < 2 || esmeraldas < 1 || r2 || !r3 || r4) ok = false;
+            ok &= pruebaBolsa(s, level, sp.above(y - sp.getY() + 1));
         } catch (Throwable ex) {
             ok = false;
             LOG.error("PRUEBA ENGRASACOINS FALLO", ex);

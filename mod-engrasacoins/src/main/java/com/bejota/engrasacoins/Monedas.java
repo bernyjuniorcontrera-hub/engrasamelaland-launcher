@@ -77,15 +77,16 @@ public final class Monedas {
         return sacadas;
     }
 
-    /** Da 'n' monedas del tipo al jugador (lo que no quepa cae al suelo a sus pies). */
+    /** Da 'n' monedas del tipo al jugador: primero a su bolsa; lo que no quepa cae al suelo a sus pies. */
     public static void dar(Player p, int tipo, int n) {
         Item item = item(tipo);
         if (item == Items.AIR) return;
+        n -= Bolsa.meter(p, tipo, n);
         while (n > 0) {
             int k = Math.min(n, item.getDefaultMaxStackSize());
             ItemStack s = new ItemStack(item, k);
             n -= k;
-            if (!p.getInventory().add(s) && !s.isEmpty()) p.drop(s, false);
+            p.drop(s, false);
         }
     }
 }

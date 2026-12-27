@@ -14,7 +14,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
 
     public PantallaBanco(MenuBanco menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
-        imageWidth = 202;
+        imageWidth = 232;
         imageHeight = 212;
         inventoryLabelY = MenuBanco.INV_Y - 11;
         inventoryLabelX = 20;
@@ -33,10 +33,14 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         for (int fila = 0; fila < 3; fila++) {
             int t = 2 - fila;
             int y = 22 + fila * 22;
-            boton(96, y, 46, "Depositar", t * 10 + MenuBanco.DEPOSITAR);
-            boton(144, y, 18, "1", t * 10 + MenuBanco.RETIRAR_1);
-            boton(163, y, 18, "10", t * 10 + MenuBanco.RETIRAR_10);
-            boton(182, y, 18, "64", t * 10 + MenuBanco.RETIRAR_64);
+            if (t > 0) {   // cambiar dentro de la cuenta: ▲ 9 de la de abajo por 1 de esta, ▼ 1 de esta por 9 de la de abajo
+                boton(96, y, 13, "▲", MenuBanco.SUBIR + t);
+                boton(110, y, 13, "▼", MenuBanco.BAJAR + t);
+            }
+            boton(126, y, 46, "Depositar", t * 10 + MenuBanco.DEPOSITAR);
+            boton(174, y, 18, "1", t * 10 + MenuBanco.RETIRAR_1);
+            boton(193, y, 18, "10", t * 10 + MenuBanco.RETIRAR_10);
+            boton(212, y, 18, "64", t * 10 + MenuBanco.RETIRAR_64);
         }
         boton(10, MenuBanco.RANURA_Y, 100, "Depositar todas", MenuBanco.DEPOSITAR_TODAS);
     }
@@ -77,5 +81,13 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         renderTooltip(g, mx, my);
+        // ayuda de los botones de cambio
+        for (int fila = 0; fila < 2; fila++) {
+            int t = 2 - fila, y = topPos + 22 + fila * 22;
+            if (my >= y && my < y + 16) {
+                if (mx >= leftPos + 96 && mx < leftPos + 109) g.renderTooltip(font, Component.literal("Cambiar 9 de " + Monedas.NOMBRES[t - 1].toLowerCase() + " por 1 de " + Monedas.NOMBRES[t].toLowerCase()), mx, my);
+                if (mx >= leftPos + 110 && mx < leftPos + 123) g.renderTooltip(font, Component.literal("Cambiar 1 de " + Monedas.NOMBRES[t].toLowerCase() + " por 9 de " + Monedas.NOMBRES[t - 1].toLowerCase()), mx, my);
+            }
+        }
     }
 }

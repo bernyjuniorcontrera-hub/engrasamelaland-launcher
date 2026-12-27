@@ -9,6 +9,27 @@ base { archivesName = 'engrasacoins-1.21.1' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations { pruebaMods }
+
+dependencies {
+    // solo para la prueba en la nube: Treasure2 5.2.2 y GottschCore 2.10.0 (los mismos del modpack) en run/mods
+    pruebaMods 'maven.modrinth:treasure2:Ya10OF4h'
+    pruebaMods 'maven.modrinth:gottschcore:XFj7ckbj'
+}
+
+tasks.register('modsDePrueba', Copy) {
+    from configurations.pruebaMods
+    into 'run/mods'
+    rename { String n -> n }
+}
+
 neoForge {
     version = '21.1.268'
     mods {

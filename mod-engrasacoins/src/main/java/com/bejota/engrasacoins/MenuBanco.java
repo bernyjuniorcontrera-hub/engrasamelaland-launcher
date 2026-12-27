@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 public class MenuBanco extends AbstractContainerMenu {
     /** Botones: tipo * 10 + acción (0 depositar todo, 1 retirar 1, 2 retirar 10, 3 retirar 64); 30 = depositar todas. */
     public static final int DEPOSITAR = 0, RETIRAR_1 = 1, RETIRAR_10 = 2, RETIRAR_64 = 3, DEPOSITAR_TODAS = 30;
+    /** Cambio dentro de la cuenta (solo el banco cambia monedas): 50 + t sube 9 del tipo de abajo a 1 de t; 60 + t baja 1 de t a 9 del de abajo. */
+    public static final int SUBIR = 50, BAJAR = 60;
     public static final int RANURA_X = 152, RANURA_Y = 96, INV_Y = 128;
 
     private final SimpleContainer ranura = new SimpleContainer(1);
@@ -98,6 +100,20 @@ public class MenuBanco extends AbstractContainerMenu {
             for (int t = 0; t < 3; t++) sumar(sp, t, Monedas.sacar(sp, t, Integer.MAX_VALUE));
             return true;
         }
+        if (id >= SUBIR && id <= SUBIR + 2 || id >= BAJAR && id <= BAJAR + 2) {
+            boolean subir = id < BAJAR;
+            int tt = id % 10;
+            if (tt < 1) return true;
+            Cuenta c = sp.getData(Registro.CUENTA);
+            if (subir && c.de(tt - 1) >= 9) c = c.con(tt - 1, c.de(tt - 1) - 9).con(tt, c.de(tt) + 1);
+            else if (!subir && c.de(tt) >= 1) c = c.con(tt, c.de(tt) - 1).con(tt - 1, c.de(tt - 1) + 9);
+            else return true;
+            sp.setData(Registro.CUENTA, c);
+            sonido(sp, 1.2f);
+            Red.saldo(sp);
+            Servidor.registro(sp.getServer(), "CAMBIO " + sp.getScoreboardName() + ": " + (subir ? "9 " + Monedas.NOMBRES[tt - 1] + " -> 1 " + Monedas.NOMBRES[tt] : "1 " + Monedas.NOMBRES[tt] + " -> 9 " + Monedas.NOMBRES[tt - 1]).toLowerCase());
+            return true;
+        }
         int t = id / 10, a = id % 10;
         if (t < 0 || t > 2) return false;
         if (a == DEPOSITAR) {
@@ -106,8 +122,11 @@ public class MenuBanco extends AbstractContainerMenu {
         }
         int pedir = a == RETIRAR_1 ? 1 : a == RETIRAR_10 ? 10 : a == RETIRAR_64 ? 64 : 0;
         Cuenta c = sp.getData(Registro.CUENTA);
-        int n = Math.min(pedir, c.de(t));
-        if (n <= 0) return true;
+        int n = Math.min(Math.min(pedir, c.de(t)), Bolsa.espacio(sp, t));   // solo lo que quepa en la bolsa
+        if (n <= 0) {
+            if (c.de(t) > 0) Bolsa.aviso(sp, Bolsa.tieneBolsa(sp) ? "Tu bolsa no tiene sitio para más " + Monedas.NOMBRES[t].toLowerCase() : "Necesitas una bolsa para sacar monedas del banco");
+            return true;
+        }
         sp.setData(Registro.CUENTA, c.con(t, c.de(t) - n));
         Monedas.dar(sp, t, n);
         sonido(sp, 1.1f);
