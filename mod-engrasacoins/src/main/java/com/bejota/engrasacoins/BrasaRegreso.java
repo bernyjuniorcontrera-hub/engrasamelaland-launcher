@@ -32,7 +32,7 @@ public class BrasaRegreso extends Item {
             return InteractionResultHolder.fail(p.getItemInHand(mano));
         }
         p.startUsingItem(mano);
-        if (!nivel.isClientSide) nivel.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5f, 1.6f);
+        if (!nivel.isClientSide) nivel.playSound(null, p.blockPosition(), Sonidos.BRASA_CARGA.get(), SoundSource.PLAYERS, 1f, 1f);
         return InteractionResultHolder.consume(p.getItemInHand(mano));
     }
 
@@ -53,16 +53,17 @@ public class BrasaRegreso extends Item {
             // un anillo de llamas azules que sube alrededor del jugador (no por delante de la cara)
             for (int i = 0; i < 3; i++) {
                 double a = (quedan * 0.4) + i * (Math.PI * 2 / 3);
-                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX() + Math.cos(a) * 0.9, e.getY() + 0.1 + k * 1.2, e.getZ() + Math.sin(a) * 0.9, 1, 0, 0.02, 0, 0.0);
+                sl.sendParticles(Particulas.CHISPA.get(), e.getX() + Math.cos(a) * 0.9, e.getY() + 0.1 + k * 1.2, e.getZ() + Math.sin(a) * 0.9, 1, 0, 0.02, 0, 0.0);
             }
-            if (quedan % 10 == 0) sl.playSound(null, e.blockPosition(), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.PLAYERS, 1f, 0.8f + k);
+            if (quedan % 8 == 0) sl.sendParticles(Particulas.MOTA.get(), e.getX(), e.getY() + 0.8, e.getZ(), 2, 0.5, 0.5, 0.5, 0.01);
         }
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack s, Level nivel, LivingEntity e) {
         if (e instanceof ServerPlayer sp && nivel.dimension() == Cuentos.DIM) {
-            ((ServerLevel) nivel).sendParticles(ParticleTypes.SOUL, sp.getX(), sp.getY() + 1, sp.getZ(), 20, 0.4, 0.6, 0.4, 0.04);
+            ((ServerLevel) nivel).sendParticles(Particulas.DESTELLO.get(), sp.getX(), sp.getY() + 1, sp.getZ(), 5, 0.4, 0.6, 0.4, 0);
+            ((ServerLevel) nivel).sendParticles(Particulas.CHISPA.get(), sp.getX(), sp.getY() + 1, sp.getZ(), 25, 0.4, 0.6, 0.4, 0.05);
             Cuentos.despertar(sp, true);
             s.shrink(1);
         }

@@ -44,6 +44,16 @@ public final class Sonidos {
                 () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "oro_" + l))));
     }
 
+    // sonidos propios de los cuentos (hechos para el mod)
+    private static DeferredHolder<SoundEvent, SoundEvent> propio(String n) {
+        return SONIDOS.register(n, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, n)));
+    }
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOGUERA_ACTIVAR = propio("hoguera_activar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOGUERA_CREPITAR = propio("hoguera_crepitar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BRASA_CARGA = propio("brasa_carga");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUENTO_DESPERTAR = propio("cuento_despertar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUENTO_VIAJE = propio("cuento_viaje");
+
     private static int elegido = 3; // "d": dos monedas
 
     static void registrar(IEventBus bus) {

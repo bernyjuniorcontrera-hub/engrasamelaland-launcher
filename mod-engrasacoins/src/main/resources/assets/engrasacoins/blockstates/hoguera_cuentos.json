@@ -1,0 +1,52 @@
+{
+ "variants": {
+  "brillo=8,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=9,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=10,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=11,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=12,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=13,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=14,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=15,cuento=false": {
+   "model": "engrasacoins:block/hoguera_cuentos"
+  },
+  "brillo=8,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=9,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=10,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=11,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=12,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=13,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=14,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  },
+  "brillo=15,cuento=true": {
+   "model": "engrasacoins:block/hoguera_cuentos_cuento"
+  }
+ }
+}

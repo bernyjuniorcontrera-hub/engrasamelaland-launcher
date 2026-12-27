@@ -116,11 +116,16 @@ public final class Cuentos {
         boolean quitar(Level n, BlockPos b) { boolean r = lista.remove(clave(n, b)); setDirty(); return r; }
     }
 
+    /** La hoguera propia de los cuentos o una fogata normal. */
+    static boolean esFuego(BlockState s) {
+        return s.getBlock() instanceof HogueraCuentos || s.getBlock() instanceof CampfireBlock;
+    }
+
     /** En el cliente no se sabe cuáles están registradas: se acepta cualquier fogata y el servidor decide. */
     public static BlockPos hoguera(Level nivel, BlockPos cerca) {
         Hogueras h = nivel instanceof ServerLevel sl ? Hogueras.de(sl.getServer()) : null;
         for (BlockPos b : BlockPos.betweenClosed(cerca.offset(-RADIO, -2, -RADIO), cerca.offset(RADIO, 2, RADIO)))
-            if (nivel.getBlockState(b).getBlock() instanceof CampfireBlock && (h == null || h.es(nivel, b))) return b.immutable();
+            if (esFuego(nivel.getBlockState(b)) && (h == null || h.es(nivel, b))) return b.immutable();
         return null;
     }
 
@@ -230,7 +235,7 @@ public final class Cuentos {
     private static BlockPos fogataCerca(ServerPlayer p) {
         BlockPos c = p.blockPosition(), mejor = null;
         for (BlockPos b : BlockPos.betweenClosed(c.offset(-RADIO, -2, -RADIO), c.offset(RADIO, 2, RADIO)))
-            if (p.level().getBlockState(b).getBlock() instanceof CampfireBlock && (mejor == null || b.distSqr(c) < mejor.distSqr(c))) mejor = b.immutable();
+            if (esFuego(p.level().getBlockState(b)) && (mejor == null || b.distSqr(c) < mejor.distSqr(c))) mejor = b.immutable();
         return mejor;
     }
 
@@ -239,7 +244,7 @@ public final class Cuentos {
             nivel.setBlockAndUpdate(c.offset(x, -1, z), (Math.abs(x) + Math.abs(z)) <= 3 ? Blocks.COARSE_DIRT.defaultBlockState() : nivel.getBlockState(c.offset(x, -1, z)));
             for (int y = 0; y <= 2; y++) nivel.setBlockAndUpdate(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
         }
-        nivel.setBlockAndUpdate(c, Blocks.CAMPFIRE.defaultBlockState());
+        nivel.setBlockAndUpdate(c, Registro.HOGUERA.get().defaultBlockState());
         Hogueras.de(nivel.getServer()).poner(nivel, c);
         for (Direction d : Direction.Plane.HORIZONTAL) {
             Direction.Axis eje = d.getClockWise().getAxis();   // troncos tumbados alrededor, como bancos
@@ -285,13 +290,14 @@ public final class Cuentos {
         ItemStack libro = p.getMainHandItem().is(Registro.LIBRO.get()) ? p.getMainHandItem() : p.getOffhandItem();
         if (libro.is(Registro.LIBRO.get())) libro.shrink(1);
         else for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { p.getInventory().getItem(i).shrink(1); break; }
-        r.nivel.sendParticles(ParticleTypes.POOF, p.getX(), p.getEyeY() - 0.3, p.getZ(), 12, 0.2, 0.2, 0.2, 0.02);
+        r.nivel.sendParticles(Particulas.HUMO.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 6, 0.2, 0.1, 0.2, 0.01);
+        r.nivel.sendParticles(Particulas.MOTA.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 10, 0.25, 0.2, 0.25, 0.02);
         // la cámara se separa y gira alrededor de la hoguera, como en el modo construcción del pincel
         for (ServerPlayer sp : r.grupo) PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(fuego, DURACION + 5));
-        if (r.original.getBlock() instanceof CampfireBlock)
-            r.nivel.setBlockAndUpdate(fuego, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.FACING, r.original.getValue(CampfireBlock.FACING)));
-        r.nivel.playSound(null, fuego, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.2f, 0.6f);
-        r.nivel.playSound(null, fuego, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 0.5f);
+        // el fuego se vuelve blanco y plata (una fogata normal se cambia por la hoguera propia mientras dura)
+        r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
+        r.nivel.playSound(null, fuego, Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 1.3f, 1f);
+        r.nivel.sendParticles(Particulas.DESTELLO.get(), fuego.getX() + 0.5, fuego.getY() + 0.9, fuego.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0);
     }
 
     /** Una frase cada LINEA ticks; los ojos se cierran después de la última. */
@@ -312,10 +318,10 @@ public final class Cuentos {
             if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, TITULO));
             if (r.t >= DURACION) {
                 for (ServerPlayer sp : s) viajar(sp, r);
-                r.nivel.setBlockAndUpdate(r.fuego, r.original);
+                r.nivel.setBlockAndUpdate(r.fuego, r.original.getBlock() instanceof HogueraCuentos ? r.original.setValue(HogueraCuentos.CUENTO, false).setValue(HogueraCuentos.BRILLO, 14) : r.original);
                 it.remove();
             }
-            if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original); it.remove(); }   // todos se levantaron
+            if (s.isEmpty() && r.t < DURACION) { r.nivel.setBlockAndUpdate(r.fuego, r.original.getBlock() instanceof HogueraCuentos ? r.original.setValue(HogueraCuentos.CUENTO, false).setValue(HogueraCuentos.BRILLO, 14) : r.original); it.remove(); }   // todos se levantaron
         }
         for (Iterator<Aviso> it = AVISOS.iterator(); it.hasNext(); ) {
             Aviso x = it.next();
@@ -349,21 +355,26 @@ public final class Cuentos {
             double a = (r.t * 0.35) + i * (Math.PI * 2 / 3);
             double rad = 1.1 - 0.6 * ((r.t % 40) / 40.0);
             double y = cy + ((r.t * 0.05 + i * 0.7) % 3.0);
-            n.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 1, 0, 0.02, 0, 0.0);
+            n.sendParticles(Particulas.CHISPA.get(), cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 1, 0, 0.02, 0, 0.0);
         }
         // humo alto
-        if (r.t % 3 == 0) n.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, cy + 0.4, cz, 1, 0.15, 0.1, 0.15, 0.01);
+        if (r.t % 3 == 0) n.sendParticles(Particulas.HUMO.get(), cx, cy + 0.5, cz, 1, 0.15, 0.1, 0.15, 0.01);
         // letras mágicas que van de los sentados al fuego
         if (r.t % 2 == 0) for (ServerPlayer sp : sentados(n, r.fuego)) {
             Vec3 d = new Vec3(cx - sp.getX(), cy + 0.5 - sp.getEyeY(), cz - sp.getZ());
-            n.sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getEyeY(), sp.getZ(), 0, d.x, d.y, d.z, 1.0);
+            n.sendParticles(Particulas.MOTA.get(), sp.getX(), sp.getEyeY() - 0.2, sp.getZ(), 0, d.x * 0.05, d.y * 0.05, d.z * 0.05, 1.0);   // motas que van al fuego
         }
-        if (r.t > LINEA && r.t % 2 == 0) n.sendParticles(ParticleTypes.SOUL, cx, cy + 0.3, cz, (int) (1 + k * 2), 0.4, 0.2, 0.4, 0.02);
-        if (r.t % LINEA == 20) n.playSound(null, r.fuego, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1.5f, 0.7f);
-        if (r.t == 2 * LINEA + 10) n.playSound(null, r.fuego, SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1f, 0.8f);
+        if (r.t > LINEA && r.t % 2 == 0) n.sendParticles(Particulas.CHISPA.get(), cx, cy + 0.3, cz, (int) (1 + k * 2), 0.4, 0.2, 0.4, 0.03);
+        // luz que parpadea
+        if (r.t % 3 == 0 && n.getBlockState(r.fuego).getBlock() instanceof HogueraCuentos)
+            n.setBlock(r.fuego, n.getBlockState(r.fuego).setValue(HogueraCuentos.BRILLO, 11 + n.random.nextInt(5)), 2);
+        if (r.t % 30 == 10) n.playSound(null, r.fuego, Sonidos.HOGUERA_CREPITAR.get(), SoundSource.BLOCKS, 1.2f, 0.9f + n.random.nextFloat() * 0.2f);
+        
         if (r.t == NEGRO) {
-            n.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy + 1, cz, 60, 0.5, 1.0, 0.5, 0.08);
-            n.playSound(null, r.fuego, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.BLOCKS, 1.5f, 0.6f);
+            n.sendParticles(Particulas.CHISPA.get(), cx, cy + 1, cz, 50, 0.5, 1.0, 0.5, 0.08);
+            n.sendParticles(Particulas.DESTELLO.get(), cx, cy + 1, cz, 6, 0.6, 0.6, 0.6, 0);
+            n.setBlock(r.fuego, n.getBlockState(r.fuego).setValue(HogueraCuentos.BRILLO, 15), 2);
+            n.playSound(null, r.fuego, Sonidos.CUENTO_VIAJE.get(), SoundSource.BLOCKS, 1.5f, 1f);
         }
     }
 
@@ -396,13 +407,14 @@ public final class Cuentos {
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
     private static void plataforma(ServerLevel n) {
         BlockPos o = new BlockPos(0, 64, 0);
+        n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
         if (n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) return;
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
             if (x * x + z * z > 38) continue;
             n.setBlockAndUpdate(o.offset(x, 0, z), (x + z) % 3 == 0 ? Blocks.DEEPSLATE_BRICKS.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
         }
         n.setBlockAndUpdate(o, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-        n.setBlockAndUpdate(o.offset(0, 1, -3), Blocks.SOUL_CAMPFIRE.defaultBlockState());
+
         for (int i = -1; i <= 1; i++) {
             n.setBlockAndUpdate(o.offset(i * 2, 1, -5), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
             n.setBlockAndUpdate(o.offset(i * 2, 2, -5), Blocks.SKELETON_SKULL.defaultBlockState());
@@ -427,7 +439,7 @@ public final class Cuentos {
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
             // al salir también: la cámara se separa y gira hasta que se cierran los ojos
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(sp.blockPosition(), 60));   // la cámara se aleja girando alrededor del jugador
-            sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
+            sp.serverLevel().playSound(null, sp.blockPosition(), Sonidos.CUENTO_DESPERTAR.get(), SoundSource.PLAYERS, 1f, 1f);
             VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }
     }

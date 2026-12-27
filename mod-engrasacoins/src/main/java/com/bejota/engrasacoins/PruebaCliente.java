@@ -208,7 +208,15 @@ public final class PruebaCliente {
             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (Monedas.tipo(sp.getInventory().getItem(i)) == 0) sueltas += sp.getInventory().getItem(i).getCount();
             LOG.info("PRUEBA C al cerrar el comercio: cobre en el monedero {}, sueltas {}", Bolsa.llevadas(sp, 0), sueltas);
         });
-        if (t == 695) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 698) srv.execute(() -> {   // los items propios en la barra, para verlos a tamaño real
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            sp.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(Registro.LIBRO.get()));
+            sp.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(Registro.BRASA.get()));
+            sp.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(Registro.HOGUERA_ITEM.get()));
+        });
+        if (t == 702) { mc.player.getInventory().selected = 3; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(3)); }
+        foto(t, 708, "items-barra");
+        if (t == 715) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {

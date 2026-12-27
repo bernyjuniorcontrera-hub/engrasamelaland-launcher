@@ -17,6 +17,7 @@ public class EngrasaCoins {
         container.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
         Registro.registrar(modBus);
         Sonidos.registrar(modBus);
+        Particulas.registrar(modBus);
         modBus.addListener(Red::registrar);
     }
 }

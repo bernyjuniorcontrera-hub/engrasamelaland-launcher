@@ -7,5 +7,11 @@
   "tooltip.engrasacoins.monedero": "One slot per coin, up to 64 each",
   "item.engrasacoins.libro_cuentos": "Book of Tales",
   "entity.engrasacoins.asiento": "Seat",
-  "item.engrasacoins.brasa_regreso": "Ember of Return"
+  "item.engrasacoins.brasa_regreso": "Ember of Return",
+  "subtitulo.engrasacoins.cuentos.activar": "Campfire awakens",
+  "subtitulo.engrasacoins.cuentos.crepitar": "Campfire crackles",
+  "subtitulo.engrasacoins.cuentos.brasa": "Ember charges",
+  "subtitulo.engrasacoins.cuentos.despertar": "You wake up",
+  "subtitulo.engrasacoins.cuentos.viaje": "The tale takes you",
+  "block.engrasacoins.hoguera_cuentos": "Campfire of Tales"
 }

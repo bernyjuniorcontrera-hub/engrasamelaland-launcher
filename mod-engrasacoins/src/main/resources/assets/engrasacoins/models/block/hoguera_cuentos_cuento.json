@@ -1,0 +1,6 @@
+{
+ "parent": "engrasacoins:block/hoguera_cuentos",
+ "textures": {
+  "fuego": "engrasacoins:block/hoguera_fuego_cuento"
+ }
+}

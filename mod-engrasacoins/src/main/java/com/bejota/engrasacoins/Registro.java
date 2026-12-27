@@ -32,6 +32,12 @@ public final class Registro {
     /** Irrompible en supervivencia (como la roca madre): solo se quita en creativo. */
     public static final DeferredBlock<BloqueBanco> BANCO = BLOQUES.register("banco",
             () -> new BloqueBanco(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).sound(SoundType.STONE)));
+    public static final DeferredBlock<HogueraCuentos> HOGUERA = BLOQUES.register("hoguera_cuentos",
+            () -> new HogueraCuentos(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.PODZOL).strength(2.0f).noOcclusion()
+                    .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                    .lightLevel(s -> s.getValue(HogueraCuentos.BRILLO))));
+    public static final DeferredItem<BlockItem> HOGUERA_ITEM = ITEMS.register("hoguera_cuentos", () -> new BlockItem(HOGUERA.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BANCO_ITEM = ITEMS.register("banco", () -> new BlockItem(BANCO.get(), new Item.Properties()));
 
     /** Hoguera de los cuentos: el asiento invisible y el libro. */
@@ -72,6 +78,6 @@ public final class Registro {
     }
 
     private static void pestana(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(BANCO_ITEM.get());
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(BANCO_ITEM.get()); e.accept(HOGUERA_ITEM.get()); }
     }
 }

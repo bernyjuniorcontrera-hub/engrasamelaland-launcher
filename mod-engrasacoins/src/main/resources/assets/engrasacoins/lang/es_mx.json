@@ -7,5 +7,11 @@
   "tooltip.engrasacoins.monedero": "Un hueco por moneda, hasta 64 de cada una",
   "item.engrasacoins.libro_cuentos": "Libro de cuentos",
   "entity.engrasacoins.asiento": "Asiento",
-  "item.engrasacoins.brasa_regreso": "Brasa del regreso"
+  "item.engrasacoins.brasa_regreso": "Brasa del regreso",
+  "subtitulo.engrasacoins.cuentos.activar": "La hoguera despierta",
+  "subtitulo.engrasacoins.cuentos.crepitar": "Crepita la hoguera",
+  "subtitulo.engrasacoins.cuentos.brasa": "La brasa se carga",
+  "subtitulo.engrasacoins.cuentos.despertar": "Despiertas",
+  "subtitulo.engrasacoins.cuentos.viaje": "El cuento te lleva",
+  "block.engrasacoins.hoguera_cuentos": "Hoguera de los cuentos"
 }

@@ -90,6 +90,11 @@ public final class Cliente {
     }
 
     @SubscribeEvent
+    public static void particulas(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) {
+        Particulas.proveedores(e);
+    }
+
+    @SubscribeEvent
     public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Registro.ASIENTO.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }

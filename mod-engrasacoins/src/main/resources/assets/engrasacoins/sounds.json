@@ -34,5 +34,35 @@
     "sounds": [
       "engrasacoins:oro_f"
     ]
+  },
+  "hoguera_activar": {
+    "subtitle": "subtitulo.engrasacoins.cuentos.activar",
+    "sounds": [
+      "engrasacoins:cuentos/hoguera_activar"
+    ]
+  },
+  "hoguera_crepitar": {
+    "subtitle": "subtitulo.engrasacoins.cuentos.crepitar",
+    "sounds": [
+      "engrasacoins:cuentos/hoguera_crepitar"
+    ]
+  },
+  "brasa_carga": {
+    "subtitle": "subtitulo.engrasacoins.cuentos.brasa",
+    "sounds": [
+      "engrasacoins:cuentos/brasa_carga"
+    ]
+  },
+  "cuento_despertar": {
+    "subtitle": "subtitulo.engrasacoins.cuentos.despertar",
+    "sounds": [
+      "engrasacoins:cuentos/cuento_despertar"
+    ]
+  },
+  "cuento_viaje": {
+    "subtitle": "subtitulo.engrasacoins.cuentos.viaje",
+    "sounds": [
+      "engrasacoins:cuentos/cuento_viaje"
+    ]
   }
 }
