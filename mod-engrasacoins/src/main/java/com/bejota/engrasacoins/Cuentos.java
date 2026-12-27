@@ -408,12 +408,17 @@ public final class Cuentos {
             Aviso x = it.next();
             if (x.p.getServer().getTickCount() < x.cuando) continue;
             if (!x.p.hasDisconnected()) {
-                x.p.connection.send(new ClientboundSetTitlesAnimationPacket(15, 70, 20));   // tarjeta de capítulo: el título del cuento
-                x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE)));
-                x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.texto).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
-                if (x.p.level().dimension() == DIM)
-                    x.p.displayClientMessage(Component.literal("Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
-                else x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
+                boolean dentro = x.p.level().dimension() == DIM;
+                x.p.connection.send(new ClientboundSetTitlesAnimationPacket(15, 70, 20));
+                if (dentro) {   // tarjeta de capítulo: el título del cuento (los títulos largos no caben en grande)
+                    x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("✦").withStyle(ChatFormatting.WHITE)));
+                    x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
+                    x.p.displayClientMessage(Component.literal(x.texto + ". Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
+                } else {
+                    x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE)));
+                    x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.texto).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+                    x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
+                }
             }
             it.remove();
         }
@@ -504,6 +509,7 @@ public final class Cuentos {
     private static void plataforma(ServerLevel n) {
         BlockPos o = new BlockPos(0, 64, 0);
         n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
+        n.setBlockAndUpdate(o.offset(3, 1, -3), Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));   // la última hoja (en la mazmorra de verdad irá al final)
         if (n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) return;
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
             if (x * x + z * z > 38) continue;
@@ -515,7 +521,6 @@ public final class Cuentos {
             n.setBlockAndUpdate(o.offset(i * 2, 1, -5), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
             n.setBlockAndUpdate(o.offset(i * 2, 2, -5), Blocks.SKELETON_SKULL.defaultBlockState());
         }
-        n.setBlockAndUpdate(o.offset(3, 1, -3), Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));   // la última hoja (en la mazmorra de verdad irá al final)
         n.setBlockAndUpdate(o.offset(-4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
         n.setBlockAndUpdate(o.offset(4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
     }
