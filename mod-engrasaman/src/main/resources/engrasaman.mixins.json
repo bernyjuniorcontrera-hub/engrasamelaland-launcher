@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.bejota.engrasaman.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CelShadeCPM"],
+  "injectors": { "defaultRequire": 0 }
+}
