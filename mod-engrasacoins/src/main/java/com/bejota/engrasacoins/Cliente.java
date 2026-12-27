@@ -112,9 +112,13 @@ public final class Cliente {
                 float k = Math.min(1f, (LibroCuentos.ABRIR - p.getUseItemRemainingTicks() + pt) / 6f);
                 k = k * k * (3 - 2 * k);
                 int lado = brazo == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
-                ps.translate(lado * (0.56f - 0.5f * k), -0.52f + 0.22f * k, -0.72f + 0.05f * k);
-                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(lado * -12f * k));
-                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-8f * k));
+                // de la mano a delante de la cara, de frente (deshace el giro normal de los objetos en la mano)
+                ps.translate(lado * (0.56f - 0.42f * k), -0.52f + 0.24f * k, -0.72f - 0.3f * k);
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(lado * -25f * k));
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(lado * 90f * k));
+                ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-10f * k));
+                float e = 1f - 0.3f * k;
+                ps.scale(e, e, e);
                 return true;
             }
         }, Registro.LIBRO.get());
