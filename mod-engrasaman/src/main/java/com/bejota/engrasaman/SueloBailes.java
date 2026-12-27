@@ -35,6 +35,8 @@ public final class SueloBailes {
     private static Method cargado;
     private static final Map<UUID, Long> comprobado = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> esRana = new ConcurrentHashMap<>();
+    private static String ultimoId = "?";
+    private static long ultimoAviso;
     private static final ThreadLocal<Boolean> empujado = ThreadLocal.withInitial(() -> false);
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -61,7 +63,7 @@ public final class SueloBailes {
             cargado = cargador.getClass().getMethod("getLoadedPlayer", Object.class);
             hayCPM = true;
         } catch (Throwable t) { hayCPM = false; }
-        LOG.info("Engrasaman: bailes {} / Customizable Player Models {}", hayBailes, hayCPM);
+        LOG.info("PRUEBA CPM suelo: bailes {} / Customizable Player Models {}", hayBailes, hayCPM);
     }
 
     /** Si el jugador lleva el modelo de Engrasaman en CPM (se mira como mucho una vez por segundo). */
@@ -73,17 +75,19 @@ public final class SueloBailes {
         boolean r = false;
         try {
             Object jugador = cargado.invoke(cargador, p.getGameProfile());
+            if (jugador == null) ultimoId = "sin jugador cargado";
             if (jugador != null) {
                 Object def = jugador.getClass().getMethod("getModelDefinition").invoke(jugador);
                 if (def != null) {
                     Object anims = def.getClass().getMethod("getAnimations").invoke(def);
                     Object id = anims.getClass().getMethod("getProfileId").invoke(anims);
+                    ultimoId = String.valueOf(id);
                     r = MODELO.equals(id);
                 }
             }
         } catch (Throwable t) { r = false; }
         Boolean prev = esRana.put(p.getUUID(), r);
-        if (prev == null || prev != r) LOG.info("Engrasaman: {} lleva la rana de CPM: {}", p.getName().getString(), r);
+        if (prev == null || prev != r) LOG.info("PRUEBA CPM suelo: {} lleva la rana de CPM: {} (modelo {})", p.getName().getString(), r, ultimoId);
         return r;
     }
 
@@ -100,6 +104,7 @@ public final class SueloBailes {
             setTick.invoke(a, e.getPartialTick());
             if (!(Boolean) activo.invoke(a)) return;
             float y = ((Number) gy.invoke(transform.invoke(a, "body", POS, CERO))).floatValue();
+            if (System.currentTimeMillis() - ultimoAviso > 1000) { ultimoAviso = System.currentTimeMillis(); LOG.info("PRUEBA CPM suelo: el baile baja el cuerpo {}", y); }
             if (y == 0) return;
             e.getPoseStack().pushPose();
             e.getPoseStack().translate(0, -y * (1 - PIERNAS), 0);   // deja solo un tercio de la bajada del baile
