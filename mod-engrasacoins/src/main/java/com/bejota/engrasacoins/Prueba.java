@@ -166,6 +166,9 @@ public final class Prueba {
             boolean r4 = CofresAldea.renovar(level, c2, null);
             LOG.info("PRUEBA cofres: renovado {} con {} huecos llenos y {} monedas de prueba; mismo día {}; día siguiente {}; fuera de la aldea {}", r1, llenos, esmeraldas, r2, r3, r4);
             if (!r1 || llenos < 2 || esmeraldas < 1 || r2 || !r3 || r4) ok = false;
+            boolean dim = s.getLevel(Cuentos.DIM) != null;
+            LOG.info("PRUEBA dimensión del cuento cargada: {}", dim);
+            if (!dim) ok = false;
             ok &= pruebaBolsa(s, level, sp.above(y - sp.getY() + 1));
         } catch (Throwable ex) {
             ok = false;

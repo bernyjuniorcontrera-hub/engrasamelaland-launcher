@@ -83,6 +83,7 @@ public final class Red {
         r.playToClient(Saldo.TYPE, Saldo.CODEC, Saldo::recibir);
         r.playToClient(SonidoMoneda.TYPE, SonidoMoneda.CODEC, SonidoMoneda::recibir);
         r.playToClient(MarcasAldea.TYPE, MarcasAldea.CODEC, MarcasAldea::recibir);
+        RedCuentos.registrar(r);
     }
 
     /** Manda al jugador su saldo actual. */

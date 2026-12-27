@@ -36,6 +36,11 @@ neoForge {
         engrasacoins { sourceSet sourceSets.main }
     }
     runs {
+        client {
+            client()
+            systemProperty 'engrasacoins.pruebacliente', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'prueba', '--width', '960', '--height', '600'
+        }
         server {
             server()
             systemProperty 'engrasacoins.prueba', 'true'

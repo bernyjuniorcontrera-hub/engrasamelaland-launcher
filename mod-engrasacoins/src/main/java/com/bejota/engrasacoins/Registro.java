@@ -26,12 +26,20 @@ public final class Registro {
     public static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(EngrasaCoins.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(EngrasaCoins.MODID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, EngrasaCoins.MODID);
+    public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTIDADES = DeferredRegister.create(Registries.ENTITY_TYPE, EngrasaCoins.MODID);
     public static final DeferredRegister<AttachmentType<?>> ADJUNTOS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, EngrasaCoins.MODID);
 
     /** Irrompible en supervivencia (como la roca madre): solo se quita en creativo. */
     public static final DeferredBlock<BloqueBanco> BANCO = BLOQUES.register("banco",
             () -> new BloqueBanco(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).sound(SoundType.STONE)));
     public static final DeferredItem<BlockItem> BANCO_ITEM = ITEMS.register("banco", () -> new BlockItem(BANCO.get(), new Item.Properties()));
+
+    /** Hoguera de los cuentos: el asiento invisible y el libro. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<Asiento>> ASIENTO = ENTIDADES.register("asiento",
+            () -> net.minecraft.world.entity.EntityType.Builder.<Asiento>of(Asiento::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.01f, 0.01f).noSummon().clientTrackingRange(8).build("asiento"));
+    public static final DeferredItem<LibroCuentos> LIBRO = ITEMS.register("libro_cuentos",
+            () -> new LibroCuentos(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
     public static final Supplier<MenuType<MenuMonedero>> MENU_MONEDERO = MENUS.register("monedero",
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(MenuMonedero::new));
@@ -46,6 +54,7 @@ public final class Registro {
         BLOQUES.register(bus);
         ITEMS.register(bus);
         MENUS.register(bus);
+        ENTIDADES.register(bus);
         ADJUNTOS.register(bus);
         bus.addListener(Registro::pestana);
         bus.addListener(Registro::nombreMonedero);

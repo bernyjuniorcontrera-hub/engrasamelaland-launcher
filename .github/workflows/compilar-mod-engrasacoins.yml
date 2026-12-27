@@ -34,6 +34,23 @@ jobs:
           timeout 900 gradle runServer --no-daemon > prueba.log 2>&1 || true
           grep -E "PRUEBA|Exception|ERROR" prueba.log | head -60 || true
           grep -q "PRUEBA ENGRASACOINS OK" prueba.log
+      - name: Probar el juego de verdad en la nube (hoguera de los cuentos, capturas)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
+          printf "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:6\nguiScale:2\njoinedFirstServer:true\n" > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x800x24" gradle runClient --no-daemon > cliente.log 2>&1 || true
+          grep -E "PRUEBA C|Exception|ERROR|Caused by" cliente.log | head -80 || true
+          ls run/screenshots | head -60 || true
+      - name: Subir las capturas a la rama capturas-engrasacoins
+        continue-on-error: true
+        run: |
+          rm -rf /tmp/cap && mkdir -p /tmp/cap && cp run/screenshots/*.png /tmp/cap/ && grep -E "PRUEBA C|Exception|Caused by" cliente.log > /tmp/cap/resumen.txt || true
+          cd /tmp/cap && git init -q -b capturas-engrasacoins && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "capturas $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-engrasacoins
       - uses: actions/upload-artifact@v4
         with:
           name: engrasacoins-jar

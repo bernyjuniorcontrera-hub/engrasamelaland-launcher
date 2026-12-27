@@ -16,6 +16,7 @@ public final class Cliente {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
                 HudMonedas::dibujar);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "waypoints"), Marcas::dibujar);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "fundido_cuento"), ClienteCuentos::dibujar);
     }
 
     /** Eventos del juego en el cliente: cada tick mira si cambiaron tus monedas. */
@@ -27,6 +28,7 @@ public final class Cliente {
         static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
             HudMonedas.tick();
             Marcas.tick();
+            ClienteCuentos.tick();
         }
 
         /** Monedero: fuera el texto de la bolsa de Treasure2, y lo que lleva dentro. */
@@ -47,6 +49,11 @@ public final class Cliente {
         static void mundo(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
             Marcas.capturar(e);
         }
+    }
+
+    @SubscribeEvent
+    public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(Registro.ASIENTO.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     @SubscribeEvent
