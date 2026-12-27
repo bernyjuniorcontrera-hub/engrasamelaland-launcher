@@ -39,7 +39,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             // la barba sigue colgando recta aunque la cabeza (o el cuerpo al agacharse) se incline: así no se mete en el pecho
             GeoBone barba = getAnimationProcessor().getBone("beard");
             GeoBone cuerpo = getAnimationProcessor().getBone("body");
-            float inclinado = cabeza.getRotX() + (cuerpo != null && rana.portador != null && rana.portador.isCrouching() ? -0.3f : 0f);
+            float inclinado = cabeza.getRotX();   // al agacharse se inclina la rana entera (DibujoJugador), no solo el cuerpo
             if (barba != null) barba.setRotX(barba.getRotX() - inclinado);
         }
         // pupilas negras que miran hacia donde mira el que lleva la rana (además del giro de la cabeza)
@@ -58,7 +58,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             float c = Mth.cos(pos * 0.6662f), piernas = c * 1.1f * vel, brazos = c * 0.8f * vel;
             // piernas y cuerpo no tienen animación de quieto: se ponen en absoluto (sumar acumulaba el giro de cada fotograma)
             fijar("leg_l", piernas); fijar("leg_r", -piernas);
-            fijar("body", rana.portador.isCrouching() ? -0.3f : 0f);   // agachado: el cuerpo hacia delante
+            fijar("body", 0f);   // el cuerpo no se dobla solo: al agacharse y al caminar se mueve la rana entera (DibujoJugador)
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
             boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;

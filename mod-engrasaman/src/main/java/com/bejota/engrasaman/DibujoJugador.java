@@ -26,6 +26,9 @@ public final class DibujoJugador {
     /** Solo para la prueba: giro extra de la cabeza a los lados. */
     public static float yawPrueba = 0;
 
+    static final float BALANCEO = 6f;      // grados de lado a lado al caminar
+    static final float INCLINACION = 12f;  // grados hacia delante al agacharse
+
     private static final Map<UUID, RanaEntity> CUERPOS = new ConcurrentHashMap<>();
 
     @SubscribeEvent
@@ -48,6 +51,20 @@ public final class DibujoJugador {
         if (p.isCrouching()) pose.translate(0, 0.125, 0);
         float k = Portadores.de(p.getUUID()).escala();
         r.baile = BailesRana.de(p, e.getPartialTick());
+        if (r.baile == null) {
+            // de una pieza: al caminar se tambalea entera de lado a lado al ritmo de los pasos, y al agacharse se inclina
+            // entera hacia delante desde los pies (antes solo se doblaba el cuerpo y parecía descoyuntada)
+            float pt = e.getPartialTick();
+            float lado = Mth.sin(p.walkAnimation.position(pt) * 0.6662f) * Math.min(1f, p.walkAnimation.speed(pt)) * BALANCEO;
+            float delante = p.isCrouching() ? INCLINACION : 0f;
+            if (lado != 0 || delante != 0) {
+                float giro = 180f - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) - giroPrueba;
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(giro));
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(lado));
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(delante));   // signo comprobado en la nube: hacia delante
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-giro));
+            }
+        }
         if (r.baile != null) {
             // el cuerpo entero se mueve con el baile, como hace Emotecraft con el jugador, pero a la medida de la rana:
             // sus piernas miden un tercio de las de un jugador, así que baja un tercio (si no, se hunde al sentarse)
