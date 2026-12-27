@@ -76,7 +76,8 @@ public final class PruebaCPM {
         foto(t, 112, "cpm-3-espalda");
         if (t == 113) angulo = 90;
         if (t == 120) mc.options.keyUp.setDown(true);
-        for (int i = 0; i < 4; i++) foto(t, 132 + i * 3, "cpm-4-camina-" + i);
+        if (t == 121) angulo = 0;
+        for (int i = 0; i < 6; i++) foto(t, 128 + i * 2, "cpm-4-camina-frente-" + i);
         if (t == 145) mc.options.keyUp.setDown(false);
         // con espada en la mano: la pipa pasa a la boca y el brazo baja
         if (t == 147) { mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); }

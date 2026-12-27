@@ -75,6 +75,21 @@ boca=None
 for r in raices:
     boca=boca or buscar(r,'pipe_mouth')
 boca['show']=False                                                  # la pipa de la boca solo con algo en la mano
+# tambaleo al caminar: el cuerpo y la cabeza van dentro de una pieza de balanceo que se mece de lado a lado
+def envolver(rid, nombre):
+    r=next(x for x in raices if x['id']==rid)
+    g=elemento(nombre,(0,0,0),(0,0,0),(0,0,0)); g['children']=r['children']; r['children']=[g]
+    return g
+torso_bal=envolver('body','torso_bal')
+cabeza_bal=envolver('head','cabeza_bal')
+def anim_balanceo(dur, grados, bote):
+    def comp(e,rz,py): return {'color':'0','pos':v(0,py,0),'rotation':v(0,0,rz),'show':True,'scale':v(1,1,1),'storeID':e['storeID']}
+    fr=[]
+    for rz,py in ((0,0),(grados,-bote),(0,0),(-grados,-bote)):
+        fr.append({'components':[comp(torso_bal,rz,py),comp(cabeza_bal,rz*0.8,py)]})
+    return {'duration':dur,'layerDefault':0.0,'frames':fr,'interpolator':'poly_loop','loop':True,'name':'','layerControlled':True,
+            'isProperty':False,'priority':0,'command':False,'additive':True,'order':0}
+
 # dónde se dibujan los objetos de las manos: el juego baja 10 px desde este punto, así que va 10 px por encima del puño
 def mano(slot, x, y):
     e=elemento('item_'+slot,(x,y,0),(0,0,0),(0,0,0)); e['itemRenderer']=slot; e['texture']=False
@@ -99,6 +114,8 @@ with zipfile.ZipFile('cpm/Engrasaman.cpmproject','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('config.json',json.dumps(cfg,indent=1))
     z.write('engrasaman.png','skin.png')
     z.writestr('description.json',json.dumps({'name':'Engrasaman','desc':'La rana sabia de Villa Engrasa','cam':json.load(open('/tmp/cpmex/a/description.json'))['cam']}))
+    z.writestr('animations/v_walking__engrasaman.json',json.dumps(anim_balanceo(900,5.0,0.4),indent=1))
+    z.writestr('animations/v_running__engrasaman.json',json.dumps(anim_balanceo(600,6.0,0.6),indent=1))
     z.writestr('animations/v_holding_right__engrasaman.json',json.dumps(anim_holding(),indent=1))
     z.writestr('anim_enc.json',open('/tmp/cpmex/a/anim_enc.json').read())
 print('ok', sum(1 for _ in cubos))
