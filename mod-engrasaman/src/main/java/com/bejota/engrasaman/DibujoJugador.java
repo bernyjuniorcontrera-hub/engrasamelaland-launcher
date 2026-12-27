@@ -46,6 +46,8 @@ public final class DibujoJugador {
         var pose = e.getPoseStack();
         pose.pushPose();
         if (p.isCrouching()) pose.translate(0, 0.125, 0);
+        float k = Portadores.de(p.getUUID()).escala();
+        pose.scale(k, k, k);   // tamaño elegido con /engrasaman tamano
         render.render(r, yaw, e.getPartialTick(), pose, e.getMultiBufferSource(), e.getPackedLight());
         pose.popPose();
         e.setCanceled(true);

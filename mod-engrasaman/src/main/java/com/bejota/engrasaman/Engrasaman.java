@@ -31,6 +31,16 @@ public final class Engrasaman {
     public static final Supplier<AttachmentType<Boolean>> PUESTO = ADJUNTOS.register("puesto",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    /** Tamaño del modelo y del jugador (como /scale de Pehkui): 1 = 1,4 bloques. */
+    public static final Supplier<AttachmentType<Float>> ESCALA = ADJUNTOS.register("escala",
+            () -> AttachmentType.builder(() -> 1f).serialize(Codec.FLOAT).copyOnDeath().build());
+    /** Tamaño de los objetos en las manos. */
+    public static final Supplier<AttachmentType<Float>> OBJETO = ADJUNTOS.register("objeto",
+            () -> AttachmentType.builder(() -> 1f).serialize(Codec.FLOAT).copyOnDeath().build());
+    /** Variante: 0 = con pipa, 1 = con bastón. */
+    public static final Supplier<AttachmentType<Integer>> VARIANTE = ADJUNTOS.register("variante",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
+
     public Engrasaman(IEventBus bus) {
         ENTIDADES.register(bus);
         ADJUNTOS.register(bus);

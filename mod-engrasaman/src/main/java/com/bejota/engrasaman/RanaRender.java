@@ -65,6 +65,7 @@ public class RanaRender extends GeoEntityRenderer<RanaEntity> {
             // como el jugador de vanilla: el objeto sale del puño hacia delante
             pose.mulPose(Axis.XP.rotationDegrees(-90f));
             pose.translate(0, 0.05, -0.06);
+            if (rana.portador != null) { float k = Portadores.de(rana.portador.getUUID()).objeto(); pose.scale(k, k, k); }   // /engrasaman objeto
             super.renderStackForBone(pose, hueso, stack, rana, buffers, parcial, luz, overlay);
             pose.popPose();
         }

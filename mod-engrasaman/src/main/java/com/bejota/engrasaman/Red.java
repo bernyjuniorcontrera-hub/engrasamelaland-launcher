@@ -16,11 +16,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class Red {
     private Red() {}
 
-    public record Puesto(UUID jugador, boolean puesto) implements CustomPacketPayload {
+    public record Puesto(UUID jugador, boolean puesto, float escala, float objeto, int variante) implements CustomPacketPayload {
         public static final Type<Puesto> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "puesto"));
         public static final StreamCodec<FriendlyByteBuf, Puesto> CODEC = CustomPacketPayload.codec(
-                (m, b) -> { UUIDUtil.STREAM_CODEC.encode(b, m.jugador); b.writeBoolean(m.puesto); },
-                b -> new Puesto(UUIDUtil.STREAM_CODEC.decode(b), b.readBoolean()));
+                (m, b) -> { UUIDUtil.STREAM_CODEC.encode(b, m.jugador); b.writeBoolean(m.puesto); b.writeFloat(m.escala); b.writeFloat(m.objeto); b.writeVarInt(m.variante); },
+                b -> new Puesto(UUIDUtil.STREAM_CODEC.decode(b), b.readBoolean(), b.readFloat(), b.readFloat(), b.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
@@ -28,6 +28,7 @@ public final class Red {
         static void recibir(Puesto m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
                 if (m.puesto) Portadores.PUESTOS.add(m.jugador); else Portadores.PUESTOS.remove(m.jugador);
+                Portadores.DATOS.put(m.jugador, new Portadores.Datos(m.escala, m.objeto, m.variante));
                 var j = ctx.player().level().getPlayerByUUID(m.jugador);
                 if (j != null) j.refreshDimensions();
             });
@@ -35,17 +36,21 @@ public final class Red {
     }
 
     static void registrar(RegisterPayloadHandlersEvent e) {
-        e.registrar("1").optional().playToClient(Puesto.TYPE, Puesto.CODEC, Puesto::recibir);
+        e.registrar("2").optional().playToClient(Puesto.TYPE, Puesto.CODEC, Puesto::recibir);
+    }
+
+    static Puesto paquete(ServerPlayer p) {
+        return new Puesto(p.getUUID(), p.getData(Engrasaman.PUESTO.get()), p.getData(Engrasaman.ESCALA.get()), p.getData(Engrasaman.OBJETO.get()), p.getData(Engrasaman.VARIANTE.get()));
     }
 
     /** A todos: este jugador se puso o se quitó la rana. */
     static void avisarTodos(ServerPlayer p) {
-        PacketDistributor.sendToAllPlayers(new Puesto(p.getUUID(), p.getData(Engrasaman.PUESTO.get())));
+        PacketDistributor.sendToAllPlayers(paquete(p));
     }
 
     /** Al que entra: quién la lleva puesta ahora mismo. */
     static void avisarA(ServerPlayer a) {
         for (ServerPlayer o : a.server.getPlayerList().getPlayers())
-            if (o.getData(Engrasaman.PUESTO.get())) PacketDistributor.sendToPlayer(a, new Puesto(o.getUUID(), true));
+            if (o.getData(Engrasaman.PUESTO.get())) PacketDistributor.sendToPlayer(a, paquete(o));
     }
 }

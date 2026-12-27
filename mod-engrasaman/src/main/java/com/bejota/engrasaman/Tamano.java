@@ -16,11 +16,16 @@ public final class Tamano {
         return p.level().isClientSide ? Portadores.PUESTOS.contains(p.getUUID()) : p.getData(Engrasaman.PUESTO.get());
     }
 
+    static float escala(Player p) {
+        return p.level().isClientSide ? Portadores.de(p.getUUID()).escala() : p.getData(Engrasaman.ESCALA.get());
+    }
+
     @SubscribeEvent
     public static void tamano(EntityEvent.Size e) {
         if (!(e.getEntity() instanceof Player p) || !lleva(p)) return;
         Pose pose = e.getPose();
-        if (pose == Pose.STANDING) e.setNewSize(EntityDimensions.scalable(0.6f, 1.4f).withEyeHeight(1.2f));
-        else if (pose == Pose.CROUCHING) e.setNewSize(EntityDimensions.scalable(0.6f, 1.2f).withEyeHeight(1.0f));
+        float k = escala(p);
+        if (pose == Pose.STANDING) e.setNewSize(EntityDimensions.scalable(0.6f * k, 1.4f * k).withEyeHeight(1.2f * k));
+        else if (pose == Pose.CROUCHING) e.setNewSize(EntityDimensions.scalable(0.6f * k, 1.2f * k).withEyeHeight(1.0f * k));
     }
 }

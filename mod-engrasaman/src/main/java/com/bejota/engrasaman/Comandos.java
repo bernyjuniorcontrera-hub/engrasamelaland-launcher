@@ -2,6 +2,7 @@ package com.bejota.engrasaman;
 
 import java.util.Collection;
 
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -16,6 +17,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /**
  * /engrasaman ponerme | quitarme          (cualquiera, para sí mismo)
  * /engrasaman poner | quitar <jugadores>  (admins)
+ * /engrasaman tamano <0.25-3> [jugadores]  tamaño del modelo, del jugador y de la cámara (como /scale de Pehkui)
+ * /engrasaman objeto <0.25-3> [jugadores]  tamaño de los objetos en las manos
+ * /engrasaman variante pipa|baston [jugadores]
  */
 @EventBusSubscriber(modid = Engrasaman.MODID)
 public final class Comandos {
@@ -29,7 +33,20 @@ public final class Comandos {
                 .then(Commands.literal("poner").requires(s -> s.hasPermission(2)).then(Commands.argument("jugadores", EntityArgument.players())
                         .executes(c -> cambiar(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), true))))
                 .then(Commands.literal("quitar").requires(s -> s.hasPermission(2)).then(Commands.argument("jugadores", EntityArgument.players())
-                        .executes(c -> cambiar(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), false)))));
+                        .executes(c -> cambiar(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), false))))
+                .then(Commands.literal("tamano").then(Commands.argument("tamano", FloatArgumentType.floatArg(0.25f, 3f))
+                        .executes(c -> ajustar(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), Engrasaman.ESCALA.get(), FloatArgumentType.getFloat(c, "tamano"), "Tamaño"))
+                        .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2))
+                                .executes(c -> ajustar(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), Engrasaman.ESCALA.get(), FloatArgumentType.getFloat(c, "tamano"), "Tamaño")))))
+                .then(Commands.literal("objeto").then(Commands.argument("tamano", FloatArgumentType.floatArg(0.25f, 3f))
+                        .executes(c -> ajustar(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), Engrasaman.OBJETO.get(), FloatArgumentType.getFloat(c, "tamano"), "Tamaño de los objetos"))
+                        .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2))
+                                .executes(c -> ajustar(c.getSource(), EntityArgument.getPlayers(c, "jugadores"), Engrasaman.OBJETO.get(), FloatArgumentType.getFloat(c, "tamano"), "Tamaño de los objetos")))))
+                .then(Commands.literal("variante")
+                        .then(Commands.literal("pipa").executes(c -> variante(java.util.List.of(c.getSource().getPlayerOrException()), 0))
+                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> variante(EntityArgument.getPlayers(c, "jugadores"), 0))))
+                        .then(Commands.literal("baston").executes(c -> variante(java.util.List.of(c.getSource().getPlayerOrException()), 1))
+                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> variante(EntityArgument.getPlayers(c, "jugadores"), 1))))));
     }
 
     static int cambiar(CommandSourceStack src, Collection<ServerPlayer> jugadores, boolean poner) {
@@ -39,6 +56,25 @@ public final class Comandos {
             Red.avisarTodos(p);
             p.sendSystemMessage(Component.literal(poner ? "Ahora eres Engrasaman. Quítatelo con /engrasaman quitarme." : "Ya no eres Engrasaman.")
                     .withStyle(ChatFormatting.GREEN));
+        }
+        return jugadores.size();
+    }
+
+    static int ajustar(CommandSourceStack src, Collection<ServerPlayer> jugadores, net.neoforged.neoforge.attachment.AttachmentType<Float> tipo, float valor, String nombre) {
+        for (ServerPlayer p : jugadores) {
+            p.setData(tipo, valor);
+            p.refreshDimensions();
+            Red.avisarTodos(p);
+            p.sendSystemMessage(Component.literal(nombre + ": " + valor).withStyle(ChatFormatting.GREEN));
+        }
+        return jugadores.size();
+    }
+
+    static int variante(Collection<ServerPlayer> jugadores, int v) {
+        for (ServerPlayer p : jugadores) {
+            p.setData(Engrasaman.VARIANTE.get(), v);
+            Red.avisarTodos(p);
+            p.sendSystemMessage(Component.literal(v == 0 ? "Engrasaman con pipa." : "Engrasaman con bastón.").withStyle(ChatFormatting.GREEN));
         }
         return jugadores.size();
     }

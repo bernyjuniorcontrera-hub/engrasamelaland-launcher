@@ -124,7 +124,29 @@ public final class PruebaCliente {
         foto(t, 364, "i-golpe-lado");
         if (t == 366) DibujoJugador.giroPrueba = 90;
         foto(t, 370, "j-objetos-lado-antorcha");
-        if (t == 375) {
+        // variante con bastón, tamaño pequeño y grande, objetos grandes
+        if (t == 375) mc.player.connection.sendCommand("engrasaman variante baston");
+        if (t == 376) { DibujoJugador.giroPrueba = 0; }
+        foto(t, 385, "k-variante-baston-con-espada");
+        if (t == 386) {
+            var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+            srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) { sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY); } });
+        }
+        foto(t, 395, "l-variante-baston");
+        if (t == 396) mc.player.connection.sendCommand("engrasaman variante pipa");
+        if (t == 398) mc.player.connection.sendCommand("engrasaman tamano 0.5");
+        foto(t, 410, "m-tamano-0.5");
+        if (t == 412) mc.player.connection.sendCommand("engrasaman tamano 2");
+        foto(t, 425, "n-tamano-2");
+        if (t == 427) {
+            mc.player.connection.sendCommand("engrasaman tamano 1");
+            mc.player.connection.sendCommand("engrasaman objeto 2");
+            var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+            srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); });
+        }
+        foto(t, 440, "o-objeto-2");
+        if (t == 441) LOG.info("PRUEBA CLIENTE tamaño final {}x{}", mc.player.getBbWidth(), mc.player.getBbHeight());
+        if (t == 445) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
         }
