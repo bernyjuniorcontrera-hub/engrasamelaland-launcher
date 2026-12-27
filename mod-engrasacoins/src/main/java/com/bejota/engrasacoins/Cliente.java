@@ -91,7 +91,7 @@ public final class Cliente {
 
     @SubscribeEvent
     public static void particulas(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) {
-        Particulas.proveedores(e);
+        ClienteParticulas.proveedores(e);
     }
 
     @SubscribeEvent
