@@ -76,7 +76,10 @@ public final class PruebaCliente {
                 sp.connection.teleport(bx + 0.5, 201, bz + 0.5, 0f, 0f);
             });
         }
-        if (t == 20) mc.player.connection.sendCommand("cuento prueba");
+        if (t == 20) srv.execute(() -> {   // como admin (en un mundo sin trucos el jugador no puede usar el comando)
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            srv.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4), "cuento prueba");
+        });
         if (t == 26) {
             fuego = BlockPos.containing(mc.player.position()).relative(Direction.SOUTH, 5);
             LOG.info("PRUEBA C hoguera en {}: {}", fuego, mc.level.getBlockState(fuego));
@@ -154,7 +157,7 @@ public final class PruebaCliente {
     }
 
     private static Villager narrador(Minecraft mc) {
-        for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && v.hasCustomName()) return v;
+        for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && v.hasCustomName() && v.getCustomName().getString().startsWith("Narrador")) return v;
         return null;
     }
 
