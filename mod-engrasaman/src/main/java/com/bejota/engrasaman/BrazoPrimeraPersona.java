@@ -40,7 +40,7 @@ public final class BrazoPrimeraPersona {
         if (derecho == null) { derecho = hacer(true); izquierdo = hacer(false); }
         ModelPart m = e.getArm() == HumanoidArm.RIGHT ? derecho : izquierdo;
         m.xRot = 0; m.yRot = 0; m.zRot = e.getArm() == HumanoidArm.RIGHT ? 0.1f : -0.1f;
-        RenderType tipo = TiposToon.toon(TEX);
+        RenderType tipo = RenderType.entityCutoutNoCull(TEX);   // sin cel shade
         m.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(tipo), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         e.setCanceled(true);
     }

@@ -17,21 +17,12 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-/** La rana con cel shade (shader propio) y contorno oscuro alrededor de la silueta. */
+/** La rana, dibujada como cualquier entidad de Minecraft (sin cel shade ni contorno). */
 public class RanaRender extends GeoEntityRenderer<RanaEntity> {
     public RanaRender(EntityRendererProvider.Context ctx) {
         super(ctx, new RanaModelo());
         this.shadowRadius = 0.5f;
         addRenderLayer(new Manos(this));
-        addRenderLayer(new GeoRenderLayer<>(this) {
-            @Override
-            public void render(PoseStack pose, RanaEntity rana, BakedGeoModel modelo, RenderType tipo, MultiBufferSource buffers,
-                               VertexConsumer buffer, float parcial, int luz, int overlay) {
-                RenderType c = TiposToon.contorno(getTextureResource(rana));
-                if (c == null) return;
-                getRenderer().reRender(modelo, pose, buffers, rana, c, buffers.getBuffer(c), parcial, luz, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-            }
-        });
     }
 
     /** Los objetos de las manos del que lleva la rana, en sus puños (huesos item_r / item_l). */
@@ -73,6 +64,6 @@ public class RanaRender extends GeoEntityRenderer<RanaEntity> {
 
     @Override
     public RenderType getRenderType(RanaEntity rana, ResourceLocation textura, MultiBufferSource buffers, float parcial) {
-        return TiposToon.toon(textura);
+        return RenderType.entityCutoutNoCull(textura);   // sin cel shade: el dibujo normal de Minecraft
     }
 }
