@@ -64,6 +64,7 @@ public final class ClienteCuentos {
         var orbita = foco.add(-Math.sin(ang) * dist * Math.cos(Math.toRadians(0)), alto, Math.cos(ang) * dist);
         float k = suave(Math.min(1f, x / 40f));
         var p = desde.lerp(orbita, k);
+        p = new net.minecraft.world.phys.Vec3(p.x, desde.y + (orbita.y - desde.y) * Math.pow(k, 0.4), p.z);   // sube antes de irse hacia atrás: no atraviesa la cabeza
         var d = foco.subtract(p);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
