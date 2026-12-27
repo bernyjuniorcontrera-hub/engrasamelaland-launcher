@@ -59,7 +59,7 @@ public final class ClienteCuentos {
     /** Del jugador a la órbita (sube y se aleja en 2 s) y luego gira despacio alrededor del fuego, mirando desde arriba. */
     private static void colocar(float parcial) {
         float x = tc + parcial;
-        double ang = Math.toRadians(Math.atan2(-(desde.x - foco.x), desde.z - foco.z) * 180 / Math.PI + 180 + x * 0.6);
+        double ang = Math.atan2(-(desde.x - foco.x), desde.z - foco.z) + Math.toRadians(x * 0.6);   // empieza detrás del jugador: se aleja sin cruzar el fuego
         double dist = 6.0, alto = 4.0;
         var orbita = foco.add(-Math.sin(ang) * dist * Math.cos(Math.toRadians(0)), alto, Math.cos(ang) * dist);
         float k = suave(Math.min(1f, x / 40f));
