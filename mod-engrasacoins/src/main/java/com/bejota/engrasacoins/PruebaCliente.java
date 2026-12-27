@@ -146,7 +146,12 @@ public final class PruebaCliente {
         foto(t, 425, "cuento-7-dimension");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");
-        if (t == 434) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (t == 434) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            BlockPos atril = new BlockPos(3, 65, -3);   // la última hoja está en el atril
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(atril).add(0, 0.4, 0), Direction.UP, atril, false));
+        }
+        if (t == 435) LOG.info("PRUEBA C última hoja del atril: {}", mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.HOJA.get())));
         if (t == 436) {   // salir antes con la Brasa del regreso: seleccionarla y mantener pulsado
             int h = -1;
             for (int i = 0; i < 9; i++) if (mc.player.getInventory().getItem(i).is(Registro.BRASA.get())) h = i;
@@ -217,6 +222,7 @@ public final class PruebaCliente {
             sp.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(Registro.LIBRO.get()));
             sp.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(Registro.BRASA.get()));
             sp.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(Registro.HOGUERA_ITEM.get()));
+            sp.getInventory().setItem(5, new net.minecraft.world.item.ItemStack(Registro.HOJA.get()));
         });
         if (t == 702) { mc.player.getInventory().selected = 3; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(3)); }
         foto(t, 708, "items-barra");

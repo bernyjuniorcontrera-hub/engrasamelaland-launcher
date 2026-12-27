@@ -102,6 +102,9 @@ public final class Cliente {
         e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Registro.LIBRO.get(),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "abriendo"),
                 (s, nivel, ent, semilla) -> LibroCuentos.abriendo(s, ent)));
+        e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Registro.LIBRO.get(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "tapa"),
+                (s, nivel, ent, semilla) -> LibroCuentos.tapa(s)));
     }
 
     /** En primera persona el libro sube delante de la cara mientras se abre. */

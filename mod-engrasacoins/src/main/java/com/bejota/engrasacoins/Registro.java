@@ -47,6 +47,9 @@ public final class Registro {
     public static final DeferredItem<LibroCuentos> LIBRO = ITEMS.register("libro_cuentos",
             () -> new LibroCuentos(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
+    public static final DeferredItem<UltimaHoja> HOJA = ITEMS.register("ultima_hoja",
+            () -> new UltimaHoja(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+
     public static final DeferredItem<BrasaRegreso> BRASA = ITEMS.register("brasa_regreso",
             () -> new BrasaRegreso(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 

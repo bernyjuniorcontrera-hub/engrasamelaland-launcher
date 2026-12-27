@@ -53,6 +53,18 @@ public class LibroCuentos extends Item {
         return s;
     }
 
+    @Override
+    public void appendHoverText(ItemStack s, TooltipContext c, java.util.List<net.minecraft.network.chat.Component> l, net.minecraft.world.item.TooltipFlag f) {
+        var cu = CatalogoCuentos.de(s);
+        l.add(net.minecraft.network.chat.Component.literal(cu.titulo()).withStyle(net.minecraft.ChatFormatting.WHITE, net.minecraft.ChatFormatting.ITALIC));
+        l.add(net.minecraft.network.chat.Component.literal(cu.gancho()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        l.add(net.minecraft.network.chat.Component.literal("Ábrelo sentado junto a la hoguera.").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        l.add(net.minecraft.network.chat.Component.literal("Viajan todos los que estén sentados.").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+    }
+
+    /** Qué tapa lleva (para el modelo del libro). */
+    public static float tapa(ItemStack s) { return CatalogoCuentos.de(s).indice() / 16f; }
+
     /** Cuánto se ha abierto (0 a 1), para el modelo del libro en la mano. */
     public static float abriendo(ItemStack s, LivingEntity e) {
         if (e == null || !e.isUsingItem() || e.getUseItem() != s) return 0;

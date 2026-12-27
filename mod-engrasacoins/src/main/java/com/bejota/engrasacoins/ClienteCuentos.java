@@ -22,9 +22,17 @@ public final class ClienteCuentos {
     public static void abrirLibro() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        boolean enCuento = mc.player.level().dimension() == Cuentos.DIM;
         boolean sentado = mc.player.getVehicle() instanceof Asiento;
-        mc.setScreen(new Libro(enCuento, sentado));
+        var libro = mc.player.getMainHandItem().is(Registro.LIBRO.get()) ? mc.player.getMainHandItem() : mc.player.getOffhandItem();
+        mc.setScreen(new Libro(false, sentado, CatalogoCuentos.de(libro)));
+    }
+
+    /** La última hoja: se lee y todo el grupo despierta. */
+    public static void abrirHoja() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        var hoja = mc.player.getMainHandItem().is(Registro.HOJA.get()) ? mc.player.getMainHandItem() : mc.player.getOffhandItem();
+        mc.setScreen(new Libro(true, false, CatalogoCuentos.de(hoja)));
     }
 
     public static void fundido(int e, int n, int s, String txt) {
@@ -253,13 +261,15 @@ public final class ClienteCuentos {
         private BotonGrimorio atras, adelante, accion;
         private final long abierto = net.minecraft.Util.getMillis();   // para la entrada animada
 
-        public Libro(boolean enCuento, boolean sentado) {
-            super(Component.literal(Cuentos.TITULO));
+        private final CatalogoCuentos.Cuento cuento;
+
+        /** enCuento = la última hoja (dentro del cuento); si no, la portada del grimorio. */
+        public Libro(boolean enCuento, boolean sentado, CatalogoCuentos.Cuento cuento) {
+            super(Component.literal(cuento.titulo()));
             this.enCuento = enCuento;
             this.sentado = sentado;
-            this.paginas = enCuento
-                    ? List.of("Aquí estaría la mazmorra. En la prueba, toca el fuego azul para despertar.")
-                    : Cuentos.PAGINAS;
+            this.cuento = cuento;
+            this.paginas = List.of(enCuento ? cuento.epilogo() : cuento.gancho());
         }
 
         private int x0() { return (width - ANCHO) / 2; }
@@ -324,11 +334,12 @@ public final class ClienteCuentos {
         private void pintar(GuiGraphics g, int mx, int my, float pt) {
             super.render(g, mx, my, pt);
             int x = x0(), y = y0();
-            g.drawString(font, "Grimorio de los cuentos", x + ANCHO / 2 - font.width("Grimorio de los cuentos") / 2, y + 10, TEXTO_2, false);
+            String cab = enCuento ? "La última hoja" : "Grimorio de los cuentos";
+            g.drawString(font, cab, x + ANCHO / 2 - font.width(cab) / 2, y + 10, TEXTO_2, false);
             g.pose().pushPose();
             g.pose().translate(x + ANCHO / 2f, y + 24, 0);
             g.pose().scale(1.25f, 1.25f, 1f);
-            g.drawString(font, Cuentos.TITULO, -font.width(Cuentos.TITULO) / 2, 0, TEXTO, false);
+            g.drawString(font, cuento.titulo(), -font.width(cuento.titulo()) / 2, 0, TEXTO, false);
             g.pose().popPose();
             g.fill(x + 30, y + 40, x + ANCHO - 30, y + 41, 0x805A4A36);
             int ty = y + 50;

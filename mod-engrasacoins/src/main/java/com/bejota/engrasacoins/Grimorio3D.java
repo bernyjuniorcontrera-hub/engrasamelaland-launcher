@@ -48,7 +48,9 @@ public final class Grimorio3D {
         float esc = 0.6f;
         ps.scale(esc, esc, esc);
         modelo.setupAnim(t, hoja1, hoja2, abrir);
-        modelo.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutout(TEX)), luz, OverlayTexture.NO_OVERLAY);
+        int tapa = CatalogoCuentos.de(p.getUseItem()).indice();   // cada cuento con su tapa recoloreada
+        ResourceLocation tex = tapa == 0 ? TEX : ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "textures/entity/grimorio_3d_t" + tapa + ".png");
+        modelo.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutout(tex)), luz, OverlayTexture.NO_OVERLAY);
         ps.popPose();
         return true;
     }

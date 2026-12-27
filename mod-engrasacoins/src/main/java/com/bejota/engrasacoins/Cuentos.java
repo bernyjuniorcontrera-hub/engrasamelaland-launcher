@@ -57,17 +57,7 @@ public final class Cuentos {
     public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_prueba"));
     public static final String NARRADOR = "engrasa_narrador";
 
-    /** El cuento de prueba: título y páginas del libro. */
-    public static final String TITULO = "La Cripta de los Olvidados";
-    /** La portada del libro: una sola frase. La historia se cuenta sola en el ritual, nadie tiene que leer. */
-    public static final String GANCHO = "Un rey enterrado bajo la colina que nunca quiso morir.";
-    public static final List<String> PAGINAS = List.of(GANCHO);
-    /** Lo que se cuenta en pantalla mientras el fuego se vuelve azul (frases cortas, una cada 2 segundos). */
-    private static final String[] NARRACION = {
-            "Hace mucho tiempo, enterraron a un rey...",
-            "Dicen que nunca quiso morir.",
-            "Sus soldados de hueso aún vigilan la cripta.",
-            "Cierras los ojos..."};
+    /** Los cuentos (título, narración, epílogo) están en CatalogoCuentos. */
 
     public static final int RADIO = 4;
     private static final Map<BlockPos, Ritual> RITUALES = new HashMap<>();
@@ -80,6 +70,7 @@ public final class Cuentos {
         final BlockPos fuego;
         final BlockState original;
         final List<ServerPlayer> grupo;   // los que estaban sentados al abrir el libro
+        CatalogoCuentos.Cuento cuento = CatalogoCuentos.TODOS.get(0);
         int t;
         Ritual(ServerLevel nivel, BlockPos fuego, List<ServerPlayer> grupo) { this.nivel = nivel; this.fuego = fuego; this.original = nivel.getBlockState(fuego); this.grupo = grupo; }
     }
@@ -114,6 +105,63 @@ public final class Cuentos {
         boolean es(Level n, BlockPos b) { return lista.contains(clave(n, b)); }
         void poner(Level n, BlockPos b) { lista.add(clave(n, b)); setDirty(); }
         boolean quitar(Level n, BlockPos b) { boolean r = lista.remove(clave(n, b)); setDirty(); return r; }
+    }
+
+    /** El cuento "en cartelera": el que da el narrador. Lo elige un admin, como los banners de los juegos gacha. */
+    public static final class Cartelera extends net.minecraft.world.level.saveddata.SavedData {
+        String id = "";
+        long fin = 0;   // hora en que se acaba (ms), 0 = sin fecha
+
+        static Cartelera de(MinecraftServer s) {
+            return s.overworld().getDataStorage().computeIfAbsent(new Factory<>(Cartelera::new, (t, r) -> {
+                Cartelera c = new Cartelera();
+                c.id = t.getString("id"); c.fin = t.getLong("fin");
+                return c;
+            }, null), "engrasacoins_cartelera_cuentos");
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
+            t.putString("id", id); t.putLong("fin", fin);
+            return t;
+        }
+
+        CatalogoCuentos.Cuento actual() {
+            if (fin > 0 && System.currentTimeMillis() > fin) return null;
+            return CatalogoCuentos.porId(id);
+        }
+
+        String cuandoAcaba() {
+            if (fin <= 0) return null;
+            var f = java.time.Instant.ofEpochMilli(fin).atZone(java.time.ZoneId.of("America/Santo_Domingo"));
+            return f.format(java.time.format.DateTimeFormatter.ofPattern("d/M 'a las' h:mm a"));
+        }
+    }
+
+    /** Anuncio a todos de un cuento nuevo (título grande, sonido y mensaje en el chat). */
+    static void anunciar(MinecraftServer s, CatalogoCuentos.Cuento c, String acaba) {
+        for (ServerPlayer sp : s.getPlayerList().getPlayers()) {
+            sp.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+            sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal("¡Nuevo cuento!").withStyle(ChatFormatting.WHITE)));
+            sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(c.titulo()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+            sp.playNotifySound(Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.MASTER, 1f, 1f);
+            avisoCartel(sp, c, acaba);
+        }
+    }
+
+    static void avisoCartel(ServerPlayer sp, CatalogoCuentos.Cuento c, String acaba) {
+        sp.sendSystemMessage(Component.literal("✦ ").withStyle(ChatFormatting.WHITE)
+                .append(Component.literal("En la hoguera de Villa Engrasa: ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(c.titulo()).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC))
+                .append(Component.literal(acaba != null ? " (hasta el " + acaba + ")" : "").withStyle(ChatFormatting.DARK_GRAY)));
+    }
+
+    /** Al entrar, se avisa del cuento en cartelera. */
+    @SubscribeEvent
+    public static void avisoAlEntrar(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp) || sp.level().dimension() == DIM) return;
+        Cartelera c = Cartelera.de(sp.server);
+        if (c.actual() != null) avisoCartel(sp, c.actual(), c.cuandoAcaba());
     }
 
     /** La hoguera propia de los cuentos o una fogata normal. */
@@ -171,14 +219,19 @@ public final class Cuentos {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) tiene = true;
         String hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Santo_Domingo")).toString();
         CompoundTag d = datos(p);
+        CatalogoCuentos.Cuento cartel = Cartelera.de(p.server).actual();
+        if (cartel == null) {
+            decir(p, "El fuego no tiene ninguna historia ahora mismo. Vuelve cuando arda un cuento nuevo.");
+            return;
+        }
         if (UNA_VEZ_AL_DIA && !tiene && hoy.equals(d.getString("dia_cuento"))) {   // el cuento es una vez al día
             decir(p, "Ya te di el cuento de hoy. Vuelve mañana, guerrero.");
             return;
         }
-        decir(p, "Guerrero, ¿has oído hablar de la Cripta de los Olvidados? Toma este libro.");
+        decir(p, "Guerrero, ¿has oído hablar de " + cartel.titulo() + "? Toma este grimorio.");
         decir(p, "Siéntate en un tronco junto a la hoguera y ábrelo. Los que estén sentados viajarán contigo dentro del cuento.");
         if (!tiene) {
-            p.getInventory().placeItemBackInInventory(new ItemStack(Registro.LIBRO.get()));
+            p.getInventory().placeItemBackInInventory(CatalogoCuentos.grimorio(cartel));
             p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.9f);
             d.putString("dia_cuento", hoy);
         }
@@ -222,14 +275,39 @@ public final class Cuentos {
                     ctx.getSource().sendSuccess(() -> Component.literal(ok ? "Ya no es una hoguera de los cuentos." : "No hay ninguna hoguera de los cuentos cerca."), true);
                     return ok ? 1 : 0;
                 }))
+                .then(Commands.literal("cartel")
+                        .then(Commands.literal("quitar").executes(ctx -> {
+                            Cartelera c = Cartelera.de(ctx.getSource().getServer());
+                            c.id = ""; c.fin = 0; c.setDirty();
+                            ctx.getSource().sendSuccess(() -> Component.literal("Ya no hay ningún cuento en cartelera."), true);
+                            return 1;
+                        }))
+                        .then(Commands.argument("cuento", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(CatalogoCuentos.TODOS.stream().map(CatalogoCuentos.Cuento::id), b))
+                                .executes(ctx -> ponerCartel(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "cuento"), 0))
+                                .then(Commands.argument("dias", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 365))
+                                        .executes(ctx -> ponerCartel(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "cuento"),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "dias"))))))
                 .then(Commands.literal("prueba").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     Direction d = p.getDirection();
                     BlockPos c = p.blockPosition().relative(d, 5);
                     construirPrueba(p.serverLevel(), c, d.getOpposite());
+                    Cartelera ca = Cartelera.de(p.server);
+                    if (ca.actual() == null) { ca.id = "cripta"; ca.fin = 0; ca.setDirty(); }
                     ctx.getSource().sendSuccess(() -> Component.literal("Hoguera de los cuentos de prueba colocada."), true);
                     return 1;
                 })));
+    }
+
+    private static int ponerCartel(net.minecraft.commands.CommandSourceStack src, String id, int dias) {
+        CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(id);
+        if (cu == null) { src.sendFailure(Component.literal("No existe el cuento '" + id + "'.")); return 0; }
+        Cartelera c = Cartelera.de(src.getServer());
+        c.id = id; c.fin = dias > 0 ? System.currentTimeMillis() + dias * 86_400_000L : 0; c.setDirty();
+        anunciar(src.getServer(), cu, c.cuandoAcaba());
+        src.sendSuccess(() -> Component.literal("En cartelera: " + cu.titulo() + (dias > 0 ? " durante " + dias + " días." : " (sin fecha de fin).")), true);
+        return 1;
     }
 
     private static BlockPos fogataCerca(ServerPlayer p) {
@@ -288,8 +366,8 @@ public final class Cuentos {
         RITUALES.put(fuego, r);
         // el libro se gasta: se cierra y se va en humo
         ItemStack libro = p.getMainHandItem().is(Registro.LIBRO.get()) ? p.getMainHandItem() : p.getOffhandItem();
-        if (libro.is(Registro.LIBRO.get())) libro.shrink(1);
-        else for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { p.getInventory().getItem(i).shrink(1); break; }
+        if (!libro.is(Registro.LIBRO.get())) for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { libro = p.getInventory().getItem(i); break; }
+        if (libro.is(Registro.LIBRO.get())) { r.cuento = CatalogoCuentos.de(libro); libro.shrink(1); }
         r.nivel.sendParticles(Particulas.HUMO.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 6, 0.2, 0.1, 0.2, 0.01);
         r.nivel.sendParticles(Particulas.MOTA.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 10, 0.25, 0.2, 0.25, 0.02);
         // la cámara se separa y gira alrededor de la hoguera, como en el modo construcción del pincel
@@ -314,11 +392,11 @@ public final class Cuentos {
             efectos(r);
             List<ServerPlayer> sentadosAhora = sentados(r.nivel, r.fuego);
             List<ServerPlayer> s = r.grupo.stream().filter(sentadosAhora::contains).toList();   // si se levanta, se queda
-            if (r.t % LINEA == 1 && r.t / LINEA < NARRACION.length) {
+            if (r.t % LINEA == 1 && r.t / LINEA < r.cuento.narracion().length) {
                 int i = r.t / LINEA;
-                for (ServerPlayer sp : s) titulo(sp, "", NARRACION[i]);
+                for (ServerPlayer sp : s) titulo(sp, "", r.cuento.narracion()[i]);
             }
-            if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, TITULO));
+            if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, r.cuento.titulo()));
             if (r.t >= DURACION) {
                 for (ServerPlayer sp : s) viajar(sp, r);
                 r.nivel.setBlockAndUpdate(r.fuego, r.original.getBlock() instanceof HogueraCuentos ? r.original.setValue(HogueraCuentos.CUENTO, false).setValue(HogueraCuentos.BRILLO, 14).setValue(HogueraCuentos.ALTURA, 0) : r.original);
@@ -330,8 +408,12 @@ public final class Cuentos {
             Aviso x = it.next();
             if (x.p.getServer().getTickCount() < x.cuando) continue;
             if (!x.p.hasDisconnected()) {
-                titulo(x.p, "", x.texto);
-                x.p.displayClientMessage(Component.literal("Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
+                x.p.connection.send(new ClientboundSetTitlesAnimationPacket(15, 70, 20));   // tarjeta de capítulo: el título del cuento
+                x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE)));
+                x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.texto).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+                if (x.p.level().dimension() == DIM)
+                    x.p.displayClientMessage(Component.literal("Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
+                else x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
             }
             it.remove();
         }
@@ -398,7 +480,7 @@ public final class Cuentos {
     }
 
     /** Un aviso que sale cuando ya se abrieron los ojos. */
-    private record Aviso(ServerPlayer p, int cuando, String texto) {}
+    private record Aviso(ServerPlayer p, int cuando, String titulo, String texto) {}
     private static final List<Aviso> AVISOS = new ArrayList<>();
 
     private static void viajar(ServerPlayer p, Ritual r) {
@@ -408,12 +490,13 @@ public final class Cuentos {
         BlockPos asiento = a != null ? BlockPos.containing(a.getX(), a.getY() - 0.5, a.getZ()) : p.blockPosition();
         d.putInt("x", asiento.getX()); d.putInt("y", asiento.getY()); d.putInt("z", asiento.getZ());
         datos(p).put("vuelta", d);
+        datos(p).putString("cuento", r.cuento.id());
         p.stopRiding();
         ServerLevel cuento = p.server.getLevel(DIM);
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
-        AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, "Completa la mazmorra para despertar"));
+        AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, r.cuento.titulo(), "Encuentra la última hoja del grimorio para despertar"));
         if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
 
@@ -432,24 +515,64 @@ public final class Cuentos {
             n.setBlockAndUpdate(o.offset(i * 2, 1, -5), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
             n.setBlockAndUpdate(o.offset(i * 2, 2, -5), Blocks.SKELETON_SKULL.defaultBlockState());
         }
+        n.setBlockAndUpdate(o.offset(3, 1, -3), Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));   // la última hoja (en la mazmorra de verdad irá al final)
         n.setBlockAndUpdate(o.offset(-4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
         n.setBlockAndUpdate(o.offset(4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
     }
 
     // ---------- despertar ----------
 
-    /** Todo el grupo despierta (al completar la mazmorra). */
+    /** Todo el grupo despierta al leer la última hoja (que se gasta). */
     public static void despertar(ServerPlayer p) {
-        despertar(p, false);
+        if (p.level().dimension() != DIM) return;
+        boolean ok = false;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(Registro.HOJA.get())) { p.getInventory().getItem(i).shrink(1); ok = true; break; }
+        if (!ok) return;
+        CatalogoCuentos.Cuento c = CatalogoCuentos.porId(datos(p).getString("cuento"));
+        String fin = c != null ? c.epilogo() : "...y despertaste junto a la hoguera";
+        for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(48))) {
+            if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
+            COMPLETADOS.add(sp.getUUID());
+        }
+        despertar(p, false, fin, 48);
+    }
+
+    /** Los que acaban el cuento: al volver ven "Cuento completado". */
+    private static final java.util.Set<java.util.UUID> COMPLETADOS = new java.util.HashSet<>();
+
+    /** La última hoja está en el atril (en la mazmorra de verdad, al final). */
+    @SubscribeEvent
+    public static void atril(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (e.getLevel().dimension() != DIM || !e.getLevel().getBlockState(e.getPos()).is(Blocks.LECTERN)) return;
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        if (e.getLevel().isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
+        ServerPlayer p = (ServerPlayer) e.getEntity();
+        if (p.getInventory().contains(new ItemStack(Registro.HOJA.get()))) return;
+        CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(p).getString("cuento"));
+        ItemStack hoja = new ItemStack(Registro.HOJA.get());
+        if (cu != null) { CompoundTag t = new CompoundTag(); t.putString("cuento", cu.id()); hoja.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t)); }
+        p.getInventory().placeItemBackInInventory(hoja);
+        ServerLevel n = p.serverLevel();
+        double x = e.getPos().getX() + 0.5, y = e.getPos().getY() + 1.1, z = e.getPos().getZ() + 0.5;
+        n.sendParticles(Particulas.DESTELLO.get(), x, y, z, 2, 0.1, 0.1, 0.1, 0);
+        n.sendParticles(Particulas.MOTA.get(), x, y, z, 12, 0.3, 0.3, 0.3, 0.02);
+        n.playSound(null, e.getPos(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1.2f);
+        p.displayClientMessage(Component.literal("La última hoja del grimorio. Léela para despertar.").withStyle(ChatFormatting.GRAY), true);
     }
 
     /** soloEl: sale antes de tiempo con la Brasa del regreso; el resto del grupo sigue en el cuento. */
     public static void despertar(ServerPlayer p, boolean soloEl) {
+        despertar(p, soloEl, "...y despertaste junto a la hoguera", 12);
+    }
+
+    private static void despertar(ServerPlayer p, boolean soloEl, String frase, double radio) {
         if (p.level().dimension() != DIM) return;
-        List<ServerPlayer> quienes = soloEl ? List.of(p) : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12));
+        List<ServerPlayer> quienes = soloEl ? List.of(p) : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radio));
         for (ServerPlayer sp : quienes) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
-            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, frase));
             // al salir también: la cámara se separa y gira hasta que se cierran los ojos
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(sp.blockPosition(), 60));   // la cámara se aleja girando alrededor del jugador
             sp.serverLevel().playSound(null, sp.blockPosition(), Sonidos.CUENTO_DESPERTAR.get(), SoundSource.PLAYERS, 1f, 1f);
@@ -478,7 +601,11 @@ public final class Cuentos {
         BlockPos b = d.contains("x") ? new BlockPos(d.getInt("x"), d.getInt("y"), d.getInt("z")) : n.getSharedSpawnPos();
         p.teleportTo(n, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, p.getYRot(), 0f);
         datos(p).remove("vuelta");
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.BRASA.get())) p.getInventory().setItem(i, ItemStack.EMPTY);   // la brasa solo sirve dentro
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(Registro.BRASA.get()) || p.getInventory().getItem(i).is(Registro.HOJA.get())) p.getInventory().setItem(i, ItemStack.EMPTY);   // solo sirven dentro
+        CatalogoCuentos.Cuento hecho = CatalogoCuentos.porId(datos(p).getString("cuento"));
+        if (COMPLETADOS.remove(p.getUUID()) && hecho != null)
+            AVISOS.add(new Aviso(p, s.getTickCount() + 70, "Cuento completado", hecho.titulo()));
         if (n.getBlockState(b).is(BlockTags.LOGS)) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
     }
 }
