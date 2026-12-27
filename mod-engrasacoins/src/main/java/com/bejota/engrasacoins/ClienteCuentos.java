@@ -250,7 +250,7 @@ public final class ClienteCuentos {
         private final boolean enCuento, sentado;
         private final List<String> paginas;
         private int pagina = 0;
-        private Button atras, adelante, accion;
+        private BotonGrimorio atras, adelante, accion;
         private final long abierto = net.minecraft.Util.getMillis();   // para la entrada animada
 
         public Libro(boolean enCuento, boolean sentado) {
@@ -272,13 +272,13 @@ public final class ClienteCuentos {
         @Override
         protected void init() {
             int x = x0(), y = y0();
-            atras = addRenderableWidget(Button.builder(Component.literal("‹"), b -> irA(pagina - 1)).bounds(x + 10, y + ALTO - 26, 20, 16).build());
-            adelante = addRenderableWidget(Button.builder(Component.literal("›"), b -> irA(pagina + 1)).bounds(x + ANCHO - 30, y + ALTO - 26, 20, 16).build());
+            atras = addRenderableWidget(new BotonGrimorio(x + 10, y + ALTO - 24, 16, 14, Component.literal("Página anterior"), b -> irA(pagina - 1), -1));
+            adelante = addRenderableWidget(new BotonGrimorio(x + ANCHO - 26, y + ALTO - 24, 16, 14, Component.literal("Página siguiente"), b -> irA(pagina + 1), 1));
             String txt = enCuento ? "Despertar junto a la hoguera" : "Empezar el cuento";
-            accion = addRenderableWidget(Button.builder(Component.literal(txt), b -> {
+            accion = addRenderableWidget(new BotonGrimorio(x + ANCHO / 2 - 85, y + ALTO - 30, 170, 22, Component.literal(txt), b -> {
                 PacketDistributor.sendToServer(new RedCuentos.Accion(!enCuento));
                 onClose();
-            }).bounds(x + ANCHO / 2 - 85, y + ALTO - 28, 170, 20).build());
+            }, 0));
             actualizar();
         }
 
