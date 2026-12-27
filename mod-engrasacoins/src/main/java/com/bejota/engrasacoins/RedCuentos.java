@@ -54,7 +54,21 @@ public final class RedCuentos {
         }
     }
 
+    /** Al cliente: una frase en pantalla, letra a letra con bip (espera y duración en ticks). */
+    public record Texto(String texto, int espera, int dura) implements CustomPacketPayload {
+        public static final Type<Texto> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_texto"));
+        public static final StreamCodec<FriendlyByteBuf, Texto> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeUtf(m.texto); b.writeVarInt(m.espera); b.writeVarInt(m.dura); }, b -> new Texto(b.readUtf(), b.readVarInt(), b.readVarInt()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Texto m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> ClienteCuentos.texto(m.texto, m.espera, m.dura));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Texto.TYPE, Texto.CODEC, Texto::recibir);
         r.playToClient(Camara.TYPE, Camara.CODEC, Camara::recibir);
         r.playToServer(Accion.TYPE, Accion.CODEC, Accion::recibir);
         r.playToClient(Fundido.TYPE, Fundido.CODEC, Fundido::recibir);

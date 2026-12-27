@@ -350,10 +350,13 @@ public final class Cuentos {
         }
     }
 
+    /** Texto en pantalla letra a letra, con un bip por letra como en Undertale (lo dibuja el cliente). */
     private static void titulo(ServerPlayer p, String t, String sub) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 42, 8));
-        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(t)));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
+        titulo(p, sub, 0);
+    }
+
+    private static void titulo(ServerPlayer p, String texto, int espera) {
+        PacketDistributor.sendToPlayer(p, new RedCuentos.Texto(texto, espera, LINEA - 4));
     }
 
     private static void viajar(ServerPlayer p, Ritual r) {
@@ -368,7 +371,7 @@ public final class Cuentos {
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
-        titulo(p, "", "Toca el fuego azul para despertar (prueba)");
+        titulo(p, "Toca el fuego azul para despertar (prueba)", 22);
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
