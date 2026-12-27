@@ -334,7 +334,7 @@ public final class ClienteCuentos {
         private void pintar(GuiGraphics g, int mx, int my, float pt) {
             super.render(g, mx, my, pt);
             int x = x0(), y = y0();
-            String cab = enCuento ? "La última hoja" : "Grimorio de los cuentos";
+            String cab = enCuento ? "La última hoja del cuento" : "Grimorio de los cuentos";
             g.drawString(font, cab, x + ANCHO / 2 - font.width(cab) / 2, y + 10, TEXTO_2, false);
             g.pose().pushPose();
             g.pose().translate(x + ANCHO / 2f, y + 24, 0);

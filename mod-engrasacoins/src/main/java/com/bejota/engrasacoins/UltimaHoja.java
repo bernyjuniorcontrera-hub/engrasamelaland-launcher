@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** La última hoja del grimorio: está al final de la mazmorra; al leerla, todo el grupo despierta junto a la hoguera. */
+/** La última hoja del cuento: está al final de la mazmorra; al leerla, todo el grupo despierta junto a la hoguera. */
 public class UltimaHoja extends Item {
     public UltimaHoja(Properties p) { super(p); }
 

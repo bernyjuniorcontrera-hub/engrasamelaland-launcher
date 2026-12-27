@@ -501,7 +501,7 @@ public final class Cuentos {
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
         plataforma(cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
-        AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, r.cuento.titulo(), "Encuentra la última hoja del grimorio para despertar"));
+        AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, r.cuento.titulo(), "Encuentra la última hoja del cuento para despertar"));
         if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
 
@@ -509,7 +509,7 @@ public final class Cuentos {
     private static void plataforma(ServerLevel n) {
         BlockPos o = new BlockPos(0, 64, 0);
         n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
-        n.setBlockAndUpdate(o.offset(3, 1, -3), Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.SOUTH));   // la última hoja (en la mazmorra de verdad irá al final)
+        n.setBlockAndUpdate(o.offset(3, 1, -3), Registro.ATRIL.get().defaultBlockState().setValue(AtrilCuento.FACING, Direction.SOUTH));   // la última hoja del cuento (en la mazmorra de verdad irá al final)
         if (n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) return;
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
             if (x * x + z * z > 38) continue;
@@ -546,10 +546,10 @@ public final class Cuentos {
     /** Los que acaban el cuento: al volver ven "Cuento completado". */
     private static final java.util.Set<java.util.UUID> COMPLETADOS = new java.util.HashSet<>();
 
-    /** La última hoja está en el atril (en la mazmorra de verdad, al final). */
+    /** La última hoja del cuento está en el atril (en la mazmorra de verdad, al final). */
     @SubscribeEvent
     public static void atril(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
-        if (e.getLevel().dimension() != DIM || !e.getLevel().getBlockState(e.getPos()).is(Blocks.LECTERN)) return;
+        if (e.getLevel().dimension() != DIM || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof AtrilCuento)) return;
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (e.getLevel().isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
@@ -564,7 +564,7 @@ public final class Cuentos {
         n.sendParticles(Particulas.DESTELLO.get(), x, y, z, 2, 0.1, 0.1, 0.1, 0);
         n.sendParticles(Particulas.MOTA.get(), x, y, z, 12, 0.3, 0.3, 0.3, 0.02);
         n.playSound(null, e.getPos(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1.2f);
-        p.displayClientMessage(Component.literal("La última hoja del grimorio. Léela para despertar.").withStyle(ChatFormatting.GRAY), true);
+        p.displayClientMessage(Component.literal("La última hoja del cuento. Léela para despertar.").withStyle(ChatFormatting.GRAY), true);
     }
 
     /** soloEl: sale antes de tiempo con la Brasa del regreso; el resto del grupo sigue en el cuento. */

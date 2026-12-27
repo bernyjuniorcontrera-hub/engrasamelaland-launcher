@@ -28,6 +28,7 @@ public final class Cliente {
         static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
             HudMonedas.tick();
             Marcas.tick();
+            MarcadorAtril.tick();
             ClienteCuentos.tick();
         }
 
@@ -93,6 +94,7 @@ public final class Cliente {
         @SubscribeEvent
         static void mundo(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
             Marcas.capturar(e);
+            MarcadorAtril.pintar(e);
         }
     }
 

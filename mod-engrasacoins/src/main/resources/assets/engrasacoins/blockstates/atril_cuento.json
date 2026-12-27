@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "engrasacoins:block/atril_cuento",
+   "y": 180
+  },
+  "facing=south": {
+   "model": "engrasacoins:block/atril_cuento"
+  },
+  "facing=west": {
+   "model": "engrasacoins:block/atril_cuento",
+   "y": 90
+  },
+  "facing=east": {
+   "model": "engrasacoins:block/atril_cuento",
+   "y": 270
+  }
+ }
+}

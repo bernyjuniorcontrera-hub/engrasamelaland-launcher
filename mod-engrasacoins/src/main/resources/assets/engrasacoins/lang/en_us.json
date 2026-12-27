@@ -14,5 +14,6 @@
   "subtitulo.engrasacoins.cuentos.despertar": "You wake up",
   "subtitulo.engrasacoins.cuentos.viaje": "The tale takes you",
   "block.engrasacoins.hoguera_cuentos": "Campfire of Tales",
-  "item.engrasacoins.ultima_hoja": "Last Page of the Grimoire"
+  "item.engrasacoins.ultima_hoja": "Last Page of the Tale",
+  "block.engrasacoins.atril_cuento": "Tale Lectern"
 }

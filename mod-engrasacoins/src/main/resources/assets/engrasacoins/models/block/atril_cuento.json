@@ -1,0 +1,481 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "engrasacoins:block/hoguera_piedras",
+  "piedra": "engrasacoins:block/hoguera_piedras",
+  "libro": "engrasacoins:item/libro_cuentos_2",
+  "cera": "engrasacoins:block/atril_cera",
+  "llama": "engrasacoins:block/hoguera_fuego_cuento"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    2,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#piedra"
+    },
+    "south": {
+     "texture": "#piedra"
+    },
+    "east": {
+     "texture": "#piedra"
+    },
+    "west": {
+     "texture": "#piedra"
+    },
+    "up": {
+     "texture": "#piedra"
+    },
+    "down": {
+     "texture": "#piedra"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    2,
+    3
+   ],
+   "to": [
+    13,
+    3,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#piedra"
+    },
+    "south": {
+     "texture": "#piedra"
+    },
+    "east": {
+     "texture": "#piedra"
+    },
+    "west": {
+     "texture": "#piedra"
+    },
+    "up": {
+     "texture": "#piedra"
+    },
+    "down": {
+     "texture": "#piedra"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    3,
+    5
+   ],
+   "to": [
+    11,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#piedra"
+    },
+    "south": {
+     "texture": "#piedra"
+    },
+    "east": {
+     "texture": "#piedra"
+    },
+    "west": {
+     "texture": "#piedra"
+    },
+    "up": {
+     "texture": "#piedra"
+    },
+    "down": {
+     "texture": "#piedra"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    10,
+    4
+   ],
+   "to": [
+    12,
+    11,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#piedra"
+    },
+    "south": {
+     "texture": "#piedra"
+    },
+    "east": {
+     "texture": "#piedra"
+    },
+    "west": {
+     "texture": "#piedra"
+    },
+    "up": {
+     "texture": "#piedra"
+    },
+    "down": {
+     "texture": "#piedra"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    11,
+    3
+   ],
+   "to": [
+    14,
+    13,
+    13
+   ],
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "texture": "#piedra"
+    },
+    "south": {
+     "texture": "#piedra"
+    },
+    "east": {
+     "texture": "#piedra"
+    },
+    "west": {
+     "texture": "#piedra"
+    },
+    "up": {
+     "texture": "#piedra"
+    },
+    "down": {
+     "texture": "#piedra"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    13.05,
+    3.5
+   ],
+   "to": [
+    13.5,
+    13.05,
+    12.5
+   ],
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     12,
+     8
+    ]
+   },
+   "faces": {
+    "up": {
+     "texture": "#libro",
+     "uv": [
+      0,
+      2,
+      16,
+      14
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 12,
+    "sky_light": 12
+   }
+  },
+  {
+   "from": [
+    2.5,
+    3,
+    10.5
+   ],
+   "to": [
+    4.5,
+    8,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cera"
+    },
+    "south": {
+     "texture": "#cera"
+    },
+    "east": {
+     "texture": "#cera"
+    },
+    "west": {
+     "texture": "#cera"
+    },
+    "up": {
+     "texture": "#cera"
+    },
+    "down": {
+     "texture": "#cera"
+    }
+   }
+  },
+  {
+   "from": [
+    11.5,
+    3,
+    10.5
+   ],
+   "to": [
+    13.5,
+    8,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cera"
+    },
+    "south": {
+     "texture": "#cera"
+    },
+    "east": {
+     "texture": "#cera"
+    },
+    "west": {
+     "texture": "#cera"
+    },
+    "up": {
+     "texture": "#cera"
+    },
+    "down": {
+     "texture": "#cera"
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    8,
+    11.5
+   ],
+   "to": [
+    5.0,
+    11,
+    11.5
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     3.5,
+     8,
+     11.5
+    ]
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#llama"
+    },
+    "south": {
+     "texture": "#llama"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    2.0,
+    8,
+    11.5
+   ],
+   "to": [
+    5.0,
+    11,
+    11.5
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     3.5,
+     8,
+     11.5
+    ]
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#llama"
+    },
+    "south": {
+     "texture": "#llama"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    11.0,
+    8,
+    11.5
+   ],
+   "to": [
+    14.0,
+    11,
+    11.5
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     12.5,
+     8,
+     11.5
+    ]
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#llama"
+    },
+    "south": {
+     "texture": "#llama"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    11.0,
+    8,
+    11.5
+   ],
+   "to": [
+    14.0,
+    11,
+    11.5
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     12.5,
+     8,
+     11.5
+    ]
+   },
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#llama"
+    },
+    "south": {
+     "texture": "#llama"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "scale": [
+    0.625,
+    0.625,
+    0.625
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

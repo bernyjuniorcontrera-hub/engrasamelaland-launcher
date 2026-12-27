@@ -146,6 +146,9 @@ public final class PruebaCliente {
         foto(t, 425, "cuento-7-dimension");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");
+        if (t == 429) mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot(160f, 25f, true));
+        if (t == 430) { mc.player.setYRot(155f); mc.player.setXRot(28f); }
+        foto(t, 432, "cuento-7c-atril-marcador");
         if (t == 434) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             BlockPos atril = new BlockPos(3, 65, -3);   // la última hoja está en el atril
