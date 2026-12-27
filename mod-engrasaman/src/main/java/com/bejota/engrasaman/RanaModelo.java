@@ -61,6 +61,18 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             fijar("body", rana.portador.isCrouching() ? -0.3f : 0f);   // agachado: el cuerpo hacia delante
             // los brazos sí los pone la animación de quieto cada fotograma: ahí se suma el balanceo
             girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
+            // golpe al atacar o usar: el brazo de la mano principal baja de golpe, como el jugador
+            float golpe = rana.portador.getAttackAnim(t);
+            if (golpe > 0) {
+                boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+                girar(diestro ? "arm_r" : "arm_l", -Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
+            }
+            // con algo en la mano derecha, el bastón se guarda
+            GeoBone baston = getAnimationProcessor().getBone("staff");
+            if (baston != null) {
+                boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+                baston.setHidden(!(diestro ? rana.portador.getMainHandItem() : rana.portador.getOffhandItem()).isEmpty());
+            }
         }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);

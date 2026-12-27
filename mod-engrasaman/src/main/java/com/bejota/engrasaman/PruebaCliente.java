@@ -106,7 +106,25 @@ public final class PruebaCliente {
         foto(t, 330, "e-mira-arriba-frente");
         if (t == 332) DibujoJugador.pitchPrueba = 40;
         foto(t, 340, "f-mira-abajo-frente");
+        // objetos en las manos: espada y antorcha, de frente, de lado y golpeando
         if (t == 345) {
+            DibujoJugador.pitchPrueba = Float.NaN;
+            var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+            srv.execute(() -> {
+                ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+                if (sp == null) return;
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+            });
+        }
+        foto(t, 355, "g-objetos-frente");
+        if (t == 356) DibujoJugador.giroPrueba = -90;
+        foto(t, 360, "h-objetos-lado-espada");
+        if (t == 362) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        foto(t, 364, "i-golpe-lado");
+        if (t == 366) DibujoJugador.giroPrueba = 90;
+        foto(t, 370, "j-objetos-lado-antorcha");
+        if (t == 375) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
         }
