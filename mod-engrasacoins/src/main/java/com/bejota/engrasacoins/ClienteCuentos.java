@@ -35,22 +35,24 @@ public final class ClienteCuentos {
         if (t >= 0) { t++; if (t > entra + negro + sale) t = -1; }
     }
 
-    /** Capa encima de todo: negro que entra, se queda (con el texto) y sale. */
+    /**
+     * Capa encima de todo: los ojos se cierran (párpados de arriba y de abajo, con un parpadeo de sueño),
+     * se quedan cerrados con el texto en medio y se vuelven a abrir.
+     */
     public static void dibujar(GuiGraphics g, DeltaTracker d) {
         if (t < 0) return;
         float x = t + d.getGameTimeDeltaPartialTick(true);
-        float a;
-        if (x < entra) a = x / entra;
-        else if (x < entra + negro) a = 1f;
-        else a = 1f - (x - entra - negro) / sale;
-        a = Mth.clamp(a, 0f, 1f);
-        int w = g.guiWidth(), h = g.guiHeight();
-        g.fill(0, 0, w, h, ((int) (a * 255) << 24));
-        if (x > entra * 0.6f && x < entra + negro + sale * 0.4f) {
+        float abierto;
+        if (x < entra) abierto = cerrando(x / entra);
+        else if (x < entra + negro) abierto = 0f;
+        else abierto = abriendo((x - entra - negro) / sale);
+        parpados(g, abierto);
+        if (x > entra * 0.9f && x < entra + negro + sale * 0.25f) {
             var f = Minecraft.getInstance().font;
-            float ta = Mth.clamp(Math.min((x - entra * 0.6f) / 15f, (entra + negro + sale * 0.4f - x) / 15f), 0f, 1f);
+            float ta = Mth.clamp(Math.min((x - entra * 0.9f) / 12f, (entra + negro + sale * 0.25f - x) / 10f), 0f, 1f);
             int col = ((int) (ta * 255) << 24) | 0xFFFFFF;
             if (ta > 0.02f) {
+                int w = g.guiWidth(), h = g.guiHeight();
                 g.pose().pushPose();
                 g.pose().translate(w / 2f, h / 2f - 6, 0);
                 g.pose().scale(1.5f, 1.5f, 1f);
@@ -58,6 +60,56 @@ public final class ClienteCuentos {
                 g.pose().popPose();
             }
         }
+    }
+
+    private static float suave(float a) {
+        a = Mth.clamp(a, 0f, 1f);
+        return a * a * (3 - 2 * a);
+    }
+
+    /** Dormirse: se cierran despacio, se abren un poco como quien lucha con el sueño, y se cierran del todo. */
+    private static float cerrando(float a) {
+        if (a < 0.45f) return 1f - 0.75f * suave(a / 0.45f);           // 1 -> 0.25
+        if (a < 0.6f) return 0.25f + 0.25f * suave((a - 0.45f) / 0.15f); // 0.25 -> 0.5
+        return 0.5f * (1f - suave((a - 0.6f) / 0.4f));                   // 0.5 -> 0
+    }
+
+    /** Despertar: se abren un poco, parpadean y se abren del todo. */
+    private static float abriendo(float a) {
+        if (a < 0.35f) return 0.45f * suave(a / 0.35f);                   // 0 -> 0.45
+        if (a < 0.5f) return 0.45f * (1f - suave((a - 0.35f) / 0.15f));   // parpadeo
+        return suave((a - 0.5f) / 0.5f);                                   // 0 -> 1
+    }
+
+    /**
+     * Párpados: todo lo que queda fuera de una forma de ojo (almendra) es negro. Con 'abierto' = 1 la almendra
+     * ya no cabe en la pantalla; con 0 los párpados se tocan. El borde es suave, como pestañas vistas desde dentro.
+     */
+    private static void parpados(GuiGraphics g, float abierto) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        if (abierto >= 0.999f) return;
+        if (abierto <= 0.001f) { g.fill(0, 0, w, h, 0xFF000000); return; }
+        float cy = h / 2f;
+        float alto = abierto * h * 0.95f;              // media altura del ojo en el centro
+        float ancho = w * (0.62f + 0.5f * abierto);    // media anchura del ojo
+        int paso = 2, borde = Math.max(3, (int) (h * 0.05f));
+        for (int x0 = 0; x0 < w; x0 += paso) {
+            float dx = (x0 + paso / 2f - w / 2f) / ancho;
+            float forma = dx * dx >= 1f ? 0f : (float) Math.pow(1f - dx * dx, 0.75);
+            int a = Math.round(alto * forma);
+            int arriba = Math.round(cy - a), abajo = Math.round(cy + a * 0.92f);
+            if (arriba > 0) g.fill(x0, 0, x0 + paso, arriba, 0xFF000000);
+            if (abajo < h) g.fill(x0, abajo, x0 + paso, h, 0xFF000000);
+            // borde suave hacia dentro
+            if (a > 0) for (int i = 0; i < borde; i += 1) {
+                int al = (int) (200 * (1f - (float) i / borde)) << 24;
+                g.fill(x0, arriba + i, x0 + paso, arriba + i + 1, al);
+                g.fill(x0, abajo - i - 1, x0 + paso, abajo - i, al);
+            }
+        }
+        // oscurece un poco todo mientras se cierran (sueño)
+        int sombra = (int) (110 * (1f - abierto)) << 24;
+        g.fill(0, 0, w, h, sombra);
     }
 
     /** El libro de cuentos: páginas del cuento y, al final, el botón para empezarlo (o para despertar dentro del cuento). */

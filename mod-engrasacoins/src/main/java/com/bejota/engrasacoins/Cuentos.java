@@ -225,7 +225,7 @@ public final class Cuentos {
             if (r.t % 40 == 1 && r.t / 40 < NARRACION.length) {
                 for (ServerPlayer sp : s) titulo(sp, "", NARRACION[r.t / 40]);
             }
-            if (r.t == NEGRO - 30) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(30, 45, 40, TITULO));
+            if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, TITULO));
             if (r.t >= DURACION) {
                 for (ServerPlayer sp : s) viajar(sp, r);
                 r.nivel.setBlockAndUpdate(r.fuego, r.original);
@@ -313,9 +313,9 @@ public final class Cuentos {
         if (p.level().dimension() != DIM) return;
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(12))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
-            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(25, 30, 40, "...y despertaste junto a la hoguera"));
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, "...y despertaste junto a la hoguera"));
             sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
-            VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 35));
+            VIAJES.add(new Viaje(sp, sp.getServer().getTickCount() + 45));
         }
     }
 

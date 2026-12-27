@@ -134,26 +134,27 @@ public final class PruebaCliente {
             mc.setCameraEntity(camara);
             mc.options.hideGui = false;
         }
-        if (t >= 110 && t <= 296 && t % 6 == 0) foto(t, t, String.format("rit-%03d", t));
+        if (t >= 110 && t <= 340 && (t % 6 == 0 || (t >= 196 && t <= 250 && t % 2 == 0) || (t >= 300 && t % 2 == 0))) foto(t, t, String.format("rit-%03d", t));
+        if (t >= 366 && t <= 488 && t % 2 == 0) foto(t, t, String.format("vue-%03d", t));
         if (t == 280) { mc.setCameraEntity(mc.player); camara = null; }
         if (t == 300) LOG.info("PRUEBA C en la dimensión del cuento: {}", mc.level.dimension() == Cuentos.DIM);
-        foto(t, 345, "cuento-7-dimension");
-        if (t == 347) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        foto(t, 347, "cuento-7-dimension");
+        if (t == 348) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 352, "cuento-7b-dimension-fuera");
         if (t == 354) { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND); }
         foto(t, 362, "cuento-8-despertar");
         if (t == 366 && mc.screen instanceof ClienteCuentos.Libro l) l.pulsarAccion();
-        foto(t, 398, "cuento-9-fundido");
-        if (t == 420) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento);
-        if (t == 430) {
+        
+        if (t == 470) LOG.info("PRUEBA C de vuelta: dimensión {}, sentado {}", mc.level.dimension().location(), mc.player.getVehicle() instanceof Asiento);
+        if (t == 492) {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camara.setInvisible(true);
             mc.options.hideGui = true;
             mc.setCameraEntity(camara);
         }
-        if (t >= 430 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
-        foto(t, 470, "cuento-10-vuelta");
-        if (t == 480) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t >= 492 && camara != null) mirar(new Vec3(fuego.getX() + 4.5, fuego.getY() + 2.4, fuego.getZ() + 4.0), Vec3.atCenterOf(fuego));
+        foto(t, 506, "cuento-10-vuelta");
+        if (t == 516) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {
