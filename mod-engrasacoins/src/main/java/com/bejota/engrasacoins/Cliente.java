@@ -68,8 +68,12 @@ public final class Cliente {
         static void sinMano(net.neoforged.neoforge.client.event.RenderHandEvent e) {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player == null) return;
-            boolean libro = mc.player.isUsingItem() && mc.player.getUseItem().is(Registro.LIBRO.get());   // el libro abriéndose sí se ve
-            if (libro) { if (e.getHand() != mc.player.getUsedItemHand()) e.setCanceled(true); return; }
+            boolean libro = mc.player.isUsingItem() && mc.player.getUseItem().is(Registro.LIBRO.get());   // el grimorio abriéndose en 3D
+            if (libro) {
+                e.setCanceled(true);
+                Grimorio3D.pintar(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick(), e.getHand());
+                return;
+            }
             if (mc.player.getVehicle() instanceof Asiento || ClienteCuentos.activo()) e.setCanceled(true);
         }
 

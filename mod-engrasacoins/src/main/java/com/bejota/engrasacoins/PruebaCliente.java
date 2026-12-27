@@ -125,8 +125,11 @@ public final class PruebaCliente {
             mc.options.hideGui = false;
             net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), true);   // el libro se abre en la mano
         }
-        foto(t, 84, "cuento-4a-libro-abriendo");
-        foto(t, 89, "cuento-4b-libro-abriendo");
+        foto(t, 83, "cuento-4a-libro-abriendo");
+        foto(t, 86, "cuento-4b-libro-abriendo");
+        foto(t, 89, "cuento-4c-libro-abriendo");
+        foto(t, 92, "cuento-4d-libro-abriendo");
+        foto(t, 95, "cuento-4e-libro-abriendo");
         if (t == 99) net.minecraft.client.KeyMapping.set(mc.options.keyUse.getKey(), false);
         if (t == 100) LOG.info("PRUEBA C pantalla del libro: {}", mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName());
         foto(t, 102, "cuento-5-libro-final");
