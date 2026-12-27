@@ -29,6 +29,3 @@ type = "required"
 versionRange = "[4.9,)"
 ordering = "NONE"
 side = "BOTH"
-
-[[mixins]]
-config="engrasaman.mixins.json"

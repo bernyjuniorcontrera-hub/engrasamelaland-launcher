@@ -17,7 +17,7 @@ PIV={b[0]:b[2] for b in B}; PADRE={b[0]:b[1] for b in B}
 # a qué parte del jugador va cada hueso de la rana
 RAIZ={'leg_l':'left_leg','leg_r':'right_leg','body':'body','arm_l':'left_arm','arm_r':'right_arm','head':'head'}
 VANILLA={'head':(0,0,0),'body':(0,0,0),'right_arm':(-5,2,0),'left_arm':(5,2,0),'right_leg':(-1.9,12,0),'left_leg':(1.9,12,0)}
-FUERA={'staff','pipe','item_r','item_l'}          # sin bastón ni pipa en la mano: la pipa va en la boca
+FUERA={'staff','item_r','item_l'}                 # sin bastón; la pipa de la mano va en el brazo y la de la boca escondida
 
 def elemento(nombre,pos,off,size,u=0,vv=0,tex=False):
     e=copy.deepcopy(plantilla)
@@ -60,6 +60,26 @@ for rid in ['head','body','left_arm','right_arm','left_leg','right_leg']:
     h['children']=[c for c in h['children'] if c['name'] not in RAIZ]
     base['children']=h['children']
     raices.append(base)
+# brazo derecho: todo dentro de una pieza "brazo" levantada hacia la boca, con la pipa derecha en el puño
+BRAZO_X=-105.0
+def buscar(e,n):
+    for c in e.get('children',[]):
+        if c.get('name')==n: return c
+        r=buscar(c,n)
+        if r: return r
+rd=next(r for r in raices if r['id']=='right_arm')
+brazo=elemento('brazo',(0,0,0),(0,0,0),(0,0,0)); brazo['rotation']=v(BRAZO_X,0,0)
+brazo['children']=rd['children']; rd['children']=[brazo]
+pipa=buscar(brazo,'pipe'); pipa['rotation']=v(-BRAZO_X,0,0)      # la pipa queda derecha aunque el brazo esté levantado
+boca=None
+for r in raices:
+    boca=boca or buscar(r,'pipe_mouth')
+boca['show']=False                                                  # la pipa de la boca solo con algo en la mano
+def anim_holding():
+    comp=lambda e,rot,show: {'color':'0','pos':v(0,0,0),'rotation':v(*rot),'show':show,'scale':v(1,1,1),'storeID':e['storeID']}
+    return {'duration':1000,'layerDefault':0.0,'frames':[{'components':[comp(brazo,(-BRAZO_X,0,0),True),comp(pipa,(0,0,0),False),comp(boca,(0,0,0),True)]}],
+            'interpolator':'poly_loop','loop':False,'name':'','layerControlled':True,'isProperty':False,'priority':0,'command':False,'additive':True,'order':0}
+
 # armadura: se dejan las partes de armadura del ejemplo, sin cubos (vanilla la dibuja sobre las partes movidas)
 arm=[copy.deepcopy(e) for e in ej['elements'] if e['id'].startswith('armor_')]
 for a in arm: a['children']=[]
@@ -70,5 +90,6 @@ with zipfile.ZipFile('cpm/Engrasaman.cpmproject','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('config.json',json.dumps(cfg,indent=1))
     z.write('engrasaman.png','skin.png')
     z.writestr('description.json',json.dumps({'name':'Engrasaman','desc':'La rana sabia de Villa Engrasa','cam':json.load(open('/tmp/cpmex/a/description.json'))['cam']}))
+    z.writestr('animations/v_holding_right__engrasaman.json',json.dumps(anim_holding(),indent=1))
     z.writestr('anim_enc.json',open('/tmp/cpmex/a/anim_enc.json').read())
 print('ok', sum(1 for _ in cubos))

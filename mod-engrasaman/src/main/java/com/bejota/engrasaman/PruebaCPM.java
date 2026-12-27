@@ -78,14 +78,21 @@ public final class PruebaCPM {
         if (t == 120) mc.options.keyUp.setDown(true);
         for (int i = 0; i < 4; i++) foto(t, 132 + i * 3, "cpm-4-camina-" + i);
         if (t == 145) mc.options.keyUp.setDown(false);
-        if (t == 150) angulo = 30;
+        // con espada en la mano: la pipa pasa a la boca y el brazo baja
+        if (t == 147) mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        if (t == 148) angulo = 0;
+        foto(t, 152, "cpm-6-espada-frente");
+        if (t == 153) angulo = 90;
+        foto(t, 157, "cpm-6-espada-lado");
+        if (t == 158) mano(mc, net.minecraft.world.item.ItemStack.EMPTY);
+        if (t == 158) angulo = 30;
         String[] bailes = {"Dab", "Take the L", "Orange Justice", "Hug", "Sit", "Naruto", "Twerk", "The floss"};
         for (int i = 0; i < bailes.length; i++) {
-            int t0 = 155 + i * 40;
+            int t0 = 165 + i * 40;
             if (t == t0) bailar(bailes[i]);
             if (t == t0 + 22) foto(t, t, "cpm-5-baile-" + i + "-" + bailes[i].replace(' ', '_'));
         }
-        if (t == 155 + bailes.length * 40 + 5) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
+        if (t == 165 + bailes.length * 40 + 5) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
     }
 
     /** La cámara (un soporte invisible) da vueltas alrededor del jugador a 3,2 bloques, mirándolo. */
@@ -173,6 +180,11 @@ public final class PruebaCPM {
         } catch (Throwable ex) {
             LOG.info("PRUEBA CPM sin bailes: {}", ex.toString());
         }
+    }
+
+    private static void mano(Minecraft mc, net.minecraft.world.item.ItemStack cosa) {
+        var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+        srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cosa); });
     }
 
     private static void foto(int t, int cuando, String nombre) {
