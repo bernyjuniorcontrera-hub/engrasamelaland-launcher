@@ -44,6 +44,7 @@ public final class ClienteCuentos {
         nivelCamara = mc.level;
         foco = net.minecraft.world.phys.Vec3.atCenterOf(fuego).add(0, 0.3, 0);
         desde = mc.player.getEyePosition();
+        desde = desde.add(foco.subtract(desde).normalize().scale(0.6));   // delante de la cara, para no ver la cabeza por dentro
         tc = 0; tcMax = ticks;
         mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         colocar(0f);
