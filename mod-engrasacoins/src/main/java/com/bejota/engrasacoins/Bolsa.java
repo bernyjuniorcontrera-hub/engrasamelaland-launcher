@@ -38,9 +38,10 @@ import java.util.UUID;
 /**
  * Dinero físico: las monedas solo se llevan dentro de la bolsa de Treasure2.
  * - Al recogerlas entran solas en la bolsa; sin bolsa o con la bolsa llena se quedan en el suelo.
- * - Las monedas sueltas en el inventario pasan a la bolsa (o caen al suelo si no caben).
+ * - Puedes sacar monedas a la barra rápida (o a la otra mano) para tenerlas en la mano, lanzarlas con Q o pagar.
+ *   Las del resto del inventario pasan a la bolsa (o caen al suelo si no caben).
  * - Al abrir el comercio con un NPC las monedas salen de la bolsa a la mano para pagar, y vuelven al cerrar.
- * - Límite: LIMITE monedas de cada tipo entre todas tus bolsas, y lo que quepa en sus 9 huecos.
+ * - Límite: LIMITE monedas de cada tipo entre tus bolsas y la mano/barra rápida, y lo que quepa en los 9 huecos de la bolsa.
  * - Al morir se pierde PERDIDA_MUERTE de las monedas que llevas (lo del banco nunca se pierde).
  * - Los saqueadores (illagers) pueden robarte monedas al golpearte; si los matas, las sueltan.
  */
@@ -98,6 +99,19 @@ public final class Bolsa {
         return n;
     }
 
+    /** La barra rápida (0-8) y la otra mano: ahí sí se pueden tener monedas sueltas. */
+    public static boolean esMano(int slot) {
+        return slot < 9 || slot == Inventory.SLOT_OFFHAND;
+    }
+
+    /** Monedas del tipo sueltas en la barra rápida y la otra mano. */
+    public static int enMano(Player p, int tipo) {
+        Inventory inv = p.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) if (esMano(i) && Monedas.tipo(inv.getItem(i)) == tipo) n += inv.getItem(i).getCount();
+        return n;
+    }
+
     /** Cuántas monedas del tipo caben todavía en sus bolsas (respetando el límite y los huecos). */
     public static int espacio(Player p, int tipo) {
         Item item = Monedas.item(tipo);
@@ -113,7 +127,7 @@ public final class Bolsa {
                 else if (Monedas.tipo(s) == tipo) hueco += Math.max(0, max - s.getCount());
             }
         }
-        return Math.max(0, Math.min(hueco, LIMITE - llevadas(p, tipo)));
+        return Math.max(0, Math.min(hueco, LIMITE - llevadas(p, tipo) - enMano(p, tipo)));
     }
 
     /** Mete hasta 'n' monedas del tipo en sus bolsas. Devuelve cuántas metió. */
@@ -186,23 +200,41 @@ public final class Bolsa {
         return p instanceof ServerPlayer sp && !sp.isCreative() && !sp.isSpectator();
     }
 
-    /** Pasa a la bolsa las monedas sueltas del inventario; lo que no quepa cae al suelo. */
+    /** Pasa a la bolsa las monedas sueltas del inventario (menos las de la mano); lo que no quepa cae al suelo. */
     public static void guardarSueltas(Player p) {
+        guardarSueltas(p, false);
+    }
+
+    /** Con 'todas' también mete en la bolsa las de la barra rápida y la otra mano. */
+    public static void guardarSueltas(Player p, boolean todas) {
         Inventory inv = p.getInventory();
         boolean tirado = false;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             int t = Monedas.tipo(s);
-            if (t < 0) continue;
-            int n = meter(p, t, s.getCount());
-            s.shrink(n);
-            if (!s.isEmpty()) {
-                p.drop(s.copy(), false);
-                inv.setItem(i, ItemStack.EMPTY);
+            if (t < 0 || (!todas && esMano(i))) continue;
+            ItemStack c = s.copy();
+            inv.setItem(i, ItemStack.EMPTY);   // fuera mientras se mete, para no contarla dos veces
+            c.shrink(meter(p, t, c.getCount()));
+            if (!c.isEmpty()) {
+                if (esMano(i) && llevadas(p, t) + enMano(p, t) + c.getCount() <= LIMITE) { inv.setItem(i, c); continue; }   // en la mano y dentro del límite: se queda
+                p.drop(c, false);
                 tirado = true;
             }
         }
-        if (tirado) aviso(p, tieneBolsa(p) ? "Tu bolsa está llena: las monedas que no caben caen al suelo" : "Necesitas una bolsa para llevar monedas");
+        // en la mano tampoco se puede pasar del límite
+        for (int t = 0; t < 3; t++) {
+            int sobra = llevadas(p, t) + enMano(p, t) - LIMITE;
+            for (int i = 0; i < inv.getContainerSize() && sobra > 0; i++) {
+                ItemStack s = inv.getItem(i);
+                if (!esMano(i) || Monedas.tipo(s) != t) continue;
+                int k = Math.min(sobra, s.getCount());
+                p.drop(s.split(k), false);
+                sobra -= k;
+                tirado = true;
+            }
+        }
+        if (tirado) aviso(p, tieneBolsa(p) ? "No puedes llevar más de " + LIMITE + " monedas de cada tipo: las que sobran caen al suelo" : "Necesitas una bolsa para llevar monedas");
     }
 
     // ---------- recoger del suelo ----------
@@ -262,7 +294,7 @@ public final class Bolsa {
 
     @SubscribeEvent
     public static void cerrar(PlayerContainerEvent.Close e) {
-        if (aplica(e.getEntity()) && e.getContainer() instanceof MerchantMenu) guardarSueltas(e.getEntity());
+        if (aplica(e.getEntity()) && e.getContainer() instanceof MerchantMenu) guardarSueltas(e.getEntity(), true);
     }
 
     // ---------- morir ----------

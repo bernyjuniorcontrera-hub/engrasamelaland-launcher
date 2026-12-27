@@ -49,6 +49,22 @@ public final class Prueba {
         Bolsa.guardarSueltas(p);
         LOG.info("PRUEBA C con bolsa: metidas {} de 70 cobre (límite 64), llevadas cobre {} plata {}, espacio cobre {}", metidas, Bolsa.llevadas(p, 0), Bolsa.llevadas(p, 1), Bolsa.espacio(p, 0));
         if (metidas != 64 || Bolsa.llevadas(p, 0) != 64 || Bolsa.llevadas(p, 1) != 10 || Bolsa.espacio(p, 0) != 0) ok = false;
+        // 2b. en la barra rápida se pueden tener en la mano; en el resto del inventario pasan a la bolsa
+        Bolsa.sacarDeBolsas(p, 0, 20);   // 44 en la bolsa
+        inv.setItem(0, new net.minecraft.world.item.ItemStack(Monedas.item(0), 12));
+        inv.setItem(20, new net.minecraft.world.item.ItemStack(Monedas.item(0), 3));
+        Bolsa.guardarSueltas(p);
+        int mano = inv.getItem(0).getCount(), resto = inv.getItem(20).getCount();
+        LOG.info("PRUEBA C mano: en la barra {} (deben quedar 12), en el inventario {} (debe ser 0), bolsa {} (47), espacio {} (5)", mano, resto, Bolsa.llevadas(p, 0), Bolsa.espacio(p, 0));
+        if (mano != 12 || resto != 0 || Bolsa.llevadas(p, 0) != 47 || Bolsa.espacio(p, 0) != 5) ok = false;
+        inv.setItem(1, new net.minecraft.world.item.ItemStack(Monedas.item(0), 10));   // 47 + 22 = 69: sobran 5
+        Bolsa.guardarSueltas(p);
+        int total = Bolsa.llevadas(p, 0) + Bolsa.enMano(p, 0);
+        LOG.info("PRUEBA C límite con la mano: total {} (máx 64)", total);
+        if (total != 64) ok = false;
+        Bolsa.guardarSueltas(p, true);   // al cerrar el comercio vuelven todas a la bolsa
+        Bolsa.sacarDeBolsas(p, 0, 64);
+        Bolsa.meter(p, 0, 64);
         // 3. sin /pagar
         boolean sinPagar = s.getCommands().getDispatcher().getRoot().getChild("pagar") == null;
         LOG.info("PRUEBA C /pagar quitado: {}", sinPagar);
