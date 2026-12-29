@@ -322,8 +322,8 @@ public final class ObjetosDiarios {
         p.clearFire();
         p.removeEffect(MobEffects.POISON);
         p.removeEffect(MobEffects.WITHER);
-        p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
-        p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+        p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, false, false, true));
         p.fallDistance = 0;
         ServerLevel lv = p.serverLevel();
         anillo(lv, p, 24);
