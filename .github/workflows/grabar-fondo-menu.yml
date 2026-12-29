@@ -29,12 +29,13 @@ jobs:
       - run: gradle build --no-daemon -q
       - name: Mundo y mods (Engrasacoins para la hoguera grande)
         run: |
-          mkdir -p run && echo "eula=true" > run/eula.txt
-          timeout 900 gradle runServer --no-daemon > servidor.log 2>&1 || true
-          mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
-          gradle modsDePrueba --no-daemon -q
+          mkdir -p run/mods && echo "eula=true" > run/eula.txt
+          # el mundo se crea ya con Engrasacoins (su dimensión del cuento), si no, al abrirlo se queda esperando
           git fetch -q origin mod-engrasacoins
           git show origin/mod-engrasacoins:mod-engrasacoins/dist/engrasacoins-1.21.1-1.0.0.jar > run/mods/engrasacoins-1.21.1-1.0.0.jar
+          gradle modsDePrueba --no-daemon -q
+          timeout 900 gradle runServer --no-daemon > servidor.log 2>&1 || true
+          mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
           ls -la run/mods
           printf "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\nsimulationDistance:6\nguiScale:2\njoinedFirstServer:true\nfov:0.0\nparticles:0\nsoundCategory_master:0.0\n" > run/options.txt
       - name: Grabar
