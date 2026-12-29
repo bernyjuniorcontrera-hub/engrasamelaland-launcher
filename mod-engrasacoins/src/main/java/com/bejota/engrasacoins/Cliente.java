@@ -22,6 +22,7 @@ public final class Cliente {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
                 HudMonedas::dibujar);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "waypoints"), Marcas::dibujar);
+        event.registerBelow(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "subtitulos_cuento"), Subtitulos::dibujar);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "fundido_cuento"), ClienteCuentos::dibujar);
         event.registerBelow(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "aviso_hoguera"), HudEngrasa::avisoHoguera);
     }

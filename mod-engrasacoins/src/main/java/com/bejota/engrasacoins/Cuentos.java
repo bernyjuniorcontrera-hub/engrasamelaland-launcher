@@ -138,12 +138,10 @@ public final class Cuentos {
         }
     }
 
-    /** Anuncio a todos de un cuento nuevo (título grande, sonido y mensaje en el chat). */
+    /** Anuncio a todos de un cuento nuevo (subtítulo, sonido y mensaje en el chat). */
     static void anunciar(MinecraftServer s, CatalogoCuentos.Cuento c, String acaba) {
         for (ServerPlayer sp : s.getPlayerList().getPlayers()) {
-            sp.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-            sp.connection.send(new ClientboundSetTitleTextPacket(Component.literal("¡Nuevo cuento!").withStyle(ChatFormatting.WHITE)));
-            sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(c.titulo()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+            subtitulo(sp, "Nuevo cuento en la hoguera: " + c.titulo(), c.luz2(), true, 100, true);
             sp.playNotifySound(Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.MASTER, 1f, 1f);
             avisoCartel(sp, c, acaba);
         }
@@ -401,7 +399,7 @@ public final class Cuentos {
             List<ServerPlayer> s = r.grupo.stream().filter(sentadosAhora::contains).toList();   // si se levanta, se queda
             if (r.t % LINEA == 1 && r.t / LINEA < r.cuento.narracion().length) {
                 int i = r.t / LINEA;
-                for (ServerPlayer sp : s) titulo(sp, "", r.cuento.narracion()[i]);
+                for (ServerPlayer sp : s) subtitulo(sp, r.cuento.narracion()[i], 0xFFFFFF, true, LINEA - 2, false);
             }
             if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, r.cuento.titulo()));
             if (r.t >= DURACION) {
@@ -416,14 +414,14 @@ public final class Cuentos {
             if (x.p.getServer().getTickCount() < x.cuando) continue;
             if (!x.p.hasDisconnected()) {
                 boolean dentro = x.p.level().dimension() == DIM;
-                x.p.connection.send(new ClientboundSetTitlesAnimationPacket(15, 70, 20));
-                if (dentro) {   // tarjeta de capítulo: el título del cuento (los títulos largos no caben en grande)
-                    x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("✦").withStyle(ChatFormatting.WHITE)));
-                    x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
-                    x.p.displayClientMessage(Component.literal(x.texto + ". Para salir antes, mantén pulsada la Brasa del regreso.").withStyle(ChatFormatting.GRAY), true);
+                CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(x.p).getString("cuento"));
+                int tono = cu != null ? cu.luz2() : 0xD8DEE8;
+                if (dentro) {   // al llegar: el nombre del cuento y qué hay que hacer, como subtítulos
+                    subtitulo(x.p, x.titulo, tono, true, 60, true);
+                    subtitulo(x.p, x.texto, 0xFFFFFF, false, 70, true);
+                    subtitulo(x.p, "Para salir antes, mantén pulsada la Brasa del regreso.", 0xAAAAAA, false, 70, true);
                 } else {
-                    x.p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(x.titulo).withStyle(ChatFormatting.WHITE)));
-                    x.p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(x.texto).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+                    subtitulo(x.p, x.titulo + " · " + x.texto, tono, true, 90, true);
                     x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
                 }
             }
@@ -485,10 +483,9 @@ public final class Cuentos {
         if (b.getBlock() instanceof HogueraCuentos) r.nivel.setBlock(r.fuego, b.setValue(HogueraCuentos.ALTURA, a), 2);
     }
 
-    private static void titulo(ServerPlayer p, String t, String sub) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(8, 38, 8));
-        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(t)));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub).withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
+    /** Una línea de subtítulo encima de la barra (el texto del cuento va así, no en títulos grandes). */
+    static void subtitulo(ServerPlayer p, String texto, int color, boolean cursiva, int ticks, boolean encolar) {
+        PacketDistributor.sendToPlayer(p, new RedCuentos.Subtitulo(texto, color, cursiva, ticks, encolar));
     }
 
     /** Un aviso que sale cuando ya se abrieron los ojos. */

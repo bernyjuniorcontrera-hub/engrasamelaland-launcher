@@ -109,7 +109,22 @@ public final class RedCuentos {
         }
     }
 
+    /** Una línea de subtítulo del cuento (encima de la barra). */
+    public record Subtitulo(String texto, int color, boolean cursiva, int ticks, boolean encolar) implements CustomPacketPayload {
+        public static final Type<Subtitulo> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "subtitulo"));
+        public static final StreamCodec<FriendlyByteBuf, Subtitulo> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeUtf(m.texto); b.writeInt(m.color); b.writeBoolean(m.cursiva); b.writeVarInt(m.ticks); b.writeBoolean(m.encolar); },
+                b -> new Subtitulo(b.readUtf(), b.readInt(), b.readBoolean(), b.readVarInt(), b.readBoolean()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Subtitulo m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> Subtitulos.decir(m.texto, m.color, m.cursiva, m.ticks, m.encolar));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Subtitulo.TYPE, Subtitulo.CODEC, Subtitulo::recibir);
         r.playToClient(AnillosLuz.TYPE, AnillosLuz.CODEC, AnillosLuz::recibir);
         r.playToClient(EnCuento.TYPE, EnCuento.CODEC, EnCuento::recibir);
         r.playToClient(Cartel.TYPE, Cartel.CODEC, Cartel::recibir);
