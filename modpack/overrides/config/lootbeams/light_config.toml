@@ -19,8 +19,8 @@ enable_glow = true
 glow_effect_radius = 0.5
 
 [customColorSetting]
-enable_custom_color = false
-color_override_by_name = {  }
+enable_custom_color = true
+color_override_by_name = { "engrasacoins:libro_cuentos" = { r = 95, g = 214, b = 236, a = 255 }, "engrasacoins:ultima_hoja" = { r = 242, g = 227, b = 179, a = 255 }, "engrasacoins:brasa_regreso" = { r = 155, g = 107, b = 255, a = 255 }, "engrasacoins:hoguera_cuentos" = { r = 255, g = 154, b = 60, a = 255 }, "engrasacoins:atril_cuento" = { r = 201, g = 211, b = 230, a = 255 }, "engrasacoins:banco" = { r = 181, g = 131, b = 90, a = 255 }, "treasure2:copper_coin" = { r = 217, g = 132, b = 74, a = 255 }, "treasure2:silver_coin" = { r = 221, g = 227, b = 234, a = 255 }, "treasure2:gold_coin" = { r = 255, g = 210, b = 74, a = 255 } }
 color_override_by_tag = [  ]
 color_override_by_modid = [  ]
 
@@ -33,7 +33,16 @@ whitelist_by_name = [
     "minecraft:end_crystal",
     "minecraft:nether_star",
     "minecraft:wither_skeleton_skull",
-    "minecraft:diamond"
+    "minecraft:diamond",
+    "engrasacoins:libro_cuentos",
+    "engrasacoins:ultima_hoja",
+    "engrasacoins:brasa_regreso",
+    "engrasacoins:hoguera_cuentos",
+    "engrasacoins:atril_cuento",
+    "engrasacoins:banco",
+    "treasure2:copper_coin",
+    "treasure2:silver_coin",
+    "treasure2:gold_coin"
 ]
 whitelist_by_tag = [  ]
 whitelist_by_modid = [  ]
