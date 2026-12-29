@@ -41,10 +41,11 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils ffmpeg > /dev/null
           export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 3000 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient -Pfondo --no-daemon > cliente.log 2>&1 || true
+          timeout 1800 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient -Pfondo --no-daemon > cliente.log 2>&1 || true
           grep -E "FONDO|Exception|ERROR|Caused by" cliente.log | head -60 || true
           ls run/screenshots | head; ls run/screenshots | grep -c fondo-f || true
       - name: Juntar en video en bucle (10 s)
+        continue-on-error: true
         run: |
           cd run/screenshots
           ffmpeg -y -loglevel error -framerate 20 -i fondo-f%04d.png -filter_complex "[0]split[a][b];[a]trim=2:12,setpts=PTS-STARTPTS[m];[b]trim=0:2,setpts=PTS-STARTPTS[h];[m][h]xfade=transition=fade:duration=2:offset=8,format=yuv420p" -c:v libx264 -crf 18 -preset veryfast -movflags +faststart fondo.mp4
@@ -56,6 +57,9 @@ jobs:
           cp run/screenshots/fondo.mp4 run/screenshots/fondo-encuadre.png /tmp/cap/ 2>/dev/null || true
           for f in 0000 0060 0120 0180; do cp run/screenshots/fondo-f$f.png /tmp/cap/ 2>/dev/null || true; done
           grep -E "FONDO|Caused by" cliente.log > /tmp/cap/resumen.txt || true
+          tail -200 cliente.log > /tmp/cap/cliente-final.log || true
+          tail -60 servidor.log > /tmp/cap/servidor-final.log || true
+          ls run/screenshots > /tmp/cap/capturas.txt 2>/dev/null || true
           cd /tmp/cap && git init -q -b capturas-fondo && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "fondo $GITHUB_SHA"
           git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-fondo
