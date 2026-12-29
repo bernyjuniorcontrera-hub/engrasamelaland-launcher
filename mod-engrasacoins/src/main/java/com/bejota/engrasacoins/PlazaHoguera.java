@@ -25,7 +25,7 @@ public final class PlazaHoguera {
             n.setBlockAndUpdate(c.offset(x, -1, z), Blocks.DIRT.defaultBlockState());
             BlockState s;
             if (d <= 2.2) s = Blocks.COARSE_DIRT.defaultBlockState();
-            else if (d <= 4.6) { float f = r.nextFloat(); s = f < 0.45f ? Blocks.COARSE_DIRT.defaultBlockState() : f < 0.8f ? Blocks.DIRT_PATH.defaultBlockState() : f < 0.92f ? Blocks.ROOTED_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(); }
+            else if (d <= 4.6) { float f = r.nextFloat(); s = f < 0.7f ? Blocks.COARSE_DIRT.defaultBlockState() : f < 0.9f ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(); }
             else if (d <= 5.6 && r.nextFloat() < 0.5f) s = Blocks.COARSE_DIRT.defaultBlockState();
             else s = Blocks.GRASS_BLOCK.defaultBlockState();
             n.setBlockAndUpdate(c.offset(x, 0, z), s);
