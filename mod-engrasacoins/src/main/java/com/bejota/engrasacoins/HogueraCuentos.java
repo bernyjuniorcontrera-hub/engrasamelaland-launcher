@@ -23,16 +23,18 @@ public class HogueraCuentos extends Block {
     public static final IntegerProperty BRILLO = IntegerProperty.create("brillo", 8, 15);
     /** Lo alto de las llamas del cuento: 0 normal, 1 y 2 crecen con la historia, 3 el estallido del viaje. */
     public static final IntegerProperty ALTURA = IntegerProperty.create("altura", 0, 3);
+    /** El color del fuego del cuento (el de la tapa de su grimorio: CatalogoCuentos.Cuento.indice). */
+    public static final IntegerProperty TONO = IntegerProperty.create("tono", 0, 3);
     private static final VoxelShape FORMA = Block.box(0, 0, 0, 16, 7, 16);
 
     public HogueraCuentos(BlockBehaviour.Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(CUENTO, false).setValue(BRILLO, 14).setValue(ALTURA, 0));
+        registerDefaultState(stateDefinition.any().setValue(CUENTO, false).setValue(BRILLO, 14).setValue(ALTURA, 0).setValue(TONO, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(CUENTO, BRILLO, ALTURA);
+        b.add(CUENTO, BRILLO, ALTURA, TONO);
     }
 
     @Override

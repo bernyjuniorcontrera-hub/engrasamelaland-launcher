@@ -143,6 +143,12 @@ public final class PruebaCliente {
         if (t == 300) LOG.info("PRUEBA C mano oculta sentado: {}", mc.player.getVehicle() instanceof Asiento);
         
         if (t == 400) LOG.info("PRUEBA C en la dimensión del cuento: {}; primera persona: {}; libro gastado: {}", mc.level.dimension() == Cuentos.DIM, mc.options.getCameraType() == CameraType.FIRST_PERSON && mc.getCameraEntity() == mc.player, !mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Registro.LIBRO.get())));
+        if (t == 404) {   // morir dentro del cuento: reaparece en la hoguera del inicio, no fuera
+            srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.kill(); });
+        }
+        if (t == 408 && mc.player.isDeadOrDying()) mc.player.respawn();
+        if (t == 420) LOG.info("PRUEBA C reaparece dentro del cuento: {}; tiene la brasa: {}", mc.level.dimension() == Cuentos.DIM, mc.player.getInventory().contains(st -> st.is(Registro.BRASA.get())));
+        foto(t, 418, "cuento-7d-reaparece");
         foto(t, 425, "cuento-7-dimension");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");

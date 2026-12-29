@@ -380,7 +380,7 @@ public final class Cuentos {
         PacketDistributor.sendToPlayersNear(r.nivel, null, fuego.getX() + 0.5, fuego.getY(), fuego.getZ() + 0.5, 96,
                 new RedCuentos.Pose(r.grupo.stream().map(ServerPlayer::getId).toList(), NEGRO + 5));
         // el fuego se vuelve blanco y plata (una fogata normal se cambia por la hoguera propia mientras dura)
-        r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
+        r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, r.cuento == null ? 0 : r.cuento.indice() & 3));
         r.nivel.playSound(null, fuego, Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 1.3f, 1f);
         r.nivel.sendParticles(Particulas.DESTELLO.get(), fuego.getX() + 0.5, fuego.getY() + 0.9, fuego.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0);
     }
@@ -503,16 +503,18 @@ public final class Cuentos {
         p.stopRiding();
         ServerLevel cuento = p.server.getLevel(DIM);
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
-        plataforma(cuento);
+        plataforma(cuento, r.cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
+        PacketDistributor.sendToPlayer(p, new RedCuentos.EnCuento(r.cuento.id(), true));
         AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, r.cuento.titulo(), "Encuentra la última hoja del cuento para despertar"));
         if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
-    private static void plataforma(ServerLevel n) {
+    private static void plataforma(ServerLevel n, CatalogoCuentos.Cuento c) {
         BlockPos o = new BlockPos(0, 64, 0);
-        n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15));
+        // la hoguera del inicio: la misma del pueblo, con el fuego del color del cuento; aquí reaparece quien muere dentro
+        n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, c == null ? 0 : c.indice() & 3));
         n.setBlockAndUpdate(o.offset(3, 1, -3), Registro.ATRIL.get().defaultBlockState().setValue(AtrilCuento.FACING, Direction.SOUTH));   // la última hoja del cuento (en la mazmorra de verdad irá al final)
         if (n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) return;
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
@@ -595,11 +597,30 @@ public final class Cuentos {
         if (e.getEntity() instanceof ServerPlayer sp && sp.level().dimension() == DIM) VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 20));
     }
 
-    /** Si muere dentro del cuento, reaparece sentado junto a la hoguera (no en su cama). */
+    /** Quien muere dentro del cuento lo apunta, para reaparecer en la hoguera del inicio del cuento. */
+    @SubscribeEvent
+    public static void morir(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && sp.level().dimension() == DIM && datos(sp).contains("vuelta"))
+            datos(sp).putBoolean("murio_dentro", true);
+    }
+
+    /** Si muere dentro del cuento, reaparece en la hoguera del inicio del cuento (no en su cama ni en el pueblo). */
     @SubscribeEvent
     public static void reaparecer(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) {
         if (e.isEndConquered() || !(e.getEntity() instanceof ServerPlayer sp)) return;
-        if (datos(sp).contains("vuelta")) VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 2));
+        if (!datos(sp).contains("vuelta")) return;
+        ServerLevel cuento = sp.server.getLevel(DIM);
+        if (datos(sp).getBoolean("murio_dentro") && cuento != null) {
+            datos(sp).remove("murio_dentro");
+            sp.teleportTo(cuento, 0.5 + (sp.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.EnCuento(datos(sp).getString("cuento"), false));
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(0, 4, 14, "La hoguera te devuelve al cuento"));
+            cuento.sendParticles(Particulas.DESTELLO.get(), 0.5, 66, -2.5, 2, 0.2, 0.2, 0.2, 0);
+            cuento.playSound(null, new BlockPos(0, 65, -3), Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 0.8f, 1.2f);
+            if (!sp.getInventory().contains(st -> st.is(Registro.BRASA.get()))) sp.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
+            return;
+        }
+        VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 2));
     }
 
     private static void volver(ServerPlayer p) {

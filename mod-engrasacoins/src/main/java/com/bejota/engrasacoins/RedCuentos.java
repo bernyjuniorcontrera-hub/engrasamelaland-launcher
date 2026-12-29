@@ -81,7 +81,22 @@ public final class RedCuentos {
         }
     }
 
+    /** Entras (o reapareces) en un cuento: su niebla y sus motas. entrada: la niebla se va cerrando al llegar. */
+    public record EnCuento(String id, boolean entrada) implements CustomPacketPayload {
+        public static final Type<EnCuento> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "en_cuento"));
+        public static final StreamCodec<FriendlyByteBuf, EnCuento> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeUtf(m.id); b.writeBoolean(m.entrada); },
+                b -> new EnCuento(b.readUtf(), b.readBoolean()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(EnCuento m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> NieblaCuento.entrar(m.id, m.entrada));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(EnCuento.TYPE, EnCuento.CODEC, EnCuento::recibir);
         r.playToClient(Cartel.TYPE, Cartel.CODEC, Cartel::recibir);
         r.playToClient(Pose.TYPE, Pose.CODEC, Pose::recibir);
         r.playToClient(Camara.TYPE, Camara.CODEC, Camara::recibir);
