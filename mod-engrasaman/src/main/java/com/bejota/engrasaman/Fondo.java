@@ -37,7 +37,7 @@ public final class Fondo {
     private static final Logger LOG = LoggerFactory.getLogger(Engrasaman.MODID);
     /** Cuántos fotogramas (a 20 por segundo): 12 s, de los que salen 10 s en bucle. */
     static final int FOTOGRAMAS = Integer.getInteger("engrasaman.fondo.fotogramas", 240);
-    private static int t = -1, grabados = -1;
+    private static int t = -1, grabados = -1, espera = 0;
     private static BlockPos plaza;
     private static ArmorStand camara;
 
@@ -45,7 +45,14 @@ public final class Fondo {
     public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("engrasaman.fondo")) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+        if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
+            // mientras no entra al mundo: qué pantalla hay (para ver si algo lo detiene)
+            if (++espera % 400 == 0) {
+                LOG.info("FONDO esperando ({}): pantalla {}", espera, mc.screen == null ? "ninguna" : mc.screen.getClass().getName());
+                if (espera <= 2400) foto(0, 0, "fondo-espera-" + espera);
+            }
+            return;
+        }
         if (mc.screen != null) mc.setScreen(null);
         t++;
         var srv = mc.getSingleplayerServer();

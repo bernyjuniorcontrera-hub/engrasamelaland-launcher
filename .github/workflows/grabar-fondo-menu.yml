@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils ffmpeg > /dev/null
           export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 1800 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient -Pfondo --no-daemon > cliente.log 2>&1 || true
+          timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient -Pfondo --no-daemon > cliente.log 2>&1 || true
           grep -E "FONDO|Exception|ERROR|Caused by" cliente.log | head -60 || true
           ls run/screenshots | head; ls run/screenshots | grep -c fondo-f || true
       - name: Juntar en video en bucle (10 s)
@@ -55,7 +55,7 @@ jobs:
         if: always()
         run: |
           rm -rf /tmp/cap && mkdir -p /tmp/cap
-          cp run/screenshots/fondo.mp4 run/screenshots/fondo-encuadre.png /tmp/cap/ 2>/dev/null || true
+          cp run/screenshots/fondo.mp4 run/screenshots/fondo-encuadre.png run/screenshots/fondo-espera-*.png /tmp/cap/ 2>/dev/null || true
           for f in 0000 0060 0120 0180; do cp run/screenshots/fondo-f$f.png /tmp/cap/ 2>/dev/null || true; done
           grep -E "FONDO|Caused by" cliente.log > /tmp/cap/resumen.txt || true
           tail -200 cliente.log > /tmp/cap/cliente-final.log || true
