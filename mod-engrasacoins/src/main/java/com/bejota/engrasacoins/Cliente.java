@@ -17,6 +17,7 @@ public final class Cliente {
                 HudMonedas::dibujar);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "waypoints"), Marcas::dibujar);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "fundido_cuento"), ClienteCuentos::dibujar);
+        event.registerBelow(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "aviso_hoguera"), HudEngrasa::avisoHoguera);
     }
 
     /** Eventos del juego en el cliente: cada tick mira si cambiaron tus monedas. */
@@ -46,6 +47,12 @@ public final class Cliente {
         @SubscribeEvent
         static void ojosSobrePantallas(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
             if (!(e.getScreen() instanceof ClienteCuentos.Libro)) ClienteCuentos.dibujar(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getTimer());
+        }
+
+        /** HUD propio: vida, hambre y experiencia con números. */
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+        static void hudPropio(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
+            HudEngrasa.antesDeCapa(e);
         }
 
         /** Con la cámara del ritual solo se ven las frases y los ojos: nada de barra, vida ni chat. */

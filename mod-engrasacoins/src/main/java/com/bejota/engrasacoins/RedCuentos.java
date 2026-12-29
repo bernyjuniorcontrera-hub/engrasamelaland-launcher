@@ -68,7 +68,21 @@ public final class RedCuentos {
         }
     }
 
+    /** Al cliente: el cuento en cartelera ("" = ninguno) y hasta cuándo, para el aviso del HUD. */
+    public record Cartel(String id, String acaba) implements CustomPacketPayload {
+        public static final Type<Cartel> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_cartel"));
+        public static final StreamCodec<FriendlyByteBuf, Cartel> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeUtf(m.id); b.writeUtf(m.acaba); }, b -> new Cartel(b.readUtf(), b.readUtf()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Cartel c, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { HudEngrasa.cartel = CatalogoCuentos.porId(c.id); HudEngrasa.acaba = c.acaba; });
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Cartel.TYPE, Cartel.CODEC, Cartel::recibir);
         r.playToClient(Pose.TYPE, Pose.CODEC, Pose::recibir);
         r.playToClient(Camara.TYPE, Camara.CODEC, Camara::recibir);
         r.playToServer(Accion.TYPE, Accion.CODEC, Accion::recibir);

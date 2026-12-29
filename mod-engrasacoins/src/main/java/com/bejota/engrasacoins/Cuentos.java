@@ -159,8 +159,10 @@ public final class Cuentos {
     /** Al entrar, se avisa del cuento en cartelera. */
     @SubscribeEvent
     public static void avisoAlEntrar(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer sp) || sp.level().dimension() == DIM) return;
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         Cartelera c = Cartelera.de(sp.server);
+        PacketDistributor.sendToPlayer(sp, new RedCuentos.Cartel(c.actual() == null ? "" : c.actual().id(), c.cuandoAcaba() == null ? "" : c.cuandoAcaba()));
+        if (sp.level().dimension() == DIM) return;
         if (c.actual() != null) avisoCartel(sp, c.actual(), c.cuandoAcaba());
     }
 
@@ -279,6 +281,7 @@ public final class Cuentos {
                         .then(Commands.literal("quitar").executes(ctx -> {
                             Cartelera c = Cartelera.de(ctx.getSource().getServer());
                             c.id = ""; c.fin = 0; c.setDirty();
+                            PacketDistributor.sendToAllPlayers(new RedCuentos.Cartel("", ""));
                             ctx.getSource().sendSuccess(() -> Component.literal("Ya no hay ningún cuento en cartelera."), true);
                             return 1;
                         }))
@@ -294,7 +297,7 @@ public final class Cuentos {
                     BlockPos c = p.blockPosition().relative(d, 5);
                     construirPrueba(p.serverLevel(), c, d.getOpposite());
                     Cartelera ca = Cartelera.de(p.server);
-                    if (ca.actual() == null) { ca.id = "cripta"; ca.fin = 0; ca.setDirty(); }
+                    if (ca.actual() == null) { ca.id = "cripta"; ca.fin = 0; ca.setDirty(); PacketDistributor.sendToAllPlayers(new RedCuentos.Cartel("cripta", "")); }
                     ctx.getSource().sendSuccess(() -> Component.literal("Hoguera de los cuentos de prueba colocada."), true);
                     return 1;
                 })));
@@ -306,6 +309,7 @@ public final class Cuentos {
         Cartelera c = Cartelera.de(src.getServer());
         c.id = id; c.fin = dias > 0 ? System.currentTimeMillis() + dias * 86_400_000L : 0; c.setDirty();
         anunciar(src.getServer(), cu, c.cuandoAcaba());
+        PacketDistributor.sendToAllPlayers(new RedCuentos.Cartel(id, c.cuandoAcaba() == null ? "" : c.cuandoAcaba()));
         src.sendSuccess(() -> Component.literal("En cartelera: " + cu.titulo() + (dias > 0 ? " durante " + dias + " días." : " (sin fecha de fin).")), true);
         return 1;
     }
