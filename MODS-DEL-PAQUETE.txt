@@ -1,0 +1,192 @@
+Paquete del server Engrasamelaland (modpack 2.5.8, NeoForge 21.1.268)
+
+177 jars en mods/
+
+engrasacoins-1.21.1-1.0.0.jar (del pack)
+gottschcore-neoforge-1.21.1-2.10.0.jar (del pack)
+puzzleslib-v21.1.66-mc1.21.1+neoforge.jar (del pack)
+treasure2-neoforge-1.21.1-5.2.2.jar (del pack)
+StageBox-Mod-1.1.1-Fabric-1.21.1.jar (local)
+refurbished_furniture-neoforge-1.21.1-1.0.16.jar (local)
+framework-neoforge-1.21.1-0.13.11.jar (local)
+TonsOfEnchants-NeoForge-1.21.1.jar (local)
+waterframes-FABRIC-mc1.21.1-v3.0.0-alpha.2.jar (local)
+Slidingdoors 1.21.1 - v1.3 - NeoForge.jar (local)
+Emojiful-Neoforge-1.21-5.2.5-all.jar (local)
+ironchest-1.21-neoforge-16.0.7.jar (local)
+fabric-riding_partners-mc1.21-v1.0.0.jar (local)
+croptopia_1.21.1_NEO-FORGE-4.2.1.jar (local)
+trapped-1.0.2-neoforge-1.21.1.jar (local)
+FazRoleplayClothes-Neo1.21.1-1.6.1.jar (local)
+cosmeticarmorreworked-1.21.1-v1-neoforge.jar (local)
+Rampart-neoforge-1.1.0+1.21.1.jar (local)
+infernalexp-neoforge-1.21.1-0.3.22.jar (local)
+iceandfire-neoforge-2.1.13-beta.17-1.21.1.jar (local)
+EpheroLib-1.21.1-NEO-FORGE-1.2.0.jar (local)
+druidcraftrg-0.0.14-1.21.1.jar (local)
+CNB-1.21.1-neoforge-1.7.17.jar (local)
+Forgified Fabric API 0.116.15+2.3.6+1.21.1
+oωo (owo-lib) 0.12.15.6-beta.1+1.21
+Lavender 0.1.15+1.21 (via Connector)
+Comforts 9.0.5+1.21.1
+Farmer's Delight 1.21.1-1.3.4
+Waystones 21.1.48+neoforge-1.21.1
+Lootr 1.21.1-1.11.38.128
+Naturalist 2.1.3+1.21.1-neoforge
+Carry On 2.2.8
+Ancient Structures 0.1.2
+Forest Ruins 1.0.0
+Emotecraft 2.4.12+1.21.1-forge
+Promenade 6.0.1+neoforge
+Supplementaries 1.21.1-4.1.10
+Artifacts 13.2.5
+Towns and Towers 1.13.11
+Dungeons and Taverns v4.4.4+mod
+Explorify v1.6.6
+Camerapture 1.10.12+mc1.21.1-neoforge
+Essential Commands 0.35.2-mc1.21 (via Connector)
+TAB 5.5.1
+Styled Chat 2.6.1+1.21 (via Connector)
+Styled Nicknames 1.6.0+1.21 (via Connector)
+FallingTree 1.21.1-1.21.1.11
+Lithium mc1.21.1-0.15.4-neoforge
+FerriteCore 7.0.3-neoforge
+ServerCore 1.5.19+1.21.1
+When Dungeons Arise 2.1.68
+MoreFood 1.1.5 (via Connector)
+PlayerRevive 2.1.3
+Traveler Tool Belt 1.21.1-1.0.6
+Moving Elevators 1.4.14-neoforge-mc1.21
+TerraBlender 4.1.0.8
+CorgiLib 1.21.1-5.0.0.10-NeoForge
+Oh The Trees You'll Grow 1.21.1-5.3.6-NeoForge
+Geckolib 4.9.6
+Immersive Paintings 0.8.3+1.21.1
+Sinytra Connector 2.0.0-beta.17+1.21.1
+Alex's Mobs Continued 2.3.0+1.21.1-neoforge
+Curios API 9.6.1+1.21.1
+Oh The Biomes We've Gone 2.7.0-NeoForge
+SecurityCraft v1.10.2.1
+Alex's Caves (Unofficial Port) 2.0.10
+Creeper Overhaul 4.0.6
+Dramatic Doors 1.21.1-3.3.2
+Plasmo Voice neoforge-1.21.1-2.2.2
+Pehkui 3.8.3+1.21-neoforge
+Citadel 2.7.1
+Resourceful Config 3.0.11
+ShatterLib | OctoLib 0.6.3.3+1.21
+Pickup Notifications 1.7.1+1.21 (via Connector)
+Sophisticated Backpacks 1.21.1-3.26.27.2292
+GraveStone Mod neoforge-1.21.1-1.0.40
+TrashSlot 21.1.11+neoforge-1.21.1
+Lookin' sharp 1.0.5
+Shield Expansion 1.4.3
+Fantasy Weapons (Medieval Series) 1.0-1.21.1
+Fantasy Armor (Medieval Series) 1.1.1-1.21.1
+Rudolph's Practical Tools 3.3
+Knight Quest 1.5.1
+Global XP v1.11
+RightClickHarvest 4.7.2+1.21.1
+Swing Through Grass 1.1.0
+One Enough Lib 0.2.3
+YDM's Weapon Master 1.21.1+neoforge+4.2.7
+Many More Ores and Crafts 1.1.2
+Double Doors 1.21.1-7.5-fabric+forge+neo
+Collective 1.21.1-8.96-fabric+forge+neo
+WATERMeDIA: Multimedia API 3.0.4
+Quark 4.1-490
+Zeta 1.1-41
+Macaw's Doors 1.1.5
+Macaw's Windows 2.4.2
+Macaw's Trapdoors 1.1.5
+Macaw's Furniture 3.4.1
+Macaw's Bridges 3.1.2
+Chipped 4.0.2
+Resourceful Lib 3.0.12
+Aquamirae 7.2.13
+Fragmentum 5.6.0
+Ecologics 2.3.12-NeoForge
+MineTraps v.3.0.2
+Connected Glass 1.1.14-neoforge-mc1.21
+SuperMartijn642's Core Lib 1.1.27-neoforge-mc1.21
+Hexerei 0.5.0.3
+Polymorph 1.1.0+1.21.1
+Pretty Pipes 1.22.1
+Piggyback 1.1.1
+Faewulf's Lib 1.4.0
+Etched 5.1.0
+Tom's Simple Storage Mod 1.21-2.4.2
+FramedBlocks 10.6.3
+Epic Knights: Shields Armor and Weapons 10.17
+Architectury API 13.0.12+neoforge
+Cloth Config API 15.0.140+neoforge
+Lumino's additional lights 1.0.0
+Repurposed Structures - Neoforge/Forge 7.5.22+1.21.1-neoforge
+Dungeon Crawl 2.3.17
+YUNG's Better Mineshafts 1.21.1-NeoForge-5.1.1
+YUNG's Better Nether Fortresses 1.21.1-NeoForge-3.1.5
+YUNG's API 1.21.1-NeoForge-5.1.9
+YUNG's Better Dungeons 1.21.1-NeoForge-5.1.4
+YUNG's Better End Island 1.21.1-NeoForge-3.1.2
+YUNG's Better Jungle Temples 1.21.1-NeoForge-3.1.2
+YUNG's Better Ocean Monuments 1.21.1-NeoForge-4.1.2
+YUNG's Better Strongholds 1.21.1-NeoForge-5.1.3
+YUNG's Better Witch Huts 1.21.1-NeoForge-4.1.1
+YUNG's Better Desert Temples 1.21.1-NeoForge-4.1.5
+YUNG's Bridges 1.21.1-NeoForge-5.1.1
+Lithostitched 1.8.1-neoforge-21.1
+CreativeCore 2.13.59
+Easier Sleeping 1.21.1-4.0.2
+Balm 21.0.68+neoforge-1.21.1
+Chococraft 0.11.12
+Packet Fixer 3.3.1
+Visual Workbench 21.1.2
+Upgrade Aquatic 7.0.4
+Atmospheric 7.1.1
+Neapolitan 6.0.1
+Forbidden and Arcanus  2.6.1
+Nature's Compass 1.21.1-3.4.0-neoforge
+Eidolon:Repraised 0.5.0.9
+Valhelsia Structures 1.1.2
+Biomes O' Plenty 21.1.0.15
+BetterNether: New Dawn 21.0.36
+Magic Mirror 1.2.3 (via Connector)
+Mining Helmet (Now Dyable) 1.1.0+1.21.1-neoforge
+Relics 0.10.7.8
+Subterranean Expansion | Cave Update 1.1.1
+Create 6.0.10+mc1.21.1
+Simple Uncrafting Table 1.5.6-fix.1-neoforge
+ModernFix 5.29.2+mc1.21.1
+spark 1.10.124-neoforge
+Clumps 19.0.0.1
+Chunky 1.4.23
+YetAnotherConfigLib (YACL) 3.8.2+1.21.1-neoforge (dependencia)
+Dawn of Time 1.6.8 (dependencia)
+Armor of the Ages 1.5.11 (dependencia)
+Moonlight Lib 1.21.1-3.9.12 (dependencia)
+Cristel Lib neoforge-1.21.1-3.1.7 (dependencia)
+Papyrus Config Library 1.1.0-neoforge-mc1.21 (dependencia)
+Fzzy Config 0.7.7+fix1+1.21+neoforge (dependencia)
+CodxLib 1.6.1+neoforge-1.21.1 (dependencia)
+Citadel (Unofficial Port) 2.7.6 (dependencia)
+Sophisticated Core 1.21.1-1.5.56.2569 (dependencia)
+JamLib 1.3.6+1.21.1 (dependencia)
+Blueprint 8.2.5 (dependencia)
+Valhelsia Core 1.1.4 (dependencia)
+GlitchCore 2.1.0.2 (dependencia)
+WunderLib: New Dawn 21.0.12 (dependencia)
+WorldWeaver: New Dawn 21.0.38 (dependencia)
+BCLib: New Dawn 21.0.37 (dependencia)
+MCPitanLib 4.0.9-neoforge-1.21.1 (dependencia)
+Kotlin for Forge 5.14.0 (dependencia)
+datapack sleep-v4.0.0+mc1.21.1.zip
+
+No van en el server:
+OverflowingBars-v21.1.1-1.21.1-NeoForge.jar (solo cliente)
+drippyloadingscreen-earlywindow_neoforge_3.2.0_MC_1.21.1.jar (solo cliente)
+engrasxpcolor-1.0.0.jar (solo cliente)
+Fusion (Connected Textures) (dependencia solo de cliente)
+WATERMEDIA: Binaries (solo cliente o puente)
+Athena (dependencia solo de cliente)
+Fabric API (solo cliente o puente)
+LambDynamicLights - Dynamic Lights (dependencia solo de cliente)
