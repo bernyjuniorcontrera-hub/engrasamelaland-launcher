@@ -292,7 +292,10 @@ public final class PruebaCliente {
         if (t == 788) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         foto(t, 792, "gui-inventario");
         if (t == 794) mc.setScreen(null);
-        if (t == 798) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 796) mc.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+        foto(t, 800, "gui-pausa");
+        if (t == 802) mc.setScreen(null);
+        if (t == 806) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {
