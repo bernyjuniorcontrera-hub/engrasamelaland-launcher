@@ -141,7 +141,7 @@ public final class Cuentos {
     /** Anuncio a todos de un cuento nuevo (subtítulo, sonido y mensaje en el chat). */
     static void anunciar(MinecraftServer s, CatalogoCuentos.Cuento c, String acaba) {
         for (ServerPlayer sp : s.getPlayerList().getPlayers()) {
-            subtitulo(sp, "Nuevo cuento en la hoguera: " + c.titulo(), c.luz2(), true, 100, true);
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Zona(c.titulo(), "Nuevo cuento en la hoguera", c.luz2()));
             sp.playNotifySound(Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.MASTER, 1f, 1f);
             avisoCartel(sp, c, acaba);
         }
@@ -417,12 +417,10 @@ public final class Cuentos {
                 boolean dentro = x.p.level().dimension() == DIM;
                 CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(x.p).getString("cuento"));
                 int tono = cu != null ? cu.luz2() : 0xD8DEE8;
-                if (dentro) {   // al llegar: el nombre del cuento y qué hay que hacer, como subtítulos
-                    subtitulo(x.p, x.titulo, tono, true, 60, true);
-                    subtitulo(x.p, x.texto, 0xFFFFFF, false, 70, true);
-                    subtitulo(x.p, "Para salir antes, mantén pulsada la Brasa del regreso.", 0xAAAAAA, false, 70, true);
+                if (dentro) {   // al llegar: el nombre del cuento como nombre de zona (lo que hay que hacer ya lo dice el objetivo)
+                    PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, "", tono));
                 } else {
-                    subtitulo(x.p, x.titulo + " · " + x.texto, tono, true, 90, true);
+                    PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, x.texto, tono));
                     x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
                 }
             }

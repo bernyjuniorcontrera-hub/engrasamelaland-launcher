@@ -137,7 +137,22 @@ public final class RedCuentos {
         }
     }
 
+    /** El nombre del cuento como nombre de zona (centrado, con líneas a los lados). */
+    public record Zona(String titulo, String linea, int color) implements CustomPacketPayload {
+        public static final Type<Zona> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "titulo_zona"));
+        public static final StreamCodec<FriendlyByteBuf, Zona> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeUtf(m.titulo); b.writeUtf(m.linea); b.writeInt(m.color); },
+                b -> new Zona(b.readUtf(), b.readUtf(), b.readInt()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(Zona m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> TituloZona.mostrar(m.titulo, m.linea, m.color));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(Zona.TYPE, Zona.CODEC, Zona::recibir);
         r.playToClient(Llamada.TYPE, Llamada.CODEC, Llamada::recibir);
         r.playToClient(Subtitulo.TYPE, Subtitulo.CODEC, Subtitulo::recibir);
         r.playToClient(AnillosLuz.TYPE, AnillosLuz.CODEC, AnillosLuz::recibir);
