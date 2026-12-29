@@ -289,7 +289,10 @@ public final class PruebaCliente {
         if (t == 776) { mc.player.getInventory().selected = 0; mc.player.setXRot(20f); }
         foto(t, 782, "objetos-diarios");
         if (t == 784) LOG.info("PRUEBA C tras el amuleto sigue vivo: {}", mc.player.isAlive());
-        if (t == 786) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 788) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        foto(t, 792, "gui-inventario");
+        if (t == 794) mc.setScreen(null);
+        if (t == 798) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {
