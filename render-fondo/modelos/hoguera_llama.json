@@ -1,0 +1,162 @@
+{
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "engrasacoins:block/hoguera_fuego",
+  "fuego": "engrasacoins:block/hoguera_fuego"
+ },
+ "elements": [
+  {
+   "from": [
+    -5,
+    1,
+    8
+   ],
+   "to": [
+    21,
+    31,
+    8
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    -5,
+    1,
+    8
+   ],
+   "to": [
+    21,
+    31,
+    8
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ],
+    "rescale": true
+   }
+  },
+  {
+   "from": [
+    -5,
+    1,
+    8
+   ],
+   "to": [
+    21,
+    31,
+    8
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    1,
+    -5
+   ],
+   "to": [
+    8,
+    31,
+    21
+   ],
+   "shade": false,
+   "faces": {
+    "east": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#fuego",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

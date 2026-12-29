@@ -1,0 +1,54 @@
+name: Render del fondo del menú (Blender)
+
+on:
+  push:
+    branches: [mod-engrasaman]
+    paths: ['render-fondo/**', '.github/workflows/render-fondo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cuadros:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        trozo: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Blender (bpy) y texturas
+        run: |
+          pip install -q bpy
+          python render-fondo/texturas_vanilla.py
+      - name: Render de 10 cuadros
+        run: |
+          D=$(( ${{ matrix.trozo }} * 10 )); H=$(( D + 9 ))
+          python render-fondo/escena.py --ancho 1280 --alto 720 --muestras 24 --desde $D --hasta $H --salida cuadros 2>&1 | grep -E "Saved|Error|Trace" || true
+          ls cuadros | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuadros-${{ matrix.trozo }}
+          path: cuadros/*.png
+  video:
+    needs: cuadros
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cuadros-*
+          path: todos
+          merge-multiple: true
+      - name: Video en bucle (10 s, 1920x1080)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls todos | wc -l
+          ffmpeg -y -loglevel error -framerate 20 -i todos/c%04d.png -vf "scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -crf 17 -preset slow -movflags +faststart fondo.mp4
+          ls -la fondo.mp4
+          mkdir -p /tmp/cap && cp fondo.mp4 /tmp/cap/ && cp todos/c0000.png todos/c0090.png /tmp/cap/
+          cd /tmp/cap && git init -q -b render-fondo && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "render $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" render-fondo
