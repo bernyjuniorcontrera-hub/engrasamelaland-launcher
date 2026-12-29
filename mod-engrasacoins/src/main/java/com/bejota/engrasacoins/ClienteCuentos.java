@@ -300,9 +300,8 @@ public final class ClienteCuentos {
             accion.active = enCuento || sentado;
         }
 
-        @Override
-        public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-            super.renderBackground(g, mx, my, pt);
+        /** Las tapas y las hojas del grimorio (se dibujan con el libro, dentro de su animación de entrada). */
+        private void tapas(GuiGraphics g) {
             int x = x0(), y = y0();
             // grimorio abierto: tapas de cuero, hojas de pergamino, esquinas de plata y un marco de tinta
             g.fill(x - 6, y - 6, x + ANCHO + 6, y + ALTO + 6, 0xFF000000);
@@ -323,6 +322,8 @@ public final class ClienteCuentos {
             // entrada: el libro crece un poco desde el centro (0,22 s)
             float k = Math.min(1f, (net.minecraft.Util.getMillis() - abierto) / 220f);
             k = 1 - (1 - k) * (1 - k) * (1 - k);
+            // el fondo borroso va quieto y a pantalla completa: solo el libro crece (antes se veía el cuadro del fondo creciendo)
+            renderBackground(g, mx, my, pt);
             g.pose().pushPose();
             g.pose().translate(width / 2f, height / 2f, 0);
             g.pose().scale(0.82f + 0.18f * k, 0.82f + 0.18f * k, 1f);
@@ -332,7 +333,8 @@ public final class ClienteCuentos {
         }
 
         private void pintar(GuiGraphics g, int mx, int my, float pt) {
-            super.render(g, mx, my, pt);
+            tapas(g);
+            for (var w : children()) if (w instanceof net.minecraft.client.gui.components.Renderable r) r.render(g, mx, my, pt);
             int x = x0(), y = y0();
             String cab = enCuento ? "La última hoja del cuento" : "Grimorio de los cuentos";
             g.drawString(font, cab, x + ANCHO / 2 - font.width(cab) / 2, y + 10, TEXTO_2, false);

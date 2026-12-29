@@ -382,7 +382,6 @@ public final class Cuentos {
         if (!libro.is(Registro.LIBRO.get())) for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Registro.LIBRO.get())) { libro = p.getInventory().getItem(i); break; }
         if (libro.is(Registro.LIBRO.get())) { r.cuento = CatalogoCuentos.de(libro); libro.shrink(1); }
         r.nivel.sendParticles(Particulas.HUMO.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 6, 0.2, 0.1, 0.2, 0.01);
-        r.nivel.sendParticles(Particulas.MOTA.get(), p.getX(), p.getEyeY() - 0.3, p.getZ(), 10, 0.25, 0.2, 0.25, 0.02);
         // la cámara se separa y gira alrededor de la hoguera, como en el modo construcción del pincel
         for (ServerPlayer sp : r.grupo) PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(fuego, DURACION + 5));
         // los sentados se calientan las manos y luego cabecean (lo ven todos los que están cerca)
@@ -413,7 +412,7 @@ public final class Cuentos {
                 int i = r.t / LINEA;
                 for (ServerPlayer sp : s) subtitulo(sp, r.cuento.narracion()[i], 0xFFFFFF, true, LINEA - 2, false);
             }
-            if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, r.cuento.titulo()));
+            if (r.t == NEGRO - 40) for (ServerPlayer sp : s) PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(40, 45, 50, ""));
             if (r.t >= DURACION) {
                 for (ServerPlayer sp : s) viajar(sp, r);
                 r.nivel.setBlockAndUpdate(r.fuego, r.original.getBlock() instanceof HogueraCuentos ? r.original.setValue(HogueraCuentos.CUENTO, false).setValue(HogueraCuentos.BRILLO, 14).setValue(HogueraCuentos.ALTURA, 0) : r.original);
@@ -428,10 +427,8 @@ public final class Cuentos {
                 boolean dentro = x.p.level().dimension() == DIM;
                 CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(x.p).getString("cuento"));
                 int tono = cu != null ? cu.luz2() : 0xD8DEE8;
-                if (dentro) {   // al llegar: el nombre del cuento como nombre de zona (lo que hay que hacer ya lo dice el objetivo)
-                    PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, "", tono));
-                } else {
-                    PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, x.texto, tono));
+                // sin letreros al entrar ni al salir (lo pidió así); al salir solo suena el aviso de cuento completado
+                if (!dentro) {
                     x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
                 }
             }
@@ -455,20 +452,8 @@ public final class Cuentos {
         ServerLevel n = r.nivel;
         double cx = r.fuego.getX() + 0.5, cy = r.fuego.getY() + 0.6, cz = r.fuego.getZ() + 0.5;
         float k = Math.min(1f, r.t / (float) NEGRO);
-        // remolino de llamas azules que sube
-        for (int i = 0; i < 3; i++) {
-            double a = (r.t * 0.35) + i * (Math.PI * 2 / 3);
-            double rad = 1.1 - 0.6 * ((r.t % 40) / 40.0);
-            double y = cy + ((r.t * 0.05 + i * 0.7) % 3.0);
-            n.sendParticles(Particulas.CHISPA.get(), cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad, 1, 0, 0.02, 0, 0.0);
-        }
         // humo alto
         if (r.t % 3 == 0) n.sendParticles(Particulas.HUMO.get(), cx, cy + 0.5, cz, 1, 0.15, 0.1, 0.15, 0.01);
-        // letras mágicas que van de los sentados al fuego
-        if (r.t % 2 == 0) for (ServerPlayer sp : sentados(n, r.fuego)) {
-            Vec3 d = new Vec3(cx - sp.getX(), cy + 0.5 - sp.getEyeY(), cz - sp.getZ());
-            n.sendParticles(Particulas.MOTA.get(), sp.getX(), sp.getEyeY() - 0.2, sp.getZ(), 0, d.x * 0.05, d.y * 0.05, d.z * 0.05, 1.0);   // motas que van al fuego
-        }
         if (r.t > LINEA && r.t % 2 == 0) n.sendParticles(Particulas.CHISPA.get(), cx, cy + 0.3, cz, (int) (1 + k * 2), 0.4, 0.2, 0.4, 0.03);
         // luz que parpadea
         if (r.t % 3 == 0 && n.getBlockState(r.fuego).getBlock() instanceof HogueraCuentos)
@@ -605,7 +590,7 @@ public final class Cuentos {
         List<ServerPlayer> quienes = soloEl ? List.of(p) : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radio));
         for (ServerPlayer sp : quienes) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
-            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, frase));
+            PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(35, 30, 55, ""));
             // al salir también: la cámara se separa y gira hasta que se cierran los ojos
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Camara(sp.blockPosition(), 60));   // la cámara se aleja girando alrededor del jugador
             sp.serverLevel().playSound(null, sp.blockPosition(), Sonidos.CUENTO_DESPERTAR.get(), SoundSource.PLAYERS, 1f, 1f);
