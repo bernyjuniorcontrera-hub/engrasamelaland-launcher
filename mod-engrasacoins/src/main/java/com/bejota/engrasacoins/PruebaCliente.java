@@ -310,9 +310,9 @@ public final class PruebaCliente {
         if (camara != null && t >= 824 && t < 836) mirar(Vec3.atCenterOf(plaza).add(0.5, 2.3, 5.2), Vec3.atCenterOf(plaza).add(0, 1.2, 0));
         foto(t, 830, "plaza-hoguera-2-cerca");
         if (t == 826) srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); sp.connection.teleport(plaza.getX() + 0.5, 201.2, plaza.getZ() - 2.5, 0f, 10f); Cuentos.sentar(sp, plaza.above().relative(Direction.NORTH, 3)); });
-        if (t == 832) srv.execute(() -> srv.overworld().setDayTime(6000));
+        if (t == 832) srv.execute(() -> srv.overworld().setDayTime(18000));
         if (camara != null && t >= 832 && t < 846) mirar(Vec3.atCenterOf(plaza).add(-7, 6, 8), Vec3.atCenterOf(plaza).add(0, 0.5, 0));
-        foto(t, 842, "plaza-hoguera-3-dia");
+        foto(t, 842, "plaza-hoguera-3-lejos");
         if (t == 848) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
