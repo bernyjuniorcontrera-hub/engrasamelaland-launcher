@@ -42,9 +42,11 @@
     ]
   },
   "hoguera_crepitar": {
-    "subtitle": "subtitulo.engrasacoins.cuentos.crepitar",
     "sounds": [
-      "engrasacoins:cuentos/hoguera_crepitar"
+      "engrasacoins:cuentos/hoguera_crepitar_1",
+      "engrasacoins:cuentos/hoguera_crepitar_2",
+      "engrasacoins:cuentos/hoguera_crepitar_3",
+      "engrasacoins:cuentos/hoguera_crepitar_4"
     ]
   },
   "brasa_carga": {
@@ -63,6 +65,21 @@
     "subtitle": "subtitulo.engrasacoins.cuentos.viaje",
     "sounds": [
       "engrasacoins:cuentos/cuento_viaje"
+    ]
+  },
+  "cuento_narracion": {
+    "sounds": [
+      "engrasacoins:cuentos/cuento_narracion"
+    ]
+  },
+  "grupo_silbato": {
+    "sounds": [
+      "engrasacoins:cuentos/grupo_silbato"
+    ]
+  },
+  "amuleto_roto": {
+    "sounds": [
+      "engrasacoins:cuentos/amuleto_roto"
     ]
   }
 }

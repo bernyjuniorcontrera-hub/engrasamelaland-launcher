@@ -1,6 +1,9 @@
-Sonidos de la hoguera de los cuentos, todos con licencia CC0 (dominio público) de OpenGameArt.org:
-- hoguera_crepitar: "Fire Crackling" de AntumDeluge — https://opengameart.org/content/fire-crackling
-- hoguera_activar: "Catching fire" (https://opengameart.org/content/catching-fire) + "Magic Spell SFX" magical_3 de JaggedStone (https://opengameart.org/content/magic-spell-sfx)
-- brasa_carga: "Magic Spell SFX" magical_1 de JaggedStone
-- cuento_despertar: "Magic Spell SFX" magical_5 de JaggedStone
-- cuento_viaje: "Teleport Spell" de Ogrebane — https://opengameart.org/content/teleport-spell
+Sonidos de la hoguera y de los objetos, de Pixabay (licencia de contenido de Pixabay, uso libre sin atribución obligatoria):
+- hoguera_crepitar_1..4: "Crackling Fire" de freesound_community — https://pixabay.com/sound-effects/nature-crackling-fire-14759/
+- cuento_narracion: "Mysterious Bells" de Alex_Jauk — https://pixabay.com/sound-effects/musical-mysterious-bells-147607/
+- hoguera_activar: "Fire Whoosh Flame Ignite Sound" de biww — https://pixabay.com/sound-effects/film-special-effects-fire-whoosh-flame-ignite-sound-561959/
+- brasa_carga: "Magic Aura Resonance 02 - Mystic Pulse" de TommasoMotteran — https://pixabay.com/sound-effects/film-special-effects-magic-aura-resonance-02-mystic-pulse-542698/
+- cuento_viaje: "Whoosh Bright Panning 6" de SoundReality — https://pixabay.com/sound-effects/film-special-effects-whoosh-bright-panning-6-620360/
+- cuento_despertar: "Magical Transition" de lucadialessandro — https://pixabay.com/sound-effects/musical-magical-transition-144153/
+- grupo_silbato: "Whistle Bird High" de The-Vampires-Monster — https://pixabay.com/sound-effects/nature-whistle-bird-high-whistling-call-whistle-332757/
+- amuleto_roto: "Glass Shatter 3" de freesound_community — https://pixabay.com/sound-effects/film-special-effects-glass-shatter-3-100155/

@@ -53,6 +53,9 @@ public final class Sonidos {
     public static final DeferredHolder<SoundEvent, SoundEvent> BRASA_CARGA = propio("brasa_carga");
     public static final DeferredHolder<SoundEvent, SoundEvent> CUENTO_DESPERTAR = propio("cuento_despertar");
     public static final DeferredHolder<SoundEvent, SoundEvent> CUENTO_VIAJE = propio("cuento_viaje");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUENTO_NARRACION = propio("cuento_narracion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRUPO_SILBATO = propio("grupo_silbato");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMULETO_ROTO = propio("amuleto_roto");
 
     private static int elegido = 3; // "d": dos monedas
 

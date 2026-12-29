@@ -141,7 +141,7 @@ public final class ObjetosDiarios {
             ItemStack st = p.getItemInHand(mano);
             p.getCooldowns().addCooldown(this, 30 * 20);
             if (p instanceof ServerPlayer sp) {
-                sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.6f, 1.5f);
+                sp.serverLevel().playSound(null, sp.blockPosition(), Sonidos.GRUPO_SILBATO.get(), SoundSource.PLAYERS, 1.6f, 1f);
                 PacketDistributor.sendToPlayersNear(sp.serverLevel(), null, sp.getX(), sp.getY(), sp.getZ(), 160,
                         new RedCuentos.Llamada(sp.getName().getString(), sp.getX(), sp.getY() + 2.4, sp.getZ(), 200));
             }
@@ -327,7 +327,7 @@ public final class ObjetosDiarios {
         p.fallDistance = 0;
         ServerLevel lv = p.serverLevel();
         anillo(lv, p, 24);
-        lv.playSound(null, p.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 0.8f);
+        lv.playSound(null, p.blockPosition(), Sonidos.AMULETO_ROTO.get(), SoundSource.PLAYERS, 1f, 1f);
         // dentro de un cuento despiertas en la hoguera del cuento; fuera, en la hoguera del pueblo
         ServerLevel destino; double x, y, z;
         if (lv.dimension() == Cuentos.DIM) { destino = lv; x = 0.5; y = 65; z = 0.5; }

@@ -473,7 +473,8 @@ public final class Cuentos {
         // luz que parpadea
         if (r.t % 3 == 0 && n.getBlockState(r.fuego).getBlock() instanceof HogueraCuentos)
             n.setBlock(r.fuego, n.getBlockState(r.fuego).setValue(HogueraCuentos.BRILLO, 11 + n.random.nextInt(5)), 2);
-        if (r.t % 30 == 10) n.playSound(null, r.fuego, Sonidos.HOGUERA_CREPITAR.get(), SoundSource.BLOCKS, 1.2f, 0.9f + n.random.nextFloat() * 0.2f);
+        if (r.t % 50 == 10) n.playSound(null, r.fuego, Sonidos.HOGUERA_CREPITAR.get(), SoundSource.BLOCKS, 1.0f, 0.95f + n.random.nextFloat() * 0.1f);
+        if (r.t == 5) n.playSound(null, r.fuego, Sonidos.CUENTO_NARRACION.get(), SoundSource.BLOCKS, 0.9f, 1f);   // campanas de fondo mientras se cuenta la historia
         
         // las llamas crecen con la historia y estallan en el viaje
         if (r.t == LINEA) altura(r, 1);

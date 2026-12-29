@@ -64,7 +64,7 @@ public class HogueraCuentos extends Block {
         if (r.nextInt(3) == 0) nivel.addParticle(Particulas.HUMO.get(), x + r.nextGaussian() * 0.15, y + 0.4, z + r.nextGaussian() * 0.15, 0, 0.03, 0);
         if (r.nextInt(s.getValue(CUENTO) ? 1 : 3) == 0)
             nivel.addParticle(Particulas.CHISPA.get(), x + r.nextGaussian() * 0.2, y + 0.2, z + r.nextGaussian() * 0.2, r.nextGaussian() * 0.01, 0.05 + r.nextFloat() * 0.05, r.nextGaussian() * 0.01);
-        if (r.nextInt(12) == 0)
-            nivel.playLocalSound(x, y, z, Sonidos.HOGUERA_CREPITAR.get(), SoundSource.BLOCKS, 0.6f + r.nextFloat() * 0.3f, 0.8f + r.nextFloat() * 0.4f, false);
+        if (r.nextInt(45) == 0)   // trozos de 3 s del crepitar, cada ~2 s de media
+            nivel.playLocalSound(x, y, z, Sonidos.HOGUERA_CREPITAR.get(), SoundSource.BLOCKS, 0.5f + r.nextFloat() * 0.2f, 0.95f + r.nextFloat() * 0.1f, false);
     }
 }
