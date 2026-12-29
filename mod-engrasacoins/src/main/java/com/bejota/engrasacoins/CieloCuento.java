@@ -120,7 +120,7 @@ public final class CieloCuento extends DimensionSpecialEffects {
                 // se apaga en los extremos de la cortina y late despacio
                 float borde = (float) Math.sin(Math.PI * (k1 + k2) / 2);
                 float late = 0.6f + 0.4f * (float) Math.sin(t * 0.03f + k1 * 5 + banda * 1.7f);
-                int a = (int) (90 * borde * late);
+                int a = (int) (190 * borde * late);
                 b.addVertex(m, x1, base, z1).setColor(cr, cg, cb, a);
                 b.addVertex(m, x2, base, z2).setColor(cr, cg, cb, a);
                 b.addVertex(m, x2, base + altura, z2).setColor(cr, cg, cb, 0);
