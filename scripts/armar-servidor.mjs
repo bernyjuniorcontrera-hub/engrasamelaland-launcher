@@ -92,6 +92,9 @@ while (cola.length) {
 }
 
 // 4) Config del server y datapacks del mundo.
+// Primero la config del pack (la misma que tienen los jugadores; p. ej. Dramatic Doors sin puertas con agua),
+// luego encima la propia del server (TAB, Styled Chat).
+fs.cpSync(path.join(src, 'modpack/overrides/config'), path.join(out, 'config'), { recursive: true });
 fs.cpSync(path.join(src, 'server/config'), path.join(out, 'config'), { recursive: true });
 const dp = path.join(out, 'world/datapacks');
 fs.mkdirSync(dp, { recursive: true });
