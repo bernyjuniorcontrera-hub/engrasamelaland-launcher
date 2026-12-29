@@ -49,6 +49,9 @@ jobs:
           ls -la servidor-engrasamelaland.zip
           gh release view servidor-holy >/dev/null 2>&1 || gh release create servidor-holy --prerelease --latest=false --target servidor-holy --title "Paquete del server (HolyHosting)" --notes "Mods, config y datapacks del server. No lo usa el launcher."
           gh release upload servidor-holy servidor-engrasamelaland.zip paquete/MODS-DEL-PAQUETE.txt --clobber
-      - uses: actions/upload-artifact@v4
+      - name: Guardar log en rama
         if: always()
-        with: { name: log-arranque, path: log-arranque.txt }
+        run: |
+          mkdir l && cp log-arranque.txt l/ 2>/dev/null; cp prueba/logs/debug.log l/ 2>/dev/null; cp paquete/MODS-DEL-PAQUETE.txt l/ 2>/dev/null; ls prueba/crash-reports 2>/dev/null && cp prueba/crash-reports/* l/ || true
+          cd l && git init -q && git checkout -q -b servidor-holy-log && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm log
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" servidor-holy-log
