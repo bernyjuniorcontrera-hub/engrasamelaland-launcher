@@ -126,6 +126,7 @@ public final class HudEngrasa {
     /** Si el aviso de la hoguera se está viendo (las monedas van justo debajo). */
     static boolean avisoVisible;
     private static long verHasta;
+    static void mostrarUnRato() { verHasta = net.minecraft.Util.getMillis() + 8_000; }
     public static void tick() {}
 
     /** Una sola línea pequeña, sin caja: dentro del cuento ("Busca la última hoja del cuento"), y fuera solo
