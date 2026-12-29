@@ -382,6 +382,9 @@ public final class Cuentos {
         // el fuego se vuelve blanco y plata (una fogata normal se cambia por la hoguera propia mientras dura)
         r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, r.cuento == null ? 0 : r.cuento.indice() & 3));
         r.nivel.playSound(null, fuego, Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 1.3f, 1f);
+        // anillos de luz en el suelo mientras se cuenta la historia (con una onda grande al empezar)
+        PacketDistributor.sendToPlayersNear(r.nivel, null, fuego.getX() + 0.5, fuego.getY(), fuego.getZ() + 0.5, 96,
+                new RedCuentos.AnillosLuz(fuego, r.cuento == null ? "cripta" : r.cuento.id(), DURACION, true));
         r.nivel.sendParticles(Particulas.DESTELLO.get(), fuego.getX() + 0.5, fuego.getY() + 0.9, fuego.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0);
     }
 
@@ -506,6 +509,7 @@ public final class Cuentos {
         plataforma(cuento, r.cuento);
         p.teleportTo(cuento, 0.5 + (p.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
         PacketDistributor.sendToPlayer(p, new RedCuentos.EnCuento(r.cuento.id(), true));
+        PacketDistributor.sendToPlayersNear(cuento, null, 0.5, 65, -2.5, 96, new RedCuentos.AnillosLuz(new BlockPos(0, 65, -3), r.cuento.id(), 90, true));
         AVISOS.add(new Aviso(p, p.server.getTickCount() + 25, r.cuento.titulo(), "Encuentra la última hoja del cuento para despertar"));
         if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
@@ -616,6 +620,7 @@ public final class Cuentos {
             PacketDistributor.sendToPlayer(sp, new RedCuentos.EnCuento(datos(sp).getString("cuento"), false));
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(0, 4, 14, "La hoguera te devuelve al cuento"));
             cuento.sendParticles(Particulas.DESTELLO.get(), 0.5, 66, -2.5, 2, 0.2, 0.2, 0.2, 0);
+            PacketDistributor.sendToPlayersNear(cuento, null, 0.5, 65, -2.5, 96, new RedCuentos.AnillosLuz(new BlockPos(0, 65, -3), datos(sp).getString("cuento"), 60, true));
             cuento.playSound(null, new BlockPos(0, 65, -3), Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 0.8f, 1.2f);
             if (!sp.getInventory().contains(st -> st.is(Registro.BRASA.get()))) sp.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
             return;

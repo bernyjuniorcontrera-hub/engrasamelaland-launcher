@@ -11,6 +11,12 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class Cliente {
     private Cliente() {}
 
+    /** El cielo de los cuentos: estrellas y auroras del color del cuento sobre la niebla. */
+    @SubscribeEvent
+    public static void cielos(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent e) {
+        e.register(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento"), new CieloCuento());
+    }
+
     @SubscribeEvent
     public static void capasHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
@@ -103,6 +109,7 @@ public final class Cliente {
         static void mundo(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
             Marcas.capturar(e);
             MarcadorAtril.pintar(e);
+            Anillos.pintar(e);
         }
     }
 

@@ -95,7 +95,22 @@ public final class RedCuentos {
         }
     }
 
+    /** Anillos de luz en el suelo alrededor de una hoguera, del color del cuento. */
+    public record AnillosLuz(net.minecraft.core.BlockPos centro, String cuento, int ticks, boolean onda) implements CustomPacketPayload {
+        public static final Type<AnillosLuz> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "anillos_luz"));
+        public static final StreamCodec<FriendlyByteBuf, AnillosLuz> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeBlockPos(m.centro); b.writeUtf(m.cuento); b.writeVarInt(m.ticks); b.writeBoolean(m.onda); },
+                b -> new AnillosLuz(b.readBlockPos(), b.readUtf(), b.readVarInt(), b.readBoolean()));
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void recibir(AnillosLuz m, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> Anillos.empezar(m.centro, m.cuento, m.ticks, m.onda));
+        }
+    }
+
     static void registrar(PayloadRegistrar r) {
+        r.playToClient(AnillosLuz.TYPE, AnillosLuz.CODEC, AnillosLuz::recibir);
         r.playToClient(EnCuento.TYPE, EnCuento.CODEC, EnCuento::recibir);
         r.playToClient(Cartel.TYPE, Cartel.CODEC, Cartel::recibir);
         r.playToClient(Pose.TYPE, Pose.CODEC, Pose::recibir);

@@ -34,6 +34,10 @@ public final class NieblaCuento {
         return mc.level != null && mc.level.dimension() == Cuentos.DIM;
     }
 
+    public static CatalogoCuentos.Cuento cuentoActual() {
+        return actual();
+    }
+
     private static CatalogoCuentos.Cuento actual() {
         return cuento != null ? cuento : CatalogoCuentos.TODOS.get(0);
     }

@@ -14,14 +14,15 @@ import java.util.List;
 public final class CatalogoCuentos {
     private CatalogoCuentos() {}
 
-    /** indice: el color de la tapa y del fuego (0 = azul de la Cripta). niebla: el color de la niebla dentro del cuento. */
-    public record Cuento(String id, String titulo, String gancho, String[] narracion, String epilogo, int indice, int niebla) {}
+    /** indice: el color de la tapa y del fuego (0 = azul de la Cripta). niebla: el color de la niebla dentro del cuento.
+     *  luz1 y luz2: los dos tonos de las luces del cuento (anillos del suelo, auroras). */
+    public record Cuento(String id, String titulo, String gancho, String[] narracion, String epilogo, int indice, int niebla, int luz1, int luz2) {}
 
     public static final List<Cuento> TODOS = List.of(
             new Cuento("cripta", "La Cripta de los Olvidados",
                     "Un rey enterrado bajo la colina que nunca quiso morir.",
                     new String[]{"Hace mucho tiempo, enterraron a un rey...", "Dicen que nunca quiso morir.", "Sus soldados de hueso aún vigilan la cripta.", "Cierras los ojos..."},
-                    "...y el rey, por fin, descansó.", 0, 0x2C4260)
+                    "...y el rey, por fin, descansó.", 0, 0x2C4260, 0x5FD6EC, 0xB9C8F5)
     );
 
     public static Cuento porId(String id) {
