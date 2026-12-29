@@ -235,6 +235,20 @@ public final class ObjetosDiarios {
         });
     }
 
+    /** Un sitio libre junto a la hoguera (suelo firme y dos bloques de aire), para no aparecer dentro de un tronco o una pared. */
+    private static BlockPos sitioLibre(ServerLevel l, BlockPos h) {
+        for (int r = 2; r <= 5; r++)
+            for (int dy = 1; dy >= -2; dy--)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos p = h.offset(dx, dy, dz);
+                        if (l.getBlockState(p).getCollisionShape(l, p).isEmpty() && l.getBlockState(p.above()).getCollisionShape(l, p.above()).isEmpty()
+                                && l.getBlockState(p.below()).isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP)) return p;
+                    }
+        return l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, h.south(3));
+    }
+
     /** Chispas en un anillo a los pies que suben (lejos de la cámara, para que no tapen la vista en primera persona). */
     private static void anillo(ServerLevel lv, ServerPlayer p, int n) {
         for (int i = 0; i < n; i++) {
@@ -320,8 +334,7 @@ public final class ObjetosDiarios {
         else {
             destino = p.server.overworld();
             BlockPos h = Hogueras.de(p.server).masCerca(destino.getSharedSpawnPos());
-            if (h == null) h = destino.getSharedSpawnPos();
-            else h = h.south(2);
+            h = h == null ? destino.getSharedSpawnPos() : sitioLibre(destino, h);
             x = h.getX() + 0.5; y = h.getY(); z = h.getZ() + 0.5;
         }
         p.teleportTo(destino, x, y, z, p.getYRot(), 0f);

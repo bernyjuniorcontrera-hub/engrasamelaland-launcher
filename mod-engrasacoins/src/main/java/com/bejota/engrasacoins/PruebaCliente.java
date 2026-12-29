@@ -263,7 +263,7 @@ public final class PruebaCliente {
             // el amuleto salva de la muerte
             sp.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(ObjetosDiarios.AMULETO.get()));
             sp.hurt(sp.damageSources().genericKill(), 1000f);
-            LOG.info("PRUEBA C amuleto: vivo {}, vida {}, amuleto gastado {}", sp.isAlive(), sp.getHealth(), !sp.getInventory().contains(st -> st.is(ObjetosDiarios.AMULETO.get())));
+            LOG.info("PRUEBA C amuleto: vivo {}, vida {}, amuleto gastado {}, sitio {} (libre {})", sp.isAlive(), sp.getHealth(), !sp.getInventory().contains(st -> st.is(ObjetosDiarios.AMULETO.get())), sp.blockPosition(), !sp.isInWall());
             // corazón de brasa
             float antes = sp.getMaxHealth();
             sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ObjetosDiarios.CORAZON.get(), 4));
@@ -288,6 +288,7 @@ public final class PruebaCliente {
         });
         if (t == 776) { mc.player.getInventory().selected = 0; mc.player.setXRot(20f); }
         foto(t, 782, "objetos-diarios");
+        if (t == 784) LOG.info("PRUEBA C tras el amuleto sigue vivo: {}", mc.player.isAlive());
         if (t == 786) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
