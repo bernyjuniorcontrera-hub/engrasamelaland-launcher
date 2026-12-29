@@ -286,8 +286,9 @@ public final class PruebaCliente {
             LOG.info("PRUEBA C fragmentos en 200 cofres: mazmorra {}, aldea {}", enMazmorra, enAldea);
             for (int i = 0; i < ObjetosDiarios.todos().size(); i++) if (i < 9) sp.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(ObjetosDiarios.todos().get(i).get()));
         });
-        foto(t, 740, "objetos-diarios");
-        if (t == 744) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 776) { mc.player.getInventory().selected = 0; mc.player.setXRot(20f); }
+        foto(t, 782, "objetos-diarios");
+        if (t == 786) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {
