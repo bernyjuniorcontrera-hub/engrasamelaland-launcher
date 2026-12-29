@@ -20,9 +20,8 @@ public final class Config {
             .define("mostrar", true);
 
     public static final ModConfigSpec.BooleanValue HUD_PROPIO = B
-            .comment("HUD de Engrasamelaland: vida y hambre en barras con números y la experiencia en una barra fina.",
-                    "Ponlo en false para volver a los corazones y muslos de siempre.")
-            .define("hud_propio", true);
+            .comment("Vida y hambre en barras con números (desactivado: se usan los corazones y muslos de siempre).")
+            .define("barras_vida_hambre", false);
 
     public static final ModConfigSpec.BooleanValue AVISO_HOGUERA = B
             .comment("Dentro de un cuento, mostrar arriba a la derecha el objetivo (buscar o leer la última hoja).")
