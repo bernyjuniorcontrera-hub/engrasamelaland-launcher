@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "engrasacoins:item/pescado_ahumado"
+ }
+}

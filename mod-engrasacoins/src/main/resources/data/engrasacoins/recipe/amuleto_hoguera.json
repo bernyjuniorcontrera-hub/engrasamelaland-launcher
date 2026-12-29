@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " S ",
+  "FGF",
+  " F "
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  },
+  "F": {
+   "item": "engrasacoins:fragmento_brasa"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "engrasacoins:amuleto_hoguera",
+  "count": 1
+ }
+}

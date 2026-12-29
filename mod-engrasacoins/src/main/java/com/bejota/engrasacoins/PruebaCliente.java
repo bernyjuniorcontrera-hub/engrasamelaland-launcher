@@ -255,7 +255,39 @@ public final class PruebaCliente {
         if (t == 722) srv.execute(() -> srv.getPlayerList().getPlayer(id).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0)));
         if (t == 724) HudMonedas.mostrar();
         foto(t, 727, "hud-veneno");
-        if (t == 732) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        // objetos del día a día
+        if (t == 734) srv.execute(() -> {
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            sp.removeAllEffects();
+            sp.setHealth(sp.getMaxHealth());
+            // el amuleto salva de la muerte
+            sp.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(ObjetosDiarios.AMULETO.get()));
+            sp.hurt(sp.damageSources().genericKill(), 1000f);
+            LOG.info("PRUEBA C amuleto: vivo {}, vida {}, amuleto gastado {}", sp.isAlive(), sp.getHealth(), !sp.getInventory().contains(st -> st.is(ObjetosDiarios.AMULETO.get())));
+            // corazón de brasa
+            float antes = sp.getMaxHealth();
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ObjetosDiarios.CORAZON.get(), 4));
+            for (int i = 0; i < 4; i++) ObjetosDiarios.CORAZON.get().use(sp.level(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            LOG.info("PRUEBA C corazones de brasa: vida máxima {} -> {} (máximo +6), sobran {}", antes, sp.getMaxHealth(), sp.getMainHandItem().getCount());
+            // un plato de la posada
+            var plato = new net.minecraft.world.item.ItemStack(ObjetosDiarios.SOPA_VIAJERO.get());
+            sp.getFoodData().setFoodLevel(10);
+            plato.finishUsingItem(sp.level(), sp);
+            LOG.info("PRUEBA C sopa del viajero: efecto {}, escalón {}", sp.hasEffect(ObjetosDiarios.PASO_LIGERO), sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT));
+            // fragmentos en los cofres de mazmorra (y no en los de aldea)
+            int enMazmorra = 0, enAldea = 0;
+            for (String tabla : new String[]{"chests/simple_dungeon", "chests/village/village_weaponsmith"}) {
+                var lt = srv.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.withDefaultNamespace(tabla)));
+                for (int i = 0; i < 200; i++) {
+                    var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(sp.serverLevel()).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, sp.position()).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                    for (var st : lt.getRandomItems(params)) if (st.is(ObjetosDiarios.FRAGMENTO.get())) { if (tabla.contains("village")) enAldea++; else enMazmorra++; }
+                }
+            }
+            LOG.info("PRUEBA C fragmentos en 200 cofres: mazmorra {}, aldea {}", enMazmorra, enAldea);
+            for (int i = 0; i < ObjetosDiarios.todos().size(); i++) if (i < 9) sp.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(ObjetosDiarios.todos().get(i).get()));
+        });
+        foto(t, 740, "objetos-diarios");
+        if (t == 744) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {

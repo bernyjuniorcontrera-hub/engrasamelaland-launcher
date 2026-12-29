@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " F ",
+  "FAF",
+  " F "
+ ],
+ "key": {
+  "F": {
+   "item": "engrasacoins:fragmento_brasa"
+  },
+  "A": {
+   "item": "minecraft:golden_apple"
+  }
+ },
+ "result": {
+  "id": "engrasacoins:corazon_brasa",
+  "count": 1
+ }
+}

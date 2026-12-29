@@ -111,6 +111,7 @@ public final class Cliente {
             Marcas.capturar(e);
             MarcadorAtril.pintar(e);
             Anillos.pintar(e);
+            Llamadas.pintar(e);
         }
     }
 

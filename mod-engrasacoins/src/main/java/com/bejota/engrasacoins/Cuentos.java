@@ -380,6 +380,7 @@ public final class Cuentos {
         // el fuego se vuelve blanco y plata (una fogata normal se cambia por la hoguera propia mientras dura)
         r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, r.cuento == null ? 0 : r.cuento.indice() & 3));
         r.nivel.playSound(null, fuego, Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 1.3f, 1f);
+        if (r.nivel.dimension() == net.minecraft.world.level.Level.OVERWORLD) ObjetosDiarios.Hogueras.de(r.nivel.getServer()).poner(fuego);
         // anillos de luz en el suelo mientras se cuenta la historia (con una onda grande al empezar)
         PacketDistributor.sendToPlayersNear(r.nivel, null, fuego.getX() + 0.5, fuego.getY(), fuego.getZ() + 0.5, 96,
                 new RedCuentos.AnillosLuz(fuego, r.cuento == null ? "cripta" : r.cuento.id(), DURACION, true));
@@ -656,8 +657,10 @@ public final class Cuentos {
         for (int i = 0; i < p.getInventory().getContainerSize(); i++)
             if (p.getInventory().getItem(i).is(Registro.BRASA.get()) || p.getInventory().getItem(i).is(Registro.HOJA.get())) p.getInventory().setItem(i, ItemStack.EMPTY);   // solo sirven dentro
         CatalogoCuentos.Cuento hecho = CatalogoCuentos.porId(datos(p).getString("cuento"));
-        if (COMPLETADOS.remove(p.getUUID()) && hecho != null)
-            AVISOS.add(new Aviso(p, s.getTickCount() + 70, "Cuento completado", hecho.titulo()));
+        if (COMPLETADOS.remove(p.getUUID()) && hecho != null) {
+            AVISOS.add(new Aviso(p, s.getTickCount() + 70, hecho.titulo(), "Cuento completado"));
+            ObjetosDiarios.premioCuento(p, hecho.id());   // la primera vez: un corazón de brasa
+        }
         if (n.getBlockState(b).is(BlockTags.LOGS)) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
     }
 }
