@@ -1,0 +1,61 @@
+name: Grabar fondo del menú (Engrasaman en la hoguera)
+
+on:
+  push:
+    branches: [mod-engrasaman]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  grabar:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[fondo]')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mod-engrasaman
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: gradle build --no-daemon -q
+      - name: Mundo y mods (Engrasacoins para la hoguera grande)
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          timeout 900 gradle runServer --no-daemon > servidor.log 2>&1 || true
+          mkdir -p run/saves && rm -rf run/saves/prueba && cp -r run/world run/saves/prueba
+          gradle modsDePrueba --no-daemon -q
+          git fetch -q origin mod-engrasacoins
+          git show origin/mod-engrasacoins:mod-engrasacoins/dist/engrasacoins-1.21.1-1.0.0.jar > run/mods/engrasacoins-1.21.1-1.0.0.jar
+          ls -la run/mods
+          printf "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\nsimulationDistance:6\nguiScale:2\njoinedFirstServer:true\nfov:0.0\nparticles:0\nsoundCategory_master:0.0\n" > run/options.txt
+      - name: Grabar
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils ffmpeg > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 3000 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient -Pfondo --no-daemon > cliente.log 2>&1 || true
+          grep -E "FONDO|Exception|ERROR|Caused by" cliente.log | head -60 || true
+          ls run/screenshots | head; ls run/screenshots | grep -c fondo-f || true
+      - name: Juntar en video en bucle (10 s)
+        run: |
+          cd run/screenshots
+          ffmpeg -y -loglevel error -framerate 20 -i fondo-f%04d.png -filter_complex "[0]split[a][b];[a]trim=2:12,setpts=PTS-STARTPTS[m];[b]trim=0:2,setpts=PTS-STARTPTS[h];[m][h]xfade=transition=fade:duration=2:offset=8,format=yuv420p" -c:v libx264 -crf 18 -preset veryfast -movflags +faststart fondo.mp4
+          ls -la fondo.mp4
+      - name: Subir a la rama capturas-fondo
+        if: always()
+        run: |
+          rm -rf /tmp/cap && mkdir -p /tmp/cap
+          cp run/screenshots/fondo.mp4 run/screenshots/fondo-encuadre.png /tmp/cap/ 2>/dev/null || true
+          for f in 0000 0060 0120 0180; do cp run/screenshots/fondo-f$f.png /tmp/cap/ 2>/dev/null || true; done
+          grep -E "FONDO|Caused by" cliente.log > /tmp/cap/resumen.txt || true
+          cd /tmp/cap && git init -q -b capturas-fondo && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "fondo $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-fondo

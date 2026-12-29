@@ -34,8 +34,11 @@ neoForge {
     runs {
         client {
             client()
-            systemProperty 'engrasaman.pruebacpm', 'true'
-            programArguments.addAll '--quickPlaySingleplayer', 'prueba', '--width', '960', '--height', '600'
+            // -Pfondo: graba el fondo del menú (Engrasaman en la hoguera) en vez de la prueba de siempre
+            def fondo = providers.gradleProperty('fondo').isPresent()
+            systemProperty 'engrasaman.pruebacpm', fondo ? 'false' : 'true'
+            systemProperty 'engrasaman.fondo', fondo ? 'true' : 'false'
+            programArguments.addAll '--quickPlaySingleplayer', 'prueba', '--width', fondo ? '1920' : '960', '--height', fondo ? '1080' : '600'
         }
         server {
             server()

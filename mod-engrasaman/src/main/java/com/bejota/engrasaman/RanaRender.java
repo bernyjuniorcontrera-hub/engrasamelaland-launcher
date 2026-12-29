@@ -36,6 +36,7 @@ public class RanaRender extends GeoEntityRenderer<RanaEntity> {
         @Override
         protected ItemStack getStackForBone(GeoBone hueso, RanaEntity rana) {
             if (rana.portador == null) return null;
+            if (rana.portador.isPassenger() && RanaModelo.leyendo(rana.portador)) return null;   // el libro lo dibuja el modelo, abierto
             ItemStack principal = rana.portador.getMainHandItem(), otra = rana.portador.getOffhandItem();
             return switch (hueso.getName()) {
                 case "item_r" -> diestro(rana) ? principal : otra;

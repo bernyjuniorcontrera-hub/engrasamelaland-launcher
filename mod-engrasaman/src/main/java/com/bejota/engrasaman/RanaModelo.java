@@ -27,6 +27,17 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         if (b != null) b.setRotX(b.getRotX() + rad);
     }
 
+    /** Si el que lleva la rana tiene un libro en la mano (para la pose de lectura sentado). */
+    public static boolean leyendo(net.minecraft.world.entity.player.Player p) {
+        for (var st : new net.minecraft.world.item.ItemStack[]{p.getMainHandItem(), p.getOffhandItem()}) {
+            if (st.isEmpty()) continue;
+            if (st.is(net.minecraft.world.item.Items.BOOK) || st.is(net.minecraft.world.item.Items.WRITTEN_BOOK) || st.is(net.minecraft.world.item.Items.WRITABLE_BOOK)) return true;
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+            if (id.contains("libro") || id.contains("grimorio")) return true;
+        }
+        return false;
+    }
+
     @Override
     public void setCustomAnimations(RanaEntity rana, long id, AnimationState<RanaEntity> estado) {
         super.setCustomAnimations(rana, id, estado);
@@ -78,6 +89,41 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             }
             if (pipaBoca != null) pipaBoca.setHidden(!ocupada || conBaston);
             if (baston != null) baston.setHidden(ocupada || !conBaston);
+        }
+        // sentado (en la hoguera): piernas hacia delante; con un libro en la mano lo lee abierto, con la pipa en la boca
+        boolean sentado = rana.portador != null && rana.portador.isPassenger() && rana.baile == null;
+        boolean lee = sentado && leyendo(rana.portador);
+        GeoBone libro = getAnimationProcessor().getBone("libro"), hoja = getAnimationProcessor().getBone("hoja");
+        if (libro != null) libro.setHidden(!lee);
+        if (hoja != null) hoja.setHidden(!lee);
+        if (sentado) {
+            fijar("leg_l", 1.35f); fijar("leg_r", 1.35f);
+            GeoBone pl = getAnimationProcessor().getBone("leg_l"), pr = getAnimationProcessor().getBone("leg_r");
+            if (pl != null) pl.setRotY(-0.25f);
+            if (pr != null) pr.setRotY(0.25f);
+        }
+        if (lee) {
+            float t = (rana.level().getGameTime() % 24000L) + estado.getPartialTick();
+            float resp = Mth.sin(t * 0.08f) * 0.03f;   // respira despacio
+            fijar("arm_r", 0.95f + resp); fijar("arm_l", 0.95f + resp);
+            GeoBone ar = getAnimationProcessor().getBone("arm_r"), al = getAnimationProcessor().getBone("arm_l");
+            if (ar != null) { ar.setRotY(0.45f); ar.setRotZ(0f); }
+            if (al != null) { al.setRotY(-0.45f); al.setRotZ(0f); }
+            if (cabeza != null) cabeza.setRotX(-0.32f + resp);
+            px = 0; py = -0.45f;   // los ojos en las páginas
+            GeoBone pipa = getAnimationProcessor().getBone("pipe"), pipaBoca = getAnimationProcessor().getBone("pipe_mouth"), baston = getAnimationProcessor().getBone("staff");
+            if (pipa != null) pipa.setHidden(true);
+            if (pipaBoca != null) pipaBoca.setHidden(false);
+            if (baston != null) baston.setHidden(true);
+            if (libro != null) { libro.setRotX(-0.55f + resp); libro.setPosY(resp * 4f); }
+            // cada 10 s pasa una hoja de derecha a izquierda (1,2 s)
+            if (hoja != null) {
+                float ciclo = (t % 200f) / 24f;
+                float k = Mth.clamp(ciclo, 0f, 1f);
+                k = k * k * (3f - 2f * k);
+                hoja.setRotZ(-0.17f + k * (Mth.PI + 0.34f));
+                hoja.setHidden(ciclo > 1.05f);   // al terminar, la hoja ya es parte de la página de la izquierda
+            }
         }
         // bailes de Emotecraft: cada parte del jugador mueve el hueso de la rana que le toca (vanilla → GeckoLib: x y y al revés)
         if (rana.baile != null) {
