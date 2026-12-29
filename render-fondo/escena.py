@@ -342,18 +342,25 @@ for f in range(0, N + 1):
 # humo de la pipa: cubitos grises que suben y se deshacen (ciclo de 50)
 m_humo = bpy.data.materials.new('humo'); m_humo.use_nodes = True
 bsdf = m_humo.node_tree.nodes['Principled BSDF']; bsdf.inputs['Base Color'].default_value = (0.75, 0.75, 0.78, 1)
-bsdf.inputs['Alpha'].default_value = 0.45; bsdf.inputs['Roughness'].default_value = 1
-pipa = huesos['pipe_mouth'][0]
-bpy.context.view_layer.update()
-boca = pipa.matrix_world @ Vector((M(Vector((-4.0, 14.8, -8.0)) / 16 - M(huesos['pipe_mouth'][1]))))
+bsdf.inputs['Alpha'].default_value = 0.6; bsdf.inputs['Roughness'].default_value = 1
 def cubito(nombre, lado, mat):
     me = bpy.data.meshes.new(nombre); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=lado); bm.to_mesh(me); bm.free()
     me.materials.append(mat); ob = bpy.data.objects.new(nombre, me); bpy.context.collection.objects.link(ob); return ob
+# la boca de la cazoleta de la pipa, fotograma a fotograma (la cabeza se mueve al respirar)
+pm = bpy.data.objects['pipe_mouth_m']
+BOCA = {}
+for f in range(0, N + 1, 2):
+    esc.frame_set(f); bpy.context.view_layer.update()
+    vs = [pm.matrix_world @ v.co for v in pm.data.vertices]
+    zt = max(v.z for v in vs)
+    arriba = [v for v in vs if v.z > zt - 0.004]
+    BOCA[f] = sum(arriba, Vector()) / len(arriba)
+boca = BOCA[0]
 for i in range(5):
-    ob = cubito(f'humo{i}', 0.035, m_humo)
+    ob = cubito(f'humo{i}', 0.045, m_humo)
     for f in range(0, N + 1, 2):
         t = ((f / 50.0) + i / 5) % 1
-        ob.location = boca + Vector((0.08 * math.sin(t * 6 + i), 0.05 * math.cos(t * 5), 0.05 + t * 0.9))
+        ob.location = BOCA[f] + Vector((0.06 * math.sin(t * 6 + i) * t, 0.04 * math.cos(t * 5) * t, 0.02 + t * 0.9))
         s = 0.6 + 1.2 * t; ob.scale = (s, s, s)
         ob.keyframe_insert('location', frame=f); ob.keyframe_insert('scale', frame=f)
         ob.hide_render = t > 0.92; ob.keyframe_insert('hide_render', frame=f)
@@ -421,6 +428,13 @@ cam.dof.focus_distance = (M((0.5, 1.0, -2.5)) - M(cp)).length
 
 if '--claro' in args:
     luna.energy = 4; fondo.inputs['Strength'].default_value = 40; vol.inputs['Density'].default_value = 0
+if '--sinrender' in args:
+    bpy.context.view_layer.update()
+    pm = bpy.data.objects['pipe_mouth_m']
+    vs = [pm.matrix_world @ v.co for v in pm.data.vertices]
+    print('PIPA min', [round(min(v[i] for v in vs), 3) for i in range(3)], 'max', [round(max(v[i] for v in vs), 3) for i in range(3)])
+    print('HUMO', [round(c, 3) for c in boca])
+    sys.exit(0)
 os.makedirs(SALIDA, exist_ok=True)
 if FOTO >= 0:
     esc.frame_set(FOTO)
