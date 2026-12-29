@@ -30,7 +30,7 @@ public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
         int x = leftPos, y = topPos;
         // arriba (título), una franja lisa estirada para la zona de las monedas, y abajo el inventario
         g.blit(TOLVA, x, y, 0, 0, imageWidth, ARRIBA, 256, 256);
-        g.blit(TOLVA, x, y + ARRIBA, imageWidth, MEDIO, 0, 12, imageWidth, 1, 256, 256);
+        for (int k = 0; k < MEDIO; k += 11) g.blit(TOLVA, x, y + ARRIBA + k, 0, 6, imageWidth, Math.min(11, MEDIO - k), 256, 256);   // trozos lisos del pergamino, sin estirar
         g.blit(TOLVA, x, y + ARRIBA + MEDIO, 0, ABAJO_V, imageWidth, ABAJO_ALTO, 256, 256);
         for (int t = 0; t < 3; t++) {
             Slot s = menu.slots.get(t);
@@ -41,6 +41,13 @@ public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
             String nombre = Monedas.NOMBRES[t];
             g.drawString(font, nombre, cx - font.width(nombre) / 2, y + s.y + 30, NOMBRE, false);
         }
+    }
+
+    /** En los huecos de las monedas no se pinta el número encima: la cuenta ya va debajo. */
+    @Override
+    protected void renderSlot(GuiGraphics g, Slot s) {
+        if (s.index < 3 && s.hasItem()) { g.renderItem(s.getItem(), s.x, s.y); return; }
+        super.renderSlot(g, s);
     }
 
     @Override
