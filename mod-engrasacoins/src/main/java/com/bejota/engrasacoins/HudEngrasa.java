@@ -34,8 +34,9 @@ public final class HudEngrasa {
 
     /** Se llama antes de cada capa vanilla: tapa las de vida, hambre y experiencia y pinta las propias. */
     public static void antesDeCapa(RenderGuiLayerEvent.Pre e) {
-        if (!activo()) return;
         var n = e.getName();
+        if (n.equals(VanillaGuiLayers.EFFECTS) && Config.OCULTAR_ICONOS_EFECTOS.get()) { e.setCanceled(true); return; }
+        if (!activo()) return;
         Minecraft mc = Minecraft.getInstance();
         GuiGraphics g = e.getGuiGraphics();
         if (n.equals(VanillaGuiLayers.PLAYER_HEALTH)) {
@@ -136,13 +137,8 @@ public final class HudEngrasa {
         Minecraft mc = Minecraft.getInstance();
         if (!Config.AVISO_HOGUERA.get() || mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || ClienteCuentos.conCamara()) return;
         boolean dentro = mc.level != null && mc.level.dimension() == Cuentos.DIM;
-        String linea;
-        if (dentro) {
-            linea = mc.player.getInventory().contains(st -> st.is(Registro.HOJA.get())) ? "Lee la última hoja para despertar" : "Busca la última hoja del cuento";
-        } else {
-            if (cartel == null || net.minecraft.Util.getMillis() > verHasta) return;
-            linea = "En la hoguera: " + cartel.titulo();
-        }
+        if (!dentro) return; // fuera del cuento ya avisan el anuncio grande y el chat
+        String linea = mc.player.getInventory().contains(st -> st.is(Registro.HOJA.get())) ? "Lee la última hoja para despertar" : "Busca la última hoja del cuento";
         avisoVisible = true;
         Font f = mc.font;
         float esc = 0.7f;
@@ -151,7 +147,7 @@ public final class HudEngrasa {
         g.pose().pushPose();
         g.pose().translate(x - 10, y - 1, 0);
         g.pose().scale(0.55f, 0.55f, 1);
-        g.renderItem(new ItemStack(dentro ? Registro.HOJA.get() : Registro.LIBRO.get()), 0, 0);
+        g.renderItem(new ItemStack(Registro.HOJA.get()), 0, 0);
         g.pose().popPose();
         g.pose().pushPose();
         g.pose().translate(x, y + 1, 0);

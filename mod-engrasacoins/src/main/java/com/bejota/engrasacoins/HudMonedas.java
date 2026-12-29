@@ -147,7 +147,7 @@ public final class HudMonedas {
         boolean medio = Config.ESQUINA.get() == Config.Esquina.DEBAJO_DEL_MINIMAPA;
         int y = barra ? g.guiHeight() - 15 : medio ? HudEngrasa.panelY() + (HudEngrasa.avisoVisible ? 10 : 0) : 4;
         if (medio) derecha = true;
-        if (derecha && !medio) {
+        if (derecha && !medio && !Config.OCULTAR_ICONOS_EFECTOS.get()) {
             // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
             boolean buenos = false, malos = false;
             for (MobEffectInstance efecto : player.getActiveEffects()) {

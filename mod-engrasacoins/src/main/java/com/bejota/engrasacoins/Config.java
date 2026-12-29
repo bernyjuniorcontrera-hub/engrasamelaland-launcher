@@ -25,8 +25,12 @@ public final class Config {
             .define("hud_propio", true);
 
     public static final ModConfigSpec.BooleanValue AVISO_HOGUERA = B
-            .comment("Mostrar a la derecha el cuento que hay en la hoguera (y la última hoja dentro del cuento).")
+            .comment("Dentro de un cuento, mostrar arriba a la derecha el objetivo (buscar o leer la última hoja).")
             .define("aviso_hoguera", true);
+
+    public static final ModConfigSpec.BooleanValue OCULTAR_ICONOS_EFECTOS = B
+            .comment("Esconder los iconos de efectos de Minecraft (arriba a la derecha): los efectos ya salen en la lista de InventoryHUD.")
+            .define("ocultar_iconos_efectos", true);
 
     public static final ModConfigSpec.IntValue ALTURA_PANEL = B
             .comment("A qué altura (desde arriba) va el panel de la derecha con el aviso de la hoguera y las monedas;",
