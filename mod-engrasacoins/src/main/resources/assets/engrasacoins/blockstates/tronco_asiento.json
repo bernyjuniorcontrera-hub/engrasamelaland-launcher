@@ -1,0 +1,11 @@
+{
+ "variants": {
+  "eje=x": {
+   "model": "engrasacoins:block/tronco_asiento"
+  },
+  "eje=z": {
+   "model": "engrasacoins:block/tronco_asiento",
+   "y": 90
+  }
+ }
+}

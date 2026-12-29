@@ -184,17 +184,22 @@ public final class Cuentos {
         if (!p.getMainHandItem().isEmpty() && !p.getMainHandItem().is(Registro.LIBRO.get())) return;   // con la mano vacía o con el libro
         BlockPos b = e.getPos();
         Level nivel = e.getLevel();
-        if (!nivel.getBlockState(b).is(BlockTags.LOGS) || !nivel.getBlockState(b.above()).isAir()) return;
+        if (!esAsiento(nivel.getBlockState(b)) || !nivel.getBlockState(b.above()).isAir()) return;
         if (hoguera(nivel, b) == null) return;   // en el cliente vale cualquier fogata; el servidor solo acepta las de los cuentos
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (!nivel.isClientSide) sentar((ServerPlayer) p, b);
     }
 
+    /** Donde uno se puede sentar junto a la hoguera: un tronco cualquiera o el tronco tumbado. */
+    static boolean esAsiento(net.minecraft.world.level.block.state.BlockState s) {
+        return s.is(BlockTags.LOGS) || s.getBlock() instanceof TroncoAsiento;
+    }
+
     static void sentar(ServerPlayer p, BlockPos tronco) {
         Asiento a = Registro.ASIENTO.get().create(p.serverLevel());
         if (a == null) return;
-        a.moveTo(tronco.getX() + 0.5, tronco.getY() + 1.0, tronco.getZ() + 0.5);
+        a.moveTo(tronco.getX() + 0.5, tronco.getY() + (p.level().getBlockState(tronco).getBlock() instanceof TroncoAsiento ? TroncoAsiento.ALTO : 1.0), tronco.getZ() + 0.5);
         p.serverLevel().addFreshEntity(a);
         p.startRiding(a, true);
         // mirando al fuego
@@ -429,7 +434,7 @@ public final class Cuentos {
         for (Iterator<Sentar> it = SENTAR.iterator(); it.hasNext(); ) {
             Sentar x = it.next();
             if (x.p.getServer().getTickCount() < x.cuando) continue;
-            if (!x.p.hasDisconnected() && !x.p.isPassenger() && x.p.level().getBlockState(x.tronco).is(BlockTags.LOGS)) sentar(x.p, x.tronco);
+            if (!x.p.hasDisconnected() && !x.p.isPassenger() && esAsiento(x.p.level().getBlockState(x.tronco))) sentar(x.p, x.tronco);
             it.remove();
         }
         for (Iterator<Viaje> it = VIAJES.iterator(); it.hasNext(); ) {
@@ -659,6 +664,6 @@ public final class Cuentos {
             AVISOS.add(new Aviso(p, s.getTickCount() + 70, hecho.titulo(), "Cuento completado"));
             ObjetosDiarios.premioCuento(p, hecho.id());   // la primera vez: un corazón de brasa
         }
-        if (n.getBlockState(b).is(BlockTags.LOGS)) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
+        if (esAsiento(n.getBlockState(b))) SENTAR.add(new Sentar(p, b, s.getTickCount() + 4));   // despierta sentado en su tronco (tras llegar del todo)
     }
 }

@@ -37,11 +37,14 @@ public final class Registro {
                     .mapColor(net.minecraft.world.level.material.MapColor.PODZOL).strength(2.0f).noOcclusion()
                     .sound(net.minecraft.world.level.block.SoundType.WOOD)
                     .lightLevel(s -> s.getValue(HogueraCuentos.BRILLO))));
+    public static final DeferredBlock<TroncoAsiento> TRONCO = BLOQUES.register("tronco_asiento",
+            () -> new TroncoAsiento(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).noOcclusion().sound(SoundType.WOOD)));
     public static final DeferredBlock<AtrilCuento> ATRIL = BLOQUES.register("atril_cuento",
             () -> new AtrilCuento(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).noOcclusion()
                     .sound(SoundType.STONE).lightLevel(s -> 7)));
     public static final DeferredItem<BlockItem> ATRIL_ITEM = ITEMS.register("atril_cuento", () -> new BlockItem(ATRIL.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> HOGUERA_ITEM = ITEMS.register("hoguera_cuentos", () -> new BlockItem(HOGUERA.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> TRONCO_ITEM = ITEMS.register("tronco_asiento", () -> new BlockItem(TRONCO.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BANCO_ITEM = ITEMS.register("banco", () -> new BlockItem(BANCO.get(), new Item.Properties()));
 
     /** Hoguera de los cuentos: el asiento invisible y el libro. */
@@ -85,6 +88,6 @@ public final class Registro {
     }
 
     private static void pestana(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(BANCO_ITEM.get()); e.accept(HOGUERA_ITEM.get()); e.accept(ATRIL_ITEM.get()); }
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(BANCO_ITEM.get()); e.accept(HOGUERA_ITEM.get()); e.accept(TRONCO_ITEM.get()); e.accept(ATRIL_ITEM.get()); }
     }
 }

@@ -305,12 +305,13 @@ public final class PruebaCliente {
             camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level); camara.setInvisible(true);
             mc.options.hideGui = true; mc.setCameraEntity(camara);
         }
-        if (camara != null && t >= 812 && t < 836) mirar(Vec3.atCenterOf(plaza).add(8.5, 6.5, 8.5), Vec3.atCenterOf(plaza).add(0, -0.5, 0));
+        if (camara != null && t >= 812 && t < 836) mirar(Vec3.atCenterOf(plaza).add(6.5, 4.5, 6.5), Vec3.atCenterOf(plaza).add(0, 0.6, 0));
         foto(t, 822, "plaza-hoguera-1-noche");
-        if (camara != null && t >= 824 && t < 836) mirar(Vec3.atCenterOf(plaza).add(-6.0, 2.2, 3.5), Vec3.atCenterOf(plaza).add(0.5, 0.2, -1.0));
+        if (camara != null && t >= 824 && t < 836) mirar(Vec3.atCenterOf(plaza).add(0.5, 2.3, 5.2), Vec3.atCenterOf(plaza).add(0, 1.2, 0));
         foto(t, 830, "plaza-hoguera-2-cerca");
+        if (t == 826) srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); sp.connection.teleport(plaza.getX() + 0.5, 201.2, plaza.getZ() - 2.5, 0f, 10f); Cuentos.sentar(sp, plaza.above().relative(Direction.NORTH, 3)); });
         if (t == 832) srv.execute(() -> srv.overworld().setDayTime(12600));
-        if (camara != null && t >= 832 && t < 846) mirar(Vec3.atCenterOf(plaza).add(0.5, 11, 12), Vec3.atCenterOf(plaza).add(0, 0, 0));
+        if (camara != null && t >= 832 && t < 846) mirar(Vec3.atCenterOf(plaza).add(-7, 6, 8), Vec3.atCenterOf(plaza).add(0, 0.5, 0));
         foto(t, 842, "plaza-hoguera-3-atardecer");
         if (t == 848) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
