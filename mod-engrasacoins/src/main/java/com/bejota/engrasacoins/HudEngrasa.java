@@ -139,11 +139,11 @@ public final class HudEngrasa {
         boolean dentro = mc.level != null && mc.level.dimension() == Cuentos.DIM;
         if (!dentro) return; // fuera del cuento ya avisan el anuncio grande y el chat
         String linea = mc.player.getInventory().contains(st -> st.is(Registro.HOJA.get())) ? "Lee la última hoja para despertar" : "Busca la última hoja del cuento";
-        avisoVisible = true;
         Font f = mc.font;
         float esc = 0.7f;
         int ancho = (int) (f.width(linea) * esc);
-        int x = g.guiWidth() - ancho - 4, y = panelY();
+        // arriba en el centro, como el objetivo de una misión
+        int x = (g.guiWidth() - ancho) / 2 + 5, y = 6;
         g.pose().pushPose();
         g.pose().translate(x - 10, y - 1, 0);
         g.pose().scale(0.55f, 0.55f, 1);
