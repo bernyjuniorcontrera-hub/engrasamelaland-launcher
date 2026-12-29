@@ -30,6 +30,7 @@ public final class Cliente {
             HudMonedas.tick();
             Marcas.tick();
             MarcadorAtril.tick();
+            HudEngrasa.tick();
             ClienteCuentos.tick();
         }
 

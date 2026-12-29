@@ -121,8 +121,33 @@ public final class HudEngrasa {
         texto(g, comida.getFoodLevel() + (sat >= 0.5f ? "+" + num(sat) : "") + " / 20", x + w / 2, y + 2, 0xFFFFFFFF);
     }
 
-    /** Aviso a la derecha, a media altura (donde los RPG ponen las misiones): el cuento en la hoguera, o la última hoja dentro del cuento. */
+    /** Arriba a la derecha, debajo del minimapa (donde los juegos ponen las misiones), fuera del centro de la vista. */
+    static int panelY() { return Config.ALTURA_PANEL.get(); }
+    /** Si el aviso de la hoguera se está viendo (las monedas van justo debajo). */
+    static boolean avisoVisible;
+    private static long verHasta;
+    private static boolean cercaHoguera;
+    private static int espera;
+
+    /** Enseña el aviso un rato (al entrar o cuando sale un cuento nuevo). */
+    static void mostrarUnRato() { verHasta = net.minecraft.Util.getMillis() + 10_000; }
+
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) { cercaHoguera = false; return; }
+        if (--espera > 0) return;
+        espera = 20;
+        boolean c = false;
+        var o = mc.player.blockPosition();
+        for (var b : net.minecraft.core.BlockPos.betweenClosed(o.offset(-16, -4, -16), o.offset(16, 4, 16)))
+            if (mc.level.getBlockState(b).getBlock() instanceof HogueraCuentos) { c = true; break; }
+        cercaHoguera = c;
+    }
+
+    /** El cuento en la hoguera (o la última hoja dentro del cuento): solo un rato al entrar o al salir uno nuevo,
+     *  cerca de la hoguera, con el grimorio en la mano, y siempre dentro del cuento. */
     public static void avisoHoguera(GuiGraphics g, DeltaTracker d) {
+        avisoVisible = false;
         Minecraft mc = Minecraft.getInstance();
         if (!Config.AVISO_HOGUERA.get() || mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || ClienteCuentos.conCamara()) return;
         boolean dentro = mc.level != null && mc.level.dimension() == Cuentos.DIM;
@@ -132,15 +157,18 @@ public final class HudEngrasa {
             else { titulo = "Busca la última hoja"; linea = "Está al final del cuento"; }
         } else {
             if (cartel == null) return;
+            boolean conLibro = mc.player.getMainHandItem().is(Registro.LIBRO.get()) || mc.player.getOffhandItem().is(Registro.LIBRO.get());
+            if (!cercaHoguera && !conLibro && net.minecraft.Util.getMillis() > verHasta) return;
             titulo = cartel.titulo();
             linea = acaba.isEmpty() ? "En la hoguera de Villa Engrasa" : "En la hoguera hasta el " + acaba;
         }
+        avisoVisible = true;
         Font f = mc.font;
         float esc = 0.75f;
         int w = (int) (Math.max(f.width(titulo), f.width(linea) * esc) + 26);
-        int x = g.guiWidth() - w - 4, y = g.guiHeight() / 2 - 12;
+        int x = g.guiWidth() - w - 4, y = panelY();
         g.fill(x, y, x + w, y + 24, 0x90101620);
-        g.fill(x, y, x + 1, y + 24, PLATA);
+        g.fill(x + w - 1, y, x + w, y + 24, PLATA);
         g.pose().pushPose();
         g.pose().translate(x + 3, y + 4, 0);
         g.renderItem(new ItemStack(dentro ? Registro.HOJA.get() : Registro.LIBRO.get()), 0, 0);

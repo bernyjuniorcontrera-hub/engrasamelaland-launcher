@@ -77,7 +77,7 @@ public final class RedCuentos {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
         static void recibir(Cartel c, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> { HudEngrasa.cartel = CatalogoCuentos.porId(c.id); HudEngrasa.acaba = c.acaba; });
+            ctx.enqueueWork(() -> { HudEngrasa.cartel = CatalogoCuentos.porId(c.id); HudEngrasa.acaba = c.acaba; HudEngrasa.mostrarUnRato(); });
         }
     }
 
