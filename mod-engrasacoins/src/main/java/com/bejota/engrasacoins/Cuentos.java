@@ -265,6 +265,12 @@ public final class Cuentos {
     @SubscribeEvent
     public static void comandos(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("cuento").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("plaza").executes(ctx -> {   // la hoguera grande con sus troncos en un claro, a tus pies
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    PlazaHoguera.construir(p.serverLevel(), p.blockPosition().below());
+                    ctx.getSource().sendSuccess(() -> Component.literal("Hoguera puesta con sus cuatro troncos."), true);
+                    return 1;
+                }))
                 .then(Commands.literal("hoguera").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     BlockPos f = fogataCerca(p);
