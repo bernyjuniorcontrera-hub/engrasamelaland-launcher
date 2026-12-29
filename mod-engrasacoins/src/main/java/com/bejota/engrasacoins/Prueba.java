@@ -174,7 +174,6 @@ public final class Prueba {
             ok = false;
             LOG.error("PRUEBA ENGRASACOINS FALLO", ex);
         }
-        LOG.info(ok ? "PRUEBA ENGRASACOINS OK" : "PRUEBA ENGRASACOINS FALLO");
-        s.halt(false);
+        PruebaGrupo.empezar(s, ok);   // sigue con el cuento en grupo; esa prueba apaga el server al acabar
     }
 }
