@@ -1,9 +1,9 @@
 {
  "variants": {
-  "eje=x": {
+  "axis=x": {
    "model": "engrasacoins:block/tronco_asiento"
   },
-  "eje=z": {
+  "axis=z": {
    "model": "engrasacoins:block/tronco_asiento",
    "y": 90
   }
