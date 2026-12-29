@@ -116,8 +116,7 @@ public final class ObjetosDiarios {
             sp.heal(2f);
             st.consume(1, sp);
             ServerLevel lv = sp.serverLevel();
-            lv.sendParticles(Particulas.CHISPA.get(), sp.getX(), sp.getY() + 1, sp.getZ(), 24, 0.3, 0.5, 0.3, 0.05);
-            lv.sendParticles(Particulas.DESTELLO.get(), sp.getX(), sp.getY() + 1.2, sp.getZ(), 2, 0.1, 0.1, 0.1, 0);
+            anillo(lv, sp, 16);
             lv.playSound(null, sp.blockPosition(), Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.PLAYERS, 0.9f, 1.3f);
             Cuentos.subtitulo(sp, "Corazón de brasa · " + (n + 1) + " de " + MAX_CORAZONES, 0xFFB46B, true, 60, false);
             return InteractionResultHolder.consume(st);
@@ -236,6 +235,14 @@ public final class ObjetosDiarios {
         });
     }
 
+    /** Chispas en un anillo a los pies que suben (lejos de la cámara, para que no tapen la vista en primera persona). */
+    private static void anillo(ServerLevel lv, ServerPlayer p, int n) {
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n;
+            lv.sendParticles(Particulas.CHISPA.get(), p.getX() + Math.cos(a) * 0.9, p.getY() + 0.1, p.getZ() + Math.sin(a) * 0.9, 1, 0, 0.05, 0, 0.02);
+        }
+    }
+
     // ---------- corazones ----------
 
     private static CompoundTag datos(ServerPlayer p) {
@@ -288,7 +295,8 @@ public final class ObjetosDiarios {
 
     // ---------- amuleto de la hoguera ----------
 
-    @SubscribeEvent
+    /** Va antes que todo lo demás de la muerte (p. ej. perder monedas): si el amuleto salva, no se murió. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void salvar(LivingDeathEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.isSpectator()) return;
         int slot = -1;
@@ -304,7 +312,7 @@ public final class ObjetosDiarios {
         p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
         p.fallDistance = 0;
         ServerLevel lv = p.serverLevel();
-        lv.sendParticles(Particulas.CHISPA.get(), p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.6, 0.4, 0.06);
+        anillo(lv, p, 24);
         lv.playSound(null, p.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 0.8f);
         // dentro de un cuento despiertas en la hoguera del cuento; fuera, en la hoguera del pueblo
         ServerLevel destino; double x, y, z;
