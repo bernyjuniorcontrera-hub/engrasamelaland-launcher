@@ -1,6 +1,6 @@
 {
   "name": "Engrasamelaland",
-  "version": "2.5.8",
+  "version": "2.6.0",
   "optionsReset": "2",
   "summary": "Modpack ligero del evento Engrasamelaland 🇩🇴",
   "minecraft": "1.21.1",
@@ -50,7 +50,6 @@
     "item-highlighter",
     "promenade",
     "lambdynamiclights",
-    "shoulder-surfing-reloaded",
     "supplementaries",
     "artifacts",
     "towns-and-towers",
@@ -97,7 +96,6 @@
     "creeper-overhaul",
     "trashslot",
     "fazs-roleplay-clothes",
-    "when-dungeons-arise",
     "knight-quest",
     "lookin-sharp",
     "shield-expansion",
@@ -178,7 +176,10 @@
     "simple-uncrafting-table",
     "modernfix",
     "spark",
-    "clumps"
+    "clumps",
+    "better-third-person",
+    "simple-hats",
+    "envelope"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",

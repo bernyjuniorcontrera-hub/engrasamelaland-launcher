@@ -28,7 +28,6 @@
     "lithium",
     "ferrite-core",
     "servercore",
-    "when-dungeons-arise",
     "morefoodmod",
     "playerrevive",
     "traveler-tool-belt",
@@ -140,7 +139,10 @@
     "clumps",
     "chunky",
     "gottschcore",
-    "treasure2"
+    "treasure2",
+    "simple-hats",
+    "envelope",
+    "fens-mmorpg-titles"
   ],
   "fueraDeModrinth": [
     "Engrasacoins 1.0.0 (mod propio: contador de monedas de la bolsa de Treasure2, overrides/mods)",
