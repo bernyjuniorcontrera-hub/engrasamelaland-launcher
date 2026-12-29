@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * y como mucho 64 de cada una. Lo que no cabe, al banco.
  */
 public class MenuMonedero extends AbstractContainerMenu {
-    public static final int INV_Y = 51;
+    public static final int INV_Y = 75;   // los huecos de las monedas llevan debajo su cuenta y su nombre
     private final Player jugador;
     private final InteractionHand mano;
     private final int huecoMonedero;   // hueco del inventario donde está el monedero (bloqueado mientras está abierto)
@@ -42,7 +42,7 @@ public class MenuMonedero extends AbstractContainerMenu {
         if (jugador instanceof ServerPlayer) cargar();
         for (int t = 0; t < 3; t++) {
             final int tipo = t;
-            addSlot(new Slot(monedas, t, 62 + t * 18, 20) {
+            addSlot(new Slot(monedas, t, 36 + t * 44, 20) {
                 @Override public boolean mayPlace(ItemStack s) { return Monedas.tipo(s) == tipo; }
                 @Override public int getMaxStackSize() { return Bolsa.LIMITE; }
                 @Override public int getMaxStackSize(ItemStack s) { return Bolsa.LIMITE; }

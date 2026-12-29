@@ -9,35 +9,37 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Pantalla de la Bolsa: el mismo aspecto que los cofres y la tolva de Minecraft, con tres huecos en medio
- * (cobre, plata, oro). En un hueco vacío se ve la moneda que va ahí, apagada; el nombre y el x/64 salen al pasar el ratón.
+ * Pantalla de la Bolsa: fondo de pergamino como los demás menús, tres huecos separados (cobre, plata, oro)
+ * y debajo de cada uno su cuenta (x/64) y su nombre. Sin monedas apagadas de fondo.
  */
 public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
     private static final ResourceLocation TOLVA = ResourceLocation.withDefaultNamespace("textures/gui/container/hopper.png");
-    private static final int FONDO_GUI = 0xFFC6C6C6;
+    private static final ResourceLocation HUECO = ResourceLocation.withDefaultNamespace("container/slot");
+    private static final int ARRIBA = 18, MEDIO = 44, ABAJO_V = 38, ABAJO_ALTO = 95;
+    private static final int TEXTO = 0x404040, NOMBRE = 0x7A6040;
 
     public PantallaMonedero(MenuMonedero menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         imageWidth = 176;
-        imageHeight = 133;
+        imageHeight = ARRIBA + MEDIO + ABAJO_ALTO;
         inventoryLabelY = imageHeight - 94;
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.blit(TOLVA, x, y, 0, 0, imageWidth, imageHeight);
-        // la tolva tiene 5 huecos: se tapan el primero y el último
-        g.fill(x + 43, y + 19, x + 61, y + 37, FONDO_GUI);
-        g.fill(x + 115, y + 19, x + 133, y + 37, FONDO_GUI);
+        // arriba (título), una franja lisa estirada para la zona de las monedas, y abajo el inventario
+        g.blit(TOLVA, x, y, 0, 0, imageWidth, ARRIBA, 256, 256);
+        g.blit(TOLVA, x, y + ARRIBA, imageWidth, MEDIO, 0, 12, imageWidth, 1, 256, 256);
+        g.blit(TOLVA, x, y + ARRIBA + MEDIO, 0, ABAJO_V, imageWidth, ABAJO_ALTO, 256, 256);
         for (int t = 0; t < 3; t++) {
             Slot s = menu.slots.get(t);
-            if (s.hasItem()) continue;
-            g.renderItem(new ItemStack(Monedas.item(t)), x + s.x, y + s.y);
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 250);   // por encima del dibujo de la moneda: se ve apagada
-            g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xB08B8B8B);
-            g.pose().popPose();
+            g.blitSprite(HUECO, x + s.x - 1, y + s.y - 1, 18, 18);
+            int cx = x + s.x + 8;
+            String cuenta = s.getItem().getCount() + "/" + Bolsa.LIMITE;
+            g.drawString(font, cuenta, cx - font.width(cuenta) / 2, y + s.y + 20, TEXTO, false);
+            String nombre = Monedas.NOMBRES[t];
+            g.drawString(font, nombre, cx - font.width(nombre) / 2, y + s.y + 30, NOMBRE, false);
         }
     }
 
