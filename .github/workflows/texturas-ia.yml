@@ -1,0 +1,32 @@
+name: Texturas con IA (items 16 px)
+on:
+  push:
+    branches: [texturas-ia]
+permissions:
+  contents: write
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        item: [{"n": "sopa_viajero", "p": "vegetable soup"}, {"n": "caldo_hoguera", "p": "hot broth bowl"}, {"n": "pescado_ahumado", "p": "smoked fish"}, {"n": "estofado_lenador", "p": "beef stew"}, {"n": "guiso_minero", "p": "mushroom stew"}, {"n": "bocadillo_constructor", "p": "ham sandwich"}, {"n": "amuleto_hoguera", "p": "fire amulet"}, {"n": "brasa_regreso", "p": "glowing ember"}, {"n": "corazon_brasa", "p": "ember heart"}, {"n": "fragmento_brasa", "p": "ember shard"}, {"n": "silbato_grupo", "p": "wooden whistle"}, {"n": "ultima_hoja", "p": "old paper page"}, {"n": "libro_cuentos", "p": "magic grimoire"}, {"n": "libro_abierto", "p": "open spellbook"}]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q diffusers transformers accelerate pillow numpy
+      - run: python gen.py "${{ matrix.item.n }}" "${{ matrix.item.p }}" 8
+      - uses: actions/upload-artifact@v4
+        with: { name: "t-${{ matrix.item.n }}", path: salida }
+  juntar:
+    needs: generar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: todo, merge-multiple: true }
+      - run: |
+          cd todo && git init -q -b texturas-ia-salida && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm salida
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" texturas-ia-salida
