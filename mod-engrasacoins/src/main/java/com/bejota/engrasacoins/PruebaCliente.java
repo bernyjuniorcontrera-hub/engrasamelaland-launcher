@@ -66,7 +66,7 @@ public final class PruebaCliente {
                 n.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, srv);
                 n.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, srv);
                 n.setWeatherParameters(6000, 0, false, false);
-                int bx = sp.getBlockX(), bz = sp.getBlockZ();
+                int bx = sp.getBlockX(), bz = sp.getBlockZ(); origenX = bx; origenZ = bz;
                 for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) {
                     n.setBlockAndUpdate(new BlockPos(bx + x, 199, bz + z), Blocks.DIRT.defaultBlockState());
                     n.setBlockAndUpdate(new BlockPos(bx + x, 200, bz + z), Blocks.GRASS_BLOCK.defaultBlockState());
@@ -292,8 +292,30 @@ public final class PruebaCliente {
         if (t == 788) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         foto(t, 792, "gui-inventario");
         if (t == 794) mc.setScreen(null);
-        if (t == 798) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 798) srv.execute(() -> {   // la plaza de la hoguera terminada, aparte, para verla
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            var ow = srv.overworld();
+            if (sp.level() != ow) sp.teleportTo(ow, origenX + 0.5, 202, origenZ + 0.5, 0, 0);
+            plaza = new BlockPos(origenX + 70, 200, origenZ);
+            PlazaHoguera.construir(ow, plaza);
+            ow.setDayTime(18000);
+            sp.connection.teleport(plaza.getX() + 9.5, 201, plaza.getZ() + 9.5, 135f, 20f);
+        });
+        if (t == 812) {
+            camara = new ArmorStand(EntityType.ARMOR_STAND, mc.level); camara.setInvisible(true);
+            mc.options.hideGui = true; mc.setCameraEntity(camara);
+        }
+        if (camara != null && t >= 812 && t < 836) mirar(Vec3.atCenterOf(plaza).add(8.5, 6.5, 8.5), Vec3.atCenterOf(plaza).add(0, -0.5, 0));
+        foto(t, 822, "plaza-hoguera-1-noche");
+        if (camara != null && t >= 824 && t < 836) mirar(Vec3.atCenterOf(plaza).add(-6.0, 2.2, 3.5), Vec3.atCenterOf(plaza).add(0.5, 0.2, -1.0));
+        foto(t, 830, "plaza-hoguera-2-cerca");
+        if (t == 832) srv.execute(() -> srv.overworld().setDayTime(12600));
+        if (camara != null && t >= 832 && t < 846) mirar(Vec3.atCenterOf(plaza).add(0.5, 11, 12), Vec3.atCenterOf(plaza).add(0, 0, 0));
+        foto(t, 842, "plaza-hoguera-3-atardecer");
+        if (t == 848) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
+
+    static int origenX, origenZ; static BlockPos plaza;
 
     private static Villager narrador(Minecraft mc) {
         for (var en : mc.level.entitiesForRendering()) if (en instanceof Villager v && v.hasCustomName() && v.getCustomName().getString().startsWith("Tizón")) return v;
