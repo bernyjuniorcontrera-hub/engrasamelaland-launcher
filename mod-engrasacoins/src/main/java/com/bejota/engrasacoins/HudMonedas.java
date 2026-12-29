@@ -77,6 +77,9 @@ public final class HudMonedas {
     }
 
     /** Opacidad del contador: entero al cambiar y se va apagando. */
+    /** Enseña el contador un rato (como cuando cambian las monedas). */
+    public static void mostrar() { cambioEn = net.minecraft.Util.getMillis(); }
+
     private static float opacidad() {
         long t = net.minecraft.Util.getMillis() - cambioEn;
         if (t < VISIBLE_MS) return 1f;

@@ -230,7 +230,22 @@ public final class PruebaCliente {
         });
         if (t == 702) { mc.player.getInventory().selected = 3; mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(3)); }
         foto(t, 708, "items-barra");
-        if (t == 715) { LOG.info("PRUEBA C fin"); mc.stop(); }
+        if (t == 712) srv.execute(() -> {   // el HUD entero con valores de juego normal
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            sp.setHealth(13f);
+            sp.setAbsorptionAmount(4f);
+            sp.getFoodData().setFoodLevel(14);
+            sp.getFoodData().setSaturation(3f);
+            sp.setExperienceLevels(12);
+            sp.giveExperiencePoints(40);
+            sp.getInventory().selected = 3;
+        });
+        if (t == 716) { HudMonedas.mostrar(); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.player.setXRot(10f); }
+        foto(t, 720, "hud-completo");
+        if (t == 722) srv.execute(() -> srv.getPlayerList().getPlayer(id).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0)));
+        if (t == 724) HudMonedas.mostrar();
+        foto(t, 727, "hud-veneno");
+        if (t == 732) { LOG.info("PRUEBA C fin"); mc.stop(); }
     }
 
     private static Villager narrador(Minecraft mc) {
