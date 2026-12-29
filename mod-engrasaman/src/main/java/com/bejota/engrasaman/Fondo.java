@@ -46,6 +46,11 @@ public final class Fondo {
         if (!Boolean.getBoolean("engrasaman.fondo")) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
+            // el mundo viene de un servidor con mods: Minecraft pregunta si hacer copia; se carga sin copia
+            if (mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen pc)
+                for (var w : pc.children())
+                    if (w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                            && tc.getKey().equals("selectWorld.backupJoinSkipButton")) { LOG.info("FONDO cargar sin copia"); b.onPress(); break; }
             // mientras no entra al mundo: qué pantalla hay (para ver si algo lo detiene)
             if (++espera % 400 == 0) {
                 LOG.info("FONDO esperando ({}): pantalla {}", espera, mc.screen == null ? "ninguna" : mc.screen.getClass().getName());
