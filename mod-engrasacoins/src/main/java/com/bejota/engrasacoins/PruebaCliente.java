@@ -152,7 +152,7 @@ public final class PruebaCliente {
         foto(t, 425, "cuento-7-dimension");
         if (t == 426) srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.connection.teleport(0.5, 65, 5.5, 180f, 14f); });   // de lejos, mirando la hoguera entre la niebla
         foto(t, 427, "cuento-7e-niebla");
-        if (t == 427) mc.player.setXRot(-55f);   // mirar arriba: estrellas y auroras
+        if (t == 427) mc.player.setXRot(-30f);   // mirar arriba: estrellas y auroras
         foto(t, 428, "cuento-7f-cielo");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");

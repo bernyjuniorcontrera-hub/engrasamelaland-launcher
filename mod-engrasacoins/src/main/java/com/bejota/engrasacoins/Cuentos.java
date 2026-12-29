@@ -503,6 +503,16 @@ public final class Cuentos {
         d.putInt("x", asiento.getX()); d.putInt("y", asiento.getY()); d.putInt("z", asiento.getZ());
         datos(p).put("vuelta", d);
         datos(p).putString("cuento", r.cuento.id());
+        // mientras dura el cuento, su punto de reaparición es la hoguera del inicio (se guarda el de antes y se devuelve al salir)
+        CompoundTag antes = new CompoundTag();
+        if (p.getRespawnPosition() != null) {
+            antes.putString("dim", p.getRespawnDimension().location().toString());
+            antes.putLong("pos", p.getRespawnPosition().asLong());
+            antes.putFloat("ang", p.getRespawnAngle());
+            antes.putBoolean("forzado", p.isRespawnForced());
+        }
+        datos(p).put("reaparicion", antes);
+        p.setRespawnPosition(DIM, new BlockPos(0, 65, 0), 180f, true, false);
         p.stopRiding();
         ServerLevel cuento = p.server.getLevel(DIM);
         if (cuento == null) { decir(p, "La dimensión del cuento no está cargada."); return; }
@@ -616,7 +626,7 @@ public final class Cuentos {
         ServerLevel cuento = sp.server.getLevel(DIM);
         if (datos(sp).getBoolean("murio_dentro") && cuento != null) {
             datos(sp).remove("murio_dentro");
-            sp.teleportTo(cuento, 0.5 + (sp.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
+            if (sp.level() != cuento) sp.teleportTo(cuento, 0.5 + (sp.getRandom().nextInt(3) - 1), 65, 0.5, 180f, 0f);
             PacketDistributor.sendToPlayer(sp, new RedCuentos.EnCuento(datos(sp).getString("cuento"), false));
             PacketDistributor.sendToPlayer(sp, new RedCuentos.Fundido(0, 4, 14, "La hoguera te devuelve al cuento"));
             cuento.sendParticles(Particulas.DESTELLO.get(), 0.5, 66, -2.5, 2, 0.2, 0.2, 0.2, 0);
@@ -628,6 +638,15 @@ public final class Cuentos {
         VIAJES.add(new Viaje(sp, sp.server.getTickCount() + 2));
     }
 
+    /** Al salir del cuento, el punto de reaparición vuelve a ser el de antes (su cama, o ninguno). */
+    private static void devolverReaparicion(ServerPlayer p) {
+        CompoundTag a = datos(p).getCompound("reaparicion");
+        datos(p).remove("reaparicion");
+        if (a.contains("pos"))
+            p.setRespawnPosition(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(a.getString("dim"))), BlockPos.of(a.getLong("pos")), a.getFloat("ang"), a.getBoolean("forzado"), false);
+        else if (p.getRespawnDimension() == DIM) p.setRespawnPosition(net.minecraft.world.level.Level.OVERWORLD, null, 0f, false, false);
+    }
+
     private static void volver(ServerPlayer p) {
         CompoundTag d = datos(p).getCompound("vuelta");
         MinecraftServer s = p.server;
@@ -636,6 +655,7 @@ public final class Cuentos {
         BlockPos b = d.contains("x") ? new BlockPos(d.getInt("x"), d.getInt("y"), d.getInt("z")) : n.getSharedSpawnPos();
         p.teleportTo(n, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, p.getYRot(), 0f);
         datos(p).remove("vuelta");
+        devolverReaparicion(p);
         for (int i = 0; i < p.getInventory().getContainerSize(); i++)
             if (p.getInventory().getItem(i).is(Registro.BRASA.get()) || p.getInventory().getItem(i).is(Registro.HOJA.get())) p.getInventory().setItem(i, ItemStack.EMPTY);   // solo sirven dentro
         CatalogoCuentos.Cuento hecho = CatalogoCuentos.porId(datos(p).getString("cuento"));
