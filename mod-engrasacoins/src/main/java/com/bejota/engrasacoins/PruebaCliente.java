@@ -240,7 +240,7 @@ public final class PruebaCliente {
             sp.giveExperiencePoints(40);
             sp.getInventory().selected = 3;
         });
-        if (t == 716) { HudMonedas.mostrar(); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.player.setXRot(10f); }
+        if (t == 716) { HudMonedas.mostrar(); HudEngrasa.mostrarUnRato(); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.player.setXRot(10f); }
         foto(t, 720, "hud-completo");
         if (t == 722) srv.execute(() -> srv.getPlayerList().getPlayer(id).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0)));
         if (t == 724) HudMonedas.mostrar();

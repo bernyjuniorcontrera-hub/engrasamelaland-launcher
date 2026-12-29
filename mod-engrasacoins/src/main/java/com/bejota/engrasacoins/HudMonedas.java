@@ -145,7 +145,7 @@ public final class HudMonedas {
         boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
         boolean barra = Config.ESQUINA.get() == Config.Esquina.JUNTO_A_LA_BARRA;
         boolean medio = Config.ESQUINA.get() == Config.Esquina.DEBAJO_DEL_MINIMAPA;
-        int y = barra ? g.guiHeight() - 15 : medio ? HudEngrasa.panelY() + (HudEngrasa.avisoVisible ? 28 : 2) : 4;
+        int y = barra ? g.guiHeight() - 15 : medio ? HudEngrasa.panelY() + (HudEngrasa.avisoVisible ? 10 : 0) : 4;
         if (medio) derecha = true;
         if (derecha && !medio) {
             // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
