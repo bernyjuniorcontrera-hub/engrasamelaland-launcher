@@ -13,8 +13,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * HUD de Engrasamelaland (idea de Mitologías, estilo cuero y plata del grimorio):
- * vida y hambre como barras con números en el sitio de los corazones y los muslos,
- * el nivel entre las dos barras y la experiencia en una barra fina. Usa el mismo hueco que los vanilla
+ * vida y hambre como barras con números en el sitio de los corazones y los muslos.
+ * La barra de experiencia y la de objetos siguen siendo las del juego (con textura propia), para que
+ * Immersive Hotbar e Immersive UI las sigan animando. Usa el mismo hueco que los vanilla
  * (y suma su altura a leftHeight/rightHeight), así la armadura, el aire y los demás mods siguen en su sitio.
  * Nada va en las esquinas de arriba: la izquierda es de Jade y la derecha del minimapa.
  */
@@ -47,14 +48,8 @@ public final class HudEngrasa {
             e.setCanceled(true);
             hambre(g, mc.player);
             mc.gui.rightHeight += 10;
-        } else if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR)) {
-            if (mc.player.jumpableVehicle() != null) return;   // la barra de salto del caballo va ahí
-            e.setCanceled(true);
-            experiencia(g, mc.player);
-        } else if (n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) {
-            e.setCanceled(true);
-            nivel(g, mc.player);
         }
+        // La experiencia se deja como la pinta el juego: Immersive Hotbar la anima (brillo, pulso, partículas al subir de nivel).
     }
 
     // ---- piezas ----
@@ -124,27 +119,6 @@ public final class HudEngrasa {
         float sat = comida.getSaturationLevel();
         if (sat > 0) relleno(g, x + 1, y + 1, w - 2, 2, 0xFFF6E08A, sat / 20f);   // saturación: franja clara
         texto(g, comida.getFoodLevel() + (sat >= 0.5f ? "+" + num(sat) : "") + " / 20", x + w / 2, y + 2, 0xFFFFFFFF);
-    }
-
-    private static void experiencia(GuiGraphics g, Player p) {
-        int x = g.guiWidth() / 2 - 91, y = g.guiHeight() - 29, w = 182, h = 5;
-        g.fill(x, y, x + w, y + h, NEGRO);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, CUERO);
-        relleno(g, x + 1, y + 1, w - 2, h - 2, 0xFF88DDE6, p.experienceProgress);
-        g.fill(x, y, x + 1, y + 1, PLATA); g.fill(x + w - 1, y, x + w, y + 1, PLATA);
-    }
-
-    /** El nivel, entre las barras de vida y de hambre, y los puntos que faltan dentro de la barra de experiencia. */
-    private static void nivel(GuiGraphics g, Player p) {
-        if (p.experienceLevel <= 0 && p.experienceProgress <= 0) return;
-        Font f = Minecraft.getInstance().font;
-        String n = String.valueOf(p.experienceLevel);
-        int cx = g.guiWidth() / 2, y = g.guiHeight() - 38;
-        g.drawString(f, n, cx - f.width(n) / 2 + 1, y, 0xFF000000, false);
-        g.drawString(f, n, cx - f.width(n) / 2 - 1, y, 0xFF000000, false);
-        g.drawString(f, n, cx - f.width(n) / 2, y + 1, 0xFF000000, false);
-        g.drawString(f, n, cx - f.width(n) / 2, y - 1, 0xFF000000, false);
-        g.drawString(f, n, cx - f.width(n) / 2, y, 0xFFBAEFF6, false);
     }
 
     /** Aviso a la derecha, a media altura (donde los RPG ponen las misiones): el cuento en la hoguera, o la última hoja dentro del cuento. */

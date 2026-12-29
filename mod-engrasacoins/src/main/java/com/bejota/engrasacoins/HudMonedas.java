@@ -141,8 +141,10 @@ public final class HudMonedas {
 
         boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
         boolean barra = Config.ESQUINA.get() == Config.Esquina.JUNTO_A_LA_BARRA;
-        int y = barra ? g.guiHeight() - 15 : 4;
-        if (derecha) {
+        boolean medio = Config.ESQUINA.get() == Config.Esquina.DERECHA_EN_MEDIO;
+        int y = barra ? g.guiHeight() - 15 : medio ? g.guiHeight() / 2 + 16 : 4;
+        if (medio) derecha = true;
+        if (derecha && !medio) {
             // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
             boolean buenos = false, malos = false;
             for (MobEffectInstance efecto : player.getActiveEffects()) {
