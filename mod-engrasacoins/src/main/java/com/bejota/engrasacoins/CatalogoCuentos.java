@@ -21,7 +21,7 @@ public final class CatalogoCuentos {
             new Cuento("cripta", "La Cripta de los Olvidados",
                     "Un rey enterrado bajo la colina que nunca quiso morir.",
                     new String[]{"Hace mucho tiempo, enterraron a un rey...", "Dicen que nunca quiso morir.", "Sus soldados de hueso aún vigilan la cripta.", "Cierras los ojos..."},
-                    "...y el rey, por fin, descansó.", 0, 0x1B2A3D)
+                    "...y el rey, por fin, descansó.", 0, 0x2C4260)
     );
 
     public static Cuento porId(String id) {

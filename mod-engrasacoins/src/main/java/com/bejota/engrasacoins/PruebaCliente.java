@@ -150,6 +150,8 @@ public final class PruebaCliente {
         if (t == 420) LOG.info("PRUEBA C reaparece dentro del cuento: {}; tiene la brasa: {}", mc.level.dimension() == Cuentos.DIM, mc.player.getInventory().contains(st -> st.is(Registro.BRASA.get())));
         foto(t, 418, "cuento-7d-reaparece");
         foto(t, 425, "cuento-7-dimension");
+        if (t == 426) srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.connection.teleport(0.5, 65, 5.5, 180f, 6f); });   // de lejos, mirando la hoguera entre la niebla
+        foto(t, 427, "cuento-7e-niebla");
         if (t == 428) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         foto(t, 432, "cuento-7b-dimension-fuera");
         if (t == 429) {   // delante del atril, mirándolo, en primera persona
