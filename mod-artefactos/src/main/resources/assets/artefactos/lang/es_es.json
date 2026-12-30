@@ -7,6 +7,5 @@
  "tooltip.artefactos.capa_ceniza": "Mientras caes, mantén saltar: planeas despacio hacia donde miras.",
  "tooltip.artefactos.guantelete_tizon": "3 golpes seguidos sin fallar: el tercero estalla en brasas.",
  "tooltip.artefactos.escudo_brasas": "Cada golpe bloqueado lo calienta. Al rojo vivo, bájalo y suelta un anillo de fuego.",
- "itemGroup.artefactos": "Artefactos de la Hoguera",
- "effect.artefactos.abrasado": "Abrasado"
+ "itemGroup.artefactos": "Artefactos de la Hoguera"
 }

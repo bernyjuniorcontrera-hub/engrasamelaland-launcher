@@ -115,7 +115,7 @@ public final class Servidor {
                 if (le == p || le.position().distanceToSqr(c) > 9) continue;
                 le.invulnerableTime = 0;
                 le.hurt(l.damageSources().playerAttack(p), 4f);
-                Artefactos.abrasar(le, 60);
+                le.igniteForSeconds(3);
                 le.knockback(0.5, c.x - le.getX(), c.z - le.getZ());
             }
         } finally { guarda = false; }
@@ -155,7 +155,7 @@ public final class Servidor {
                 if (le == quien || le.distanceToSqr(quien) > 4.5 * 4.5) continue;
                 le.invulnerableTime = 0;
                 le.hurt(quien instanceof Player pl ? l.damageSources().playerAttack(pl) : l.damageSources().mobAttack(quien), 3f);
-                Artefactos.abrasar(le, 80);
+                le.igniteForSeconds(4);
                 le.knockback(1.4, quien.getX() - le.getX(), quien.getZ() - le.getZ());
             }
         } finally { guarda = false; }
