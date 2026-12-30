@@ -11,13 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        item: [{"n": "libro_bosque", "p": "green leaf spellbook"}, {"n": "libro_bosque_abierto", "p": "open green spellbook"}, {"n": "libro_barco", "p": "purple ghost book"}, {"n": "libro_barco_abierto", "p": "open purple spellbook"}, {"n": "libro_volcan", "p": "red dragon book"}, {"n": "libro_volcan_abierto", "p": "open red spellbook"}, {"n": "libro_cripta_abierto", "p": "open blue spellbook"}]
+        item: [{"n": "sopa", "p": "ceramic soup bowl"}, {"n": "caldo", "p": "steaming broth"}, {"n": "pescado", "p": "cooked salmon"}, {"n": "estofado", "p": "meat stew"}, {"n": "guiso", "p": "iron pot stew"}, {"n": "bocadillo", "p": "sandwich"}, {"n": "amuleto", "p": "ruby amulet"}, {"n": "brasa", "p": "blue ember orb"}, {"n": "corazon", "p": "fire heart crystal"}, {"n": "fragmento", "p": "ember crystal shard"}, {"n": "silbato", "p": "golden whistle"}, {"n": "hoja", "p": "glowing paper scroll"}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q diffusers transformers accelerate pillow numpy
-      - run: python gen.py "${{ matrix.item.n }}" "${{ matrix.item.p }}" 8
+      - run: python gen.py "${{ matrix.item.n }}" "${{ matrix.item.p }}" 10
       - uses: actions/upload-artifact@v4
         with: { name: "t-${{ matrix.item.n }}", path: salida }
   juntar:
