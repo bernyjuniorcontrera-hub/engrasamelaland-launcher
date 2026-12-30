@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        item: [{"n": "silbato_grupo", "p": "bone whistle"}, {"n": "silbato_grupo2", "p": "wooden flute"}, {"n": "silbato_grupo3", "p": "whistle"}]
+        item: [{"n": "libro_bosque", "p": "green leaf spellbook"}, {"n": "libro_bosque_abierto", "p": "open green spellbook"}, {"n": "libro_barco", "p": "purple ghost book"}, {"n": "libro_barco_abierto", "p": "open purple spellbook"}, {"n": "libro_volcan", "p": "red dragon book"}, {"n": "libro_volcan_abierto", "p": "open red spellbook"}, {"n": "libro_cripta_abierto", "p": "open blue spellbook"}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
