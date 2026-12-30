@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        item: [{"n": "sopa_viajero", "p": "vegetable soup"}, {"n": "caldo_hoguera", "p": "hot broth bowl"}, {"n": "pescado_ahumado", "p": "smoked fish"}, {"n": "estofado_lenador", "p": "beef stew"}, {"n": "guiso_minero", "p": "mushroom stew"}, {"n": "bocadillo_constructor", "p": "ham sandwich"}, {"n": "amuleto_hoguera", "p": "fire amulet"}, {"n": "brasa_regreso", "p": "glowing ember"}, {"n": "corazon_brasa", "p": "ember heart"}, {"n": "fragmento_brasa", "p": "ember shard"}, {"n": "silbato_grupo", "p": "wooden whistle"}, {"n": "ultima_hoja", "p": "old paper page"}, {"n": "libro_cuentos", "p": "magic grimoire"}, {"n": "libro_abierto", "p": "open spellbook"}]
+        item: [{"n": "silbato_grupo", "p": "bone whistle"}, {"n": "silbato_grupo2", "p": "wooden flute"}, {"n": "silbato_grupo3", "p": "whistle"}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
