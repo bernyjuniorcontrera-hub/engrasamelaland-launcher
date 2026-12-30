@@ -132,6 +132,7 @@ def a_png(x):
     return (rgba * 255).round().astype(np.uint8)
 # lo que queremos: palabras para cada item nuestro
 OBJ = json.load(open('ia/objetivos.json'))
+for n, ts in OBJ.items(): print('palabras', n, [t for t in ts if t in vi], 'no conoce', [t for t in ts if t not in vi], flush=True)
 def cond_de(ts): return torch.tensor([codifica(ts)])
 def hoja(nombre, filas):
     S = 6; W = max(len(f[1]) for f in filas)
