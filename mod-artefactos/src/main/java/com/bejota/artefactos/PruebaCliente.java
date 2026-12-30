@@ -186,7 +186,7 @@ public final class PruebaCliente {
             // --- primeros planos de los accesorios puestos (el render va lento: dejar tiempo entre cambios) ---
             case 488 -> mc.getSingleplayerServer().execute(() -> {
                 ServerPlayer s = sp(mc);
-                s.serverLevel().getEntities(s, s.getBoundingBox().inflate(40), e -> e instanceof Pig).forEach(e -> e.discard());
+                s.serverLevel().getEntities(s, s.getBoundingBox().inflate(40), x -> x instanceof Pig).forEach(x -> x.discard());
                 s.clearFire(); s.stopUsingItem();
                 s.teleportTo(s.getX() + 25, s.getY() + 1, s.getZ());
             });

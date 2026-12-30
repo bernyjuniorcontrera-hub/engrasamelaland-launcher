@@ -165,6 +165,6 @@ public final class Servidor {
     @SubscribeEvent
     public static void sale(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
-        VUELO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); COMBO.remove(id);
+        VUELO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
     }
 }
