@@ -177,7 +177,7 @@ while True:
     paso += 1
     if paso % 200 == 0: print(f'paso {paso} perdida {loss.item():.4f} min {(time.time()-t0)/60:.1f}', flush=True)
     fin = (time.time() - t0) / 60 > MIN
-    if time.time() - ult > 600 or fin:
+    if time.time() - ult > 1200 or fin:
         ult = time.time()
         os.makedirs('modelo', exist_ok=True)
         torch.save({'net': net.state_dict(), 'ema': ema.state_dict(), 'voc': voc, 'paso': paso}, CK)
