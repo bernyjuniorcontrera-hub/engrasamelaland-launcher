@@ -1,0 +1,29 @@
+{
+  "ghosthit": {
+    "subtitle": "subtitles.ghosthit",
+    "sounds": [
+      {
+        "name": "pacomodsforge:ghosthit",
+        "stream": false
+      }
+    ]
+  },
+  "ghost.ambient": {
+    "subtitle": "subtitles.ghost.ambient",
+    "sounds": [
+      {
+        "name": "pacomodsforge:ghost.ambient",
+        "stream": false
+      }
+    ]
+  },
+  "ghost.death": {
+    "subtitle": "subtitles.ghost.death",
+    "sounds": [
+      {
+        "name": "pacomodsforge:death",
+        "stream": false
+      }
+    ]
+  }
+}

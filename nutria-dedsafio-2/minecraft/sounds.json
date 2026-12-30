@@ -1,0 +1,133 @@
+{
+  "entity.villager.ambient": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/nutria1",
+      "custom_sounds/nutria2",
+      "custom_sounds/nutria3"
+    ]
+  },
+  "entity.villager.death": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/death1",
+      "mob/fox/death2"
+    ]
+  },
+  "entity.villager.no": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/no1",
+      "custom_sounds/no2",
+      "custom_sounds/no3"
+    ]
+  },
+  "entity.villager.trade": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/trade1",
+      "custom_sounds/trade2",
+      "custom_sounds/trade3"
+    ]
+  },
+  "entity.villager.yes": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/yes1",
+      "custom_sounds/yes2",
+      "custom_sounds/yes3"
+    ]
+  },
+  "entity.villager.hurt": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/hurt1",
+      "mob/fox/hurt2",
+      "mob/fox/hurt3",
+      "mob/fox/hurt4"
+    ]
+  },
+  "entity.zombie_villager.ambient": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/nutria1",
+      "custom_sounds/nutria2",
+      "custom_sounds/nutria3"
+    ]
+  },
+  "entity.zombie_villager.death": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/aggro3",
+      "mob/fox/aggro6"
+    ]
+  },
+  "entity.zombie_villager.hurt": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/bite2",
+      "mob/fox/eat2",
+      "mob/fox/eat3"
+    ]
+  },
+  "entity.wandering_trader.ambient": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/nutria1",
+      "custom_sounds/nutria2",
+      "custom_sounds/nutria3"
+    ]
+  },
+  "entity.wandering_trader.death": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/death1",
+      "mob/fox/death2"
+    ]
+  },
+  "entity.wandering_trader.no": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/no1",
+      "custom_sounds/no2",
+      "custom_sounds/no3"
+    ]
+  },
+  "entity.wandering_trader.trade": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/trade1",
+      "custom_sounds/trade2",
+      "custom_sounds/trade3"
+    ]
+  },
+  "entity.wandering_trader.yes": {
+    "replace": true,
+    "sounds": [
+      "custom_sounds/yes1",
+      "custom_sounds/yes2",
+      "custom_sounds/yes3"
+    ]
+  },
+  "entity.wandering_trader.hurt": {
+    "replace": true,
+    "sounds": [
+      "mob/fox/hurt1",
+      "mob/fox/hurt2",
+      "mob/fox/hurt3",
+      "mob/fox/hurt4"
+    ]
+  },
+  "entity.wandering_trader.disappeared": {
+    "replace": true,
+    "sounds": [
+      "mob/endermen/portal2"
+    ]
+  },
+  "entity.wandering_trader.reappeared": {
+    "replace": true,
+    "sounds": [
+      "mob/endermen/portal"
+    ]
+  }
+}

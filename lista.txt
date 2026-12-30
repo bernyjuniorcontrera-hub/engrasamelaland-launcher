@@ -1,0 +1,13 @@
+d3-fanmod	0.0.4	50
+dedsafio-4-fan-mod	1.0-SNAPSHOT	3255
+dedsafio3rpversion	1.21	2083
+dtools3	1.1.3-SNAPSHOT	0
+hubsafio-mod	1.1.1	16
+instrucciones	v2.0	0
+nutria-dedsafio-2	1.2	82
+nutria-ttem-dedsafo-4	1.0.0	2
+nutritotem	1.21.1-1.1.1	2
+nutritotem-from-dedsafio-4	1	3
+otter-dedsafio	1.18.2	1
+revill_pack	1.0.4	1
+topos-gulag-dedsafio3	1.0.0	6

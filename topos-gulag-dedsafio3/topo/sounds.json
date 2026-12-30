@@ -1,0 +1,10 @@
+{
+  "alerta": {
+    "sounds": [
+      {
+        "name": "tidalgamesmod:alerta",
+        "stream": false
+      }
+    ]
+  }
+}
