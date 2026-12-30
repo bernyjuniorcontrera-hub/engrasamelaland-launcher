@@ -17,7 +17,7 @@ public final class TituloZona {
     private static String titulo, linea;
     private static int color;
     private static long desde = Long.MIN_VALUE;
-    private static final int ENTRA = 15, QUEDA = 55, SALE = 25;
+    private static final int ENTRA = 15, QUEDA = 75, SALE = 25;
 
     public static void mostrar(String t, String l, int c) {
         Minecraft mc = Minecraft.getInstance();
@@ -37,11 +37,30 @@ public final class TituloZona {
         float esc = 1.8f;
         int w = g.guiWidth(), cy = (int) (g.guiHeight() * 0.3f);
         int ancho = (int) (f.width(titulo) * esc);
-        int a = Math.max(4, (int) (alfa * 255)) << 24;
+        // animado: las letras salen una a una (suben un poco y se encienden), luego un brillo recorre el título,
+        // y al final todo sube y se desvanece
+        int n = titulo.length();
+        float salida = t > ENTRA + QUEDA ? (t - ENTRA - QUEDA) / SALE : 0;
+        float brillo = (t - (ENTRA + 14)) / 22f * (n + 6) - 3;   // posición del brillo (en letras)
         g.pose().pushPose();
-        g.pose().translate(w / 2f - ancho / 2f, cy - 4 * esc, 0);
+        g.pose().translate(w / 2f - ancho / 2f, cy - 4 * esc - salida * 6, 0);
         g.pose().scale(esc, esc, 1);
-        g.drawString(f, titulo, 0, 0, a | (color & 0xFFFFFF), true);
+        float x = 0;
+        for (int k = 0; k < n; k++) {
+            String ch = String.valueOf(titulo.charAt(k));
+            float tk = t - k * 1.1f;                       // cada letra empieza un poco después
+            float ak = Mth.clamp(tk / 7f, 0, 1) * (1 - salida);
+            if (ak > 0.03f) {
+                float dy = (1 - Mth.clamp(tk / 7f, 0, 1)) * 5;
+                float cerca = Math.max(0, 1 - Math.abs(k - brillo) / 2.5f);   // la luz que pasa
+                int c = mezclar(color & 0xFFFFFF, 0xFFFFFF, cerca * 0.85f);
+                g.pose().pushPose();
+                g.pose().translate(x, dy, 0);
+                g.drawString(f, ch, 0, 0, (Math.max(4, (int) (ak * 255)) << 24) | c, true);
+                g.pose().popPose();
+            }
+            x += f.width(ch);
+        }
         g.pose().popPose();
         // las líneas finas a los lados, que se abren al aparecer y se apagan hacia fuera
         int largo = (int) (70 * Mth.clamp(t / (ENTRA + 10f), 0, 1));
@@ -53,9 +72,15 @@ public final class TituloZona {
             g.fill(w / 2 - ancho / 2 - 8 - i - 1, y, w / 2 - ancho / 2 - 8 - i, y + 1, c);
             g.fill(w / 2 + ancho / 2 + 8 + i, y, w / 2 + ancho / 2 + 8 + i + 1, y + 1, c);
         }
-        if (linea != null) {
+        if (linea != null) {   // la línea de abajo entra cuando ya salió el título
             int lw = f.width(linea);
-            g.drawString(f, linea, w / 2 - lw / 2, cy + (int) (6 * esc) + 2, (Math.max(4, (int) (alfa * 200)) << 24) | 0xB8BEC8, true);
+            float al = Mth.clamp((t - n * 1.1f - 4) / 10f, 0, 1) * alfa;
+            if (al > 0.03f) g.drawString(f, linea, w / 2 - lw / 2, cy + (int) (6 * esc) + 2 - (int) (salida * 6), (Math.max(4, (int) (al * 200)) << 24) | 0xB8BEC8, true);
         }
+    }
+
+    private static int mezclar(int a, int b, float k) {
+        int r = (int) Mth.lerp(k, a >> 16 & 255, b >> 16 & 255), gg = (int) Mth.lerp(k, a >> 8 & 255, b >> 8 & 255), bb = (int) Mth.lerp(k, a & 255, b & 255);
+        return r << 16 | gg << 8 | bb;
     }
 }
