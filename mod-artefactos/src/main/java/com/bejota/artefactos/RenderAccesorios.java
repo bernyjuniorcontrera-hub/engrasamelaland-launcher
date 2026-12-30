@@ -89,8 +89,9 @@ public final class RenderAccesorios {
     static HumanoidModel<LivingEntity> cuello() {
         if (cuello == null) cuello = modelo(64, r -> {
             r.addOrReplaceChild("head", CubeListBuilder.create()
-                    .texOffs(0, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.75F))
-                    .texOffs(32, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.55F)), PartPose.ZERO);
+                    .texOffs(0, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.85F))
+                    .texOffs(32, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.55F))
+                    .texOffs(0, 40).addBox(-4, -7.9F, 4.33F, 8, 2, 2, d(0.84F)), PartPose.ZERO);
             r.addOrReplaceChild("body", CubeListBuilder.create()
                     .texOffs(0, 32).addBox(-4.5F, -0.5F, -2.5F, 9, 2, 5, d(0.15F))
                     .texOffs(30, 32).addBox(-1, 0, -3.2F, 2, 2, 1), PartPose.ZERO);
