@@ -61,7 +61,7 @@ public class HogueraCuentos extends Block {
     @Override
     public void animateTick(BlockState s, Level nivel, BlockPos p, RandomSource r) {
         double x = p.getX() + 0.5, y = p.getY() + 0.5, z = p.getZ() + 0.5;
-        if (r.nextInt(3) == 0) nivel.addParticle(Particulas.HUMO.get(), x + r.nextGaussian() * 0.15, y + 0.4, z + r.nextGaussian() * 0.15, 0, 0.03, 0);
+        // el humo es el de las fogatas de Minecraft y lo manda el servidor (Cuentos.humo)
         if (r.nextInt(s.getValue(CUENTO) ? 1 : 3) == 0)
             nivel.addParticle(Particulas.CHISPA.get(), x + r.nextGaussian() * 0.2, y + 0.2, z + r.nextGaussian() * 0.2, r.nextGaussian() * 0.01, 0.05 + r.nextFloat() * 0.05, r.nextGaussian() * 0.01);
         if (r.nextInt(45) == 0)   // trozos de 3 s del crepitar, cada ~2 s de media

@@ -400,8 +400,27 @@ public final class Cuentos {
     /** Una frase cada LINEA ticks; los ojos se cierran después de la última. */
     public static final int LINEA = 50, NEGRO = 3 * LINEA + 50, DURACION = NEGRO + 30;
 
+    /** Humo de hoguera de Minecraft (el alto, que se ve de lejos) saliendo de cada hoguera de los cuentos. */
+    private static void humo(MinecraftServer srv) {
+        for (String k : Hogueras.de(srv).lista) {
+            int bar = k.indexOf('|');
+            if (bar < 0) continue;
+            ServerLevel n = srv.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(k.substring(0, bar))));
+            if (n == null) continue;
+            String[] c = k.substring(bar + 1).split(",");
+            BlockPos b = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
+            if (!n.isLoaded(b) || !(n.getBlockState(b).getBlock() instanceof HogueraCuentos)) continue;
+            if (n.random.nextFloat() > 0.45f) continue;   // bastante más que una fogata normal (0.11)
+            double x = b.getX() + 0.5 + n.random.nextGaussian() * 0.25, y = b.getY() + 0.9 + n.random.nextDouble() * 0.4, z = b.getZ() + 0.5 + n.random.nextGaussian() * 0.25;
+            for (ServerPlayer sp : n.players())
+                if (sp.blockPosition().distSqr(b) < 160 * 160)
+                    n.sendParticles(sp, net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, 0, 0, 0.07, 0, 1.0);
+        }
+    }
+
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
+        humo(e.getServer());
         for (Iterator<Ritual> it = RITUALES.values().iterator(); it.hasNext(); ) {
             Ritual r = it.next();
             r.t++;
@@ -427,8 +446,9 @@ public final class Cuentos {
                 boolean dentro = x.p.level().dimension() == DIM;
                 CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(x.p).getString("cuento"));
                 int tono = cu != null ? cu.luz2() : 0xD8DEE8;
-                // sin letreros al entrar ni al salir (lo pidió así); al salir solo suena el aviso de cuento completado
-                if (!dentro) {
+                // al entrar en el sueño, el cartel con el título del cuento; al salir solo suena el aviso de cuento completado
+                if (dentro) PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, x.texto, tono));
+                else {
                     x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
                 }
             }

@@ -58,6 +58,31 @@ public final class Cliente {
             if (!(e.getScreen() instanceof ClienteCuentos.Libro)) ClienteCuentos.dibujar(e.getGuiGraphics(), net.minecraft.client.Minecraft.getInstance().getTimer());
         }
 
+        /** La barra de objetos y lo que va encima (vida, hambre, experiencia...) un poco más arriba del borde. */
+        static final java.util.Set<net.minecraft.resources.ResourceLocation> ABAJO = java.util.Set.of(
+                net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR, net.neoforged.neoforge.client.gui.VanillaGuiLayers.PLAYER_HEALTH,
+                net.neoforged.neoforge.client.gui.VanillaGuiLayers.ARMOR_LEVEL, net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL,
+                net.neoforged.neoforge.client.gui.VanillaGuiLayers.VEHICLE_HEALTH, net.neoforged.neoforge.client.gui.VanillaGuiLayers.AIR_LEVEL,
+                net.neoforged.neoforge.client.gui.VanillaGuiLayers.EXPERIENCE_BAR, net.neoforged.neoforge.client.gui.VanillaGuiLayers.EXPERIENCE_LEVEL,
+                net.neoforged.neoforge.client.gui.VanillaGuiLayers.JUMP_METER, net.neoforged.neoforge.client.gui.VanillaGuiLayers.SELECTED_ITEM_NAME);
+        static final int SUBIR = 3;
+
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+        static void subirAntes(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
+            if (ABAJO.contains(e.getName())) { e.getGuiGraphics().pose().pushPose(); e.getGuiGraphics().pose().translate(0, -SUBIR, 0); }
+        }
+
+        /** Si alguien tapó la capa no llega el Post: se deshace aquí. */
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+        static void subirTapada(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
+            if (e.isCanceled() && ABAJO.contains(e.getName())) e.getGuiGraphics().pose().popPose();
+        }
+
+        @SubscribeEvent
+        static void subirDespues(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post e) {
+            if (ABAJO.contains(e.getName())) e.getGuiGraphics().pose().popPose();
+        }
+
         /** HUD propio: vida, hambre y experiencia con números. */
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
         static void hudPropio(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {

@@ -196,14 +196,34 @@ public final class HudMonedas {
             g.pose().popPose();
             x += lado + 6;
         }
-        // debajo, lo que tienes en el banco (en gris), juntado igual 9 por 1
+        // debajo, lo que tienes en el banco: el icono del banco y luego número y moneda, como la fila de arriba (más apagado)
         if (banco) {
             long v = SaldoCliente.valor();
-            String linea = "Banco: " + (v / 81 > 0 ? (v / 81) + " oro " : "") + ((v % 81) / 9 > 0 ? ((v % 81) / 9) + " plata " : "") + (v % 9 > 0 || v == 0 ? (v % 9) + " cobre" : "");
-            linea = linea.trim();
-            int yb = barra ? (tieneMonedero ? y - 11 : y + 1) : tieneMonedero ? y + 12 : y + 1;
-            int xb = barra ? x0 : derecha ? g.guiWidth() - 4 - font.width(linea) : 4;
-            g.drawString(font, linea, xb, yb, a | 0xBFBFBF, true);
+            long[] b = {v / 81, (v % 81) / 9, v % 9};
+            List<Integer> filas = new ArrayList<>();
+            for (int t = TIPOS.length - 1; t >= 0; t--) if (v == 0 ? t == TIPOS.length - 1 : b[t] > 0) filas.add(t);
+            int ancho = lado + 4;
+            for (int t : filas) ancho += font.width(String.valueOf(b[t])) + 3 + lado + 6;
+            ancho -= 6;
+            int yb = barra ? (tieneMonedero ? y - 11 : y) : tieneMonedero ? y + 12 : y;
+            int xb = barra ? x0 : derecha ? g.guiWidth() - 4 - ancho : 4;
+            g.pose().pushPose();
+            g.pose().translate(xb, yb, 0);
+            g.pose().scale(escalaMoneda, escalaMoneda, 1f);
+            if (alfa > 0.45f) g.renderItem(new ItemStack(Registro.BANCO_ITEM.get()), 0, 0);
+            g.pose().popPose();
+            xb += lado + 4;
+            for (int t : filas) {
+                String texto = String.valueOf(b[t]);
+                g.drawString(font, texto, xb, yb + 1, a | 0xD8D0B8, true);
+                xb += font.width(texto) + 3;
+                g.pose().pushPose();
+                g.pose().translate(xb, yb, 0);
+                g.pose().scale(escalaMoneda, escalaMoneda, 1f);
+                if (alfa > 0.45f) g.renderItem(icono[t], 0, 0);
+                g.pose().popPose();
+                xb += lado + 6;
+            }
         }
     }
 }
