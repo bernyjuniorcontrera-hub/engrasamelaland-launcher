@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        item: [{"n": "sopa", "p": "ceramic soup bowl"}, {"n": "caldo", "p": "steaming broth"}, {"n": "pescado", "p": "cooked salmon"}, {"n": "estofado", "p": "meat stew"}, {"n": "guiso", "p": "iron pot stew"}, {"n": "bocadillo", "p": "sandwich"}, {"n": "amuleto", "p": "ruby amulet"}, {"n": "brasa", "p": "blue ember orb"}, {"n": "corazon", "p": "fire heart crystal"}, {"n": "fragmento", "p": "ember crystal shard"}, {"n": "silbato", "p": "golden whistle"}, {"n": "hoja", "p": "glowing paper scroll"}]
+        item: [{"n": "m_sopa", "p": "vegetable stew"}, {"n": "m_caldo", "p": "hot soup"}, {"n": "m_pescado", "p": "smoked cod"}, {"n": "m_estofado", "p": "meat stew"}, {"n": "m_guiso", "p": "mushroom soup"}, {"n": "m_bocadillo", "p": "bread sandwich"}, {"n": "m_amuleto", "p": "ruby necklace"}, {"n": "m_brasa", "p": "ender orb"}, {"n": "m_corazon", "p": "fire heart"}, {"n": "m_fragmento", "p": "fire shard"}, {"n": "m_silbato", "p": "bone whistle"}, {"n": "m_hoja", "p": "magic paper"}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
