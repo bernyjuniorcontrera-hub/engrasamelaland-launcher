@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: python3 refs/bajar.py epic-knights-shields-armor-and-weapons fantasy_armor knight-quest artifacts relics-mod aquamirae shield-expansion fantasy_weapons weaponmaster supplementaries quark farmers-delight
+      - run: python3 refs/bajar.py d3-fanmod dedsafio-4-fan-mod hubsafio-mod nutritotem-from-dedsafio-4 dedsafio3rpversion topos-gulag-dedsafio3 revill_pack
       - run: |
-          cd salida && git init -q -b referencias-mods-salida && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm refs
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" referencias-mods-salida
+          cd salida && git init -q -b referencias-dedsafio-efectos && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm refs
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" referencias-dedsafio-efectos
