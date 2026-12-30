@@ -56,6 +56,7 @@ public final class Cuentos {
 
     public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "cuento_prueba"));
     public static final String NARRADOR = "engrasa_narrador";
+    private static final org.slf4j.Logger LOG_CADENA = com.mojang.logging.LogUtils.getLogger();
 
     /** Los cuentos (título, narración, epílogo) están en CatalogoCuentos. */
 
@@ -573,9 +574,16 @@ public final class Cuentos {
         if (!ok) return;
         CatalogoCuentos.Cuento c = CatalogoCuentos.porId(datos(p).getString("cuento"));
         String fin = c != null ? c.epilogo() : "...y despertaste junto a la hoguera";
+        net.minecraft.world.item.Item premio = c == null ? null : CatalogoCuentos.premio(c.id());
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(48))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             COMPLETADOS.add(sp.getUUID());
+            if (premio != null) {                            // el objeto que abre el siguiente cuento
+                sp.getInventory().placeItemBackInInventory(new ItemStack(premio));
+                sp.sendSystemMessage(Component.literal("Te llevas ").withStyle(ChatFormatting.GRAY)
+                        .append(new ItemStack(premio).getHoverName().copy().withStyle(ChatFormatting.GOLD))
+                        .append(Component.literal(": abre el siguiente cuento.").withStyle(ChatFormatting.GRAY)));
+            }
         }
         despertar(p, false, fin, 48);
     }
@@ -593,6 +601,21 @@ public final class Cuentos {
         ServerPlayer p = (ServerPlayer) e.getEntity();
         if (p.getInventory().contains(st -> st.is(Registro.HOJA.get()))) return;
         CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(p).getString("cuento"));
+        net.minecraft.world.item.Item pide = cu == null ? null : CatalogoCuentos.requiere(cu.id());
+        if (pide != null) {                                   // el atril está sellado: pide el objeto del cuento anterior
+            int hueco = -1;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(pide)) { hueco = i; break; }
+            if (hueco < 0) {
+                p.serverLevel().playSound(null, e.getPos(), SoundEvents.CHEST_LOCKED, SoundSource.PLAYERS, 1f, 0.8f);
+                p.displayClientMessage(Component.literal("El atril está sellado. Necesitas: ").withStyle(ChatFormatting.GRAY)
+                        .append(new ItemStack(pide).getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
+                LOG_CADENA.info("PRUEBA cadena: atril de {} sellado sin {}", cu.id(), pide);
+                return;
+            }
+            p.getInventory().getItem(hueco).shrink(1);
+            p.serverLevel().playSound(null, e.getPos(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 1f, 1.2f);
+            LOG_CADENA.info("PRUEBA cadena: atril de {} abierto con {}", cu.id(), pide);
+        }
         ItemStack hoja = new ItemStack(Registro.HOJA.get());
         if (cu != null) { CompoundTag t = new CompoundTag(); t.putString("cuento", cu.id()); hoja.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t)); }
         p.getInventory().placeItemBackInInventory(hoja);

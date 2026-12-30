@@ -37,6 +37,25 @@ public final class CatalogoCuentos {
                     "...y el dragón volvió a su sueño de mil años.", 3, 0x3A1A10, 0xFF8A3D, 0xFFD0A0)
     );
 
+    /** Cadena en orden: lo que pide el atril de cada cuento (del cuento anterior) y lo que da al acabarlo. */
+    public static net.minecraft.world.item.Item requiere(String id) {
+        return switch (id == null ? "" : id) {
+            case "bosque" -> Registro.CORONA.get();
+            case "barco" -> Registro.SEMILLA.get();
+            case "volcan" -> Registro.BRUJULA.get();
+            default -> null;
+        };
+    }
+
+    public static net.minecraft.world.item.Item premio(String id) {
+        return switch (id == null ? "" : id) {
+            case "cripta" -> Registro.CORONA.get();
+            case "bosque" -> Registro.SEMILLA.get();
+            case "barco" -> Registro.BRUJULA.get();
+            default -> null;
+        };
+    }
+
     public static Cuento porId(String id) {
         for (Cuento c : TODOS) if (c.id.equals(id)) return c;
         return null;
