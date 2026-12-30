@@ -20,3 +20,9 @@ bajar team-abnormals/autumnity - autumnity
 bajar team-abnormals/upgrade-aquatic - aquatic
 bajar Brnbrd/Delightful - delightful
 bajar AlexModGuy/AlexsMobs - alexsmobs
+bajar ochotonida/artifacts - artifacts
+bajar team-abnormals/caverns-and-chasms - caverns
+bajar team-abnormals/atmospheric - atmospheric
+bajar team-abnormals/endergetic - endergetic
+bajar team-abnormals/buzzier-bees - buzzier
+bajar team-abnormals/savage-and-ravage - savage

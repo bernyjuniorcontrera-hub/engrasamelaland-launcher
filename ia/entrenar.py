@@ -26,6 +26,7 @@ for src in sorted(glob.glob('crudo/*')):
         a = cargar(f)
         if a is None: continue
         n = os.path.basename(f)[:-4].lower()
+        if n.endswith('_broken'): continue
         t = [x for x in re.split(r'[_\-]', n) if x and not x.isdigit()]
         imgs.append(a); toks.append(['src:' + tag] + t)
 print('imagenes', len(imgs), flush=True)
@@ -148,7 +149,7 @@ def pruebas(etq, rapido=True):
         c = cond_de(ts).repeat(6, 1)
         libre = a_png(muestrea(c, sem=1, pasos=40 if rapido else 80))
         ini = semilla(n).repeat(6, 1, 1, 1)
-        fz = torch.tensor([0.35, 0.45, 0.55, 0.35, 0.45, 0.55])
+        fz = torch.tensor([0.25, 0.3, 0.35, 0.4, 0.45, 0.5])
         guiado = []
         for k in range(6):
             guiado.append(a_png(muestrea(c[:1], inicio=ini[:1], fuerza=float(fz[k]), pasos=30 if rapido else 60, sem=10 + k))[0])
