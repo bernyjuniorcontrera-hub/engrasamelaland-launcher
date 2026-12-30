@@ -25,6 +25,7 @@ public final class PruebaCliente {
     private PruebaCliente() {}
     private static int t = -1, espera = 0, aterrizo = -1;
     private static boolean volando = false;
+    private static Pig atacante;
     private static double ox, oy, oz;
 
     private static void foto(Minecraft mc, String n) {
@@ -108,7 +109,8 @@ public final class PruebaCliente {
             case 55 -> mc.setScreen(null);
             case 57 -> foto(mc, "02_barra");
             // --- botas ---
-            case 60 -> { p.setYRot(0); p.setXRot(-55); mc.options.keyShift.setDown(true); }
+            case 58 -> { p.setYRot(0); p.setXRot(-55); }
+            case 60 -> mc.options.keyShift.setDown(true);
             case 70 -> foto(mc, "03_botas_cargando");
             case 84 -> foto(mc, "04_botas_cargado");
             case 86 -> { mc.options.keyShift.setDown(false); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); volando = true; }
@@ -117,7 +119,8 @@ public final class PruebaCliente {
             // --- capa ---
             case 230 -> {
                 double x = p.getX(), y = p.getY(), z = p.getZ();
-                srv.execute(() -> { ServerPlayer s = sp(mc); s.teleportTo(ox, oy + 26, oz - 8); s.setYRot(0); s.setXRot(15); });
+                srv.execute(() -> { ServerPlayer s = sp(mc); s.teleportTo(ox, oy + 26, oz - 8); });
+                p.setYRot(0); p.setXRot(15);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 236 -> mc.options.keyJump.setDown(true);
@@ -130,12 +133,11 @@ public final class PruebaCliente {
                 srv.execute(() -> {
                     ServerPlayer s = sp(mc);
                     s.teleportTo(ox, oy, oz);
-                    s.setYRot(0); s.setXRot(15);
-                    s.getInventory().selected = 4;
                     var c1 = cerdo(s, ox, oy, oz + 2.2); c1.setYRot(180);
                     cerdo(s, ox + 1.6, oy, oz + 3.0);
                     cerdo(s, ox - 1.6, oy, oz + 3.0);
                 });
+                p.setYRot(0); p.setXRot(25); p.getInventory().selected = 4;
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
             }
             case 350, 368, 386 -> {
@@ -147,27 +149,34 @@ public final class PruebaCliente {
             case 388 -> foto(mc, "10_guante_estallido");
             case 392 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
             case 394 -> foto(mc, "11_guante_estallido_fuera");
-            // --- escudo ---
+            // --- escudo: bloquea 3 golpes de verdad (se calienta) y al bajarlo suelta el anillo ---
             case 420 -> {
                 srv.execute(() -> {
                     ServerPlayer s = sp(mc);
                     s.teleportTo(ox, oy, oz + 10);
-                    s.setYRot(180); s.setXRot(5);
-                    s.getInventory().selected = 6;   // el que está al rojo vivo
+                    EscudoBrasas.poner(s.getInventory().getItem(0), 0);
+                    atacante = cerdo(s, ox, oy, oz + 8.4);
                     cerdo(s, ox + 2, oy, oz + 9);
                     cerdo(s, ox - 2, oy, oz + 11);
-                    cerdo(s, ox, oy, oz + 12.5);
+                    cerdo(s, ox + 1, oy, oz + 12.5);
                 });
+                p.setYRot(180); p.setXRot(5); p.getInventory().selected = 0;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
-            case 428 -> mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
-            case 440 -> foto(mc, "12_escudo_rojo");
-            case 444 -> mc.gameMode.releaseUsingItem(p);
-            case 447 -> foto(mc, "13_escudo_anillo");
-            case 452 -> foto(mc, "14_escudo_anillo_2");
-            case 456 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.getInventory().selected = 0; }
-            case 470 -> { Artefactos.LOG.info("PRUEBA C escudo calor ahora {}", EscudoBrasas.calor(p.getInventory().getItem(6))); foto(mc, "15_escudo_mano"); }
-            case 480 -> { Artefactos.LOG.info("PRUEBA C FIN"); mc.stop(); }
+            case 426 -> mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
+            case 436, 446, 456 -> srv.execute(() -> {
+                ServerPlayer s = sp(mc);
+                boolean ok = s.hurt(s.serverLevel().damageSources().mobAttack(atacante), 2f);
+                Artefactos.LOG.info("PRUEBA C golpe al escudo (daño recibido {}), bloqueando {}, calor {}", ok, s.isBlocking(), EscudoBrasas.calor(s.getUseItem()));
+            });
+            case 450 -> foto(mc, "12_escudo_tibio");
+            case 460 -> foto(mc, "13_escudo_rojo");
+            case 464 -> mc.gameMode.releaseUsingItem(p);
+            case 467 -> foto(mc, "14_escudo_anillo");
+            case 472 -> foto(mc, "15_escudo_anillo_2");
+            case 478 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.setXRot(10); }
+            case 484 -> foto(mc, "16_escudo_mano");
+            case 490 -> { Artefactos.LOG.info("PRUEBA C FIN"); mc.stop(); }
             default -> {}
         }
         if (volando && t > 95) {
