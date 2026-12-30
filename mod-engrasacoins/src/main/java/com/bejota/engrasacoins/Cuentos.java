@@ -410,11 +410,14 @@ public final class Cuentos {
             String[] c = k.substring(bar + 1).split(",");
             BlockPos b = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
             if (!n.isLoaded(b) || !(n.getBlockState(b).getBlock() instanceof HogueraCuentos)) continue;
-            if (n.random.nextFloat() > 0.45f) continue;   // bastante más que una fogata normal (0.11)
-            double x = b.getX() + 0.5 + n.random.nextGaussian() * 0.25, y = b.getY() + 0.9 + n.random.nextDouble() * 0.4, z = b.getZ() + 0.5 + n.random.nextGaussian() * 0.25;
-            for (ServerPlayer sp : n.players())
-                if (sp.blockPosition().distSqr(b) < 160 * 160)
-                    n.sendParticles(sp, net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, 0, 0, 0.07, 0, 1.0);
+            // muchísimo humo de señal (el de la fogata sobre una bala de heno: sube muy alto y se ve desde lejos)
+            for (int k = 0; k < 3; k++) {
+                double x = b.getX() + 0.5 + n.random.nextGaussian() * 0.3, y = b.getY() + 0.9 + n.random.nextDouble() * 0.5, z = b.getZ() + 0.5 + n.random.nextGaussian() * 0.3;
+                var tipo = n.random.nextFloat() < 0.8f ? net.minecraft.core.particles.ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE;
+                for (ServerPlayer sp : n.players())
+                    if (sp.blockPosition().distSqr(b) < 256 * 256)
+                        n.sendParticles(sp, tipo, true, x, y, z, 0, 0, 0.07, 0, 1.0);
+            }
         }
     }
 
@@ -449,6 +452,7 @@ public final class Cuentos {
                 // al entrar en el sueño, el cartel con el título del cuento; al salir solo suena el aviso de cuento completado
                 if (dentro) PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, x.texto, tono));
                 else {
+                    PacketDistributor.sendToPlayer(x.p, new RedCuentos.Zona(x.titulo, x.texto, tono));   // "Cuento completado"
                     x.p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1f);
                 }
             }
