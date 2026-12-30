@@ -52,6 +52,28 @@ jobs:
           cd /tmp/cap && git init -q -b capturas-artefactos && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "capturas $GITHUB_SHA"
           git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-artefactos
+      - name: Crear el mundo de los puzzles
+        continue-on-error: true
+        run: |
+          rm -rf run/world run/saves/prueba
+          printf "level-type=minecraft\\:flat\nspawn-protection=0\nlevel-name=world\n" > run/server.properties
+          PISTA=true timeout 600 gradle runServer --no-daemon > pista.log 2>&1 || true
+          grep -E "PRUEBA|Exception" pista.log | head -20 || true
+          pip install -q nbtlib
+          python3 - <<'PY'
+          import nbtlib
+          f = nbtlib.load('run/world/level.dat')
+          d = f['Data']
+          d['allowCommands'] = nbtlib.Byte(1)
+          d['LevelName'] = nbtlib.String('Puzzles de los Artefactos')
+          d['GameType'] = nbtlib.Int(0)
+          f.save()
+          PY
+          rm -f run/world/session.lock
+          mkdir -p /tmp/mundo && cd run && rm -rf /tmp/mundo/* && cp -r world "/tmp/mundo/Puzzles de los Artefactos" && cd /tmp/mundo && zip -qr puzzles-artefactos.zip "Puzzles de los Artefactos"
+          cd /tmp/mundo && rm -rf "Puzzles de los Artefactos" && git init -q -b mundo-puzzles && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "mundo de puzzles $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mundo-puzzles
       - name: Guardar el jar en la rama
         run: |
           mkdir -p dist && rm -f dist/*.jar && cp build/libs/*.jar dist/

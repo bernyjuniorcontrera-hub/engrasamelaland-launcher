@@ -13,7 +13,8 @@ public final class Prueba {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!Boolean.getBoolean("artefactos.prueba")) return;
-        if (++t == 60) {
+        if (++t == 20 && Boolean.getBoolean("artefactos.pista")) Pista.mundoDePuzzles(e.getServer());
+        if (t == 60) {
             Artefactos.LOG.info("PRUEBA ARTEFACTOS OK: items {} {} {} {}", Artefactos.BOTAS.getId(), Artefactos.CAPA.getId(), Artefactos.GUANTE.getId(), Artefactos.ESCUDO.getId());
             e.getServer().halt(false);
         }

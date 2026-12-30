@@ -43,6 +43,7 @@ neoForge {
         server {
             server()
             systemProperty 'artefactos.prueba', 'true'
+            systemProperty 'artefactos.pista', System.getenv('PISTA') ?: 'false'
             programArgument '--nogui'
         }
     }
