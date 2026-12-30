@@ -186,7 +186,13 @@ public final class PruebaCliente {
             case 478 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.setXRot(10); }
             case 484 -> foto(mc, "16_escudo_mano");
             // --- primeros planos de los accesorios puestos (el render va lento: dejar tiempo entre cambios) ---
-            case 492 -> { p.getInventory().selected = 4; p.setYRot(0); p.setXRot(5); mc.options.fov().set(30); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
+            case 488 -> mc.getSingleplayerServer().execute(() -> {
+                ServerPlayer s = sp(mc);
+                s.serverLevel().getEntities(s, s.getBoundingBox().inflate(40), e -> e instanceof Pig).forEach(e -> e.discard());
+                s.clearFire(); s.stopUsingItem();
+                s.teleportTo(s.getX() + 25, s.getY() + 1, s.getZ());
+            });
+            case 492 -> { p.stopUsingItem(); p.swingTime = 0; p.attackAnim = 0; p.oAttackAnim = 0; p.getInventory().selected = 4; p.setYRot(0); p.setXRot(5); mc.options.fov().set(30); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
             case 515 -> foto(mc, "00e_espalda_cerca");
             case 517 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             case 540 -> foto(mc, "00f_frente_cerca");
