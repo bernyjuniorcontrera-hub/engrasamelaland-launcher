@@ -126,6 +126,12 @@ public final class PruebaCliente {
             case 86 -> { mc.options.keyShift.setDown(false); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); volando = true; }
             case 93 -> foto(mc, "05_botas_vuelo");
             case 99 -> foto(mc, "06_botas_vuelo_alto");
+            // --- botas: doble salto ---
+            case 150 -> { p.setXRot(10); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); mc.options.keyJump.setDown(true); }
+            case 152 -> mc.options.keyJump.setDown(false);
+            case 156 -> { mc.options.keyJump.setDown(true); yAntes = p.getY(); }
+            case 158 -> { foto(mc, "06c_doble_salto"); mc.options.keyJump.setDown(false); }
+            case 166 -> Artefactos.LOG.info("PRUEBA C doble salto: subió {} desde el segundo salto", String.format("%.2f", p.getY() - yAntes));
             // --- capa ---
             case 230 -> {
                 double x = p.getX(), y = p.getY(), z = p.getZ();
@@ -133,34 +139,31 @@ public final class PruebaCliente {
                 p.setYRot(0); p.setXRot(15);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
-            case 236 -> mc.options.keyJump.setDown(true);
-            case 255 -> { foto(mc, "07_capa_planeando"); Artefactos.LOG.info("PRUEBA C capa vy={}", String.format("%.3f", p.getDeltaMovement().y)); }
+            case 247 -> { mc.options.keyJump.setDown(true); Artefactos.LOG.info("PRUEBA C capa: caída {} vy {}", String.format("%.1f", p.fallDistance), String.format("%.2f", p.getDeltaMovement().y)); }
+            case 250 -> mc.options.keyJump.setDown(false);
+            case 254 -> { foto(mc, "07_capa_planeando"); Artefactos.LOG.info("PRUEBA C capa vy={}", String.format("%.3f", p.getDeltaMovement().y)); }
             case 262 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 266 -> foto(mc, "08_capa_vista");
             case 330 -> { mc.options.keyJump.setDown(false); Artefactos.LOG.info("PRUEBA C capa en suelo={} vida={}", p.onGround(), p.getHealth()); }
-            // --- guantelete: escalar una pared de piedra ---
+            // --- guantelete: puñetazo cargado (empuja la caja pesada y lanza un cerdo) ---
             case 340 -> {
                 srv.execute(() -> {
                     ServerPlayer s = sp(mc);
                     s.teleportTo(ox, oy, oz);
-                    for (int dx = -2; dx <= 2; dx++) for (int dy = 0; dy < 7; dy++)
-                        s.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(ox + dx, oy + dy, oz + 1), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    s.serverLevel().setBlockAndUpdate(BlockPos.containing(ox, oy, oz + 2), Artefactos.CAJA.get().defaultBlockState());
                 });
-                p.setYRot(0); p.setXRot(30); p.getInventory().selected = 4;
+                p.setYRot(0); p.setXRot(20); p.getInventory().selected = 4;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
-            case 346 -> { yAntes = p.getY(); mc.options.keyUp.setDown(true); mc.options.keyJump.setDown(true); }
-            case 349 -> mc.options.keyJump.setDown(false);
-            case 362 -> { foto(mc, "09_guante_escalando"); Artefactos.LOG.info("PRUEBA C escalando: subió {} bloques", String.format("%.2f", p.getY() - yAntes)); }
-            case 372 -> { mc.options.keyUp.setDown(false); mc.options.keyShift.setDown(true); yAntes = p.getY(); }
-            case 386 -> { foto(mc, "10_guante_agarrado"); Artefactos.LOG.info("PRUEBA C agarrado: se movió {} bloques", String.format("%.2f", p.getY() - yAntes)); }
-            case 388 -> { mc.options.keyShift.setDown(false); yAntes = p.getY(); }
-            case 398 -> Artefactos.LOG.info("PRUEBA C resbalando: bajó {} bloques, vida {}", String.format("%.2f", yAntes - p.getY()), p.getHealth());
-            case 404 -> srv.execute(() -> {
-                ServerPlayer s = sp(mc);
-                for (int dx = -2; dx <= 2; dx++) for (int dy = 0; dy < 7; dy++)
-                    s.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(ox + dx, oy + dy, oz + 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            });
+            case 346 -> mc.options.keyUse.setDown(true);
+            case 356 -> foto(mc, "09_puno_cargando");
+            case 362 -> mc.options.keyUse.setDown(false);
+            case 366 -> { foto(mc, "09b_puno_caja"); Artefactos.LOG.info("PRUEBA C caja: en z+2 {} , en z+5 {}", mc.level.getBlockState(BlockPos.containing(ox, oy, oz + 2)).getBlock(), mc.level.getBlockState(BlockPos.containing(ox, oy, oz + 5)).getBlock()); }
+            case 370 -> { srv.execute(() -> { ServerPlayer s = sp(mc); s.serverLevel().setBlockAndUpdate(BlockPos.containing(ox, oy, oz + 5), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); cerdo(s, ox, oy, oz + 2); }); p.setXRot(15); }
+            case 376 -> mc.options.keyUse.setDown(true);
+            case 392 -> mc.options.keyUse.setDown(false);
+            case 394 -> foto(mc, "10_puno_cerdo");
+            case 398 -> foto(mc, "10b_puno_cerdo_vuela");
             // --- escudo: embestida corriendo ---
             case 420 -> {
                 srv.execute(() -> {

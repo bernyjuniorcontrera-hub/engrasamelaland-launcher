@@ -1,20 +1,172 @@
 {
-    "blend": { "func": "add", "srcrgb": "one", "dstrgb": "zero" },
-    "vertex": "sobel",
-    "fragment": "artefactos_impacto",
-    "attributes": [ "Position" ],
-    "samplers": [ { "name": "DiffuseSampler" } ],
-    "uniforms": [
-        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
-        { "name": "InSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
-        { "name": "OutSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
-        { "name": "Onda", "type": "float", "count": 1, "values": [ -1.0 ] },
-        { "name": "Fuerza", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Croma", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Zoom", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Tinte", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Vineta", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Ondula", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Reloj", "type": "float", "count": 1, "values": [ 0.0 ] }
-    ]
+ "blend": {
+  "func": "add",
+  "srcrgb": "one",
+  "dstrgb": "zero"
+ },
+ "vertex": "sobel",
+ "fragment": "artefactos_impacto",
+ "attributes": [
+  "Position"
+ ],
+ "samplers": [
+  {
+   "name": "DiffuseSampler"
+  }
+ ],
+ "uniforms": [
+  {
+   "name": "ProjMat",
+   "type": "matrix4x4",
+   "count": 16,
+   "values": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "name": "InSize",
+   "type": "float",
+   "count": 2,
+   "values": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "OutSize",
+   "type": "float",
+   "count": 2,
+   "values": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "Onda",
+   "type": "float",
+   "count": 1,
+   "values": [
+    -1.0
+   ]
+  },
+  {
+   "name": "Fuerza",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Croma",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Zoom",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Tinte",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Vineta",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Ondula",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Reloj",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "ColorR",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "name": "ColorG",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "name": "ColorB",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "name": "Destello",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Tunel",
+   "type": "float",
+   "count": 1,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "name": "Satura",
+   "type": "float",
+   "count": 1,
+   "values": [
+    1.0
+   ]
+  }
+ ]
 }

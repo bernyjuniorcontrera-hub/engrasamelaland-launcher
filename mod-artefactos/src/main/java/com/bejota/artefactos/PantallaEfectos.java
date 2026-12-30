@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class PantallaEfectos {
     private PantallaEfectos() {}
 
-    public static final int ATERRIZAJE = 1, DESPEGUE = 2, EMBESTIDA = 3, TUMBA = 4;
+    public static final int ATERRIZAJE = 1, DESPEGUE = 2, EMBESTIDA = 3, TUMBA = 4, PUNO = 5, ESPADA = 6, CAPA = 7, DOBLE = 8;
 
     private record Activo(int tipo, long inicio) {}
     private static final List<Activo> ACTIVOS = new ArrayList<>();
@@ -41,20 +41,35 @@ public final class PantallaEfectos {
         Minecraft mc = Minecraft.getInstance();
         if (roto || mc.player == null) return;
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float onda = -1, fuerza = 0, croma = 0, zoom = 0, tinte = 0, vineta = 0, ondula = 0;
+        float onda = -1, fuerza = 0, croma = 0, zoom = 0, tinte = 0, vineta = 0, ondula = 0, destello = 0, tunel = 0, satura = 1;
+        float cr = 1, cg = 1, cb = 1, pesoColor = 0;
         for (Activo a : ACTIVOS) {
             float t = reloj - a.inicio + pt;
+            float[] color = null; float k = 0;
             switch (a.tipo) {
-                case ATERRIZAJE -> { if (t < 16) { onda = Math.max(onda, t / 16f * 1.5f); fuerza = Math.max(fuerza, 1.2f * baja(t, 16)); }
-                                     croma += 0.9f * baja(t, 10); tinte += 0.45f * baja(t, 8); }
-                case DESPEGUE -> { zoom += 0.8f * baja(t, 12); croma += 0.6f * baja(t, 12); }
-                case EMBESTIDA -> { zoom += 1.1f * baja(t, Servidor.DURA + 4); croma += 0.8f * baja(t, Servidor.DURA + 4); tinte += 0.3f * baja(t, 6); vineta += 0.5f * baja(t, Servidor.DURA + 4); }
-                case TUMBA -> { if (t < 10) { onda = Math.max(onda, t / 10f * 0.9f); fuerza = Math.max(fuerza, 0.8f * baja(t, 10)); } croma += 0.7f * baja(t, 7); }
+                case ATERRIZAJE -> { // botas: onda dorada que deforma, destello y colores separados
+                    if (t < 18) { onda = Math.max(onda, t / 18f * 1.6f); fuerza = Math.max(fuerza, 1.8f * baja(t, 18)); }
+                    croma += 1.6f * baja(t, 12); destello += 0.35f * baja(t, 5); k = baja(t, 14); color = new float[]{1.0f, 0.78f, 0.35f}; satura += 0.5f * baja(t, 14); }
+                case DESPEGUE -> { zoom += 1.2f * baja(t, 14); croma += 1.0f * baja(t, 14); tunel += 0.9f * baja(t, 14); k = 0.5f * baja(t, 10); color = new float[]{1.0f, 0.8f, 0.4f}; }
+                case DOBLE -> { zoom += 0.6f * baja(t, 8); croma += 0.8f * baja(t, 8); destello += 0.15f * baja(t, 4); if (t < 10) { onda = Math.max(onda, t / 10f * 0.8f); fuerza = Math.max(fuerza, 0.9f * baja(t, 10)); } }
+                case EMBESTIDA -> { // escudo: túnel de velocidad ámbar
+                    zoom += 1.5f * baja(t, Servidor.DURA + 6); croma += 1.2f * baja(t, Servidor.DURA + 6); tunel += 1.2f * baja(t, Servidor.DURA + 4);
+                    vineta += 0.6f * baja(t, Servidor.DURA + 6); k = 0.6f * baja(t, Servidor.DURA + 4); color = new float[]{1.0f, 0.72f, 0.3f}; satura += 0.6f * baja(t, Servidor.DURA); }
+                case TUMBA -> { if (t < 12) { onda = Math.max(onda, t / 12f); fuerza = Math.max(fuerza, 1.3f * baja(t, 12)); } croma += 1.3f * baja(t, 8); destello += 0.25f * baja(t, 4); }
+                case PUNO -> { // guantelete: golpe rojo, onda fuerte y destello
+                    if (t < 14) { onda = Math.max(onda, t / 14f * 1.3f); fuerza = Math.max(fuerza, 2.2f * baja(t, 14)); }
+                    croma += 2.0f * baja(t, 10); destello += 0.4f * baja(t, 4); k = 0.8f * baja(t, 10); color = new float[]{1.0f, 0.35f, 0.25f}; satura += 0.6f * baja(t, 10); }
+                case ESPADA -> { // espada: tajo de brasas, pantalla roja y naranja
+                    if (t < 12) { onda = Math.max(onda, t / 12f * 1.2f); fuerza = Math.max(fuerza, 1.5f * baja(t, 12)); }
+                    croma += 1.5f * baja(t, 10); destello += 0.3f * baja(t, 4); k = 0.9f * baja(t, 14); color = new float[]{1.0f, 0.45f, 0.15f}; satura += 0.7f * baja(t, 12); }
+                case CAPA -> { destello += 0.2f * baja(t, 5); croma += 0.6f * baja(t, 8); k = 0.4f * baja(t, 12); color = new float[]{0.75f, 0.85f, 1.0f}; }
                 default -> {}
             }
+            if (color != null && k > 0) { cr = cr * pesoColor / (pesoColor + k) + color[0] * k / (pesoColor + k); cg = cg * pesoColor / (pesoColor + k) + color[1] * k / (pesoColor + k); cb = cb * pesoColor / (pesoColor + k) + color[2] * k / (pesoColor + k); pesoColor += k; }
         }
-        if (ClienteArte.planeando) { vineta += 0.45f; ondula += 0.5f; croma += 0.15f; }
-        if (onda < 0 && croma < 0.01f && zoom < 0.01f && tinte < 0.01f && vineta < 0.01f && ondula < 0.01f) return;
+        tinte = Math.min(pesoColor, 1f);
+        if (ClienteArte.planeando) { vineta += 0.55f; ondula += 0.6f; croma += 0.25f; satura -= 0.25f; tinte = Math.max(tinte, 0.35f); if (pesoColor == 0) { cr = 0.78f; cg = 0.88f; cb = 1.0f; } }
+        if (onda < 0 && croma < 0.01f && zoom < 0.01f && tinte < 0.01f && vineta < 0.01f && ondula < 0.01f && destello < 0.01f && tunel < 0.01f) return;
         try {
             int w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
             if (cadena == null) {
@@ -64,12 +79,16 @@ public final class PantallaEfectos {
             if (w != ancho || h != alto) { cadena.resize(w, h); ancho = w; alto = h; }
             cadena.setUniform("Onda", onda);
             cadena.setUniform("Fuerza", fuerza);
-            cadena.setUniform("Croma", Math.min(croma, 1.5f));
-            cadena.setUniform("Zoom", Math.min(zoom, 1.5f));
+            cadena.setUniform("Croma", Math.min(croma, 2.5f));
+            cadena.setUniform("Zoom", Math.min(zoom, 2f));
             cadena.setUniform("Tinte", Math.min(tinte, 1f));
             cadena.setUniform("Vineta", Math.min(vineta, 0.9f));
             cadena.setUniform("Ondula", ondula);
             cadena.setUniform("Reloj", (reloj + pt) / 20f);
+            cadena.setUniform("ColorR", cr); cadena.setUniform("ColorG", cg); cadena.setUniform("ColorB", cb);
+            cadena.setUniform("Destello", Math.min(destello, 0.8f));
+            cadena.setUniform("Tunel", Math.min(tunel, 1.5f));
+            cadena.setUniform("Satura", satura);
             RenderSystem.disableBlend();
             RenderSystem.disableDepthTest();
             RenderSystem.resetTextureMatrix();
@@ -88,7 +107,9 @@ public final class PantallaEfectos {
         for (Activo a : ACTIVOS) {
             float t = (float) (reloj - a.inicio + e.getPartialTick());
             if (a.tipo == EMBESTIDA) e.setFOV(e.getFOV() * (1 + 0.18 * baja(t, Servidor.DURA + 4)));
-            if (a.tipo == ATERRIZAJE) e.setFOV(e.getFOV() * (1 - 0.06 * baja(t, 8)));
+            if (a.tipo == ATERRIZAJE) e.setFOV(e.getFOV() * (1 - 0.1 * baja(t, 8)));
+            if (a.tipo == PUNO) e.setFOV(e.getFOV() * (1 - 0.12 * baja(t, 6)));
+            if (a.tipo == DESPEGUE) e.setFOV(e.getFOV() * (1 + 0.15 * baja(t, 12)));
         }
     }
 }

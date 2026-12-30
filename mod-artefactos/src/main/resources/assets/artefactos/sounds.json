@@ -1,0 +1,62 @@
+{
+ "botas_salto": {
+  "subtitle": "subtitulo.artefactos.botas_salto",
+  "sounds": [
+   "artefactos:botas_salto"
+  ]
+ },
+ "botas_doble": {
+  "subtitle": "subtitulo.artefactos.botas_doble",
+  "sounds": [
+   "artefactos:botas_doble"
+  ]
+ },
+ "botas_aterriza": {
+  "subtitle": "subtitulo.artefactos.botas_aterriza",
+  "sounds": [
+   "artefactos:botas_aterriza"
+  ]
+ },
+ "capa_abrir": {
+  "subtitle": "subtitulo.artefactos.capa_abrir",
+  "sounds": [
+   "artefactos:capa_abrir"
+  ]
+ },
+ "guante_golpe": {
+  "subtitle": "subtitulo.artefactos.guante_golpe",
+  "sounds": [
+   "artefactos:guante_golpe"
+  ]
+ },
+ "caja_empuje": {
+  "subtitle": "subtitulo.artefactos.caja_empuje",
+  "sounds": [
+   "artefactos:caja_empuje"
+  ]
+ },
+ "escudo_embestida": {
+  "subtitle": "subtitulo.artefactos.escudo_embestida",
+  "sounds": [
+   "artefactos:escudo_embestida"
+  ]
+ },
+ "escudo_golpe": {
+  "subtitle": "subtitulo.artefactos.escudo_golpe",
+  "sounds": [
+   "artefactos:escudo_golpe"
+  ]
+ },
+ "espada_corte": {
+  "subtitle": "subtitulo.artefactos.espada_corte",
+  "sounds": [
+   "artefactos:espada_corte"
+  ]
+ },
+ "espada_especial": {
+  "subtitle": "subtitulo.artefactos.espada_especial",
+  "sounds": [
+   "artefactos:espada_especial"
+  ]
+ }
+}

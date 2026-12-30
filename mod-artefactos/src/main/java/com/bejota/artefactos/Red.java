@@ -17,6 +17,7 @@ public final class Red {
         r.playToServer(Salto.TYPE, Salto.CODEC, Salto::recibir);
         r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
         r.playToServer(Embestida.TYPE, Embestida.CODEC, Embestida::recibir);
+        r.playToServer(Puno.TYPE, Puno.CODEC, Puno::recibir);
         r.playToClient(Combo.TYPE, Combo.CODEC, Combo::recibir);
         r.playToClient(Efecto.TYPE, Efecto.CODEC, Efecto::recibir);
     }
@@ -69,6 +70,16 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
         static void recibir(Efecto e, IPayloadContext ctx) {
             ctx.enqueueWork(() -> ClienteArte.efecto(e.tipo));
+        }
+    }
+
+    /** Del cliente: soltó el puñetazo cargado del guantelete. */
+    public record Puno(int carga) implements CustomPacketPayload {
+        public static final Type<Puno> TYPE = new Type<>(Artefactos.id("puno"));
+        public static final StreamCodec<FriendlyByteBuf, Puno> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(m.carga), b -> new Puno(b.readVarInt()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Puno s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.puno(p, s.carga); });
         }
     }
 }

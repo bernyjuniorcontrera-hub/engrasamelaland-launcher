@@ -83,11 +83,16 @@ public final class Pista {
         llenar(n, o.offset(x1 + 8, 1, -1), o.offset(x1 + 8, 4, 1), Artefactos.ROCA.get().defaultBlockState());
         cartel(n, o.offset(x1 - 1, 1, -3), "1. ESCUDO", "Sube el escudo", "mientras corres", "contra el muro");
 
-        // 2. guantelete: pared de piedra de 7 de alto con oro arriba
-        int x2 = 26;
-        llenar(n, o.offset(x2 + 3, 1, -1), o.offset(x2 + 6, 7, 1), Blocks.STONE_BRICKS.defaultBlockState());
-        n.setBlock(o.offset(x2 + 4, 8, 0), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
-        cartel(n, o.offset(x2, 1, -3), "2. GUANTELETE", "Pégate a la pared", "y mantén adelante", "para trepar");
+        // 2. guantelete: pasillo de 1 con techo; la caja pesada tapa el paso y hay que echarla al hoyo a puñetazos
+        int x2 = 25;
+        llenar(n, o.offset(x2, 0, -1), o.offset(x2 + 9, 0, 1), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        llenar(n, o.offset(x2, 1, -1), o.offset(x2 + 9, 2, -1), Blocks.DEEPSLATE_TILES.defaultBlockState());
+        llenar(n, o.offset(x2, 1, 1), o.offset(x2 + 9, 2, 1), Blocks.DEEPSLATE_TILES.defaultBlockState());
+        llenar(n, o.offset(x2, 3, -1), o.offset(x2 + 9, 3, 1), Blocks.GLASS.defaultBlockState());
+        n.setBlock(o.offset(x2 + 2, 1, 0), Artefactos.CAJA.get().defaultBlockState(), 2);
+        n.setBlock(o.offset(x2 + 7, 0, 0), aire, 2);                 // el hoyo donde cae la caja
+        n.setBlock(o.offset(x2 + 7, -1, 0), aire, 2);
+        cartel(n, o.offset(x2 - 1, 1, -2), "2. GUANTELETE", "Mano vacía: mantén", "clic derecho y suelta", "para empujar la caja");
 
         // 3. botas: dos plataformas y un foso de lava de 7 bloques
         int x3 = 38;

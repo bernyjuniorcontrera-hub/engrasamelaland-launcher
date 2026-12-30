@@ -1,0 +1,27 @@
+{
+ "neoforge:conditions": [
+  {
+   "type": "neoforge:mod_loaded",
+   "modid": "engrasacoins"
+  }
+ ],
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " F ",
+  "FFF",
+  " B "
+ ],
+ "key": {
+  "F": {
+   "item": "engrasacoins:fragmento_brasa"
+  },
+  "B": {
+   "item": "minecraft:blaze_rod"
+  }
+ },
+ "result": {
+  "id": "artefactos:espada_brasas",
+  "count": 1
+ }
+}

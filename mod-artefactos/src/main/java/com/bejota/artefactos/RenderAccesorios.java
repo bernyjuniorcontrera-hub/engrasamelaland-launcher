@@ -37,11 +37,8 @@ public final class RenderAccesorios {
     private RenderAccesorios() {}
 
     static final ResourceLocation GUANTE = Artefactos.id("textures/entity/guante_brazo.png");
-    static final ResourceLocation GUANTE_BRILLO = Artefactos.id("textures/entity/guante_brazo_brillo.png");
     static final ResourceLocation CAPA = Artefactos.id("textures/entity/capa_ceniza.png");
-    static final ResourceLocation CAPA_BRILLO = Artefactos.id("textures/entity/capa_ceniza_brillo.png");
     static final ResourceLocation BOTAS = Artefactos.id("textures/entity/botas_puestas.png");
-    static final ResourceLocation BOTAS_BRILLO = Artefactos.id("textures/entity/botas_puestas_brillo.png");
 
     private static HumanoidModel<LivingEntity> brazo, piernas, cuello;
 
@@ -115,7 +112,6 @@ public final class RenderAccesorios {
             copiar(padre, m);
             m.rightLeg.visible = m.leftLeg.visible = true;
             m.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(BOTAS)), luz, OverlayTexture.NO_OVERLAY);
-            m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(BOTAS_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -134,7 +130,6 @@ public final class RenderAccesorios {
             copiar(padre, b);
             b.rightArm.visible = true;
             b.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(GUANTE)), luz, OverlayTexture.NO_OVERLAY);
-            b.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(GUANTE_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -147,7 +142,6 @@ public final class RenderAccesorios {
         b.setupAnim(e.getPlayer(), 0, 0, 0, 0, 0);
         b.rightArm.xRot = 0;
         b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
-        b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.eyes(GUANTE_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
     }
 
     /** Capa de ceniza con capucha caída sobre los hombros, que ondea como la capa de Minecraft. */
@@ -186,13 +180,13 @@ public final class RenderAccesorios {
             float bob = Mth.lerp(pt, p.oBob, p.bob);
             f1 += Mth.sin(Mth.lerp(pt, p.walkDistO, p.walkDist) * 6.0F) * 32.0F * bob;
             if (p.isCrouching()) f1 += 25.0F;
-            if (p == Minecraft.getInstance().player && ClienteArte.planeando)    // planeando: la capa se abre con el viento
-                f2 = Math.max(f2, 70.0F + Mth.sin((p.tickCount + pt) * 0.9F) * 8.0F);
+            boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
+            if (abierta) f2 = Math.max(f2, 150.0F + Mth.sin((p.tickCount + pt) * 0.9F) * 10.0F);   // abierta: casi horizontal, ondeando
             ps.mulPose(Axis.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
             ps.mulPose(Axis.ZP.rotationDegrees(f3 / 2.0F));
             ps.mulPose(Axis.YP.rotationDegrees(180.0F - f3 / 2.0F));
+            if (abierta) ps.scale(1.9F, 1.15F, 1.0F);                       // se extiende hacia los lados como unas alas
             modelo().render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
-            modelo().render(ps, buf.getBuffer(RenderType.eyes(CAPA_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
             ps.popPose();
         }
     }

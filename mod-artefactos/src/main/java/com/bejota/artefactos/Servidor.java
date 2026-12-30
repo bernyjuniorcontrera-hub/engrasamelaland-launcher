@@ -34,30 +34,17 @@ public final class Servidor {
 
     // ---------- botas del salto de chispa ----------
     public static void salto(ServerPlayer p, int carga) {
-        if (!Artefactos.lleva(p, Artefactos.BOTAS.get()) || carga < 15) return;
+        if (!Artefactos.lleva(p, Artefactos.BOTAS.get())) return;
+        if (carga < 0) { p.fallDistance = 0; Efectos.dobleSalto(p); return; }   // doble salto en el aire
+        if (carga < 15) return;
         VUELO.put(p.getUUID(), 0);
-        ServerLevel l = p.serverLevel();
-        l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.9f, 1.3f);
-        l.sendParticles(Particulas.BRASA.get(), p.getX(), p.getY() + 0.1, p.getZ(), 25, 0.35, 0.05, 0.35, 0.06);
-        l.sendParticles(Particulas.MAGMA.get(), p.getX(), p.getY() + 0.2, p.getZ(), 5, 0.3, 0.05, 0.3, 0.08);
-        l.sendParticles(Particulas.HUMO.get(), p.getX(), p.getY() + 0.1, p.getZ(), 4, 0.3, 0.05, 0.3, 0.01);
+        Efectos.despegue(p);
     }
 
     private static void onda(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
         double x = p.getX(), y = p.getY() + 0.15, z = p.getZ();
-        for (int a = 0; a < 360; a += 12) {
-            double c = Math.cos(Math.toRadians(a)), s = Math.sin(Math.toRadians(a));
-            l.sendParticles(Particulas.BRASA.get(), x + c * 1.2, y, z + s * 1.2, 1, 0, 0, 0, 0.0);
-            l.sendParticles(Particulas.BRASA.get(), x + c * 2.4, y, z + s * 2.4, 1, c * 0.1, 0.02, s * 0.1, 0.0);
-            if (a % 36 == 0) l.sendParticles(Particulas.CHISPA.get(), x + c * 3.5, y, z + s * 3.5, 2, 0.1, 0.05, 0.1, 0.01);
-        }
-        l.sendParticles(Particulas.MAGMA.get(), x, y + 0.2, z, 8, 0.6, 0.1, 0.6, 0.08);
-        l.sendParticles(Particulas.HUMO.get(), x, y, z, 6, 0.8, 0.1, 0.8, 0.01);
-        l.sendParticles(Particulas.ARO.get(), x, y + 0.3, z, 1, 0, 0, 0, 0);
-        PacketDistributor.sendToPlayer(p, new Red.Efecto(1));
-        l.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.45f, 1.7f);
-        l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 0.8f);
+        Efectos.aterrizaje(p);
         for (LivingEntity le : l.getEntitiesOfClass(LivingEntity.class, new AABB(x - 4, y - 2, z - 4, x + 4, y + 2, z + 4))) {
             if (le == p || le.distanceToSqr(p) > 16) continue;
             le.knockback(1.1, p.getX() - le.getX(), p.getZ() - le.getZ());
@@ -66,9 +53,54 @@ public final class Servidor {
         Artefactos.LOG.info("PRUEBA S onda de fuego al aterrizar en {} {} {}", (int) x, (int) y, (int) z);
     }
 
+    // ---------- guantelete del tizón: puñetazo cargado ----------
+    public static void puno(ServerPlayer p, int carga) {
+        if (!Artefactos.lleva(p, Artefactos.GUANTE.get()) || !p.getMainHandItem().isEmpty() || carga < ClienteArte.PUNO_LLENO) return;
+        ServerLevel l = p.serverLevel();
+        Vec3 ojo = p.getEyePosition(), mira = p.getLookAngle(), fin = ojo.add(mira.scale(4.0));
+        // primero un mob delante
+        net.minecraft.world.phys.EntityHitResult golpe = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(l, p, ojo, fin,
+                p.getBoundingBox().expandTowards(mira.scale(4.0)).inflate(1.0), e -> e instanceof LivingEntity && e != p && e.isPickable());
+        if (golpe != null && golpe.getEntity() instanceof LivingEntity le) {
+            le.invulnerableTime = 0;
+            le.hurt(l.damageSources().playerAttack(p), 6f);
+            Vec3 h = new Vec3(mira.x, 0, mira.z).normalize();
+            le.setDeltaMovement(h.x * 2.2, 0.55, h.z * 2.2);
+            le.hurtMarked = true;
+            Efectos.puno(p, le.position().add(0, le.getBbHeight() * 0.5, 0));
+            Artefactos.LOG.info("PRUEBA S puñetazo lanza a {}", le.getType().toShortString());
+            return;
+        }
+        // si no, un bloque: la caja pesada se empuja
+        net.minecraft.world.phys.BlockHitResult b = l.clip(new net.minecraft.world.level.ClipContext(ojo, fin, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        if (b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            Efectos.puno(p, b.getLocation());
+            if (l.getBlockState(b.getBlockPos()).is(Artefactos.CAJA.get())) empujarCaja(l, b.getBlockPos(), mira);
+        } else Efectos.puno(p, ojo.add(mira.scale(1.5)));
+    }
+
+    /** Empuja la caja pesada hasta 3 bloques en la dirección del golpe; si queda en el aire, cae. */
+    static void empujarCaja(ServerLevel l, net.minecraft.core.BlockPos desde, Vec3 mira) {
+        net.minecraft.core.Direction d = net.minecraft.core.Direction.getNearest(mira.x, 0, mira.z);
+        net.minecraft.world.level.block.state.BlockState caja = l.getBlockState(desde);
+        net.minecraft.core.BlockPos pos = desde;
+        int movidos = 0;
+        for (int i = 0; i < 3; i++) {
+            net.minecraft.core.BlockPos sig = pos.relative(d);
+            if (!l.getBlockState(sig).canBeReplaced()) break;
+            pos = sig; movidos++;
+            while (l.getBlockState(pos.below()).canBeReplaced() && pos.getY() > l.getMinBuildHeight()) pos = pos.below();
+        }
+        if (movidos == 0) return;
+        l.setBlockAndUpdate(desde, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        l.setBlockAndUpdate(pos, caja);
+        l.playSound(null, pos, Sonidos.CAJA_EMPUJE.get(), SoundSource.BLOCKS, 1f, 1f);
+        Artefactos.LOG.info("PRUEBA S caja empujada {} bloques hasta {}", movidos, pos);
+    }
+
     // ---------- capa de ceniza ----------
     public static void planeo(ServerPlayer p, boolean si) {
-        if (si && Artefactos.lleva(p, Artefactos.CAPA.get())) PLANEANDO.add(p.getUUID()); else PLANEANDO.remove(p.getUUID());
+        if (si && Artefactos.lleva(p, Artefactos.CAPA.get())) { if (PLANEANDO.add(p.getUUID())) Efectos.abrirCapa(p); } else PLANEANDO.remove(p.getUUID());
     }
 
     // ---------- escudo de brasas: embestida ----------
@@ -85,8 +117,7 @@ public final class Servidor {
         TUMBADOS.put(p.getUUID(), new HashSet<>());
         p.getCooldowns().addCooldown(p.getUseItem().getItem(), RECARGA);   // se ve la recarga en la barra (el escudo sigue subido)
         ServerLevel l = p.serverLevel();
-        l.playSound(null, p.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.35f, 1.8f);
-        l.playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1f, 0.7f);
+        Efectos.embestida(p);
         Artefactos.LOG.info("PRUEBA S embestida");
     }
 
@@ -106,7 +137,7 @@ public final class Servidor {
                 if (vistos.add(v)) cola.add(v);
             }
         }
-        l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, inicio.getX() + 0.5, inicio.getY() + 0.5, inicio.getZ() + 0.5, 2, 0.5, 0.5, 0.5, 0);
+        l.sendParticles(Particulas.ESCUDO_DESTELLO.get(), inicio.getX() + 0.5, inicio.getY() + 0.5, inicio.getZ() + 0.5, 16, 0.6, 0.8, 0.6, 0.2);
         l.playSound(null, inicio, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8f, 1.2f);
         Artefactos.LOG.info("PRUEBA S embestida rompe {} bloques de roca agrietada", rotos);
     }
@@ -116,8 +147,7 @@ public final class Servidor {
         if (dir.lengthSqr() < 1e-4) return;
         dir = dir.normalize();
         Vec3 frente = p.position().add(dir.scale(0.8)).add(0, 0.9, 0);
-        l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.2, 0.02, 0.2, 0.01);
-        if (quedan % 2 == 0) l.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, frente.x, frente.y, frente.z, 3, 0.25, 0.3, 0.25, 0.05);
+        Efectos.embistiendo(p, dir);
         // roca agrietada delante: la embestida la revienta (y la que esté pegada a ella)
         for (int alto = 0; alto <= 1; alto++) {
             net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(p.getX() + dir.x * 0.9, p.getY() + 0.5 + alto, p.getZ() + dir.z * 0.9);
@@ -132,10 +162,7 @@ public final class Servidor {
             le.setDeltaMovement(le.getDeltaMovement().add(0, 0.35, 0));
             le.hurtMarked = true;
             le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
-            l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, le.getX(), le.getY(0.5), le.getZ(), 1, 0, 0, 0, 0);
-            l.playSound(null, le.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1f, 0.8f);
-            l.playSound(null, le.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.3f);
-            PacketDistributor.sendToPlayer(p, new Red.Efecto(4));
+            Efectos.tumba(p, le.position().add(0, le.getBbHeight() * 0.5, 0));
             Artefactos.LOG.info("PRUEBA S embestida tumba a {}", le.getType().toShortString());
         }
     }
@@ -149,10 +176,7 @@ public final class Servidor {
         Integer t = VUELO.get(id);
         if (t != null) {
             p.fallDistance = 0;
-            if (t % 2 == 0) {
-                l.sendParticles(Particulas.BRASA.get(), p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.12, 0.05, 0.12, 0.005);
-                l.sendParticles(Particulas.CHISPA.get(), p.getX(), p.getY() + 0.3, p.getZ(), 1, 0.1, 0.1, 0.1, 0.005);
-            }
+            if (t % 2 == 0) Efectos.estelaVuelo(p);
             if (t > 4 && p.onGround()) { VUELO.remove(id); GRACIA.put(id, l.getGameTime() + 10); onda(p); }
             else if (t > 300) VUELO.remove(id);
             else VUELO.put(id, t + 1);
@@ -161,16 +185,14 @@ public final class Servidor {
             if (p.onGround() || p.isInWater() || !Artefactos.lleva(p, Artefactos.CAPA.get())) PLANEANDO.remove(id);
             else {
                 p.fallDistance = 0;
-                spawn(l, Particulas.CENIZA.get(), p, 2, 0.4);
-                if (l.getGameTime() % 4 == 0) spawn(l, Particulas.BRASA.get(), p, 1, 0.3);
+                Efectos.planeo(p);
             }
         }
         Integer em = EMBISTE.get(id);
         if (em != null) {
             if (em <= 0) EMBISTE.remove(id); else { embistiendo(p, l, em); EMBISTE.put(id, em - 1); }
         }
-        // guantelete: agarrado a una pared de piedra no se acumula daño de caída
-        if (Artefactos.lleva(p, Artefactos.GUANTE.get()) && Artefactos.paredEscalable(p) != null) p.fallDistance = 0;
+
     }
 
     private static void spawn(ServerLevel l, ParticleOptions o, Entity e, int n, double r) {

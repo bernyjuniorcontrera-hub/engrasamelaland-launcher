@@ -22,7 +22,9 @@ public final class ClienteArte {
     static int carga = 0;
     static boolean planeando = false;
     static int combo = 0, destello = 0, temblor = 0, tiempo = 0, embiste = 0;
-    static boolean escudoAntes = false, corriaAntes = false;
+    static boolean escudoAntes = false, corriaAntes = false, escudoManoAntes = false, saltoAntes = false, dobleUsado = false;
+    public static final int PUNO_LLENO = 12;
+    static int puno = 0;
 
     public static void combo(int n, boolean estallo) {
         combo = estallo ? 3 : n;
@@ -39,6 +41,8 @@ public final class ClienteArte {
     public static void efecto(int tipo) {
         if (tipo == 1) { PantallaEfectos.lanzar(PantallaEfectos.ATERRIZAJE); temblor = 8; }
         else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); temblor = 6; }
+        else if (tipo == 5) { temblor = 9; }
+        else if (tipo == 6) { PantallaEfectos.lanzar(PantallaEfectos.ESPADA); temblor = 8; }
     }
 
     private static void dibujarPantalla(GuiGraphics g, float pt) {
@@ -97,19 +101,22 @@ public final class ClienteArte {
         escudoAntes = escudo;
         corriaAntes = p.isSprinting();
 
-        // --- guantelete: escalar paredes de piedra ---
-        net.minecraft.core.BlockPos pared = Artefactos.lleva(p, Artefactos.GUANTE.get()) && !p.getAbilities().flying ? Artefactos.paredEscalable(p) : null;
-        if (pared != null && !p.onGround()) {
-            Vec3 w = p.getDeltaMovement();
-            boolean sube = (mc.options.keyUp.isDown() && p.horizontalCollision) || mc.options.keyJump.isDown();
-            double vy = sube ? 0.2 : mc.options.keyShift.isDown() ? 0.0 : Math.max(w.y, -0.08);
-            p.setDeltaMovement(w.x * 0.6, vy, w.z * 0.6);
-            p.fallDistance = 0;
-            if (sube && tiempo % 4 == 0)
-                mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, mc.level.getBlockState(pared)),
-                        p.getX(), p.getY() + 1.0, p.getZ(), 0, -0.05, 0);
-        } else if (pared != null && p.onGround() && mc.options.keyUp.isDown() && p.horizontalCollision && mc.options.keyJump.isDown()) {
-            p.setDeltaMovement(p.getDeltaMovement().x, 0.2, p.getDeltaMovement().z);
+        // --- escudo en la mano: decir con qué teclas se embiste ---
+        boolean escudoMano = p.getMainHandItem().getItem() instanceof EscudoBrasas || p.getOffhandItem().getItem() instanceof EscudoBrasas;
+        if (escudoMano && !escudoManoAntes)
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Embestida: corre (")
+                    .append(mc.options.keySprint.getTranslatedKeyMessage()).append(" o doble ")
+                    .append(mc.options.keyUp.getTranslatedKeyMessage()).append(") y mantén ")
+                    .append(mc.options.keyUse.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        escudoManoAntes = escudoMano;
+
+        // --- guantelete: puñetazo cargado con la mano vacía ---
+        boolean guante = Artefactos.lleva(p, Artefactos.GUANTE.get());
+        boolean cargaPuno = guante && p.getMainHandItem().isEmpty() && mc.options.keyUse.isDown() && mc.screen == null;
+        if (cargaPuno) { if (puno < 30) puno++; }
+        else if (puno > 0) {
+            if (guante && puno >= PUNO_LLENO) { PacketDistributor.sendToServer(new Red.Puno(puno)); p.swing(net.minecraft.world.InteractionHand.MAIN_HAND); temblor = 6; PantallaEfectos.lanzar(PantallaEfectos.PUNO); }
+            puno = 0;
         }
 
         // --- botas: cargar agachado y soltar ---
@@ -118,31 +125,53 @@ public final class ClienteArte {
         if (botas && agachado && p.onGround()) {
             if (carga < 40) carga++;
             if (carga >= CARGA_LLENA && tiempo % 3 == 0)
-                mc.level.addParticle(Particulas.CHISPA.get(), p.getX() + (p.getRandom().nextDouble() - 0.5) * 0.6, p.getY() + 0.05, p.getZ() + (p.getRandom().nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
+                Efectos.cargaBotas(mc.level, p);
         } else if (carga > 0) {
             if (botas && !agachado && carga >= CARGA_LLENA && p.onGround()) despegar(p);
             carga = 0;
         }
 
-        // --- capa: planear mientras cae con saltar apretado ---
+        // --- saltar en el aire: doble salto (botas) o abrir la capa (solo en caída libre) ---
+        boolean salto = mc.options.keyJump.isDown() && mc.screen == null;
+        boolean pulsoSalto = salto && !saltoAntes;
+        saltoAntes = salto;
+        boolean enAire = !p.onGround() && !p.getAbilities().flying && !p.isFallFlying() && !p.isInWater() && !p.onClimbable() && !p.isPassenger();
+        if (!enAire) dobleUsado = false;
         boolean capa = Artefactos.lleva(p, Artefactos.CAPA.get());
-        boolean puede = capa && !p.onGround() && !p.getAbilities().flying && !p.isFallFlying() && !p.isInWater() && !p.onClimbable();
         Vec3 v = p.getDeltaMovement();
-        if (puede && mc.options.keyJump.isDown() && (planeando || v.y < -0.1)) {
-            if (!planeando) { planeando = true; PacketDistributor.sendToServer(new Red.Planeo(true)); }
+        boolean caidaLibre = enAire && p.fallDistance > 2.5F && v.y < -0.35;
+        if (pulsoSalto && enAire && !planeando) {
+            if (capa && caidaLibre) {
+                planeando = true;
+                PacketDistributor.sendToServer(new Red.Planeo(true));
+                PantallaEfectos.lanzar(PantallaEfectos.CAPA);
+            } else if (botas && !dobleUsado && p.fallDistance < 2.5F) {
+                dobleUsado = true;
+                Vec3 mira = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+                if (mira.lengthSqr() > 1e-4) mira = mira.normalize().scale(0.25);
+                p.setDeltaMovement(v.x + mira.x, 0.62, v.z + mira.z);
+                p.fallDistance = 0;
+                PacketDistributor.sendToServer(new Red.Salto(-1));
+                PantallaEfectos.lanzar(PantallaEfectos.DOBLE);
+            }
+        } else if (pulsoSalto && planeando) {
+            planeando = false;                                // saltar otra vez la cierra
+            PacketDistributor.sendToServer(new Red.Planeo(false));
+        }
+        if (planeando && (!enAire || !capa)) {
+            planeando = false;
+            PacketDistributor.sendToServer(new Red.Planeo(false));
+        }
+        if (planeando) {
+            v = p.getDeltaMovement();
             Vec3 mira = p.getLookAngle();
             Vec3 h = new Vec3(mira.x, 0, mira.z);
             if (h.lengthSqr() > 1e-4) h = h.normalize();
-            double nx = v.x * 0.9 + h.x * 0.045, nz = v.z * 0.9 + h.z * 0.045;
+            double nx = v.x * 0.9 + h.x * 0.05, nz = v.z * 0.9 + h.z * 0.05;
             double vel = Math.sqrt(nx * nx + nz * nz);
-            if (vel > 0.42) { nx *= 0.42 / vel; nz *= 0.42 / vel; }
-            p.setDeltaMovement(nx, Math.max(v.y, -0.1), nz);
+            if (vel > 0.45) { nx *= 0.45 / vel; nz *= 0.45 / vel; }
+            p.setDeltaMovement(nx, Math.max(v.y * 0.6, -0.1), nz);    // frena de golpe la caída al abrirse
             p.fallDistance = 0;
-            if (tiempo % 2 == 0)
-                mc.level.addParticle(Particulas.CENIZA.get(), p.getX() + (p.getRandom().nextDouble() - 0.5), p.getY() + 1.2, p.getZ() + (p.getRandom().nextDouble() - 0.5), 0, 0, 0);
-        } else if (planeando) {
-            planeando = false;
-            PacketDistributor.sendToServer(new Red.Planeo(false));
         }
     }
 

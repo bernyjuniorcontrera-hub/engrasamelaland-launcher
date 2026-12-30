@@ -1,0 +1,11 @@
+Sonidos de Pixabay (licencia de contenido de Pixabay, uso libre sin atribución obligatoria), recortados a 1,6 s:
+- botas_salto: "Whoosh Cinematic" de Dragon-Studio — https://pixabay.com/sound-effects/film-special-effects-whoosh-cinematic-376875/
+- botas_doble: "Whoosh Flutter Wings" de chisper — https://pixabay.com/sound-effects/film-special-effects-whoosh-flutter-wings-641741/
+- botas_aterriza: "Ground Impact" de Universfield — https://pixabay.com/sound-effects/film-special-effects-ground-impact-352053/
+- capa_abrir: "Wave Cape Cloth in Wind" de tanweraman — https://pixabay.com/sound-effects/film-special-effects-wave-cape-cloth-in-wind-350430/
+- guante_golpe: "Hard Punch SFX" — https://pixabay.com/sound-effects/film-special-effects-hard-punch-sfx-515251/
+- caja_empuje: "Impact Thud" — https://pixabay.com/sound-effects/film-special-effects-impact-thud-291047/
+- escudo_embestida: "Epic Cinematic Fire Burst & Air Sweep Transition 7" — https://pixabay.com/sound-effects/film-special-effects-epic-cinematic-fire-burst-amp-air-sweep-transition-7-609691/
+- escudo_golpe: "Shield Impact 1" — https://pixabay.com/sound-effects/film-special-effects-shield-impact-1-382410/
+- espada_corte: "Sword Slash and Swing" — https://pixabay.com/sound-effects/film-special-effects-sword-slash-and-swing-185432/
+- espada_especial: "Fireball Impact" — https://pixabay.com/sound-effects/film-special-effects-fireball-impact-351961/
