@@ -10,7 +10,7 @@
   "canto": "engrasacoins:block/atril_paginas_canto",
   "hoja": "engrasacoins:block/atril_hoja",
   "vela": "engrasacoins:block/atril_vela",
-  "llama": "engrasacoins:block/hoguera_fuego_cuento"
+  "llama": "minecraft:block/soul_campfire_fire"
  },
  "elements": [
   {
@@ -705,20 +705,22 @@
     "north": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     }
    }
   },
@@ -751,20 +753,22 @@
     "north": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     }
    }
   },
@@ -797,20 +801,22 @@
     "north": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     }
    }
   },
@@ -843,20 +849,22 @@
     "north": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#llama",
      "uv": [
-      4,
-      6,
-      12,
+      0,
+      0,
+      16,
       16
-     ]
+     ],
+     "tintindex": 0
     }
    }
   }

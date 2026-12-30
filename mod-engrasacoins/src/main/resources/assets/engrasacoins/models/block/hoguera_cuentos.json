@@ -10,7 +10,7 @@
   "corteza": "engrasacoins:block/hoguera_corteza",
   "corte": "engrasacoins:block/hoguera_corte",
   "brasas": "engrasacoins:block/hoguera_corteza_brasas",
-  "fuego": "engrasacoins:block/hoguera_fuego"
+  "fuego": "minecraft:block/campfire_fire"
  },
  "elements": [
   {

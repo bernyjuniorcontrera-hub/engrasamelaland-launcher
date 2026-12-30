@@ -176,6 +176,12 @@ public final class Cliente {
         }, Registro.LIBRO.get());
     }
 
+    /** El fuego del cuento es el fuego de alma de Minecraft recoloreado hacia #3283a8 (centro claro, cuerpo azul). */
+    @SubscribeEvent
+    public static void colores(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) {
+        e.register((estado, nivel, pos, tinte) -> tinte == 0 ? 0x78AAD7 : -1, Registro.HOGUERA.get(), Registro.ATRIL.get());
+    }
+
     @SubscribeEvent
     public static void particulas(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent e) {
         ClienteParticulas.proveedores(e);

@@ -2,8 +2,8 @@
  "render_type": "minecraft:cutout",
  "ambientocclusion": false,
  "textures": {
-  "particle": "engrasacoins:block/hoguera_fuego",
-  "fuego": "engrasacoins:block/hoguera_fuego"
+  "particle": "minecraft:block/campfire_fire",
+  "fuego": "minecraft:block/campfire_fire"
  },
  "elements": [
   {
