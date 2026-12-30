@@ -289,6 +289,22 @@ public final class PruebaCliente {
         if (t == 776) { mc.player.getInventory().selected = 0; mc.player.setXRot(20f); }
         foto(t, 782, "objetos-diarios");
         if (t == 784) LOG.info("PRUEBA C tras el amuleto sigue vivo: {}", mc.player.isAlive());
+        if (t == 786) srv.execute(() -> {   // en el inventario: arriba items de Minecraft, debajo los nuestros que se les parecen
+            ServerPlayer sp = srv.getPlayerList().getPlayer(id);
+            net.minecraft.world.item.Item[] mc1 = {net.minecraft.world.item.Items.MUSHROOM_STEW, net.minecraft.world.item.Items.BEETROOT_SOUP, net.minecraft.world.item.Items.COOKED_COD,
+                    net.minecraft.world.item.Items.RABBIT_STEW, net.minecraft.world.item.Items.SUSPICIOUS_STEW, net.minecraft.world.item.Items.BREAD,
+                    net.minecraft.world.item.Items.EMERALD, net.minecraft.world.item.Items.ENDER_PEARL, net.minecraft.world.item.Items.HEART_OF_THE_SEA,
+                    net.minecraft.world.item.Items.AMETHYST_SHARD, net.minecraft.world.item.Items.GOAT_HORN, net.minecraft.world.item.Items.PAPER};
+            net.minecraft.world.item.Item[] nuestros = {ObjetosDiarios.SOPA_VIAJERO.get(), ObjetosDiarios.CALDO_HOGUERA.get(), ObjetosDiarios.PESCADO_AHUMADO.get(),
+                    ObjetosDiarios.ESTOFADO_LENADOR.get(), ObjetosDiarios.GUISO_MINERO.get(), ObjetosDiarios.BOCADILLO_CONSTRUCTOR.get(),
+                    ObjetosDiarios.AMULETO.get(), Registro.BRASA.get(), ObjetosDiarios.CORAZON.get(), ObjetosDiarios.FRAGMENTO.get(), ObjetosDiarios.SILBATO.get(), Registro.HOJA.get()};
+            for (int i = 0; i < 27; i++) sp.getInventory().setItem(9 + i, net.minecraft.world.item.ItemStack.EMPTY);
+            for (int i = 0; i < 12; i++) {
+                int fila = i < 9 ? 0 : 2, col = i < 9 ? i : i - 9;
+                sp.getInventory().setItem(9 + fila * 9 + col, new net.minecraft.world.item.ItemStack(mc1[i]));
+                sp.getInventory().setItem(9 + (fila + 1) * 9 + col, new net.minecraft.world.item.ItemStack(nuestros[i]));
+            }
+        });
         if (t == 788) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         foto(t, 792, "gui-inventario");
         if (t == 794) mc.setScreen(null);
