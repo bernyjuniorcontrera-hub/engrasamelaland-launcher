@@ -19,6 +19,23 @@ public final class ClienteMod {
             int c = EscudoBrasas.calor(s);
             return c >= EscudoBrasas.MAX ? 1f : c >= 1 ? 0.5f : 0f;
         }));
+        e.enqueueWork(() -> ItemProperties.register(Artefactos.ESCUDO.get(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocking"),
+                (s, nivel, quien, semilla) -> quien != null && quien.isUsingItem() && quien.getUseItem() == s ? 1f : 0f));
+        e.enqueueWork(() -> {
+            top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Artefactos.GUANTE.get(), RenderAccesorios.Guante::new);
+            top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Artefactos.CAPA.get(), RenderAccesorios.Capa::new);
+        });
+    }
+
+    @SubscribeEvent
+    public static void extensiones(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) {
+        e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private RenderEscudo r;
+            @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (r == null) r = new RenderEscudo();
+                return r;
+            }
+        }, Artefactos.ESCUDO.get());
     }
 
     @SubscribeEvent

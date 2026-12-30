@@ -101,6 +101,15 @@ public final class PruebaCliente {
                 });
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
             }
+            case 18 -> { p.getInventory().selected = 4; p.setYRot(0); p.setXRot(10); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
+            case 22 -> foto(mc, "00a_capa_espalda");
+            case 23 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 27 -> foto(mc, "00b_frente");
+            case 28 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 32 -> foto(mc, "00c_guante_mano");
+            case 33 -> { p.getInventory().selected = 0; }
+            case 37 -> foto(mc, "00d_escudo_mano");
+            case 38 -> p.getInventory().selected = 4;
             case 40 -> {
                 Artefactos.LOG.info("PRUEBA C lleva botas={} capa={} guante={}", Artefactos.lleva(p, Artefactos.BOTAS.get()), Artefactos.lleva(p, Artefactos.CAPA.get()), Artefactos.lleva(p, Artefactos.GUANTE.get()));
                 mc.setScreen(new InventoryScreen(p));

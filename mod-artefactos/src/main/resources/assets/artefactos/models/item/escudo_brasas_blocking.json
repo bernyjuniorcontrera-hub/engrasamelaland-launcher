@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/shield_blocking", "textures": { "particle": "artefactos:item/escudo_brasas" } }
