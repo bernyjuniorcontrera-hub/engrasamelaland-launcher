@@ -50,7 +50,7 @@ public final class ParticulasCliente {
             switch (tipo) {
                 case ARO -> quadSize = base * (1F + t * 3.5F);
                 case HUMO -> { quadSize = base * (1F + t * 0.8F); alpha = 1F - t; }
-                case CENIZA -> { xd += Mth.sin((age + x) * 0.3F) * 0.004; zd += Mth.cos((age + z) * 0.3F) * 0.004; }
+                case CENIZA -> { xd += Mth.sin((float) ((age + x) * 0.3)) * 0.004; zd += Mth.cos((float) ((age + z) * 0.3)) * 0.004; }
                 default -> {}
             }
         }
