@@ -35,25 +35,29 @@ cnt = Counter(t for ts in toks for t in ts)
 voc = ['<nada>'] + sorted(t for t, c in cnt.items() if c >= 2 or t.startswith('src:'))
 vi = {t: i for i, t in enumerate(voc)}
 X = torch.tensor(np.stack(imgs)).permute(0, 3, 1, 2) * 2 - 1  # -1..1, 4 canales
+sys.path.insert(0, 'ia'); from boceto import boceto
+KS = (3, 4, 5, 7)
+BOC = torch.stack([torch.tensor(np.stack([boceto(a, k, j) for a in imgs])).permute(0, 3, 1, 2) * 2 - 1 for j, k in enumerate(KS)])  # [len(KS), N, 4, 16, 16]
+print('bocetos listos', tuple(BOC.shape), flush=True)
 MAXT = 6
 def codifica(ts):
     ids = [vi[t] for t in ts if t in vi][:MAXT]
     return ids + [0] * (MAXT - len(ids))
 C = torch.tensor([codifica(ts) for ts in toks])
 # ---------- modelo ----------
-sys.path.insert(0, 'ia'); from modelo import UNet, mezcla
+from modelo import UNet, mezcla, adaptar
 net = UNet(len(voc)); ema = UNet(len(voc)); paso0 = 0
 if os.path.exists(CK):
     d = torch.load(CK, map_location='cpu')
     if d['voc'] == voc:
-        net.load_state_dict(d['net']); ema.load_state_dict(d['ema']); paso0 = d['paso']; print('reanudo desde paso', paso0)
+        net.load_state_dict(adaptar(d['net'])); ema.load_state_dict(adaptar(d['ema'])); paso0 = d['paso']; print('reanudo desde paso', paso0)
     else:
         # vocabulario cambió: copia todo menos la tabla de palabras
         old = {t: i for i, t in enumerate(d['voc'])}
         sd = d['net']; W = net.tok.weight.data
         for t, i in vi.items():
             if t in old: W[i] = sd['tok.weight'][old[t]]
-        sd = {k: v for k, v in sd.items() if k != 'tok.weight'}; net.load_state_dict(sd, strict=False); paso0 = d['paso']
+        sd = {k: v for k, v in adaptar(sd).items() if k != 'tok.weight'}; net.load_state_dict(sd, strict=False); paso0 = d['paso']
         print('reanudo (vocabulario nuevo) desde', paso0)
     if not os.path.exists(CK) or d['voc'] != voc: ema.load_state_dict(net.state_dict())
 else:
@@ -97,19 +101,26 @@ def semilla(n):
     f = f'ia/semillas/{n}.png'
     a = cargar(f); return torch.tensor(a).permute(2, 0, 1)[None] * 2 - 1
 def pruebas(etq, rapido=True):
-    # 24 intentos por item desde mi dibujo, limpieza como pixel art y los 6 mejores
-    from pulir import lote, a_rgba, limpiar, puntuar
+    # Mi dibujo -> boceto de colores planos -> la IA lo dibuja desde cero con sombreado de Minecraft
+    from pulir import dibujar, a_rgba, limpiar, puntuar_boceto
     ema.eval(); filas = []; os.makedirs(f'{SAL}/items', exist_ok=True)
-    N = 24; fz = torch.linspace(0.2, 0.55, N)
     for n, ts in OBJ.items():
         s = (semilla(n)[0].permute(1, 2, 0).numpy() + 1) / 2
         s8 = (s * 255).round().astype(np.uint8); s8[s8[..., 3] < 128] = 0; s8[..., 3] = (s8[..., 3] >= 128) * 255
-        c = cond_de(ts).repeat(N, 1)
-        crudo = a_rgba(lote(ema, c, semilla(n).repeat(N, 1, 1, 1), fz, pasos=30 if rapido else 60, sem=7))
-        limpio = [limpiar(x) for x in crudo]; sc = [puntuar(x, s8) for x in limpio]
+        bs = [boceto(s, k, 0) for k in (4, 5, 7) for _ in range(8)]
+        bt = torch.tensor(np.stack(bs)).permute(0, 3, 1, 2).float() * 2 - 1
+        c = cond_de(ts).repeat(len(bs), 1)
+        crudo = a_rgba(dibujar(ema, c, bt, pasos=30 if rapido else 60, sem=7))
+        limpio = [limpiar(x) for x in crudo]; sc = [puntuar_boceto(x, s8) for x in limpio]
+        # anti-copia: si se parece demasiado a un item que ya existe, fuera
+        for j, x in enumerate(limpio):
+            xt = torch.tensor(x / 255.).permute(2, 0, 1).float() * 2 - 1
+            dmin = (X - xt[None]).abs().mean((1, 2, 3)).min().item()
+            if dmin < 0.12: sc[j] -= 5
         orden = np.argsort(sc)[::-1][:6]
         Image.fromarray(limpio[orden[0]], 'RGBA').save(f'{SAL}/items/{n}.png')
-        filas.append((n, [s8] + [crudo[i] for i in orden[:3]] + [limpio[i] for i in orden]))
+        b8 = (bs[8] * 255).round().astype(np.uint8)
+        filas.append((n, [s8, b8] + [crudo[i] for i in orden[:2]] + [limpio[i] for i in orden]))
     hoja(etq, filas)
 def subir(msg):
     subprocess.run(['bash', 'ia/subir.sh', msg])
@@ -118,14 +129,17 @@ t0 = time.time(); paso = paso0; ult = t0; BS = 96
 print('vocabulario', len(voc), flush=True)
 while True:
     i = torch.randint(0, len(X), (BS,)); x0 = X[i]; c = C[i].clone()
+    b = BOC[torch.randint(0, len(KS), (BS,)), i]
     # aumentos que no rompen la luz de arriba-izquierda: desplazamiento de 0-1 px
-    if random.random() < 0.5: x0 = torch.roll(x0, (random.randint(-1, 1), random.randint(-1, 1)), (2, 3))
+    if random.random() < 0.5:
+        sh = (random.randint(-1, 1), random.randint(-1, 1)); x0 = torch.roll(x0, sh, (2, 3)); b = torch.roll(b, sh, (2, 3))
+    sinb = torch.rand(BS) < 0.15; b = b.clone(); b[sinb] = 0
     drop = torch.rand(BS) < 0.12; c[drop] = 0
     # a veces solo algunas palabras
     msk = torch.rand(c.shape) < 0.15; c[msk] = 0
     t = torch.rand(BS); a, s_ = mezcla(t); a = a[:, None, None, None]; s_ = s_[:, None, None, None]
     n = torch.randn_like(x0); xt = a * x0 + s_ * n; v = a * n - s_ * x0
-    loss = F.mse_loss(net(xt, t, c), v)
+    loss = F.mse_loss(net(xt, t, c, b), v)
     opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0); opt.step()
     with torch.no_grad():
         dk = min(0.999, (1 + paso - paso0) / (10 + paso - paso0))

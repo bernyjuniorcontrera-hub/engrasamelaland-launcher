@@ -96,3 +96,53 @@ def puntuar(cand, semilla):
     ncol = len({tuple(p) for p in cand[a][:, :3]})
     pen_col = 0 if 7 <= ncol <= 18 else 0.04 * min(abs(ncol - 7), abs(ncol - 18))
     return 2.0 * iou - 1.2 * col - 0.03 * sueltos(cand) - pen_col
+@torch.no_grad()
+def repintar(ema, c, mascara, pasos=50, cfg=3.0, sem=0, pegar_hasta=0.15):
+    """La IA dibuja desde cero (ruido puro) pero solo dentro de la silueta:
+    fuera de la máscara se fuerza 'transparente' en cada paso (estilo RePaint)."""
+    g = torch.Generator().manual_seed(sem)
+    B = c.shape[0]
+    fondo = -torch.ones(B, 4, 16, 16)  # transparente y negro = como en el entrenamiento
+    m = mascara.float()[:, None]       # 1 = dentro de la silueta
+    x = torch.randn(B, 4, 16, 16, generator=g)
+    nul = torch.zeros_like(c)
+    for k in range(pasos):
+        t = torch.full((B,), 1 - k / pasos); t2 = torch.full((B,), 1 - (k + 1) / pasos)
+        v = ema(torch.cat([x, x]), torch.cat([t, t]), torch.cat([c, nul]))
+        vc, vu = v.chunk(2); v = vu + cfg * (vc - vu)
+        a, s_ = mezcla(t); a = a[:, None, None, None]; s_ = s_[:, None, None, None]
+        x0 = (a * x - s_ * v).clamp(-1, 1)
+        if float(t[0]) > pegar_hasta:  # silueta: dentro opaco, fuera transparente
+            x0 = x0 * m + fondo * (1 - m)
+            x0[:, 3:] = torch.where(m > 0, torch.ones_like(x0[:, 3:]), -torch.ones_like(x0[:, 3:]))
+        eps = (x - a * x0) / s_.clamp(min=1e-4)
+        a2, s2 = mezcla(t2); x = a2[:, None, None, None] * x0 + s2[:, None, None, None] * eps
+    return x0
+def puntuar_forma(cand, semilla):
+    """Solo silueta y limpieza: ya no premia copiar los colores de mi dibujo."""
+    a, b = cand[..., 3] > 0, semilla[..., 3] > 0
+    iou = (a & b).sum() / max(1, (a | b).sum())
+    ncol = len({tuple(p) for p in cand[a][:, :3]})
+    pen_col = 0 if 7 <= ncol <= 18 else 0.04 * min(abs(ncol - 7), abs(ncol - 18))
+    return 2.0 * iou - 0.03 * sueltos(cand) - pen_col
+@torch.no_grad()
+def dibujar(ema, c, b, pasos=50, cfg=3.0, sem=0):
+    """Desde ruido puro, siguiendo el boceto b (colores planos) y las palabras c."""
+    g = torch.Generator().manual_seed(sem)
+    B = c.shape[0]; x = torch.randn(B, 4, 16, 16, generator=g); nul = torch.zeros_like(c)
+    for k in range(pasos):
+        t = torch.full((B,), 1 - k / pasos); t2 = torch.full((B,), 1 - (k + 1) / pasos)
+        v = ema(torch.cat([x, x]), torch.cat([t, t]), torch.cat([c, nul]), torch.cat([b, b]))
+        vc, vu = v.chunk(2); v = vu + cfg * (vc - vu)
+        a, s_ = mezcla(t); a = a[:, None, None, None]; s_ = s_[:, None, None, None]
+        x0 = (a * x - s_ * v).clamp(-1, 1); eps = (x - a * x0) / s_.clamp(min=1e-4)
+        a2, s2 = mezcla(t2); x = a2[:, None, None, None] * x0 + s2[:, None, None, None] * eps
+    return x0
+def puntuar_boceto(cand, semilla):
+    """Silueta + colores parecidos a mi diseño (sin exigir píxel a píxel) + limpieza."""
+    a, b = cand[..., 3] > 0, semilla[..., 3] > 0
+    iou = (a & b).sum() / max(1, (a | b).sum()); m = a & b
+    col = np.abs(cand[m][:, :3].astype(float) - semilla[m][:, :3].astype(float)).mean() / 255 if m.any() else 1
+    ncol = len({tuple(p) for p in cand[a][:, :3]})
+    pen_col = 0 if 7 <= ncol <= 18 else 0.04 * min(abs(ncol - 7), abs(ncol - 18))
+    return 2.0 * iou - 0.6 * col - 0.03 * sueltos(cand) - pen_col
