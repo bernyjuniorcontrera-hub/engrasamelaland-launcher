@@ -183,8 +183,8 @@ public final class Servidor {
             if (p.onGround() || p.isInWater() || !Artefactos.lleva(p, Artefactos.CAPA.get())) PLANEANDO.remove(id);
             else {
                 p.fallDistance = 0;
-                spawn(l, Particulas.CENIZA.get(), p, 6, 0.4);
-                if (l.getGameTime() % 3 == 0) spawn(l, Particulas.CENIZA.get(), p, 3, 0.5);
+                spawn(l, Particulas.CENIZA.get(), p, 2, 0.4);
+                if (l.getGameTime() % 4 == 0) spawn(l, Particulas.BRASA.get(), p, 1, 0.3);
             }
         }
         long[] c = COMBO.get(id);

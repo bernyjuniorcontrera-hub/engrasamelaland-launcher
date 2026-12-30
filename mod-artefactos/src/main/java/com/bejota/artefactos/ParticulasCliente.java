@@ -33,7 +33,7 @@ public final class ParticulasCliente {
                 case BRASA -> { lifetime = 18 + random.nextInt(16); gravity = -0.03F; friction = 0.92F; quadSize = 0.07F + random.nextFloat() * 0.05F; }
                 case MAGMA -> { lifetime = 20 + random.nextInt(12); gravity = 0.7F; friction = 0.96F; quadSize = 0.1F + random.nextFloat() * 0.06F; }
                 case CHISPA -> { lifetime = 7 + random.nextInt(6); gravity = 0.25F; friction = 0.9F; quadSize = 0.05F + random.nextFloat() * 0.03F; }
-                case CENIZA -> { lifetime = 40 + random.nextInt(30); gravity = 0.02F; friction = 0.95F; quadSize = 0.05F + random.nextFloat() * 0.04F; }
+                case CENIZA -> { lifetime = 30 + random.nextInt(20); gravity = 0.02F; friction = 0.95F; quadSize = 0.03F + random.nextFloat() * 0.025F; }
                 case ARO -> { lifetime = 12; gravity = 0; friction = 1; quadSize = 0.25F; xd = yd = zd = 0; }
                 case HUMO -> { lifetime = 26 + random.nextInt(14); gravity = -0.015F; friction = 0.94F; quadSize = 0.12F + random.nextFloat() * 0.06F; }
             }
