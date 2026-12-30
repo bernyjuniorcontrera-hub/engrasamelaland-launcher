@@ -203,8 +203,9 @@ public final class PruebaCliente {
             // --- la pista de puzzles vista desde arriba ---
             case 600 -> { mc.options.fov().set(70); mc.options.setCameraType(CameraType.FIRST_PERSON);
                 srv.execute(() -> { ServerPlayer s = sp(mc); BlockPos o = BlockPos.containing(ox, oy - 1, oz + 40); Pista.construir(s.serverLevel(), o);
+                    s.setGameMode(net.minecraft.world.level.GameType.CREATIVE); s.getAbilities().flying = true; s.onUpdateAbilities();
                     s.teleportTo(ox + 20, oy + 30, oz + 40 - 28); }); }
-            case 604 -> { p.setYRot(-30); p.setXRot(40); p.getAbilities().flying = true; }
+            case 604 -> { p.setYRot(-30); p.setXRot(40); }
             case 630 -> foto(mc, "20_pista_puzzles");
             case 632 -> { srv.execute(() -> sp(mc).teleportTo(ox + 70, oy + 25, oz + 40 - 22)); p.setYRot(-10); p.setXRot(45); }
             case 655 -> foto(mc, "21_pista_capa");
