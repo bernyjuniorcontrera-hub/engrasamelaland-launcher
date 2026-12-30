@@ -50,6 +50,7 @@ public class Artefactos {
     /** ¿Lleva puesto este accesorio en un hueco de Curios? */
     public static boolean lleva(LivingEntity e, Item item) {
         if (e == null) return false;
+        if (e.getMainHandItem().is(item) || e.getOffhandItem().is(item)) return true;   // también en la mano
         return CuriosApi.getCuriosInventory(e).map(h -> h.isEquipped(item)).orElse(false);
     }
 }

@@ -163,7 +163,7 @@ public final class PruebaCliente {
                 p.setYRot(180); p.setXRot(5); p.getInventory().selected = 0;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
-            case 426 -> mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
+            case 426 -> mc.options.keyUse.setDown(true);
             case 436, 446, 456 -> srv.execute(() -> {
                 ServerPlayer s = sp(mc);
                 boolean ok = s.hurt(s.serverLevel().damageSources().mobAttack(atacante), 2f);
@@ -171,7 +171,7 @@ public final class PruebaCliente {
             });
             case 450 -> foto(mc, "12_escudo_tibio");
             case 460 -> foto(mc, "13_escudo_rojo");
-            case 464 -> mc.gameMode.releaseUsingItem(p);
+            case 464 -> mc.options.keyUse.setDown(false);
             case 467 -> foto(mc, "14_escudo_anillo");
             case 472 -> foto(mc, "15_escudo_anillo_2");
             case 478 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.setXRot(10); }
