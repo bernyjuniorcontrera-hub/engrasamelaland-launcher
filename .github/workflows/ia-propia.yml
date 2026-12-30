@@ -1,0 +1,26 @@
+name: IA propia (entrenar items 16 px)
+on:
+  push:
+    branches: [ia-propia]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ia-propia, cancel-in-progress: false }
+jobs:
+  entrenar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MINUTOS: '320'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q pillow numpy
+      - run: bash ia/datos.sh
+      - name: Modelo anterior (si existe)
+        run: |
+          mkdir -p modelo
+          git fetch -q --depth 1 origin ia-propia-salida && git show FETCH_HEAD:modelo/ia.pt > modelo/ia.pt && echo "hay modelo previo" || { rm -f modelo/ia.pt; echo "empiezo de cero"; }
+      - run: python ia/entrenar.py
