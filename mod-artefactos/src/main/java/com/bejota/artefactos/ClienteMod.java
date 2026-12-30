@@ -24,6 +24,7 @@ public final class ClienteMod {
         e.enqueueWork(() -> {
             top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Artefactos.GUANTE.get(), RenderAccesorios.Guante::new);
             top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Artefactos.CAPA.get(), RenderAccesorios.Capa::new);
+            top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Artefactos.BOTAS.get(), RenderAccesorios.Botas::new);
         });
     }
 

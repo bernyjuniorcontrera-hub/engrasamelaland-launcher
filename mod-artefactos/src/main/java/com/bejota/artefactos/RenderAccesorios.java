@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -40,12 +39,79 @@ public final class RenderAccesorios {
     static final ResourceLocation GUANTE = Artefactos.id("textures/entity/guante_brazo.png");
     static final ResourceLocation GUANTE_BRILLO = Artefactos.id("textures/entity/guante_brazo_brillo.png");
     static final ResourceLocation CAPA = Artefactos.id("textures/entity/capa_ceniza.png");
+    static final ResourceLocation CAPA_BRILLO = Artefactos.id("textures/entity/capa_ceniza_brillo.png");
+    static final ResourceLocation BOTAS = Artefactos.id("textures/entity/botas_puestas.png");
+    static final ResourceLocation BOTAS_BRILLO = Artefactos.id("textures/entity/botas_puestas_brillo.png");
 
-    private static HumanoidModel<LivingEntity> brazo;
+    private static HumanoidModel<LivingEntity> brazo, piernas, cuello;
 
+    /** Un HumanoidModel vacío donde solo una parte lleva cubos propios (así copia la pose del jugador). */
+    private static HumanoidModel<LivingEntity> modelo(int alto, java.util.function.Consumer<PartDefinition> partes) {
+        MeshDefinition md = HumanoidModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, 0);
+        PartDefinition r = md.getRoot();
+        r.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+        r.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        r.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
+        r.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-5, 2, 0));
+        r.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(5, 2, 0));
+        r.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-1.9F, 12, 0));
+        r.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.9F, 12, 0));
+        partes.accept(r);
+        return new HumanoidModel<>(LayerDefinition.create(md, 64, alto).bakeRoot());
+    }
+
+    private static net.minecraft.client.model.geom.builders.CubeDeformation d(float f) { return new net.minecraft.client.model.geom.builders.CubeDeformation(f); }
+
+    /** Guantelete como los guantes de Artifacts: solo mano y muñeca, con placa en los nudillos. */
     static HumanoidModel<LivingEntity> brazo() {
-        if (brazo == null) brazo = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER_INNER_ARMOR));
+        if (brazo == null) brazo = modelo(32, r -> r.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3, 5, -2, 4, 5, 4, d(0.3F))
+                .texOffs(0, 10).addBox(-3, 3.5F, -2, 4, 2, 4, d(0.6F))
+                .texOffs(0, 17).addBox(-3, 7.5F, -3, 4, 2, 1, d(0.15F)), PartPose.offset(-5, 2, 0)));
         return brazo;
+    }
+
+    /** Botas altas de cuero con puntera y suela de hierro. */
+    static HumanoidModel<LivingEntity> piernas() {
+        if (piernas == null) piernas = modelo(32, r -> {
+            CubeListBuilder bota = CubeListBuilder.create()
+                    .texOffs(0, 0).addBox(-2, 5, -2, 4, 7, 4, d(0.3F))
+                    .texOffs(0, 11).addBox(-2, 4.5F, -2, 4, 2, 4, d(0.55F))
+                    .texOffs(16, 0).addBox(-2, 9, -3, 4, 3, 1, d(0.3F))
+                    .texOffs(16, 5).addBox(-2, 11.5F, -3, 4, 1, 5, d(0.35F));
+            r.addOrReplaceChild("right_leg", bota, PartPose.offset(-1.9F, 12, 0));
+            r.addOrReplaceChild("left_leg", bota, PartPose.offset(1.9F, 12, 0));
+        });
+        return piernas;
+    }
+
+    /** Cuello de la capa con su broche y la capucha caída en la espalda. */
+    static HumanoidModel<LivingEntity> cuello() {
+        if (cuello == null) cuello = modelo(64, r -> r.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 32).addBox(-4.5F, -0.5F, -2.5F, 9, 2, 5, d(0.15F))
+                .texOffs(30, 32).addBox(-1, 0, -3.2F, 2, 2, 1)
+                .texOffs(0, 40).addBox(-3.5F, 0.5F, 2.2F, 7, 4, 2), PartPose.ZERO));
+        return cuello;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void copiar(RenderLayerParent<?, ?> padre, HumanoidModel<LivingEntity> m) {
+        if (padre.getModel() instanceof HumanoidModel h) h.copyPropertiesTo(m);
+        m.setAllVisible(false);
+    }
+
+    /** Botas puestas sobre los pies. */
+    public static class Botas implements ICurioRenderer {
+        @Override
+        public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext ctx, PoseStack ps,
+                RenderLayerParent<T, M> padre, MultiBufferSource buf, int luz, float limbSwing, float limbSwingAmount,
+                float pt, float edad, float yawCabeza, float pitchCabeza) {
+            HumanoidModel<LivingEntity> m = piernas();
+            copiar(padre, m);
+            m.rightLeg.visible = m.leftLeg.visible = true;
+            m.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(BOTAS)), luz, OverlayTexture.NO_OVERLAY);
+            m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(BOTAS_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
+        }
     }
 
     static boolean puesto(LivingEntity e, net.minecraft.world.item.Item item) {
@@ -60,10 +126,9 @@ public final class RenderAccesorios {
                 RenderLayerParent<T, M> padre, MultiBufferSource buf, int luz, float limbSwing, float limbSwingAmount,
                 float pt, float edad, float yawCabeza, float pitchCabeza) {
             HumanoidModel<LivingEntity> b = brazo();
-            if (padre.getModel() instanceof HumanoidModel h) h.copyPropertiesTo(b);
-            b.setAllVisible(false);
+            copiar(padre, b);
             b.rightArm.visible = true;
-            b.renderToBuffer(ps, buf.getBuffer(RenderType.armorCutoutNoCull(GUANTE)), luz, OverlayTexture.NO_OVERLAY);
+            b.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(GUANTE)), luz, OverlayTexture.NO_OVERLAY);
             b.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(GUANTE_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
         }
     }
@@ -76,7 +141,7 @@ public final class RenderAccesorios {
         b.attackTime = 0; b.crouching = false; b.swimAmount = 0;
         b.setupAnim(e.getPlayer(), 0, 0, 0, 0, 0);
         b.rightArm.xRot = 0;
-        b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.armorCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+        b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.eyes(GUANTE_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
     }
 
@@ -89,8 +154,7 @@ public final class RenderAccesorios {
             MeshDefinition md = new MeshDefinition();
             PartDefinition r = md.getRoot();
             r.addOrReplaceChild("capa", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F), PartPose.ZERO);
-            r.addOrReplaceChild("capucha", CubeListBuilder.create().texOffs(24, 0).addBox(-4.5F, -1.0F, -2.6F, 9.0F, 3.0F, 3.0F), PartPose.ZERO);
-            modelo = LayerDefinition.create(md, 64, 32).bakeRoot();
+            modelo = LayerDefinition.create(md, 64, 64).bakeRoot();
             return modelo;
         }
 
@@ -99,6 +163,10 @@ public final class RenderAccesorios {
                 RenderLayerParent<T, M> padre, MultiBufferSource buf, int luz, float limbSwing, float limbSwingAmount,
                 float pt, float edad, float yawCabeza, float pitchCabeza) {
             if (!(ctx.entity() instanceof Player p) || p.isInvisible()) return;
+            HumanoidModel<LivingEntity> c = cuello();          // cuello y capucha siguen al cuerpo
+            copiar(padre, c);
+            c.body.visible = true;
+            c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
             ps.pushPose();
             if (!p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) ps.translate(0.0F, -0.053125F, 0.06875F);
             ps.translate(0.0F, 0.0F, 0.125F);
@@ -119,6 +187,7 @@ public final class RenderAccesorios {
             ps.mulPose(Axis.ZP.rotationDegrees(f3 / 2.0F));
             ps.mulPose(Axis.YP.rotationDegrees(180.0F - f3 / 2.0F));
             modelo().render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
+            modelo().render(ps, buf.getBuffer(RenderType.eyes(CAPA_BRILLO)), 0xF000F0, OverlayTexture.NO_OVERLAY);
             ps.popPose();
         }
     }
