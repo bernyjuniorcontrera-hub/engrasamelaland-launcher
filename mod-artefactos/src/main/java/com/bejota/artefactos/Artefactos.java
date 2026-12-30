@@ -54,4 +54,17 @@ public class Artefactos {
         if (e.getMainHandItem().is(item) || e.getOffhandItem().is(item)) return true;   // también en la mano
         return CuriosApi.getCuriosInventory(e).map(h -> h.isEquipped(item)).orElse(false);
     }
+
+    /** Bloque de piedra (o algo que se pica con pico: ladrillo, menas, pizarra...) pegado al jugador, a la altura de los pies o del pecho. */
+    public static net.minecraft.core.BlockPos paredEscalable(net.minecraft.world.entity.player.Player p) {
+        double r = p.getBbWidth() / 2 + 0.12;
+        for (double y : new double[]{0.2, 1.1})
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(p.getX() + d.getStepX() * r, p.getY() + y, p.getZ() + d.getStepZ() * r);
+                if (b.equals(p.blockPosition().above(y > 1 ? 1 : 0))) continue;
+                net.minecraft.world.level.block.state.BlockState st = p.level().getBlockState(b);
+                if (st.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) && st.isCollisionShapeFullBlock(p.level(), b)) return b;
+            }
+        return null;
+    }
 }

@@ -24,7 +24,8 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class PruebaCliente {
     private PruebaCliente() {}
     private static int t = -1, espera = 0, aterrizo = -1;
-    private static boolean volando = false;
+    private static double yAntes, zAntes;
+    static boolean volando = false;
     private static Pig atacante;
     private static double ox, oy, oz;
 
@@ -137,52 +138,49 @@ public final class PruebaCliente {
             case 262 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 266 -> foto(mc, "08_capa_vista");
             case 330 -> { mc.options.keyJump.setDown(false); Artefactos.LOG.info("PRUEBA C capa en suelo={} vida={}", p.onGround(), p.getHealth()); }
-            // --- guantelete ---
+            // --- guantelete: escalar una pared de piedra ---
             case 340 -> {
                 srv.execute(() -> {
                     ServerPlayer s = sp(mc);
                     s.teleportTo(ox, oy, oz);
-                    var c1 = cerdo(s, ox, oy, oz + 2.2); c1.setYRot(180);
-                    cerdo(s, ox + 1.6, oy, oz + 3.0);
-                    cerdo(s, ox - 1.6, oy, oz + 3.0);
+                    for (int dx = -2; dx <= 2; dx++) for (int dy = 0; dy < 7; dy++)
+                        s.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(ox + dx, oy + dy, oz + 1), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
                 });
-                p.setYRot(0); p.setXRot(25); p.getInventory().selected = 4;
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                p.setYRot(0); p.setXRot(30); p.getInventory().selected = 4;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
-            case 350, 368, 386 -> {
-                var obj = mc.level.getEntitiesOfClass(Pig.class, p.getBoundingBox().inflate(3)).stream().min((a, b) -> Double.compare(a.distanceToSqr(p), b.distanceToSqr(p)));
-                if (obj.isPresent()) { mc.gameMode.attack(p, obj.get()); p.swing(InteractionHand.MAIN_HAND); Artefactos.LOG.info("PRUEBA C golpe al cerdo, combo en pantalla {}", ClienteArte.combo); }
-                else Artefactos.LOG.info("PRUEBA C no hay cerdo cerca");
-            }
-            case 372 -> foto(mc, "09_guante_combo");
-            case 388 -> foto(mc, "10_guante_estallido");
-            case 392 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
-            case 394 -> foto(mc, "11_guante_estallido_fuera");
-            // --- escudo: bloquea 3 golpes de verdad (se calienta) y al bajarlo suelta el anillo ---
+            case 346 -> { yAntes = p.getY(); mc.options.keyUp.setDown(true); mc.options.keyJump.setDown(true); }
+            case 349 -> mc.options.keyJump.setDown(false);
+            case 362 -> { foto(mc, "09_guante_escalando"); Artefactos.LOG.info("PRUEBA C escalando: subió {} bloques", String.format("%.2f", p.getY() - yAntes)); }
+            case 372 -> { mc.options.keyUp.setDown(false); mc.options.keyShift.setDown(true); yAntes = p.getY(); }
+            case 386 -> { foto(mc, "10_guante_agarrado"); Artefactos.LOG.info("PRUEBA C agarrado: se movió {} bloques", String.format("%.2f", p.getY() - yAntes)); }
+            case 388 -> { mc.options.keyShift.setDown(false); yAntes = p.getY(); }
+            case 398 -> Artefactos.LOG.info("PRUEBA C resbalando: bajó {} bloques, vida {}", String.format("%.2f", yAntes - p.getY()), p.getHealth());
+            case 404 -> srv.execute(() -> {
+                ServerPlayer s = sp(mc);
+                for (int dx = -2; dx <= 2; dx++) for (int dy = 0; dy < 7; dy++)
+                    s.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(ox + dx, oy + dy, oz + 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            });
+            // --- escudo: embestida corriendo ---
             case 420 -> {
                 srv.execute(() -> {
                     ServerPlayer s = sp(mc);
                     s.teleportTo(ox, oy, oz + 10);
-                    EscudoBrasas.poner(s.getInventory().getItem(0), 0);
-                    atacante = cerdo(s, ox, oy, oz + 8.4);
-                    cerdo(s, ox + 2, oy, oz + 9);
-                    cerdo(s, ox - 2, oy, oz + 11);
-                    cerdo(s, ox + 1, oy, oz + 12.5);
+                    s.setHealth(20);
+                    atacante = cerdo(s, ox, oy, oz + 5.5);
+                    cerdo(s, ox + 0.6, oy, oz + 4.0);
+                    cerdo(s, ox - 2.5, oy, oz + 6);
                 });
-                p.setYRot(180); p.setXRot(5); p.getInventory().selected = 0;
-                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                p.setYRot(180); p.setXRot(15); p.getInventory().selected = 0;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
-            case 426 -> mc.options.keyUse.setDown(true);
-            case 436, 446, 456 -> srv.execute(() -> {
-                ServerPlayer s = sp(mc);
-                boolean ok = s.hurt(s.serverLevel().damageSources().mobAttack(atacante), 2f);
-                Artefactos.LOG.info("PRUEBA C golpe al escudo (daño recibido {}), bloqueando {}, calor {}", ok, s.isBlocking(), EscudoBrasas.calor(s.getUseItem()));
-            });
-            case 450 -> foto(mc, "12_escudo_tibio");
-            case 460 -> foto(mc, "13_escudo_rojo");
-            case 464 -> mc.options.keyUse.setDown(false);
-            case 467 -> foto(mc, "14_escudo_anillo");
-            case 472 -> foto(mc, "15_escudo_anillo_2");
+            case 426 -> { mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); }
+            case 432 -> { zAntes = p.getZ(); Artefactos.LOG.info("PRUEBA C corriendo={}", p.isSprinting()); mc.options.keyUse.setDown(true); }
+            case 434 -> foto(mc, "12_embestida");
+            case 437 -> foto(mc, "13_embestida_golpe");
+            case 444 -> { Artefactos.LOG.info("PRUEBA C embestida: avanzó {} bloques", String.format("%.2f", zAntes - p.getZ())); mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); }
+            case 452 -> foto(mc, "14_embestida_despues");
+            case 456 -> mc.options.keyUse.setDown(false);
             case 478 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.setXRot(10); }
             case 484 -> foto(mc, "16_escudo_mano");
             // --- primeros planos de los accesorios puestos (el render va lento: dejar tiempo entre cambios) ---

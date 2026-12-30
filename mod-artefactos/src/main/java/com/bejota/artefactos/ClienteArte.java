@@ -5,13 +5,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -23,7 +21,8 @@ public final class ClienteArte {
     public static final int CARGA_LLENA = 20;    // 1 segundo agachado
     static int carga = 0;
     static boolean planeando = false;
-    static int combo = 0, destello = 0, temblor = 0, tiempo = 0;
+    static int combo = 0, destello = 0, temblor = 0, tiempo = 0, embiste = 0;
+    static boolean escudoAntes = false, corriaAntes = false;
 
     public static void combo(int n, boolean estallo) {
         combo = estallo ? 3 : n;
@@ -38,13 +37,8 @@ public final class ClienteArte {
     private static final net.minecraft.resources.ResourceLocation MAGMA_TEX = Artefactos.id("textures/particle/magma_0.png");
 
     public static void efecto(int tipo) {
-        PANTALLA.add(new Pantalla(tipo, tiempo));
-        Minecraft mc = Minecraft.getInstance();
-        if (tipo == 2 && mc.gameRenderer != null) {     // el escudo al rojo sube al centro, como el tótem
-            net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(Artefactos.ESCUDO.get());
-            EscudoBrasas.poner(s, EscudoBrasas.MAX);
-            mc.gameRenderer.displayItemActivation(s);
-        }
+        if (tipo == 1) { PANTALLA.add(new Pantalla(tipo, tiempo)); PantallaEfectos.lanzar(PantallaEfectos.ATERRIZAJE); temblor = 8; }
+        else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); temblor = 6; }
     }
 
     private static void dibujarPantalla(GuiGraphics g, float pt) {
@@ -82,9 +76,41 @@ public final class ClienteArte {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         tiempo++;
+        PantallaEfectos.tick();
         if (temblor > 0) temblor--;
         if (destello > 0 && --destello == 0) combo = 0;
         if (p == null || mc.level == null) { carga = 0; planeando = false; return; }
+
+        // --- escudo: subirlo corriendo = embestida ---
+        boolean escudo = p.isUsingItem() && p.getUseItem().getItem() instanceof EscudoBrasas;
+        if (escudo && !escudoAntes && corriaAntes && !p.getCooldowns().isOnCooldown(p.getUseItem().getItem())) {
+            embiste = Servidor.DURA;
+            PacketDistributor.sendToServer(new Red.Embestida(0));
+            PantallaEfectos.lanzar(PantallaEfectos.EMBESTIDA);
+            temblor = 6;
+        }
+        if (embiste > 0) {
+            embiste--;
+            Vec3 m = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
+            if (m.lengthSqr() > 1e-4) { m = m.normalize().scale(0.95); p.setDeltaMovement(m.x, p.getDeltaMovement().y, m.z); }
+        }
+        escudoAntes = escudo;
+        corriaAntes = p.isSprinting();
+
+        // --- guantelete: escalar paredes de piedra ---
+        net.minecraft.core.BlockPos pared = Artefactos.lleva(p, Artefactos.GUANTE.get()) && !p.getAbilities().flying ? Artefactos.paredEscalable(p) : null;
+        if (pared != null && !p.onGround()) {
+            Vec3 w = p.getDeltaMovement();
+            boolean sube = (mc.options.keyUp.isDown() && p.horizontalCollision) || mc.options.keyJump.isDown();
+            double vy = sube ? 0.2 : mc.options.keyShift.isDown() ? 0.0 : Math.max(w.y, -0.08);
+            p.setDeltaMovement(w.x * 0.6, vy, w.z * 0.6);
+            p.fallDistance = 0;
+            if (sube && tiempo % 4 == 0)
+                mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, mc.level.getBlockState(pared)),
+                        p.getX(), p.getY() + 1.0, p.getZ(), 0, -0.05, 0);
+        } else if (pared != null && p.onGround() && mc.options.keyUp.isDown() && p.horizontalCollision && mc.options.keyJump.isDown()) {
+            p.setDeltaMovement(p.getDeltaMovement().x, 0.2, p.getDeltaMovement().z);
+        }
 
         // --- botas: cargar agachado y soltar ---
         boolean botas = Artefactos.lleva(p, Artefactos.BOTAS.get());
@@ -128,18 +154,8 @@ public final class ClienteArte {
         p.setDeltaMovement(v);
         p.hasImpulse = true;
         PacketDistributor.sendToServer(new Red.Salto(carga));
+        PantallaEfectos.lanzar(PantallaEfectos.DESPEGUE);
         Artefactos.LOG.info("PRUEBA C despegue con carga {} velocidad {}", carga, v);
-    }
-
-    /** Golpe al aire con el guantelete puesto: se pierde el combo. */
-    @SubscribeEvent
-    public static void golpeAlAire(InputEvent.InteractionKeyMappingTriggered e) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!e.isAttack() || mc.player == null || combo <= 0 || destello > 0) return;
-        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.ENTITY) return;
-        if (!Artefactos.lleva(mc.player, Artefactos.GUANTE.get())) return;
-        combo = 0;
-        PacketDistributor.sendToServer(new Red.Fallo(0));
     }
 
     @SubscribeEvent

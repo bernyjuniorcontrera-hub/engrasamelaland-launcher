@@ -16,7 +16,7 @@ public final class Red {
         PayloadRegistrar r = e.registrar("1");
         r.playToServer(Salto.TYPE, Salto.CODEC, Salto::recibir);
         r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
-        r.playToServer(Fallo.TYPE, Fallo.CODEC, Fallo::recibir);
+        r.playToServer(Embestida.TYPE, Embestida.CODEC, Embestida::recibir);
         r.playToClient(Combo.TYPE, Combo.CODEC, Combo::recibir);
         r.playToClient(Efecto.TYPE, Efecto.CODEC, Efecto::recibir);
     }
@@ -41,13 +41,13 @@ public final class Red {
         }
     }
 
-    /** Del cliente: golpeó al aire (se pierde el combo del guantelete). */
-    public record Fallo(int nada) implements CustomPacketPayload {
-        public static final Type<Fallo> TYPE = new Type<>(Artefactos.id("fallo"));
-        public static final StreamCodec<FriendlyByteBuf, Fallo> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(0), b -> new Fallo(b.readVarInt()));
+    /** Del cliente: subió el escudo de brasas corriendo (embestida). */
+    public record Embestida(int nada) implements CustomPacketPayload {
+        public static final Type<Embestida> TYPE = new Type<>(Artefactos.id("embestida"));
+        public static final StreamCodec<FriendlyByteBuf, Embestida> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(0), b -> new Embestida(b.readVarInt()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-        static void recibir(Fallo s, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.fallo(p); });
+        static void recibir(Embestida s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.embestida(p); });
         }
     }
 

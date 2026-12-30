@@ -85,12 +85,16 @@ public final class RenderAccesorios {
         return piernas;
     }
 
-    /** Cuello de la capa con su broche y la capucha caída en la espalda. */
+    /** Capucha puesta en la cabeza (con forro oscuro) y el cuello de la capa con su broche. */
     static HumanoidModel<LivingEntity> cuello() {
-        if (cuello == null) cuello = modelo(64, r -> r.addOrReplaceChild("body", CubeListBuilder.create()
-                .texOffs(0, 32).addBox(-4.5F, -0.5F, -2.5F, 9, 2, 5, d(0.15F))
-                .texOffs(30, 32).addBox(-1, 0, -3.2F, 2, 2, 1)
-                .texOffs(0, 40).addBox(-3.5F, 0.5F, 2.2F, 7, 4, 2), PartPose.ZERO));
+        if (cuello == null) cuello = modelo(64, r -> {
+            r.addOrReplaceChild("head", CubeListBuilder.create()
+                    .texOffs(0, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.75F))
+                    .texOffs(32, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.55F)), PartPose.ZERO);
+            r.addOrReplaceChild("body", CubeListBuilder.create()
+                    .texOffs(0, 32).addBox(-4.5F, -0.5F, -2.5F, 9, 2, 5, d(0.15F))
+                    .texOffs(30, 32).addBox(-1, 0, -3.2F, 2, 2, 1), PartPose.ZERO);
+        });
         return cuello;
     }
 
@@ -165,7 +169,7 @@ public final class RenderAccesorios {
             if (!(ctx.entity() instanceof Player p) || p.isInvisible()) return;
             HumanoidModel<LivingEntity> c = cuello();          // cuello y capucha siguen al cuerpo
             copiar(padre, c);
-            c.body.visible = true;
+            c.body.visible = c.head.visible = true;
             c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
             ps.pushPose();
             if (!p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) ps.translate(0.0F, -0.053125F, 0.06875F);

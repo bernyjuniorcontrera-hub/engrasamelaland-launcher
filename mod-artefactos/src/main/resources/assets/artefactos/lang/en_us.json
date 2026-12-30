@@ -5,7 +5,7 @@
  "item.artefactos.escudo_brasas": "Ember Shield",
  "itemGroup.artefactos": "Bonfire Artifacts",
  "tooltip.artefactos.botas_chispa": "Hold sneak for 1 second and release to launch where you look. Fire wave on landing, no fall damage.",
- "tooltip.artefactos.capa_ceniza": "While falling, hold jump to glide slowly where you look.",
- "tooltip.artefactos.guantelete_tizon": "3 hits in a row without missing: the third bursts into embers.",
- "tooltip.artefactos.escudo_brasas": "Each blocked hit heats it. When red-hot, lower it to release a ring of fire."
+ "tooltip.artefactos.capa_ceniza": "Hood and cloak. While falling, hold jump to glide slowly where you look.",
+ "tooltip.artefactos.guantelete_tizon": "Against a stone wall: hold forward or jump to climb, sneak to hang on. No fall damage while holding on.",
+ "tooltip.artefactos.escudo_brasas": "Raise it while sprinting: you charge forward and knock down anyone in the way."
 }
