@@ -1,0 +1,16 @@
+name: Items de referencia de Minecraft
+on:
+  push:
+    branches: [texturas-ia]
+    paths: ['vanilla.py', '.github/workflows/vanilla.yml']
+permissions:
+  contents: write
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python vanilla.py
+      - run: |
+          mkdir s && cp vanilla_items.png s/ && cd s && git init -q -b referencia-vanilla && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm ref
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" referencia-vanilla
