@@ -200,7 +200,15 @@ public final class PruebaCliente {
             case 565 -> foto(mc, "00g_pies_cerca");
             case 567 -> p.setXRot(40);
             case 590 -> foto(mc, "00h_desde_arriba");
-            case 600 -> { mc.options.fov().set(70); Artefactos.LOG.info("PRUEBA C FIN"); mc.stop(); }
+            // --- la pista de puzzles vista desde arriba ---
+            case 600 -> { mc.options.fov().set(70); mc.options.setCameraType(CameraType.FIRST_PERSON);
+                srv.execute(() -> { ServerPlayer s = sp(mc); BlockPos o = BlockPos.containing(ox, oy - 1, oz + 40); Pista.construir(s.serverLevel(), o);
+                    s.teleportTo(ox + 20, oy + 30, oz + 40 - 28); }); }
+            case 604 -> { p.setYRot(-30); p.setXRot(40); p.getAbilities().flying = true; }
+            case 630 -> foto(mc, "20_pista_puzzles");
+            case 632 -> { srv.execute(() -> sp(mc).teleportTo(ox + 70, oy + 25, oz + 40 - 22)); p.setYRot(-10); p.setXRot(45); }
+            case 655 -> foto(mc, "21_pista_capa");
+            case 660 -> { Artefactos.LOG.info("PRUEBA C FIN"); mc.stop(); }
             default -> {}
         }
         if (volando && t > 95) {
