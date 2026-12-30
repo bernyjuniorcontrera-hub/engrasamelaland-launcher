@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "artefactos:item/escudo_brasas" },
+  "display": {
+    "thirdperson_righthand": { "rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.85, 0.85, 0.85] },
+    "thirdperson_lefthand": { "rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.85, 0.85, 0.85] },
+    "firstperson_righthand": { "rotation": [0, -90, 15], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68] },
+    "firstperson_lefthand": { "rotation": [0, -90, 15], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68] }
+  },
+  "overrides": [
+    { "predicate": { "artefactos:calor": 0.5 }, "model": "artefactos:item/escudo_brasas_tibio" },
+    { "predicate": { "artefactos:calor": 1.0 }, "model": "artefactos:item/escudo_brasas_rojo" }
+  ]
+}

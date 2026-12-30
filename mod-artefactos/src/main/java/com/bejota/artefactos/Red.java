@@ -1,0 +1,63 @@
+package com.bejota.artefactos;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** Mensajes entre el cliente (teclas, movimiento) y el servidor (daño, partículas). */
+public final class Red {
+    private Red() {}
+
+    public static void registrar(RegisterPayloadHandlersEvent e) {
+        PayloadRegistrar r = e.registrar("1");
+        r.playToServer(Salto.TYPE, Salto.CODEC, Salto::recibir);
+        r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
+        r.playToServer(Fallo.TYPE, Fallo.CODEC, Fallo::recibir);
+        r.playToClient(Combo.TYPE, Combo.CODEC, Combo::recibir);
+    }
+
+    /** Del cliente: salió disparado con las botas (carga en ticks). */
+    public record Salto(int carga) implements CustomPacketPayload {
+        public static final Type<Salto> TYPE = new Type<>(Artefactos.id("salto"));
+        public static final StreamCodec<FriendlyByteBuf, Salto> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(m.carga), b -> new Salto(b.readVarInt()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Salto s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.salto(p, s.carga); });
+        }
+    }
+
+    /** Del cliente: empieza (true) o deja (false) de planear con la capa. */
+    public record Planeo(boolean si) implements CustomPacketPayload {
+        public static final Type<Planeo> TYPE = new Type<>(Artefactos.id("planeo"));
+        public static final StreamCodec<FriendlyByteBuf, Planeo> CODEC = CustomPacketPayload.codec((m, b) -> b.writeBoolean(m.si), b -> new Planeo(b.readBoolean()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Planeo s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.planeo(p, s.si); });
+        }
+    }
+
+    /** Del cliente: golpeó al aire (se pierde el combo del guantelete). */
+    public record Fallo(int nada) implements CustomPacketPayload {
+        public static final Type<Fallo> TYPE = new Type<>(Artefactos.id("fallo"));
+        public static final StreamCodec<FriendlyByteBuf, Fallo> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(0), b -> new Fallo(b.readVarInt()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Fallo s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.fallo(p); });
+        }
+    }
+
+    /** Al cliente: cuántos golpes lleva el combo del guantelete y si estalló. */
+    public record Combo(int n, boolean estallo) implements CustomPacketPayload {
+        public static final Type<Combo> TYPE = new Type<>(Artefactos.id("combo"));
+        public static final StreamCodec<FriendlyByteBuf, Combo> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeVarInt(m.n); b.writeBoolean(m.estallo); }, b -> new Combo(b.readVarInt(), b.readBoolean()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Combo c, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> ClienteArte.combo(c.n, c.estallo));
+        }
+    }
+}

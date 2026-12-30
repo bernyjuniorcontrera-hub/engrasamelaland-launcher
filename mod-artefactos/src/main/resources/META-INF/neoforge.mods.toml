@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "artefactos"
+version = "1.0.0"
+displayName = "Artefactos de la Hoguera"
+authors = "Bejota Studios"
+description = '''Botas del salto de chispa, capa de ceniza, guantelete del tizón y escudo de brasas.'''
+
+[[dependencies.artefactos]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.artefactos]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.artefactos]]
+modId = "curios"
+type = "required"
+versionRange = "[9.0,)"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,11 @@
+{
+  "item.artefactos.botas_chispa": "Botas del salto de chispa",
+  "item.artefactos.capa_ceniza": "Capa de ceniza",
+  "item.artefactos.guantelete_tizon": "Guantelete del tizón",
+  "item.artefactos.escudo_brasas": "Escudo de brasas",
+  "tooltip.artefactos.botas_chispa": "Mantén agacharse 1 segundo y suelta: sales disparado hacia donde miras. Al caer, onda de fuego y sin daño de caída.",
+  "tooltip.artefactos.capa_ceniza": "Mientras caes, mantén saltar: planeas despacio hacia donde miras.",
+  "tooltip.artefactos.guantelete_tizon": "3 golpes seguidos sin fallar: el tercero estalla en brasas.",
+  "tooltip.artefactos.escudo_brasas": "Cada golpe bloqueado lo calienta. Al rojo vivo, bájalo y suelta un anillo de fuego.",
+  "itemGroup.artefactos": "Artefactos de la Hoguera"
+}
