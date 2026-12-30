@@ -146,3 +146,44 @@ def puntuar_boceto(cand, semilla):
     ncol = len({tuple(p) for p in cand[a][:, :3]})
     pen_col = 0 if 7 <= ncol <= 18 else 0.04 * min(abs(ncol - 7), abs(ncol - 18))
     return 2.0 * iou - 0.6 * col - 0.03 * sueltos(cand) - pen_col
+def fijar_forma(cand, semilla, bocet):
+    """La forma es la de mi diseño, píxel por píxel: misma silueta (cordones, vapor, cucharas incluidos).
+    Donde la IA dejó hueco dentro de la silueta, se pone el color del boceto."""
+    out = cand.copy(); m = semilla[..., 3] > 0
+    hueco = m & (cand[..., 3] == 0)
+    out[hueco, :3] = bocet[hueco, :3]
+    out[..., 3] = m * 255; out[~m] = 0
+    return out
+def limpiar_sin_tocar_forma(im, max_col=16, junta=22.0):
+    """Como limpiar(), pero sin quitar píxeles del borde (no se comen detalles finos)."""
+    al = im[..., 3] > 0
+    px = im[al][:, :3].astype(float)
+    if len(px) == 0: return im
+    rng = np.random.default_rng(0)
+    k = min(max_col, len(px)); C = px[rng.choice(len(px), k, replace=False)]
+    for _ in range(25):
+        l = ((px[:, None] - C[None]) ** 2).sum(-1).argmin(1)
+        C = np.array([px[l == i].mean(0) if (l == i).any() else C[i] for i in range(len(C))])
+    while True:
+        D = np.sqrt(((C[:, None] - C[None]) ** 2).sum(-1)) + np.eye(len(C)) * 1e9
+        i, j = np.unravel_index(D.argmin(), D.shape)
+        if D[i, j] > junta or len(C) <= 3: break
+        C[i] = (C[i] + C[j]) / 2; C = np.delete(C, j, 0)
+    l = ((px[:, None] - C[None]) ** 2).sum(-1).argmin(1)
+    out = im.copy(); out[al, :3] = C[l].round()
+    return out
+@torch.no_grad()
+def sombrear(ema, c, b, fuerzas, pasos=40, cfg=1.5, sem=0):
+    """Parte del propio boceto (colores planos) con poco ruido: conserva las zonas y bordes internos
+    del diseño, y la IA solo añade sombreado/brillos. El boceto también va como guía."""
+    g = torch.Generator().manual_seed(sem)
+    B = c.shape[0]; f = fuerzas.float(); nul = torch.zeros_like(c)
+    a, s_ = mezcla(f); x = a[:, None, None, None] * b + s_[:, None, None, None] * torch.randn(B, 4, 16, 16, generator=g)
+    for k in range(pasos):
+        t = f * (1 - k / pasos); t2 = f * (1 - (k + 1) / pasos)
+        v = ema(torch.cat([x, x]), torch.cat([t, t]), torch.cat([c, nul]), torch.cat([b, b]))
+        vc, vu = v.chunk(2); v = vu + cfg * (vc - vu)
+        a, s_ = mezcla(t); a = a[:, None, None, None]; s_ = s_[:, None, None, None]
+        x0 = (a * x - s_ * v).clamp(-1, 1); eps = (x - a * x0) / s_.clamp(min=1e-4)
+        a2, s2 = mezcla(t2); x = a2[:, None, None, None] * x0 + s2[:, None, None, None] * eps
+    return x0

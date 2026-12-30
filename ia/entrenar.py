@@ -101,26 +101,27 @@ def semilla(n):
     f = f'ia/semillas/{n}.png'
     a = cargar(f); return torch.tensor(a).permute(2, 0, 1)[None] * 2 - 1
 def pruebas(etq, rapido=True):
-    # Mi dibujo -> boceto de colores planos -> la IA lo dibuja desde cero con sombreado de Minecraft
-    from pulir import dibujar, a_rgba, limpiar, puntuar_boceto
+    # Mi dibujo -> boceto de colores planos -> la IA solo añade el sombreado de Minecraft.
+    # La silueta queda fija (no se comen cordones, vapor ni cucharas) y se descartan copias de items del juego.
+    from pulir import sombrear, a_rgba, fijar_forma, limpiar_sin_tocar_forma, puntuar_boceto
     ema.eval(); filas = []; os.makedirs(f'{SAL}/items', exist_ok=True)
+    fz = torch.tensor([0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55])
     for n, ts in OBJ.items():
         s = (semilla(n)[0].permute(1, 2, 0).numpy() + 1) / 2
         s8 = (s * 255).round().astype(np.uint8); s8[s8[..., 3] < 128] = 0; s8[..., 3] = (s8[..., 3] >= 128) * 255
-        bs = [boceto(s, k, 0) for k in (4, 5, 7) for _ in range(8)]
+        bs = [boceto(s, k, 0) for k in (5, 6, 8) for _ in range(8)]
         bt = torch.tensor(np.stack(bs)).permute(0, 3, 1, 2).float() * 2 - 1
         c = cond_de(ts).repeat(len(bs), 1)
-        crudo = a_rgba(dibujar(ema, c, bt, pasos=30 if rapido else 60, sem=7))
-        limpio = [limpiar(x) for x in crudo]; sc = [puntuar_boceto(x, s8) for x in limpio]
-        # anti-copia: si se parece demasiado a un item que ya existe, fuera
-        for j, x in enumerate(limpio):
+        crudo = a_rgba(sombrear(ema, c, bt, fz.repeat(3), pasos=30 if rapido else 60, sem=7))
+        limpio = [limpiar_sin_tocar_forma(fijar_forma(x, s8, (b * 255).round().astype(np.uint8))) for x, b in zip(crudo, bs)]
+        sc = [puntuar_boceto(x, s8) for x in limpio]
+        for j, x in enumerate(limpio):  # anti-copia
             xt = torch.tensor(x / 255.).permute(2, 0, 1).float() * 2 - 1
-            dmin = (X - xt[None]).abs().mean((1, 2, 3)).min().item()
-            if dmin < 0.12: sc[j] -= 5
-        orden = np.argsort(sc)[::-1][:6]
+            if (X - xt[None]).abs().mean((1, 2, 3)).min().item() < 0.12: sc[j] -= 5
+        orden = np.argsort(sc)[::-1][:8]
         Image.fromarray(limpio[orden[0]], 'RGBA').save(f'{SAL}/items/{n}.png')
         b8 = (bs[8] * 255).round().astype(np.uint8)
-        filas.append((n, [s8, b8] + [crudo[i] for i in orden[:2]] + [limpio[i] for i in orden]))
+        filas.append((n, [s8, b8] + [limpio[i] for i in orden]))
     hoja(etq, filas)
 def subir(msg):
     subprocess.run(['bash', 'ia/subir.sh', msg])
