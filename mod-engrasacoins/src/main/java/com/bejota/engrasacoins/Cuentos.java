@@ -543,8 +543,8 @@ public final class Cuentos {
     }
 
     /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. Al norte, el puzzle
-     *  de ejemplo de cada cuento, con el atril al otro lado: Bosque = muro de roca agrietada (escudo), Barco = pared alta
-     *  de piedra (guantelete), Volcán = abismo sobre lava (botas). La Cripta no pide nada. */
+     *  de ejemplo de cada cuento, con el atril al otro lado: Bosque = muro de roca agrietada (escudo), Barco = caja pesada que
+     *  se echa al hoyo a puñetazos (guantelete), Volcán = abismo sobre lava (botas). La Cripta no pide nada. */
     static void plataforma(ServerLevel n, CatalogoCuentos.Cuento c) {
         BlockPos o = new BlockPos(0, 64, 0);
         // la hoguera del inicio: la misma del pueblo, con el fuego del color del cuento; aquí reaparece quien muere dentro
@@ -591,10 +591,15 @@ public final class Cuentos {
             for (int x = -1; x <= 1; x++) for (int y = 1; y <= 4; y++) n.setBlockAndUpdate(o.offset(x, y, -10), roca);
             n.setBlockAndUpdate(o.offset(0, 1, -15), atril);
         } else if (id.equals("barco")) {
-            // pared de piedra de 7 de alto con el atril arriba: hay que escalarla con el guantelete
-            for (int x = -1; x <= 1; x++) for (int y = 1; y <= 7; y++) for (int z = -16; z <= -10; z++) n.setBlockAndUpdate(o.offset(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
-            for (int x = -2; x <= 2; x++) for (int y = 5; y <= 7; y++) for (int z = -16; z <= -7; z++) if (Math.abs(x) == 2) n.setBlockAndUpdate(o.offset(x, y, z), aire);
-            n.setBlockAndUpdate(o.offset(0, 8, -13), atril);
+            // pasillo de 1 con techo: la caja pesada tapa el paso; a puñetazos (guantelete) se echa al hoyo
+            for (int z = -16; z <= -7; z++) for (int y = 1; y <= 2; y++) { n.setBlockAndUpdate(o.offset(-1, y, z), muro); n.setBlockAndUpdate(o.offset(1, y, z), muro); }
+            for (int z = -16; z <= -7; z++) for (int x = -1; x <= 1; x++) n.setBlockAndUpdate(o.offset(x, 3, z), Blocks.GLASS.defaultBlockState());
+            BlockState caja = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse("artefactos:caja_pesada"))
+                    .map(b -> b.defaultBlockState()).orElse(Blocks.BARREL.defaultBlockState());
+            n.setBlockAndUpdate(o.offset(0, 1, -9), caja);
+            n.setBlockAndUpdate(o.offset(0, 0, -14), aire);
+            n.setBlockAndUpdate(o.offset(0, -1, -14), aire);
+            n.setBlockAndUpdate(o.offset(0, 1, -16), atril);
         }
     }
 

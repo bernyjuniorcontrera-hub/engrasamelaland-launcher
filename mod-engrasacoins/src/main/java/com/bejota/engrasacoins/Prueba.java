@@ -156,7 +156,7 @@ public final class Prueba {
                 if (dimCuento != null) {
                     Cuentos.plataforma(dimCuento, cu);
                     puzzle = "roca(0,65,-10)=" + dimCuento.getBlockState(new BlockPos(0, 65, -10)).getBlock()
-                            + " pared(0,71,-12)=" + dimCuento.getBlockState(new BlockPos(0, 71, -12)).getBlock()
+                            + " caja(0,65,-9)=" + dimCuento.getBlockState(new BlockPos(0, 65, -9)).getBlock()
                             + " lava(0,61,-9)=" + dimCuento.getBlockState(new BlockPos(0, 61, -9)).getBlock();
                 }
                 LOG.info("PRUEBA cadena: {} da {} y pide {} | {}", cu.id(), CatalogoCuentos.premio(cu.id()), CatalogoCuentos.necesita(cu.id()), puzzle);
