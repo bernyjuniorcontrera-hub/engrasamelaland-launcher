@@ -130,7 +130,8 @@ public final class Servidor {
         int c = EscudoBrasas.calor(s) + 1;
         EscudoBrasas.poner(s, c);
         if (p.level() instanceof ServerLevel l) {
-            l.sendParticles(ParticleTypes.SMALL_FLAME, p.getX(), p.getY(1.0), p.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+            var frente = p.position().add(p.getLookAngle().multiply(0.7, 0, 0.7)).add(0, 1.0, 0);   // delante del escudo, no en la cabeza
+            l.sendParticles(ParticleTypes.SMALL_FLAME, frente.x, frente.y, frente.z, 3, 0.15, 0.2, 0.15, 0.01);
             if (c >= EscudoBrasas.MAX) l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7f, 1.6f);
         }
     }

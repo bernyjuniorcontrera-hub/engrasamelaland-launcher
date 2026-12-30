@@ -60,7 +60,7 @@ public class RenderEscudo extends BlockEntityWithoutLevelRenderer {
         // tabla: un cubito por cada píxel del dibujo
         VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(d.tex));
         PoseStack.Pose p = ps.last();
-        float s = 1.1F / 16F, zf = -2.25F / 16F, zb = -0.75F / 16F;
+        float s = 0.8F / 16F, zf = -2.0F / 16F, zb = -1.0F / 16F;   // tamaño parecido al escudo de Minecraft (13x16)
         float cx = (d.x0 + d.x1 + 1) / 2F, cy = (d.y0 + d.y1 + 1) / 2F;
         for (int x = d.x0; x <= d.x1; x++)
             for (int y = d.y0; y <= d.y1; y++) {
