@@ -22,7 +22,19 @@ public final class CatalogoCuentos {
             new Cuento("cripta", "La Cripta de los Olvidados",
                     "Un rey enterrado bajo la colina que nunca quiso morir.",
                     new String[]{"Hace mucho tiempo, enterraron a un rey...", "Dicen que nunca quiso morir.", "Sus soldados de hueso aún vigilan la cripta.", "Cierras los ojos..."},
-                    "...y el rey, por fin, descansó.", 0, 0x2C4260, 0x5FD6EC, 0xB9C8F5)
+                    "...y el rey, por fin, descansó.", 0, 0x2C4260, 0x5FD6EC, 0xB9C8F5),
+            new Cuento("bosque", "El Bosque que Susurra",
+                    "Un bosque cuyos árboles recuerdan a todos los que se perdieron.",
+                    new String[]{"Más allá del río hay un bosque que nunca duerme...", "Sus árboles susurran los nombres de los perdidos.", "Quien escucha el suyo ya no encuentra la salida.", "Cierras los ojos..."},
+                    "...y el bosque, por fin, guardó silencio.", 1, 0x1E3A24, 0x7BE38A, 0xC8F5C0),
+            new Cuento("barco", "El Barco de las Velas Negras",
+                    "Un barco sin tripulación que navega sobre la niebla.",
+                    new String[]{"Los pescadores hablan de un barco sin nadie a bordo...", "Sus velas negras aparecen cuando baja la niebla.", "Dicen que su capitán aún busca su tesoro.", "Cierras los ojos..."},
+                    "...y el barco encontró, al fin, su puerto.", 2, 0x232042, 0xA88BFF, 0xD9CCFF),
+            new Cuento("volcan", "El Corazón del Volcán",
+                    "Algo muy antiguo duerme bajo la montaña de fuego.",
+                    new String[]{"Dentro de la montaña duerme algo muy antiguo...", "Su corazón de fuego late bajo la piedra.", "Si despierta, la montaña entera arderá.", "Cierras los ojos..."},
+                    "...y el dragón volvió a su sueño de mil años.", 3, 0x3A1A10, 0xFF8A3D, 0xFFD0A0)
     );
 
     public static Cuento porId(String id) {

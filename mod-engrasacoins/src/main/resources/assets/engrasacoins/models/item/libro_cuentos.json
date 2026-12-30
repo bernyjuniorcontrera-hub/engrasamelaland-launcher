@@ -21,6 +21,24 @@
     "engrasacoins:abriendo": 0.8
    },
    "model": "engrasacoins:item/libro_cuentos_3"
+  },
+  {
+   "predicate": {
+    "engrasacoins:tapa": 0.0625
+   },
+   "model": "engrasacoins:item/libro_bosque"
+  },
+  {
+   "predicate": {
+    "engrasacoins:tapa": 0.125
+   },
+   "model": "engrasacoins:item/libro_barco"
+  },
+  {
+   "predicate": {
+    "engrasacoins:tapa": 0.1875
+   },
+   "model": "engrasacoins:item/libro_volcan"
   }
  ]
 }
