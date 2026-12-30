@@ -1,0 +1,4 @@
+paso 40440
+perdida 0.0264
+minutos 21
+imagenes 2461
