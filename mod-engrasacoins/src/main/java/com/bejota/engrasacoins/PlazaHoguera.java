@@ -31,6 +31,7 @@ public final class PlazaHoguera {
             n.setBlockAndUpdate(c.offset(x, 0, z), s);
         }
         n.setBlockAndUpdate(c.above(), Registro.HOGUERA.get().defaultBlockState());
+        Cuentos.Hogueras.de(n.getServer()).poner(n, c.above());   // cuenta como hoguera de los cuentos (asientos, ritual y humo)
         // cuatro troncos tumbados para sentarse, uno por lado, a 3 bloques del fuego
         for (Direction lado : Direction.Plane.HORIZONTAL) {
             Direction.Axis eje = lado.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
