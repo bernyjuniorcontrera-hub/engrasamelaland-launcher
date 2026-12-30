@@ -7,5 +7,6 @@
  "tooltip.artefactos.botas_chispa": "Hold sneak for 1 second and release to launch where you look. Fire wave on landing, no fall damage.",
  "tooltip.artefactos.capa_ceniza": "Hood and cloak. While falling, hold jump to glide slowly where you look.",
  "tooltip.artefactos.guantelete_tizon": "Against a stone wall: hold forward or jump to climb, sneak to hang on. No fall damage while holding on.",
- "tooltip.artefactos.escudo_brasas": "Raise it while sprinting: you charge forward and knock down anyone in the way."
+ "tooltip.artefactos.escudo_brasas": "Raise it while sprinting: you charge forward and knock down anyone in the way.",
+ "block.artefactos.roca_agrietada": "Cracked Ember Rock"
 }

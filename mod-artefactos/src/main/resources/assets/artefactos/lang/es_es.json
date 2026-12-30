@@ -7,5 +7,6 @@
  "tooltip.artefactos.capa_ceniza": "Capucha y capa. Mientras caes, mantén saltar: planeas despacio hacia donde miras.",
  "tooltip.artefactos.guantelete_tizon": "Pegado a una pared de piedra: mantén adelante o saltar para trepar, agáchate para quedarte agarrado. Sin daño de caída mientras te agarras.",
  "tooltip.artefactos.escudo_brasas": "Súbelo mientras corres: embistes hacia delante y tumbas a los que se crucen.",
- "itemGroup.artefactos": "Artefactos de la Hoguera"
+ "itemGroup.artefactos": "Artefactos de la Hoguera",
+ "block.artefactos.roca_agrietada": "Roca agrietada"
 }

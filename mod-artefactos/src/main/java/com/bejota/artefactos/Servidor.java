@@ -90,6 +90,27 @@ public final class Servidor {
         Artefactos.LOG.info("PRUEBA S embestida");
     }
 
+    /** Rompe la roca agrietada tocada y la que esté unida a ella (hasta 40 bloques). */
+    static void romperRoca(ServerLevel l, net.minecraft.core.BlockPos inicio) {
+        java.util.ArrayDeque<net.minecraft.core.BlockPos> cola = new java.util.ArrayDeque<>();
+        Set<net.minecraft.core.BlockPos> vistos = new HashSet<>();
+        cola.add(inicio); vistos.add(inicio);
+        int rotos = 0;
+        while (!cola.isEmpty() && rotos < 40) {
+            net.minecraft.core.BlockPos b = cola.poll();
+            if (!l.getBlockState(b).is(Artefactos.ROCA.get())) continue;
+            l.destroyBlock(b, false);
+            rotos++;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                net.minecraft.core.BlockPos v = b.relative(d);
+                if (vistos.add(v)) cola.add(v);
+            }
+        }
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, inicio.getX() + 0.5, inicio.getY() + 0.5, inicio.getZ() + 0.5, 2, 0.5, 0.5, 0.5, 0);
+        l.playSound(null, inicio, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.8f, 1.2f);
+        Artefactos.LOG.info("PRUEBA S embestida rompe {} bloques de roca agrietada", rotos);
+    }
+
     private static void embistiendo(ServerPlayer p, ServerLevel l, int quedan) {
         Vec3 dir = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
         if (dir.lengthSqr() < 1e-4) return;
@@ -97,6 +118,11 @@ public final class Servidor {
         Vec3 frente = p.position().add(dir.scale(0.8)).add(0, 0.9, 0);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.2, 0.02, 0.2, 0.01);
         if (quedan % 2 == 0) l.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, frente.x, frente.y, frente.z, 3, 0.25, 0.3, 0.25, 0.05);
+        // roca agrietada delante: la embestida la revienta (y la que esté pegada a ella)
+        for (int alto = 0; alto <= 1; alto++) {
+            net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(p.getX() + dir.x * 0.9, p.getY() + 0.5 + alto, p.getZ() + dir.z * 0.9);
+            if (l.getBlockState(b).is(Artefactos.ROCA.get())) romperRoca(l, b);
+        }
         Set<Integer> ya = TUMBADOS.computeIfAbsent(p.getUUID(), k -> new HashSet<>());
         for (LivingEntity le : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().expandTowards(dir.scale(0.8)).inflate(0.6, 0.2, 0.6))) {
             if (le == p || !ya.add(le.getId())) continue;

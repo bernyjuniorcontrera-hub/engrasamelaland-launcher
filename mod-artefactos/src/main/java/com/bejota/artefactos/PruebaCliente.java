@@ -168,6 +168,8 @@ public final class PruebaCliente {
                     s.teleportTo(ox, oy, oz + 10);
                     s.setHealth(20);
                     atacante = cerdo(s, ox, oy, oz + 5.5);
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 2; dy++)
+                        s.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(ox + dx, oy + dy, oz + 3), Artefactos.ROCA.get().defaultBlockState());
                     cerdo(s, ox + 0.6, oy, oz + 4.0);
                     cerdo(s, ox - 2.5, oy, oz + 6);
                 });
@@ -179,7 +181,7 @@ public final class PruebaCliente {
             case 434 -> foto(mc, "12_embestida");
             case 437 -> foto(mc, "13_embestida_golpe");
             case 444 -> { Artefactos.LOG.info("PRUEBA C embestida: avanzó {} bloques", String.format("%.2f", zAntes - p.getZ())); mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); }
-            case 452 -> foto(mc, "14_embestida_despues");
+            case 452 -> { foto(mc, "14_embestida_despues"); Artefactos.LOG.info("PRUEBA C roca agrietada que queda: {}", mc.level.getBlockState(net.minecraft.core.BlockPos.containing(ox, oy + 1, oz + 3)).getBlock()); }
             case 456 -> mc.options.keyUse.setDown(false);
             case 478 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); p.setXRot(10); }
             case 484 -> foto(mc, "16_escudo_mano");
