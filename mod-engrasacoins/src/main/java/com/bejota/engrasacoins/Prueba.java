@@ -149,9 +149,18 @@ public final class Prueba {
             boolean esm = Sonidos.esMoneda(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT));
             LOG.info("PRUEBA sonido de moneda registrado: {}; lingote no cuenta como moneda: {}", snd, !esm);
             if (!snd || esm) ok = false;
-            // cadena de cuentos: cada atril pide el objeto del cuento anterior
-            for (CatalogoCuentos.Cuento cu : CatalogoCuentos.TODOS)
-                LOG.info("PRUEBA cadena: {} pide {} y da {}", cu.id(), CatalogoCuentos.requiere(cu.id()), CatalogoCuentos.premio(cu.id()));
+            // cadena de cuentos: cada cuento da un artefacto y el siguiente tiene su puzzle de ejemplo
+            ServerLevel dimCuento = e.getServer().getLevel(Cuentos.DIM);
+            for (CatalogoCuentos.Cuento cu : CatalogoCuentos.TODOS) {
+                String puzzle = "";
+                if (dimCuento != null) {
+                    Cuentos.plataforma(dimCuento, cu);
+                    puzzle = "roca(0,65,-10)=" + dimCuento.getBlockState(new BlockPos(0, 65, -10)).getBlock()
+                            + " pared(0,71,-12)=" + dimCuento.getBlockState(new BlockPos(0, 71, -12)).getBlock()
+                            + " lava(0,61,-9)=" + dimCuento.getBlockState(new BlockPos(0, 61, -9)).getBlock();
+                }
+                LOG.info("PRUEBA cadena: {} da {} y pide {} | {}", cu.id(), CatalogoCuentos.premio(cu.id()), CatalogoCuentos.necesita(cu.id()), puzzle);
+            }
             // cofres de la aldea: se llenan, no se renuevan dos veces el mismo día, sí al día siguiente, y fuera de la aldea no
             Servidor.leerAldeas(s);
             BlockPos c1 = new BlockPos(sp.getX() + 6, y + 3, sp.getZ() + 6), c2 = new BlockPos(sp.getX() + 120, y + 3, sp.getZ());

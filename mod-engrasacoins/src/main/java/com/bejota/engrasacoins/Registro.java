@@ -57,14 +57,6 @@ public final class Registro {
     public static final DeferredItem<UltimaHoja> HOJA = ITEMS.register("ultima_hoja",
             () -> new UltimaHoja(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
-    /** Objetos de la cadena de cuentos: cada uno sale al acabar un cuento y abre el atril del siguiente. */
-    public static final DeferredItem<ObjetoCuento> CORONA = ITEMS.register("corona_rey",
-            () -> new ObjetoCuento(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON), "cripta", "bosque"));
-    public static final DeferredItem<ObjetoCuento> SEMILLA = ITEMS.register("semilla_susurro",
-            () -> new ObjetoCuento(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON), "bosque", "barco"));
-    public static final DeferredItem<ObjetoCuento> BRUJULA = ITEMS.register("brujula_negra",
-            () -> new ObjetoCuento(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON), "barco", "volcan"));
-
     public static final DeferredItem<BrasaRegreso> BRASA = ITEMS.register("brasa_regreso",
             () -> new BrasaRegreso(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
@@ -97,6 +89,5 @@ public final class Registro {
 
     private static void pestana(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(BANCO_ITEM.get()); e.accept(HOGUERA_ITEM.get()); e.accept(TRONCO_ITEM.get()); e.accept(ATRIL_ITEM.get()); }
-        if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) { e.accept(CORONA.get()); e.accept(SEMILLA.get()); e.accept(BRUJULA.get()); }
     }
 }

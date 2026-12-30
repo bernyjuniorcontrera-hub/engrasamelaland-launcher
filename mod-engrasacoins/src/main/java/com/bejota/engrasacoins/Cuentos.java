@@ -542,25 +542,60 @@ public final class Cuentos {
         if (!p.getInventory().contains(new ItemStack(Registro.BRASA.get()))) p.getInventory().placeItemBackInInventory(new ItemStack(Registro.BRASA.get()));
     }
 
-    /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. */
-    private static void plataforma(ServerLevel n, CatalogoCuentos.Cuento c) {
+    /** En la prueba no hay mazmorra: una plataforma con un fuego azul y unas tumbas, en la oscuridad. Al norte, el puzzle
+     *  de ejemplo de cada cuento, con el atril al otro lado: Bosque = muro de roca agrietada (escudo), Barco = pared alta
+     *  de piedra (guantelete), Volcán = abismo sobre lava (botas). La Cripta no pide nada. */
+    static void plataforma(ServerLevel n, CatalogoCuentos.Cuento c) {
         BlockPos o = new BlockPos(0, 64, 0);
         // la hoguera del inicio: la misma del pueblo, con el fuego del color del cuento; aquí reaparece quien muere dentro
         n.setBlockAndUpdate(o.offset(0, 1, -3), Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, c == null ? 0 : c.indice() & 3));
-        n.setBlockAndUpdate(o.offset(3, 1, -3), Registro.ATRIL.get().defaultBlockState().setValue(AtrilCuento.FACING, Direction.SOUTH));   // la última hoja del cuento (en la mazmorra de verdad irá al final)
-        if (n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) return;
-        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
-            if (x * x + z * z > 38) continue;
-            n.setBlockAndUpdate(o.offset(x, 0, z), (x + z) % 3 == 0 ? Blocks.DEEPSLATE_BRICKS.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        if (!n.getBlockState(o).is(Blocks.POLISHED_DEEPSLATE)) {
+            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+                if (x * x + z * z > 38) continue;
+                n.setBlockAndUpdate(o.offset(x, 0, z), (x + z) % 3 == 0 ? Blocks.DEEPSLATE_BRICKS.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            }
+            n.setBlockAndUpdate(o, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (int i = -1; i <= 1; i++) {
+                n.setBlockAndUpdate(o.offset(i * 2, 1, -5), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+                n.setBlockAndUpdate(o.offset(i * 2, 2, -5), Blocks.SKELETON_SKULL.defaultBlockState());
+            }
+            n.setBlockAndUpdate(o.offset(-4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
+            n.setBlockAndUpdate(o.offset(4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
         }
-        n.setBlockAndUpdate(o, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        puzzle(n, o, c == null ? "cripta" : c.id());
+    }
 
-        for (int i = -1; i <= 1; i++) {
-            n.setBlockAndUpdate(o.offset(i * 2, 1, -5), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
-            n.setBlockAndUpdate(o.offset(i * 2, 2, -5), Blocks.SKELETON_SKULL.defaultBlockState());
+    private static void puzzle(ServerLevel n, BlockPos o, String id) {
+        BlockState aire = Blocks.AIR.defaultBlockState(), suelo = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        BlockState muro = Blocks.DEEPSLATE_TILES.defaultBlockState(), atril = Registro.ATRIL.get().defaultBlockState().setValue(AtrilCuento.FACING, Direction.SOUTH);
+        // limpiar el puzzle anterior (zona al norte de la plataforma) y el atril de la cripta
+        for (int x = -4; x <= 4; x++) for (int z = -20; z <= -7; z++) for (int y = -4; y <= 10; y++) n.setBlockAndUpdate(o.offset(x, y, z), aire);
+        n.setBlockAndUpdate(o.offset(3, 1, -3), aire);
+        if (id.equals("cripta")) { n.setBlockAndUpdate(o.offset(3, 1, -3), atril); return; }
+        if (id.equals("volcan")) {
+            // abismo de 6 bloques con lava al fondo: solo se cruza con el salto de las botas
+            for (int x = -2; x <= 2; x++) for (int z = -12; z <= -7; z++) n.setBlockAndUpdate(o.offset(x, -3, z), Blocks.LAVA.defaultBlockState());
+            for (int x = -2; x <= 2; x++) for (int z = -16; z <= -13; z++) n.setBlockAndUpdate(o.offset(x, 0, z), suelo);
+            n.setBlockAndUpdate(o.offset(0, 1, -15), atril);
+            return;
         }
-        n.setBlockAndUpdate(o.offset(-4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
-        n.setBlockAndUpdate(o.offset(4, 1, -2), Blocks.SOUL_LANTERN.defaultBlockState());
+        // pasillo de 3 de ancho hacia el atril
+        for (int z = -16; z <= -7; z++) for (int x = -2; x <= 2; x++) {
+            n.setBlockAndUpdate(o.offset(x, 0, z), suelo);
+            if (Math.abs(x) == 2) for (int y = 1; y <= 4; y++) n.setBlockAndUpdate(o.offset(x, y, z), muro);
+        }
+        if (id.equals("bosque")) {
+            // muro de roca agrietada: solo lo rompe la embestida del escudo
+            BlockState roca = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse("artefactos:roca_agrietada"))
+                    .map(b -> b.defaultBlockState()).orElse(Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+            for (int x = -1; x <= 1; x++) for (int y = 1; y <= 4; y++) n.setBlockAndUpdate(o.offset(x, y, -10), roca);
+            n.setBlockAndUpdate(o.offset(0, 1, -15), atril);
+        } else if (id.equals("barco")) {
+            // pared de piedra de 7 de alto con el atril arriba: hay que escalarla con el guantelete
+            for (int x = -1; x <= 1; x++) for (int y = 1; y <= 7; y++) for (int z = -16; z <= -10; z++) n.setBlockAndUpdate(o.offset(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+            for (int x = -2; x <= 2; x++) for (int y = 5; y <= 7; y++) for (int z = -16; z <= -7; z++) if (Math.abs(x) == 2) n.setBlockAndUpdate(o.offset(x, y, z), aire);
+            n.setBlockAndUpdate(o.offset(0, 8, -13), atril);
+        }
     }
 
     // ---------- despertar ----------
@@ -574,18 +609,30 @@ public final class Cuentos {
         if (!ok) return;
         CatalogoCuentos.Cuento c = CatalogoCuentos.porId(datos(p).getString("cuento"));
         String fin = c != null ? c.epilogo() : "...y despertaste junto a la hoguera";
-        net.minecraft.world.item.Item premio = c == null ? null : CatalogoCuentos.premio(c.id());
+        String premio = c == null ? null : CatalogoCuentos.premio(c.id());
         for (ServerPlayer sp : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(48))) {
             if (VIAJES.stream().anyMatch(v -> v.p == sp)) continue;
             COMPLETADOS.add(sp.getUUID());
-            if (premio != null) {                            // el objeto que abre el siguiente cuento
-                sp.getInventory().placeItemBackInInventory(new ItemStack(premio));
-                sp.sendSystemMessage(Component.literal("Te llevas ").withStyle(ChatFormatting.GRAY)
-                        .append(new ItemStack(premio).getHoverName().copy().withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal(": abre el siguiente cuento.").withStyle(ChatFormatting.GRAY)));
-            }
+            darArtefacto(sp, premio);
         }
         despertar(p, false, fin, 48);
+    }
+
+    /** El artefacto del cuento, una sola vez por jugador (lo necesita para el puzzle del cuento siguiente). */
+    static void darArtefacto(ServerPlayer sp, String id) {
+        if (id == null) return;
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(null);
+        if (item == null) return;                                   // sin el mod de artefactos no se da nada
+        net.minecraft.nbt.ListTag dados = datos(sp).getList("artefactos", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < dados.size(); i++) if (dados.getString(i).equals(id)) return;
+        dados.add(net.minecraft.nbt.StringTag.valueOf(id));
+        datos(sp).put("artefactos", dados);
+        ItemStack st = new ItemStack(item);
+        sp.getInventory().placeItemBackInInventory(st.copy());
+        sp.sendSystemMessage(Component.literal("El cuento te deja un regalo: ").withStyle(ChatFormatting.GRAY)
+                .append(st.getHoverName().copy().withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(". Lo necesitarás en el siguiente cuento.").withStyle(ChatFormatting.GRAY)));
+        LOG_CADENA.info("PRUEBA cadena: {} recibe {}", sp.getName().getString(), id);
     }
 
     /** Los que acaban el cuento: al volver ven "Cuento completado". */
@@ -601,21 +648,6 @@ public final class Cuentos {
         ServerPlayer p = (ServerPlayer) e.getEntity();
         if (p.getInventory().contains(st -> st.is(Registro.HOJA.get()))) return;
         CatalogoCuentos.Cuento cu = CatalogoCuentos.porId(datos(p).getString("cuento"));
-        net.minecraft.world.item.Item pide = cu == null ? null : CatalogoCuentos.requiere(cu.id());
-        if (pide != null) {                                   // el atril está sellado: pide el objeto del cuento anterior
-            int hueco = -1;
-            for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(pide)) { hueco = i; break; }
-            if (hueco < 0) {
-                p.serverLevel().playSound(null, e.getPos(), SoundEvents.CHEST_LOCKED, SoundSource.PLAYERS, 1f, 0.8f);
-                p.displayClientMessage(Component.literal("El atril está sellado. Necesitas: ").withStyle(ChatFormatting.GRAY)
-                        .append(new ItemStack(pide).getHoverName().copy().withStyle(ChatFormatting.GOLD)), true);
-                LOG_CADENA.info("PRUEBA cadena: atril de {} sellado sin {}", cu.id(), pide);
-                return;
-            }
-            p.getInventory().getItem(hueco).shrink(1);
-            p.serverLevel().playSound(null, e.getPos(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 1f, 1.2f);
-            LOG_CADENA.info("PRUEBA cadena: atril de {} abierto con {}", cu.id(), pide);
-        }
         ItemStack hoja = new ItemStack(Registro.HOJA.get());
         if (cu != null) { CompoundTag t = new CompoundTag(); t.putString("cuento", cu.id()); hoja.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t)); }
         p.getInventory().placeItemBackInInventory(hoja);

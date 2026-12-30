@@ -37,21 +37,24 @@ public final class CatalogoCuentos {
                     "...y el dragón volvió a su sueño de mil años.", 3, 0x3A1A10, 0xFF8A3D, 0xFFD0A0)
     );
 
-    /** Cadena en orden: lo que pide el atril de cada cuento (del cuento anterior) y lo que da al acabarlo. */
-    public static net.minecraft.world.item.Item requiere(String id) {
+    /** Cada cuento da un artefacto (mod Artefactos de la Hoguera) que hace falta para el puzzle del siguiente:
+     *  Cripta → Escudo (rompe roca agrietada en el Bosque) → Guantelete (escalar en el Barco) → Botas (saltar en el Volcán) → Capa. */
+    public static String premio(String id) {
         return switch (id == null ? "" : id) {
-            case "bosque" -> Registro.CORONA.get();
-            case "barco" -> Registro.SEMILLA.get();
-            case "volcan" -> Registro.BRUJULA.get();
+            case "cripta" -> "artefactos:escudo_brasas";
+            case "bosque" -> "artefactos:guantelete_tizon";
+            case "barco" -> "artefactos:botas_chispa";
+            case "volcan" -> "artefactos:capa_ceniza";
             default -> null;
         };
     }
 
-    public static net.minecraft.world.item.Item premio(String id) {
+    /** El artefacto que pide el puzzle de cada cuento (el que dio el anterior). */
+    public static String necesita(String id) {
         return switch (id == null ? "" : id) {
-            case "cripta" -> Registro.CORONA.get();
-            case "bosque" -> Registro.SEMILLA.get();
-            case "barco" -> Registro.BRUJULA.get();
+            case "bosque" -> "artefactos:escudo_brasas";
+            case "barco" -> "artefactos:guantelete_tizon";
+            case "volcan" -> "artefactos:botas_chispa";
             default -> null;
         };
     }
