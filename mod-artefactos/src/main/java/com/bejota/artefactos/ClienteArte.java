@@ -37,7 +37,7 @@ public final class ClienteArte {
     private static final net.minecraft.resources.ResourceLocation MAGMA_TEX = Artefactos.id("textures/particle/magma_0.png");
 
     public static void efecto(int tipo) {
-        if (tipo == 1) { PANTALLA.add(new Pantalla(tipo, tiempo)); PantallaEfectos.lanzar(PantallaEfectos.ATERRIZAJE); temblor = 8; }
+        if (tipo == 1) { PantallaEfectos.lanzar(PantallaEfectos.ATERRIZAJE); temblor = 8; }
         else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); temblor = 6; }
     }
 
