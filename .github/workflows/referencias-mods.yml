@@ -1,0 +1,16 @@
+name: Texturas de referencia (mods DEDsafío y del pack)
+on:
+  push:
+    branches: [referencias-mods]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 refs/bajar.py epic-knights-shields-armor-and-weapons fantasy_armor knight-quest artifacts relics-mod aquamirae shield-expansion fantasy_weapons weaponmaster supplementaries quark farmers-delight
+      - run: |
+          cd salida && git init -q -b referencias-mods-salida && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm refs
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" referencias-mods-salida
