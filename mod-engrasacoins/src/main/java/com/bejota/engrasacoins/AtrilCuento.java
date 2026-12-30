@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class AtrilCuento extends HorizontalDirectionalBlock {
     public static final com.mojang.serialization.MapCodec<AtrilCuento> CODEC = simpleCodec(AtrilCuento::new);
-    private static final VoxelShape FORMA = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(5, 3, 5, 11, 11, 11), Block.box(2, 11, 3, 14, 14, 13));
+    private static final VoxelShape FORMA = Shapes.or(Block.box(1, 0, 1, 15, 2, 15), Block.box(6, 2, 6, 10, 11, 10), Block.box(1, 11, 3, 15, 14.5, 13.5));
 
     public AtrilCuento(Properties p) {
         super(p);
