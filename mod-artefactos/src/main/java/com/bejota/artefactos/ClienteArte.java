@@ -4,7 +4,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +27,54 @@ public final class ClienteArte {
 
     public static void combo(int n, boolean estallo) {
         combo = estallo ? 3 : n;
-        if (estallo) { destello = 16; temblor = 10; }
+        if (estallo) { destello = 16; temblor = 10; efecto(3); }
+    }
+
+    // efectos en pantalla al estilo DEDsafío/Eufonia: aros pixelados y brasas grandes que salen del centro
+    private record Pantalla(int tipo, int inicio) {}
+    private static final java.util.List<Pantalla> PANTALLA = new java.util.ArrayList<>();
+    private static final net.minecraft.resources.ResourceLocation ARO_TEX = Artefactos.id("textures/particle/aro_2.png");
+    private static final net.minecraft.resources.ResourceLocation BRASA_TEX = Artefactos.id("textures/particle/brasa_0.png");
+    private static final net.minecraft.resources.ResourceLocation MAGMA_TEX = Artefactos.id("textures/particle/magma_0.png");
+
+    public static void efecto(int tipo) {
+        PANTALLA.add(new Pantalla(tipo, tiempo));
+        Minecraft mc = Minecraft.getInstance();
+        if (tipo == 2 && mc.gameRenderer != null) {     // el escudo al rojo sube al centro, como el tótem
+            net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(Artefactos.ESCUDO.get());
+            EscudoBrasas.poner(s, EscudoBrasas.MAX);
+            mc.gameRenderer.displayItemActivation(s);
+        }
+    }
+
+    private static void dibujarPantalla(GuiGraphics g, float pt) {
+        PANTALLA.removeIf(e -> tiempo - e.inicio > 20);
+        if (PANTALLA.isEmpty()) return;
+        int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        for (Pantalla e : PANTALLA) {
+            float a = tiempo - e.inicio + pt;
+            float vida = e.tipo == 1 ? 14f : 18f;
+            if (a > vida) continue;
+            float f = a / vida, alfa = 1f - f;
+            // aro que se agranda (naranja que se va aclarando)
+            int lado = (int) (24 + a * (e.tipo == 2 ? 22 : 16));
+            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 0.75f + 0.25f * f, 0.45f + 0.5f * f, alfa);
+            g.blit(ARO_TEX, cx - lado / 2, cy - lado / 2, lado, lado, 0, 0, 10, 10, 10, 10);
+            if (e.tipo != 1) {   // estallido y anillo: brasas y magma grandes volando hacia los bordes
+                int n = e.tipo == 2 ? 10 : 8;
+                for (int i = 0; i < n; i++) {
+                    double ang = i * Math.PI * 2 / n + e.inicio;
+                    float dist = a * (9 + (i % 3) * 3);
+                    int t = 14 + (i % 3) * 5;
+                    int x = (int) (cx + Math.cos(ang) * dist) - t / 2, y = (int) (cy + Math.sin(ang) * dist) - t / 2;
+                    com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, alfa);
+                    if (i % 2 == 0) g.blit(BRASA_TEX, x, y, t, t, 0, 0, 10, 10, 10, 10); else g.blit(MAGMA_TEX, x, y, t, t, 0, 0, 11, 11, 11, 11);
+                }
+            }
+        }
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
     @SubscribeEvent
@@ -46,7 +92,7 @@ public final class ClienteArte {
         if (botas && agachado && p.onGround()) {
             if (carga < 40) carga++;
             if (carga >= CARGA_LLENA && tiempo % 3 == 0)
-                mc.level.addParticle(ParticleTypes.SMALL_FLAME, p.getX() + (p.getRandom().nextDouble() - 0.5) * 0.6, p.getY() + 0.05, p.getZ() + (p.getRandom().nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
+                mc.level.addParticle(Particulas.CHISPA.get(), p.getX() + (p.getRandom().nextDouble() - 0.5) * 0.6, p.getY() + 0.05, p.getZ() + (p.getRandom().nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
         } else if (carga > 0) {
             if (botas && !agachado && carga >= CARGA_LLENA && p.onGround()) despegar(p);
             carga = 0;
@@ -67,7 +113,7 @@ public final class ClienteArte {
             p.setDeltaMovement(nx, Math.max(v.y, -0.1), nz);
             p.fallDistance = 0;
             if (tiempo % 2 == 0)
-                mc.level.addParticle(ParticleTypes.WHITE_ASH, p.getX() + (p.getRandom().nextDouble() - 0.5), p.getY() + 1.2, p.getZ() + (p.getRandom().nextDouble() - 0.5), 0, 0, 0);
+                mc.level.addParticle(Particulas.CENIZA.get(), p.getX() + (p.getRandom().nextDouble() - 0.5), p.getY() + 1.2, p.getZ() + (p.getRandom().nextDouble() - 0.5), 0, 0, 0);
         } else if (planeando) {
             planeando = false;
             PacketDistributor.sendToServer(new Red.Planeo(false));
@@ -113,6 +159,7 @@ public final class ClienteArte {
         if (mc.player == null || mc.options.hideGui) return;
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         float pt = dt.getGameTimeDeltaPartialTick(false);
+        dibujarPantalla(g, pt);
 
         // aro de chispas que se llena alrededor de la mira
         if (carga > 0) {

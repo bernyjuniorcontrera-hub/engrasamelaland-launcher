@@ -39,8 +39,18 @@ public class Artefactos {
                     .displayItems((p, o) -> { o.accept(BOTAS.get()); o.accept(CAPA.get()); o.accept(GUANTE.get()); o.accept(ESCUDO.get()); })
                     .build());
 
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFECTOS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, Abrasado> ABRASADO = EFECTOS.register("abrasado", Abrasado::new);
+
+    /** Abrasa a un mob: brasas encima y daño poco a poco, sin prenderlo con el fuego de Minecraft. */
+    public static void abrasar(LivingEntity e, int ticks) {
+        e.addEffect(new net.minecraft.world.effect.MobEffectInstance(ABRASADO, ticks, 0, false, false, true));
+    }
+
     public Artefactos(IEventBus bus) {
         ITEMS.register(bus);
+        EFECTOS.register(bus);
+        Particulas.TIPOS.register(bus);
         PESTANAS.register(bus);
         bus.addListener(Red::registrar);
     }

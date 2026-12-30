@@ -18,6 +18,7 @@ public final class Red {
         r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
         r.playToServer(Fallo.TYPE, Fallo.CODEC, Fallo::recibir);
         r.playToClient(Combo.TYPE, Combo.CODEC, Combo::recibir);
+        r.playToClient(Efecto.TYPE, Efecto.CODEC, Efecto::recibir);
     }
 
     /** Del cliente: salió disparado con las botas (carga en ticks). */
@@ -58,6 +59,16 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
         static void recibir(Combo c, IPayloadContext ctx) {
             ctx.enqueueWork(() -> ClienteArte.combo(c.n, c.estallo));
+        }
+    }
+
+    /** Al cliente: efecto en pantalla (1 = onda de las botas, 2 = anillo del escudo, 3 = estallido del guantelete). */
+    public record Efecto(int tipo) implements CustomPacketPayload {
+        public static final Type<Efecto> TYPE = new Type<>(Artefactos.id("efecto"));
+        public static final StreamCodec<FriendlyByteBuf, Efecto> CODEC = CustomPacketPayload.codec((m, b) -> b.writeVarInt(m.tipo), b -> new Efecto(b.readVarInt()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Efecto e, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> ClienteArte.efecto(e.tipo));
         }
     }
 }

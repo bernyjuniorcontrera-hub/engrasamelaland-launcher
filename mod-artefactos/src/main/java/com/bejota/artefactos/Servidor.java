@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -44,9 +43,9 @@ public final class Servidor {
         VUELO.put(p.getUUID(), 0);
         ServerLevel l = p.serverLevel();
         l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.9f, 1.3f);
-        l.sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.1, p.getZ(), 25, 0.35, 0.05, 0.35, 0.06);
-        l.sendParticles(ParticleTypes.LAVA, p.getX(), p.getY() + 0.1, p.getZ(), 5, 0.3, 0.05, 0.3, 0);
-        l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX(), p.getY() + 0.1, p.getZ(), 4, 0.3, 0.05, 0.3, 0.01);
+        l.sendParticles(Particulas.BRASA.get(), p.getX(), p.getY() + 0.1, p.getZ(), 25, 0.35, 0.05, 0.35, 0.06);
+        l.sendParticles(Particulas.MAGMA.get(), p.getX(), p.getY() + 0.2, p.getZ(), 5, 0.3, 0.05, 0.3, 0.08);
+        l.sendParticles(Particulas.HUMO.get(), p.getX(), p.getY() + 0.1, p.getZ(), 4, 0.3, 0.05, 0.3, 0.01);
     }
 
     private static void onda(ServerPlayer p) {
@@ -54,12 +53,14 @@ public final class Servidor {
         double x = p.getX(), y = p.getY() + 0.15, z = p.getZ();
         for (int a = 0; a < 360; a += 12) {
             double c = Math.cos(Math.toRadians(a)), s = Math.sin(Math.toRadians(a));
-            l.sendParticles(ParticleTypes.FLAME, x + c * 1.2, y, z + s * 1.2, 1, 0, 0, 0, 0.0);
-            l.sendParticles(ParticleTypes.FLAME, x + c * 2.4, y, z + s * 2.4, 1, c * 0.1, 0.02, s * 0.1, 0.0);
-            if (a % 36 == 0) l.sendParticles(ParticleTypes.SMALL_FLAME, x + c * 3.5, y, z + s * 3.5, 2, 0.1, 0.05, 0.1, 0.01);
+            l.sendParticles(Particulas.BRASA.get(), x + c * 1.2, y, z + s * 1.2, 1, 0, 0, 0, 0.0);
+            l.sendParticles(Particulas.BRASA.get(), x + c * 2.4, y, z + s * 2.4, 1, c * 0.1, 0.02, s * 0.1, 0.0);
+            if (a % 36 == 0) l.sendParticles(Particulas.CHISPA.get(), x + c * 3.5, y, z + s * 3.5, 2, 0.1, 0.05, 0.1, 0.01);
         }
-        l.sendParticles(ParticleTypes.LAVA, x, y, z, 8, 0.6, 0.1, 0.6, 0);
-        l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 6, 0.8, 0.1, 0.8, 0.01);
+        l.sendParticles(Particulas.MAGMA.get(), x, y + 0.2, z, 8, 0.6, 0.1, 0.6, 0.08);
+        l.sendParticles(Particulas.HUMO.get(), x, y, z, 6, 0.8, 0.1, 0.8, 0.01);
+        l.sendParticles(Particulas.ARO.get(), x, y + 0.3, z, 1, 0, 0, 0, 0);
+        PacketDistributor.sendToPlayer(p, new Red.Efecto(1));
         l.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.45f, 1.7f);
         l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 0.8f);
         for (LivingEntity le : l.getEntitiesOfClass(LivingEntity.class, new AABB(x - 4, y - 2, z - 4, x + 4, y + 2, z + 4))) {
@@ -95,17 +96,17 @@ public final class Servidor {
             PacketDistributor.sendToPlayer(p, new Red.Combo(3, true));
         } else {
             PacketDistributor.sendToPlayer(p, new Red.Combo((int) c[0], false));
-            p.serverLevel().sendParticles(ParticleTypes.SMALL_FLAME, e.getEntity().getX(), e.getEntity().getY(0.6), e.getEntity().getZ(), 5, 0.2, 0.2, 0.2, 0.02);
+            p.serverLevel().sendParticles(Particulas.CHISPA.get(), e.getEntity().getX(), e.getEntity().getY(0.6), e.getEntity().getZ(), 5, 0.2, 0.2, 0.2, 0.02);
         }
     }
 
     private static void estallido(ServerPlayer p, LivingEntity blanco) {
         ServerLevel l = p.serverLevel();
         Vec3 c = blanco.position().add(0, blanco.getBbHeight() * 0.5, 0);
-        l.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 45, 0.5, 0.5, 0.5, 0.14);
-        l.sendParticles(ParticleTypes.LAVA, c.x, c.y, c.z, 10, 0.4, 0.4, 0.4, 0);
-        l.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 12, 0.4, 0.4, 0.4, 0.04);
-        l.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        l.sendParticles(Particulas.BRASA.get(), c.x, c.y, c.z, 45, 0.5, 0.5, 0.5, 0.14);
+        l.sendParticles(Particulas.MAGMA.get(), c.x, c.y, c.z, 10, 0.4, 0.4, 0.4, 0.12);
+        l.sendParticles(Particulas.HUMO.get(), c.x, c.y, c.z, 12, 0.4, 0.4, 0.4, 0.04);
+        l.sendParticles(Particulas.ARO.get(), c.x, c.y, c.z, 1, 0, 0, 0, 0);
         l.playSound(null, blanco.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.55f, 1.5f);
         l.playSound(null, blanco.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1f, 1f);
         guarda = true;
@@ -114,7 +115,7 @@ public final class Servidor {
                 if (le == p || le.position().distanceToSqr(c) > 9) continue;
                 le.invulnerableTime = 0;
                 le.hurt(l.damageSources().playerAttack(p), 4f);
-                le.igniteForSeconds(3);
+                Artefactos.abrasar(le, 60);
                 le.knockback(0.5, c.x - le.getX(), c.z - le.getZ());
             }
         } finally { guarda = false; }
@@ -131,7 +132,7 @@ public final class Servidor {
         EscudoBrasas.poner(s, c);
         if (p.level() instanceof ServerLevel l) {
             var frente = p.position().add(p.getLookAngle().multiply(0.7, 0, 0.7)).add(0, 1.0, 0);   // delante del escudo, no en la cabeza
-            l.sendParticles(ParticleTypes.SMALL_FLAME, frente.x, frente.y, frente.z, 3, 0.15, 0.2, 0.15, 0.01);
+            l.sendParticles(Particulas.CHISPA.get(), frente.x, frente.y, frente.z, 3, 0.15, 0.2, 0.15, 0.01);
             if (c >= EscudoBrasas.MAX) l.playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7f, 1.6f);
         }
     }
@@ -141,9 +142,11 @@ public final class Servidor {
         for (double r = 1; r <= 4.5; r += 0.9)
             for (int a = 0; a < 360; a += 10) {
                 double c = Math.cos(Math.toRadians(a)), s = Math.sin(Math.toRadians(a));
-                l.sendParticles(r > 4 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME, x + c * r, y, z + s * r, 1, c * 0.05, 0.03, s * 0.05, 0.01);
+                l.sendParticles(r > 4 ? Particulas.CHISPA.get() : Particulas.BRASA.get(), x + c * r, y, z + s * r, 1, c * 0.05, 0.03, s * 0.05, 0.01);
             }
-        l.sendParticles(ParticleTypes.LAVA, x, y, z, 12, 1.2, 0.2, 1.2, 0);
+        l.sendParticles(Particulas.MAGMA.get(), x, y + 0.2, z, 12, 1.2, 0.2, 1.2, 0.1);
+        l.sendParticles(Particulas.ARO.get(), x, y + 0.8, z, 1, 0, 0, 0, 0);
+        if (quien instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new Red.Efecto(2));
         l.playSound(null, quien.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 0.8f);
         l.playSound(null, quien.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1f, 0.7f);
         guarda = true;
@@ -152,7 +155,7 @@ public final class Servidor {
                 if (le == quien || le.distanceToSqr(quien) > 4.5 * 4.5) continue;
                 le.invulnerableTime = 0;
                 le.hurt(quien instanceof Player pl ? l.damageSources().playerAttack(pl) : l.damageSources().mobAttack(quien), 3f);
-                le.igniteForSeconds(4);
+                Artefactos.abrasar(le, 80);
                 le.knockback(1.4, quien.getX() - le.getX(), quien.getZ() - le.getZ());
             }
         } finally { guarda = false; }
@@ -169,8 +172,8 @@ public final class Servidor {
         if (t != null) {
             p.fallDistance = 0;
             if (t % 2 == 0) {
-                l.sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.12, 0.05, 0.12, 0.005);
-                l.sendParticles(ParticleTypes.SMALL_FLAME, p.getX(), p.getY() + 0.3, p.getZ(), 1, 0.1, 0.1, 0.1, 0.005);
+                l.sendParticles(Particulas.BRASA.get(), p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.12, 0.05, 0.12, 0.005);
+                l.sendParticles(Particulas.CHISPA.get(), p.getX(), p.getY() + 0.3, p.getZ(), 1, 0.1, 0.1, 0.1, 0.005);
             }
             if (t > 4 && p.onGround()) { VUELO.remove(id); GRACIA.put(id, l.getGameTime() + 10); onda(p); }
             else if (t > 300) VUELO.remove(id);
@@ -180,8 +183,8 @@ public final class Servidor {
             if (p.onGround() || p.isInWater() || !Artefactos.lleva(p, Artefactos.CAPA.get())) PLANEANDO.remove(id);
             else {
                 p.fallDistance = 0;
-                spawn(l, ParticleTypes.WHITE_ASH, p, 6, 0.4);
-                if (l.getGameTime() % 3 == 0) spawn(l, ParticleTypes.ASH, p, 3, 0.5);
+                spawn(l, Particulas.CENIZA.get(), p, 6, 0.4);
+                if (l.getGameTime() % 3 == 0) spawn(l, Particulas.CENIZA.get(), p, 3, 0.5);
             }
         }
         long[] c = COMBO.get(id);
