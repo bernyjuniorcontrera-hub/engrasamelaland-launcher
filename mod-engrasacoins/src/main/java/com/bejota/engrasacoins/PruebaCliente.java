@@ -307,7 +307,9 @@ public final class PruebaCliente {
         });
         if (t == 788) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         foto(t, 792, "gui-inventario");
-        if (t == 794) mc.setScreen(null);
+        if (t == 794) mc.setScreen(new PantallaBanco(new MenuBanco(0, mc.player.getInventory()), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Banco")));
+        foto(t, 800, "gui-banco");
+        if (t == 802) mc.setScreen(null);
         if (t == 798) srv.execute(() -> {   // la plaza de la hoguera terminada, aparte, para verla
             ServerPlayer sp = srv.getPlayerList().getPlayer(id);
             var ow = srv.overworld();
