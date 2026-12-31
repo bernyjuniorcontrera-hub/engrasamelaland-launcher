@@ -33,3 +33,27 @@ side = "BOTH"
 
 [[mixins]]
 config = "engrasacoins.mixins.json"
+
+# para que las texturas en marrón y dorado de este mod queden por encima de las suyas
+[[dependencies.engrasacoins]]
+modId = "jei"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+# para que las texturas en marrón y dorado de este mod queden por encima de las suyas
+[[dependencies.engrasacoins]]
+modId = "trashslot"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+# para que las texturas en marrón y dorado de este mod queden por encima de las suyas
+[[dependencies.engrasacoins]]
+modId = "quark"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "CLIENT"

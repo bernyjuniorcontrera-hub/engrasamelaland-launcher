@@ -120,7 +120,19 @@ def jei(D, R):
 
 for f in glob.glob(MC + 'container/**/*.png', recursive=True) + glob.glob(MC + 'sprites/container/**/*.png', recursive=True): recolor(f)
 recetas(); jei(sys.argv[2], sys.argv[3])
-def grises(f, sal, X=([0, 55, 85, 139, 175, 198, 255], [(20,9,5),(108,60,26),(30,14,7),(214,140,40),(74,38,18),(58,28,13),(236,166,50)])):
+def grises(f, sal, X=([0, 55, 85, 139, 170, 198, 230, 255], [(28,12,6),(18,8,4),(30,14,7),(30,14,7),(46,21,10),(58,28,13),(150,80,20),(236,166,50)]), luz=False):
     a = np.array(Image.open(f).convert('RGBA')); q = a[..., :3].astype(float); m = (q.max(-1) - q.min(-1) < 14); L = q.mean(-1)
-    k = np.stack([np.interp(L, X[0], [c[i] for c in X[1]]) for i in range(3)], -1); a[..., :3][m] = k[m]; os.makedirs(os.path.dirname(sal), exist_ok=True); Image.fromarray(a).save(sal)
-if len(sys.argv) > 4: grises(sys.argv[4] + '/trash/common/src/main/resources/assets/trashslot/textures/gui/slot.png', sys.argv[2] + '/assets/trashslot/textures/gui/slot.png'); grises(sys.argv[4] + '/quark/src/main/resources/assets/quark/textures/gui/general_icons.png', sys.argv[2] + '/assets/quark/textures/gui/general_icons.png')
+    k = np.stack([np.interp(L, X[0], [c[i] for c in X[1]]) for i in range(3)], -1); a[..., :3][m] = k[m]
+    rosa = (~m) & (q[..., 0] > q[..., 1] + 25) & (abs(q[..., 1] - q[..., 2]) < 25) & (a[..., 3] > 0) & (L < 190)
+    if luz: a[..., :3][rosa] = (96, 26, 14)                       # la papelera a punto de borrar
+    else: a[..., :3][(q[..., 2] > q[..., 0] + 20)] = (150, 84, 26)  # botones señalados: azul -> encendido
+    os.makedirs(os.path.dirname(sal), exist_ok=True); Image.fromarray(a).save(sal)
+if len(sys.argv) > 4: grises(sys.argv[4] + '/trash/common/src/main/resources/assets/trashslot/textures/gui/slot.png', sys.argv[2] + '/assets/trashslot/textures/gui/slot.png', luz=True); grises(sys.argv[4] + '/quark/src/main/resources/assets/quark/textures/gui/general_icons.png', sys.argv[2] + '/assets/quark/textures/gui/general_icons.png')
+
+# cubo de la papelera en dorado, para que se vea sobre la casilla oscura
+f = sys.argv[4] + '/trash/common/src/main/resources/assets/trashslot/textures/item/trashcan.png'; a = np.array(Image.open(f).convert('RGBA')); L = a[..., :3].mean(-1); v = a[..., 3] > 0
+lo, hi = L[v].min(), max(L[v].max(), L[v].min() + 1); k = (L - lo) / (hi - lo)
+a[..., :3] = np.stack([np.interp(k, [0, .5, 1], c) for c in ((150, 214, 255), (80, 140, 226), (20, 40, 134))], -1); os.makedirs(sys.argv[2] + '/assets/trashslot/textures/item', exist_ok=True); Image.fromarray(a).save(sys.argv[2] + '/assets/trashslot/textures/item/trashcan.png')
+# cuadros de texto (buscadores): hueco oscuro con borde de bronce, dorado al escribir
+for n, c in (('text_field', CAS_L), ('text_field_highlighted', ORO)):
+    t = T(200, 20); t.r(0, 0, 200, 20, c); t.r(1, 1, 198, 18, CAS); t.ya(MC + f'sprites/widget/{n}.png'); open(MC + f'sprites/widget/{n}.png.mcmeta', 'w').write('{"gui":{"scaling":{"type":"nine_slice","width":200,"height":20,"border":1}}}')
