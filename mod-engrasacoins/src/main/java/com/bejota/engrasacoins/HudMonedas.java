@@ -142,31 +142,35 @@ public final class HudMonedas {
 
         var lugar = Config.ESQUINA.get();
         long saldo = SaldoCliente.conocido ? SaldoCliente.valor() : 0;
-        int y = lugar == Config.Esquina.JUNTO_A_LA_BARRA ? g.guiHeight() - 60 : lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA ? HudCuentos.monedasY() : 4;
-        boolean derecha = lugar != Config.Esquina.ARRIBA_IZQUIERDA;
-        if (tieneMonedero) { fila(g, cuenta, null, derecha, y, alfa); y += 17; }
+        float y = lugar == Config.Esquina.JUNTO_A_LA_BARRA ? g.guiHeight() - 60 : lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA ? HudCuentos.monedasY() : 4;
+        if (tieneMonedero) { fila(g, cuenta, null, lugar, y, alfa); y += 13; }
         // debajo, lo que tienes en el banco
-        if (banco) fila(g, new long[] {saldo / 81, (saldo % 81) / 9, saldo % 9}, new ItemStack(Registro.BANCO_ITEM.get()), derecha, y, alfa);
+        if (banco) fila(g, new long[] {saldo / 81, (saldo % 81) / 9, saldo % 9}, new ItemStack(Registro.BANCO_ITEM.get()), lugar, y, alfa);
     }
 
-    /** Una placa con oro, plata y cobre (los que tengas); en el banco lleva su icono delante. */
-    private static void fila(GuiGraphics g, long[] n, ItemStack delante, boolean derecha, int y, float alfa) {
+    /** Una placa con cobre, plata y oro (los que tengas); en el banco lleva su icono delante. */
+    private static void fila(GuiGraphics g, long[] n, ItemStack delante, Config.Esquina lugar, float y, float alfa) {
         Font f = Minecraft.getInstance().font;
         List<Integer> ver = new ArrayList<>();
-        for (int t = 0; t < TIPOS.length; t++) if (n[t] > 0) ver.add(t);
+        for (int t = TIPOS.length - 1; t >= 0; t--) if (n[t] > 0) ver.add(t);
         if (ver.isEmpty()) ver.add(TIPOS.length - 1);
         int w = 16 - 5 + (delante != null ? 12 : 0);
         for (int t : ver) w += 15 + f.width(String.valueOf(n[t]));
-        int x = derecha ? g.guiWidth() - 4 - w : 4;
-        Placa.pintar(g, x, y, w, 15, 5, alfa);
-        x += 8;
+        boolean mapa = lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA;
+        float e = HudCuentos.chica(w, mapa ? HudCuentos.anchoMapa() - 4 : 999);
+        g.pose().pushPose();
+        g.pose().translate(mapa ? HudCuentos.centroMapa(g) - w * e / 2 : lugar == Config.Esquina.ARRIBA_IZQUIERDA ? 4 : g.guiWidth() - 4 - w * e, y, 0);
+        g.pose().scale(e, e, 1);
+        Placa.pintar(g, 0, 0, w, 15, 5, alfa);
+        int x = 8;
         boolean items = alfa > 0.45f;   // los objetos no se pueden apagar poco a poco
-        if (delante != null) { if (items) Placa.icono(g, delante, x - 1, y + 3, 9); x += 12; }
+        if (delante != null) { if (items) Placa.icono(g, delante, x - 1, 3, 9); x += 12; }
         for (int t : ver) {
-            if (items) Placa.icono(g, iconos()[t], x, y + 3, 9);
+            if (items) Placa.icono(g, iconos()[t], x, 3, 9);
             String s = String.valueOf(n[t]);
-            Placa.texto(g, s, x + 10, y + 4, Placa.CREMA, alfa);
+            Placa.texto(g, s, x + 10, 4, Placa.CREMA, alfa);
             x += 15 + f.width(s);
         }
+        g.pose().popPose();
     }
 }

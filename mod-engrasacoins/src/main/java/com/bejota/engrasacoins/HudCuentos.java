@@ -18,21 +18,38 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 
 /**
- * HUD de Cuentos: barra de objetos con su selector, armadura a los lados, efectos abajo a la izquierda,
+ * HUD de Cuentos: barra de objetos con su selector, armadura a los lados, efectos pequeños abajo a la izquierda,
  * marco del minimapa con las coordenadas y brújula con los waypoints. Corazones, hambre y experiencia son los del juego.
  */
 public final class HudCuentos {
     private HudCuentos() {}
 
-    /** Caja del minimapa de Xaero (tamaño 70, arriba a la derecha). El mapa mide siempre lo mismo en la pantalla,
+    /** Caja del minimapa de Xaero (tamaño 110, arriba a la derecha). El mapa mide siempre lo mismo en la pantalla,
      *  2 píxeles por punto, sea cual sea la escala de la interfaz: el marco se dibuja con esa misma medida. */
-    private static final int MAPA = 80, MARGEN = 4;
+    private static final int MAPA = 120, MARGEN = 4;
+    /** Escala de las placas pequeñas (coordenadas, monedas, efectos, flechas): unas tres cuartas partes de la interfaz,
+     *  siempre en píxeles enteros para que la letra no se vea borrosa, y nunca más ancha que "tope". */
+    static float chica(int ancho, float tope) {
+        int gui = (int) Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+        for (int n = Math.max(1, Math.round(gui * 0.7f)); n > 1; n--) if (ancho * n / (float) gui <= tope) return n / (float) gui;
+        return 1f / gui;
+    }
+    static float anchoMapa() { return MAPA * escalaMapa(); }
+    static float centroMapa(GuiGraphics g) { return g.guiWidth() - (MARGEN + MAPA / 2f) * escalaMapa(); }
     private static float escalaMapa() { return 2f / (float) Minecraft.getInstance().getWindow().getGuiScale(); }
     private static int bajoMapa() { return Mth.ceil((MARGEN + MAPA) * escalaMapa()) + 2; }
-    static int monedasY() { return Config.HUD_CUENTOS.get() && Config.MARCO_MINIMAPA.get() ? bajoMapa() + 18 : Config.ALTURA_PANEL.get(); }
+    static float monedasY() { return Config.HUD_CUENTOS.get() && Config.MARCO_MINIMAPA.get() ? bajoMapa() + 13 : Config.ALTURA_PANEL.get(); }
 
     private static boolean oculto(Minecraft mc) {
         return !Config.HUD_CUENTOS.get() || mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || ClienteCuentos.conCamara();
+    }
+
+    /** El blanco pasa a crema mientras se juega (no en inventarios ni menús); los demás colores no se tocan. */
+    public static int colorTexto(int c) {
+        if ((c & 0xFFFFFF) != 0xFFFFFF || !Config.SPEC.isLoaded() || !Config.HUD_CUENTOS.get()) return c;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return c;
+        return c & 0xFF000000 | Placa.CREMA;
     }
 
     // ---------- barra de objetos ----------
@@ -97,14 +114,16 @@ public final class HudCuentos {
         if (Config.BRUJULA.get()) brujula(g, d, mc, p);
     }
 
+    private static final int ALTO_ARMADURA = 45;
+
     private static void armadura(GuiGraphics g, Player p) {
-        int cx = g.guiWidth() / 2, y = g.guiHeight() - 23 - Cliente.Juego.SUBIR;
+        int cx = g.guiWidth() / 2, y = g.guiHeight() + 1 - ALTO_ARMADURA - Cliente.Juego.SUBIR;
         boolean mano = !p.getOffhandItem().isEmpty(), izq = p.getMainArm() == HumanoidArm.RIGHT;
-        int xi = cx - 157 - (mano && izq ? 13 : 0), xd = cx + 111 + (mano && !izq ? 13 : 0);
+        int xi = cx - 135 - (mano && izq ? 13 : 0), xd = cx + 111 + (mano && !izq ? 13 : 0);
         par(g, xi, y, p.getItemBySlot(EquipmentSlot.HEAD), p.getItemBySlot(EquipmentSlot.CHEST));
         boolean der = par(g, xd, y, p.getItemBySlot(EquipmentSlot.LEGS), p.getItemBySlot(EquipmentSlot.FEET));
         // flechas (solo con arco o ballesta en la mano) y huecos libres (solo si quedan pocos)
-        int x = xd, yy = der ? y - 17 : y + 8;
+        float x = xd, yy = der ? y - 13 : y + ALTO_ARMADURA - 12;
         ItemStack arma = p.getMainHandItem().getItem() instanceof ProjectileWeaponItem ? p.getMainHandItem() : p.getOffhandItem();
         if (arma.getItem() instanceof ProjectileWeaponItem) {
             int n = 0;
@@ -116,56 +135,58 @@ public final class HudCuentos {
         if (libres <= 5) chapa(g, new ItemStack(Items.CHEST), String.valueOf(libres), x, yy);
     }
 
-    private static int chapa(GuiGraphics g, ItemStack s, String t, int x, int y) {
+    private static float chapa(GuiGraphics g, ItemStack s, String t, float x, float y) {
         int w = 21 + Minecraft.getInstance().font.width(t);
-        Placa.pintar(g, x, y, w, 15, 0, 1);
-        Placa.icono(g, s, x + 4, y + 3, 9);
-        Placa.texto(g, t, x + 16, y + 4, Placa.CREMA, 1);
-        return w;
+        float e = chica(w, 999);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(e, e, 1);
+        Placa.pintar(g, 0, 0, w, 15, 0, 1);
+        Placa.icono(g, s, 4, 3, 9);
+        Placa.texto(g, t, 16, 4, Placa.CREMA, 1);
+        g.pose().popPose();
+        return w * e;
     }
 
     private static boolean par(GuiGraphics g, int x, int y, ItemStack a, ItemStack b) {
         if (a.isEmpty() && b.isEmpty()) return false;
-        Placa.pintar(g, x, y, 46, 24, 0, 1);
+        Placa.pintar(g, x, y, 24, ALTO_ARMADURA, 0, 1);
         for (int i = 0; i < 2; i++) {
             ItemStack s = i == 0 ? a : b;
             if (s.isEmpty()) continue;
-            int xx = x + 5 + 20 * i;
-            g.renderItem(s, xx, y + 2);
+            int xx = x + 4, yi = y + 4 + 19 * i;
+            g.renderItem(s, xx, yi);
             if (!s.isDamageableItem()) continue;
             float k = 1 - s.getDamageValue() / (float) s.getMaxDamage();
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            g.fill(xx + 1, y + 19, xx + 15, y + 20, 0xFF180A05);
-            g.fill(xx + 1, y + 19, xx + 1 + Math.max(1, Math.round(14 * k)), y + 20, k > 0.5f ? 0xFF96CE46 : k > 0.2f ? 0xFFF4B238 : 0xFFE8702A);
+            g.fill(xx + 1, yi + 16, xx + 15, yi + 17, 0xFF180A05);
+            g.fill(xx + 1, yi + 16, xx + 1 + Math.max(1, Math.round(14 * k)), yi + 17, k > 0.5f ? 0xFF96CE46 : k > 0.2f ? 0xFFF4B238 : 0xFFE8702A);
             g.pose().popPose();
         }
         return true;
     }
 
-    /** Efectos: en fila desde la esquina de abajo a la izquierda; si no caben, otra fila encima. */
+    /** Efectos: pequeños, apilados desde la esquina de abajo a la izquierda. */
     private static void efectos(GuiGraphics g, Player p) {
         Minecraft mc = Minecraft.getInstance();
         List<MobEffectInstance> l = new ArrayList<>(p.getActiveEffects());
         if (l.isEmpty()) return;
         l.sort(Comparator.comparingInt((MobEffectInstance e) -> e.isInfiniteDuration() ? Integer.MAX_VALUE : e.getDuration()).reversed());
-        int x = 6, y = g.guiHeight() - 23 - Cliente.Juego.SUBIR, tope = g.guiWidth() / 2 - 174;
-        boolean primera = true;
-        for (MobEffectInstance e : l) {
+        float e0 = chica(1, 999), y = g.guiHeight() + 1 - Cliente.Juego.SUBIR - 19 * e0;
+        for (MobEffectInstance e : l) {   // uno encima de otro desde la esquina
             int s = e.getDuration() / 20;
             String t = e.isInfiniteDuration() ? "∞" : s >= 3600 ? s / 3600 + "h" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
-            int w = 36 + mc.font.width(t);
-            // no cabe al lado de la armadura (interfaz grande): una encima de otra
-            if (x + w > tope && (x > 6 || primera)) { x = 6; y -= 26; }
-            primera = false;
             boolean acaba = !e.isInfiniteDuration() && s < 10 && (net.minecraft.Util.getMillis() / 400) % 2 == 0;
-            Placa.pintar(g, x, y, w, 24, 0, 1);
-            g.fill(x + 24, y + 4, x + 25, y + 20, 0xFF180A05);
-            g.fill(x + 25, y + 4, x + 26, y + 20, 0xFF683A1A);
-            g.blit(x + 4, y + 3, 0, 18, 18, mc.getMobEffectTextures().get(e.getEffect()));
-            if (e.getAmplifier() > 0) Placa.texto(g, String.valueOf(e.getAmplifier() + 1), x + 18, y + 13, Placa.CREMA, 1);
-            Placa.texto(g, t, x + 30, y + 8, acaba ? 0xF4A038 : Placa.CREMA, 1);
-            x += w + 3;
+            g.pose().pushPose();
+            g.pose().translate(4, y, 0);
+            g.pose().scale(e0, e0, 1);
+            Placa.pintar(g, 0, 0, 25 + mc.font.width(t), 19, 0, 1);
+            g.blit(4, 3, 0, 13, 13, mc.getMobEffectTextures().get(e.getEffect()));
+            if (e.getAmplifier() > 0) Placa.texto(g, String.valueOf(e.getAmplifier() + 1), 13, 9, Placa.CREMA, 1);
+            Placa.texto(g, t, 20, 6, acaba ? 0xF4A038 : Placa.CREMA, 1);
+            g.pose().popPose();
+            y -= 20 * e0;
         }
     }
 
@@ -187,10 +208,14 @@ public final class HudCuentos {
         for (int[] e : new int[][] {{x0 + 3, y0 + 3}, {x1 - 4, y0 + 3}, {x0 + 3, y1 - 4}, {x1 - 4, y1 - 4}}) rombo(g, e[0], e[1], 2, 0xFFECA632, 0xFF1C0C06, 0xFFFFE286);
         String t = p.getBlockX() + ", " + p.getBlockY() + ", " + p.getBlockZ();
         g.pose().popPose();
-        int w = Minecraft.getInstance().font.width(t), cx = g.guiWidth() - Math.round((MARGEN + MAPA / 2f) * e0), y = bajoMapa();
-        int x = Math.min(cx - w / 2 - 9, g.guiWidth() - MARGEN - w - 18);
-        Placa.pintar(g, x, y, w + 18, 15, 5, 1);
-        Placa.texto(g, t, x + 9, y + 4, Placa.CREMA, 1);
+        int w = Minecraft.getInstance().font.width(t) + 18;
+        float e = chica(w, anchoMapa() - 4);
+        g.pose().pushPose();
+        g.pose().translate(centroMapa(g) - w * e / 2, bajoMapa(), 0);
+        g.pose().scale(e, e, 1);
+        Placa.pintar(g, 0, 0, w, 15, 5, 1);
+        Placa.texto(g, t, 9, 4, Placa.CREMA, 1);
+        g.pose().popPose();
     }
 
     static void rombo(GuiGraphics g, int x, int y, int r, int color, int borde, int brillo) {
@@ -238,7 +263,7 @@ public final class HudCuentos {
             float ang = (float) Math.toDegrees(Math.atan2(-(m.x() - p.getX()), m.z() - p.getZ()));
             int dx = Math.round(Mth.wrapDegrees(ang - yaw) / 90f * PX_90);
             if (Math.abs(dx) > LARGO) continue;
-            rombo(g, cx + dx, y + 12, 3, m.color(), 0xFF1A0B06, claro(m.color()));
+            rombo(g, cx + dx, y + 13, 2, m.color(), 0xFF1A0B06, claro(m.color()));
             if (Math.abs(dx) < mejor) { mejor = Math.abs(dx); mirada = m; }
         }
         if (mirada != null) {
