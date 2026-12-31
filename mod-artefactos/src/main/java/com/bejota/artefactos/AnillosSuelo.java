@@ -27,7 +27,11 @@ public final class AnillosSuelo {
     private static final int LUZ1 = 0xFFC24A, LUZ2 = 0xFF8A3D;
     private static final float ONDA_TICKS = 10f, ONDA_RADIO = 7f, VIDA = 12f, RADIO = 4f;
 
+    /** Para la prueba: el tick de juego en que llegó el último golpe. */
+    public static long ultimoGolpe = -1;
+
     public static void empezar(double x, double y, double z) {
+        if (Minecraft.getInstance().level != null) ultimoGolpe = Minecraft.getInstance().level.getGameTime();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) GOLPES.add(new Golpe(x, y, z, mc.level.getGameTime()));
     }

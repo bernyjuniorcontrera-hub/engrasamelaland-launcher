@@ -23,7 +23,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 @EventBusSubscriber(modid = Artefactos.MODID, value = Dist.CLIENT)
 public final class PruebaCliente {
     private PruebaCliente() {}
-    private static int t = -1, espera = 0, aterrizo = -1;
+    private static int t = -1, espera = 0, aterrizo = -1, golpeEn = -1;
     private static double yAntes, zAntes;
     static boolean volando = false;
     private static Pig atacante;
@@ -218,10 +218,11 @@ public final class PruebaCliente {
         }
         if (volando && t > 95) {
             if (p.onGround() && aterrizo < 0) { aterrizo = t; Artefactos.LOG.info("PRUEBA C aterrizó en t={} a {} bloques del despegue, vida {}", t, String.format("%.1f", Math.sqrt(p.distanceToSqr(ox, oy, oz))), p.getHealth()); }
-            if (aterrizo > 0 && t == aterrizo + 1) foto(mc, "06b_botas_onda");
-            if (aterrizo > 0 && t == aterrizo + 3) foto(mc, "06b2_botas_onda");
-            if (aterrizo > 0 && t == aterrizo + 6) { foto(mc, "06b3_botas_onda"); volando = false; }
-            if (t > 220) volando = false;
+            if (AnillosSuelo.ultimoGolpe > 0 && golpeEn < 0) { golpeEn = t; Artefactos.LOG.info("PRUEBA C llegó la onda en t={}", t); }
+            if (golpeEn > 0 && t == golpeEn + 1) foto(mc, "06b_botas_onda");
+            if (golpeEn > 0 && t == golpeEn + 4) foto(mc, "06b2_botas_onda");
+            if (golpeEn > 0 && t == golpeEn + 8) { foto(mc, "06b3_botas_onda"); volando = false; }
+            if (t > 240) volando = false;
         }
     }
 }
