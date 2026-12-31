@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * /engrasaman tamano <0.25-3> [jugadores]  tamaño del modelo, del jugador y de la cámara (como /scale de Pehkui)
  * /engrasaman objeto <0.25-3> [jugadores]  tamaño de los objetos en las manos
  * /engrasaman variante pipa|baston [jugadores]
- * /engrasaman forma engrasaman|embarraman [jugadores]   Embarraman: el hermano malvado (mismo modelo en negativo)
+ * /engrasaman forma engrasaman|embarraman [jugadores]   Embarraman: el hermano malvado (modelo propio)
  */
 @EventBusSubscriber(modid = Engrasaman.MODID)
 public final class Comandos {

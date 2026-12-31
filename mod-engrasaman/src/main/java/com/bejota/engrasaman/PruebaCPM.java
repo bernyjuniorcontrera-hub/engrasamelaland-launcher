@@ -111,16 +111,29 @@ public final class PruebaCPM {
         if (t == f + 89) foto(t, t, "cpm-8-chica-sit");
         if (t == f + 95) { mc.player.connection.sendCommand("engrasaman tamano 1"); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); angulo = -50; }
         foto(t, f + 101, "cpm-9-antorcha");
-        // Embarraman: el mismo modelo en negativo (/engrasaman forma embarraman)
+        // Embarraman, con su propio modelo (/engrasaman forma embarraman)
         if (t == f + 103) { otraMano(mc, net.minecraft.world.item.ItemStack.EMPTY); mc.player.connection.sendCommand("engrasaman forma embarraman"); angulo = 0; }
         foto(t, f + 112, "cpm-a-embarraman-frente");
         if (t == f + 113) angulo = 90;
         foto(t, f + 118, "cpm-b-embarraman-lado");
         if (t == f + 119) angulo = 30;
         foto(t, f + 124, "cpm-c-embarraman-tres-cuartos");
-        if (t == f + 125) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
-        foto(t, f + 132, "cpm-d-embarraman-brazo");
-        if (t == f + 136) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
+        if (t == f + 125) { DibujoJugador.yawPrueba = 45; angulo = 0; }
+        foto(t, f + 129, "cpm-c-embarraman-mira-lado");
+        if (t == f + 130) { DibujoJugador.yawPrueba = 0; angulo = 150; }
+        foto(t, f + 134, "cpm-c-embarraman-espalda");
+        if (t == f + 135) { angulo = 30; mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); }
+        foto(t, f + 140, "cpm-c-embarraman-espada");
+        if (t == f + 141) { mano(mc, net.minecraft.world.item.ItemStack.EMPTY); bailar("Sit"); }
+        foto(t, f + 163, "cpm-c-embarraman-sentado");
+        if (t == f + 170) bailar("Dab");
+        foto(t, f + 192, "cpm-c-embarraman-dab");
+        if (t == f + 215) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.hideGui = true; mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.keyUp.setDown(true); }
+        for (int i = 0; i < 3; i++) foto(t, f + 224 + i * 3, "cpm-c-embarraman-camina-" + i);
+        if (t == f + 232) mc.options.keyUp.setDown(false);
+        if (t == f + 235) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
+        foto(t, f + 242, "cpm-d-embarraman-brazo");
+        if (t == f + 246) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
     }
 
     /** La cámara (un soporte invisible) da vueltas alrededor del jugador a 3,2 bloques, mirándolo. */

@@ -19,10 +19,21 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
 
     private static final ResourceLocation TEX_MALO = ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "textures/entity/embarraman.png");
 
-    /** Embarraman (el hermano malvado) usa el mismo modelo con la textura en negativo. */
+    private static final ResourceLocation GEO_MALO = ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "geo/entity/embarraman.geo.json");
+
+    private static boolean malo(RanaEntity rana) {
+        return rana.portador != null && Portadores.de(rana.portador.getUUID()).malo();
+    }
+
+    /** Embarraman (el hermano malvado) tiene cuerpo y ropa propios, con los mismos huesos: le sirven las mismas animaciones. */
+    @Override
+    public ResourceLocation getModelResource(RanaEntity rana) {
+        return malo(rana) ? GEO_MALO : super.getModelResource(rana);
+    }
+
     @Override
     public ResourceLocation getTextureResource(RanaEntity rana) {
-        if (rana.portador != null && Portadores.de(rana.portador.getUUID()).malo()) return TEX_MALO;
+        if (malo(rana)) return TEX_MALO;
         return super.getTextureResource(rana);
     }
 
@@ -75,7 +86,8 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         if (rana.portador != null) {
             float t = estado.getPartialTick();
             float pos = rana.portador.walkAnimation.position(t), vel = Math.min(1f, rana.portador.walkAnimation.speed(t));
-            float c = Mth.cos(pos * 0.6662f), piernas = c * 1.1f * vel, brazos = c * 0.8f * vel;
+            float c = Mth.cos(pos * 0.6662f), piernas = c * (malo(rana) ? 0.45f : 1.1f) * vel,   // con túnica, pasos cortos
+                     brazos = c * 0.8f * vel;
             // piernas y cuerpo no tienen animación de quieto: se ponen en absoluto (sumar acumulaba el giro de cada fotograma)
             fijar("leg_l", piernas); fijar("leg_r", -piernas);
             fijar("body", 0f);   // el cuerpo no se dobla solo: al agacharse y al caminar se mueve la rana entera (DibujoJugador)
@@ -83,10 +95,11 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             girar("arm_l", -brazos);   // el derecho agarra el bastón y no se balancea
             boolean diestro = rana.portador.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
             boolean ocupada = !(diestro ? rana.portador.getMainHandItem() : rana.portador.getOffhandItem()).isEmpty();
-            boolean conBaston = Portadores.de(rana.portador.getUUID()).variante() == 1;
+            boolean conBaston = Portadores.de(rana.portador.getUUID()).variante() == 1 && !malo(rana);
             // con algo en la mano derecha, el brazo lo sostiene hacia delante; con bastón, el brazo baja a agarrarlo
             if (ocupada) fijar("arm_r", 0.87f);
             else if (conBaston) fijar("arm_r", 0.87f);
+            else if (malo(rana)) fijar("arm_r", brazos);   // Embarraman no lleva pipa: el brazo cuelga y se balancea
             // golpe al atacar o usar: el brazo de la mano principal baja de golpe, como el jugador
             float golpe = rana.portador.getAttackAnim(t);
             if (golpe > 0) girar(diestro ? "arm_r" : "arm_l", Mth.sin(Mth.sqrt(golpe) * Mth.PI) * 1.3f);
@@ -145,6 +158,16 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
             }
             GeoBone pipa = getAnimationProcessor().getBone("pipe"), brazoD = getAnimationProcessor().getBone("arm_r");
             if (pipa != null && brazoD != null && rana.baile.giro[2] != null) pipa.setRotX(0);   // en el baile la pipa sigue al brazo
+        }
+        if (malo(rana)) {
+            // el cuello alto gira con la cabeza (si no, la cabeza lo atraviesa) y la falda se recoge cuando las piernas van hacia delante
+            GeoBone cuello = getAnimationProcessor().getBone("cuello"), falda = getAnimationProcessor().getBone("falda"),
+                    pl = getAnimationProcessor().getBone("leg_l"), pr = getAnimationProcessor().getBone("leg_r");
+            if (cuello != null && cabeza != null) cuello.setRotY(cabeza.getRotY());
+            if (falda != null && pl != null && pr != null) {
+                float k = Mth.clamp((Math.max(Math.abs(pl.getRotX()), Math.abs(pr.getRotX())) - 0.5f) / 0.7f, 0f, 1f);
+                falda.setScaleY(1f - 0.65f * k);
+            }
         }
         for (String n : new String[]{"pupil_l", "pupil_r"}) {
             GeoBone b = getAnimationProcessor().getBone(n);

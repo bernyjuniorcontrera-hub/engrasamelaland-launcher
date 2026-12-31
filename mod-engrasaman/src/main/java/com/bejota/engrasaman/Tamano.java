@@ -20,12 +20,17 @@ public final class Tamano {
         return p.level().isClientSide ? Portadores.de(p.getUUID()).escala() : p.getData(Engrasaman.ESCALA.get());
     }
 
+    /** Embarraman es 4 píxeles más alto que su hermano. */
+    static float alto(Player p) {
+        return (p.level().isClientSide ? Portadores.de(p.getUUID()).malo() : p.getData(Engrasaman.MALO.get())) ? 0.25f : 0f;
+    }
+
     @SubscribeEvent
     public static void tamano(EntityEvent.Size e) {
         if (!(e.getEntity() instanceof Player p) || !lleva(p)) return;
         Pose pose = e.getPose();
-        float k = escala(p);
-        if (pose == Pose.STANDING) e.setNewSize(EntityDimensions.scalable(0.6f * k, 1.4f * k).withEyeHeight(1.2f * k));
-        else if (pose == Pose.CROUCHING) e.setNewSize(EntityDimensions.scalable(0.6f * k, 1.2f * k).withEyeHeight(1.0f * k));
+        float k = escala(p), a = alto(p);
+        if (pose == Pose.STANDING) e.setNewSize(EntityDimensions.scalable(0.6f * k, (1.4f + a) * k).withEyeHeight((1.2f + a) * k));
+        else if (pose == Pose.CROUCHING) e.setNewSize(EntityDimensions.scalable(0.6f * k, (1.2f + a) * k).withEyeHeight((1.0f + a) * k));
     }
 }
