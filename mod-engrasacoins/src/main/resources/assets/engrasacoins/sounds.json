@@ -71,15 +71,5 @@
     "sounds": [
       "engrasacoins:cuentos/cuento_narracion"
     ]
-  },
-  "grupo_silbato": {
-    "sounds": [
-      "engrasacoins:cuentos/grupo_silbato"
-    ]
-  },
-  "amuleto_roto": {
-    "sounds": [
-      "engrasacoins:cuentos/amuleto_roto"
-    ]
   }
 }

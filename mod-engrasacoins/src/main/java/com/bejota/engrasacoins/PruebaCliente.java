@@ -260,10 +260,6 @@ public final class PruebaCliente {
             ServerPlayer sp = srv.getPlayerList().getPlayer(id);
             sp.removeAllEffects();
             sp.setHealth(sp.getMaxHealth());
-            // el amuleto salva de la muerte
-            sp.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(ObjetosDiarios.AMULETO.get()));
-            sp.hurt(sp.damageSources().genericKill(), 1000f);
-            LOG.info("PRUEBA C amuleto: vivo {}, vida {}, amuleto gastado {}, sitio {} (libre {})", sp.isAlive(), sp.getHealth(), !sp.getInventory().contains(st -> st.is(ObjetosDiarios.AMULETO.get())), sp.blockPosition(), !sp.isInWall());
             // corazón de brasa
             float antes = sp.getMaxHealth();
             sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ObjetosDiarios.CORAZON.get(), 4));
@@ -288,7 +284,6 @@ public final class PruebaCliente {
         });
         if (t == 776) { mc.player.getInventory().selected = 0; mc.player.setXRot(20f); }
         foto(t, 782, "objetos-diarios");
-        if (t == 784) LOG.info("PRUEBA C tras el amuleto sigue vivo: {}", mc.player.isAlive());
         if (t == 786) srv.execute(() -> {   // en el inventario: arriba items de Minecraft, debajo los nuestros que se les parecen
             ServerPlayer sp = srv.getPlayerList().getPlayer(id);
             net.minecraft.world.item.Item[] mc1 = {net.minecraft.world.item.Items.MUSHROOM_STEW, net.minecraft.world.item.Items.BEETROOT_SOUP, net.minecraft.world.item.Items.COOKED_COD,
@@ -297,7 +292,7 @@ public final class PruebaCliente {
                     net.minecraft.world.item.Items.AMETHYST_SHARD, net.minecraft.world.item.Items.GOAT_HORN, net.minecraft.world.item.Items.PAPER};
             net.minecraft.world.item.Item[] nuestros = {ObjetosDiarios.SOPA_VIAJERO.get(), ObjetosDiarios.CALDO_HOGUERA.get(), ObjetosDiarios.PESCADO_AHUMADO.get(),
                     ObjetosDiarios.ESTOFADO_LENADOR.get(), ObjetosDiarios.GUISO_MINERO.get(), ObjetosDiarios.BOCADILLO_CONSTRUCTOR.get(),
-                    ObjetosDiarios.AMULETO.get(), Registro.BRASA.get(), ObjetosDiarios.CORAZON.get(), ObjetosDiarios.FRAGMENTO.get(), ObjetosDiarios.SILBATO.get(), Registro.HOJA.get()};
+                    ObjetosDiarios.CORAZON.get(), Registro.BRASA.get(), ObjetosDiarios.CORAZON.get(), ObjetosDiarios.FRAGMENTO.get(), ObjetosDiarios.FRAGMENTO.get(), Registro.HOJA.get()};
             for (int i = 0; i < 27; i++) sp.getInventory().setItem(9 + i, net.minecraft.world.item.ItemStack.EMPTY);
             for (int i = 0; i < 12; i++) {
                 int fila = i < 9 ? 0 : 2, col = i < 9 ? i : i - 9;

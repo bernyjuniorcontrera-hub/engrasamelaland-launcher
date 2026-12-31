@@ -5,5 +5,3 @@ Sonidos de la hoguera y de los objetos, de Pixabay (licencia de contenido de Pix
 - brasa_carga: "Magic Aura Resonance 02 - Mystic Pulse" de TommasoMotteran — https://pixabay.com/sound-effects/film-special-effects-magic-aura-resonance-02-mystic-pulse-542698/
 - cuento_viaje: "Whoosh Bright Panning 6" de SoundReality — https://pixabay.com/sound-effects/film-special-effects-whoosh-bright-panning-6-620360/
 - cuento_despertar: "Magical Transition" de lucadialessandro — https://pixabay.com/sound-effects/musical-magical-transition-144153/
-- grupo_silbato: "Whistle Bird High" de The-Vampires-Monster — https://pixabay.com/sound-effects/nature-whistle-bird-high-whistling-call-whistle-332757/
-- amuleto_roto: "Glass Shatter 3" de freesound_community — https://pixabay.com/sound-effects/film-special-effects-glass-shatter-3-100155/

@@ -123,20 +123,6 @@ public final class RedCuentos {
         }
     }
 
-    /** El silbato del grupo: dónde silbó alguien. */
-    public record Llamada(String quien, double x, double y, double z, int ticks) implements CustomPacketPayload {
-        public static final Type<Llamada> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "llamada"));
-        public static final StreamCodec<FriendlyByteBuf, Llamada> CODEC = CustomPacketPayload.codec(
-                (m, b) -> { b.writeUtf(m.quien); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeVarInt(m.ticks); },
-                b -> new Llamada(b.readUtf(), b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt()));
-
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-
-        static void recibir(Llamada m, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> Llamadas.nueva(m.quien, m.x, m.y, m.z, m.ticks));
-        }
-    }
-
     /** El nombre del cuento como nombre de zona (centrado, con líneas a los lados). */
     public record Zona(String titulo, String linea, int color) implements CustomPacketPayload {
         public static final Type<Zona> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "titulo_zona"));
@@ -153,7 +139,6 @@ public final class RedCuentos {
 
     static void registrar(PayloadRegistrar r) {
         r.playToClient(Zona.TYPE, Zona.CODEC, Zona::recibir);
-        r.playToClient(Llamada.TYPE, Llamada.CODEC, Llamada::recibir);
         r.playToClient(Subtitulo.TYPE, Subtitulo.CODEC, Subtitulo::recibir);
         r.playToClient(AnillosLuz.TYPE, AnillosLuz.CODEC, AnillosLuz::recibir);
         r.playToClient(EnCuento.TYPE, EnCuento.CODEC, EnCuento::recibir);

@@ -42,21 +42,6 @@ public class HogueraCuentos extends Block {
         return FORMA;
     }
 
-    /** Se apunta dónde está cada hoguera del pueblo (el amuleto de la hoguera te lleva a la más cercana). */
-    @Override
-    protected void onPlace(BlockState s, Level l, BlockPos p, BlockState antes, boolean movido) {
-        super.onPlace(s, l, p, antes, movido);
-        if (l instanceof net.minecraft.server.level.ServerLevel sl && sl.dimension() == Level.OVERWORLD) ObjetosDiarios.Hogueras.de(sl.getServer()).poner(p);
-    }
-
-    @Override
-    protected void onRemove(BlockState s, Level l, BlockPos p, BlockState nuevo, boolean movido) {
-        // durante el ritual una fogata normal se cambia por la hoguera y luego se devuelve: esa sigue siendo la hoguera del pueblo
-        if (l instanceof net.minecraft.server.level.ServerLevel sl && !(nuevo.getBlock() instanceof HogueraCuentos) && !(nuevo.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock))
-            ObjetosDiarios.Hogueras.de(sl.getServer()).quitar(p);
-        super.onRemove(s, l, p, nuevo, movido);
-    }
-
     /** Chispas, humo y crepitar propios mientras arde. */
     @Override
     public void animateTick(BlockState s, Level nivel, BlockPos p, RandomSource r) {

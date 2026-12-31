@@ -49,8 +49,6 @@ import java.util.List;
 /**
  * Objetos del día a día del evento:
  *  - Corazón de brasa: +1 corazón para siempre (máximo 3). Se gana al completar un cuento por primera vez.
- *  - Amuleto de la hoguera: el "tótem" del evento; si vas a morir se rompe y despiertas junto a la hoguera del pueblo.
- *  - Silbato del grupo: marca tu sitio unos segundos para los que estén cerca (se ve a través de las paredes).
  *  - Comida de la posada: platos con un efecto propio cada uno (no repiten la Nutrición de Farmer's Delight).
  */
 @EventBusSubscriber(modid = EngrasaCoins.MODID)
@@ -127,32 +125,6 @@ public final class ObjetosDiarios {
         }
     }
 
-    public static class Amuleto extends Item {
-        public Amuleto(Properties p) { super(p); }
-        @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) {
-            t.add(Component.literal("Llévalo encima: si vas a morir, se rompe").withStyle(ChatFormatting.GRAY));
-            t.add(Component.literal("y despiertas junto a la hoguera del pueblo").withStyle(ChatFormatting.GRAY));
-        }
-    }
-
-    public static class Silbato extends Item {
-        public Silbato(Properties p) { super(p); }
-        @Override public InteractionResultHolder<ItemStack> use(Level l, Player p, InteractionHand mano) {
-            ItemStack st = p.getItemInHand(mano);
-            p.getCooldowns().addCooldown(this, 30 * 20);
-            if (p instanceof ServerPlayer sp) {
-                sp.serverLevel().playSound(null, sp.blockPosition(), Sonidos.GRUPO_SILBATO.get(), SoundSource.PLAYERS, 1.6f, 1f);
-                PacketDistributor.sendToPlayersNear(sp.serverLevel(), null, sp.getX(), sp.getY(), sp.getZ(), 160,
-                        new RedCuentos.Llamada(sp.getName().getString(), sp.getX(), sp.getY() + 2.4, sp.getZ(), 200));
-            }
-            return InteractionResultHolder.sidedSuccess(st, l.isClientSide);
-        }
-        @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) {
-            t.add(Component.literal("Clic derecho: marca tu sitio para tu grupo").withStyle(ChatFormatting.GRAY));
-            t.add(Component.literal("Se ve 10 segundos a través de las paredes").withStyle(ChatFormatting.DARK_GRAY));
-        }
-    }
-
     /** Un plato de la posada: llena y da su efecto propio (5 minutos). */
     public static class Plato extends Item {
         private final String efecto;
@@ -169,8 +141,6 @@ public final class ObjetosDiarios {
     }
 
     public static final DeferredItem<CorazonBrasa> CORAZON = Registro.ITEMS.register("corazon_brasa", () -> new CorazonBrasa(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
-    public static final DeferredItem<Amuleto> AMULETO = Registro.ITEMS.register("amuleto_hoguera", () -> new Amuleto(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<Silbato> SILBATO = Registro.ITEMS.register("silbato_grupo", () -> new Silbato(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Plato> SOPA_VIAJERO = Registro.ITEMS.register("sopa_viajero", () -> new Plato(comida(7, 0.6f, PASO_LIGERO), "Paso ligero: subes bloques sin saltar y andas más rápido"));
     public static final DeferredItem<Plato> CALDO_HOGUERA = Registro.ITEMS.register("caldo_hoguera", () -> new Plato(comida(7, 0.6f, CALOR_HOGAR), "Calor de hogar: no te congelas y te curas junto al fuego"));
     public static final DeferredItem<Plato> PESCADO_AHUMADO = Registro.ITEMS.register("pescado_ahumado", () -> new Plato(comida(6, 0.7f, PULMONES), "Pulmones de pescador: más aire y nadas más rápido"));
@@ -182,7 +152,7 @@ public final class ObjetosDiarios {
     public static final DeferredItem<Item> FRAGMENTO = Registro.ITEMS.register("fragmento_brasa", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)) {
         @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) {
             t.add(Component.literal("Solo se encuentra en mazmorras").withStyle(ChatFormatting.GRAY));
-            t.add(Component.literal("Para el corazón de brasa, el amuleto y el silbato").withStyle(ChatFormatting.DARK_GRAY));
+            t.add(Component.literal("Para la Espada de brasas").withStyle(ChatFormatting.DARK_GRAY));
         }
     });
 
@@ -221,7 +191,7 @@ public final class ObjetosDiarios {
     }
 
     public static List<DeferredItem<? extends Item>> todos() {
-        return List.of(FRAGMENTO, CORAZON, AMULETO, SILBATO, SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR);
+        return List.of(FRAGMENTO, CORAZON, SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR);
     }
 
     public static void registrar(IEventBus bus) {
@@ -231,22 +201,8 @@ public final class ObjetosDiarios {
             if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS)
                 for (var i : List.of(SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR)) e.accept(i.get());
             if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
-                for (var i : List.of(FRAGMENTO, CORAZON, AMULETO, SILBATO)) e.accept(i.get());
+                for (var i : List.of(FRAGMENTO, CORAZON)) e.accept(i.get());
         });
-    }
-
-    /** Un sitio libre junto a la hoguera (suelo firme y dos bloques de aire), para no aparecer dentro de un tronco o una pared. */
-    private static BlockPos sitioLibre(ServerLevel l, BlockPos h) {
-        for (int r = 2; r <= 5; r++)
-            for (int dy = 1; dy >= -2; dy--)
-                for (int dx = -r; dx <= r; dx++)
-                    for (int dz = -r; dz <= r; dz++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                        BlockPos p = h.offset(dx, dy, dz);
-                        if (l.getBlockState(p).getCollisionShape(l, p).isEmpty() && l.getBlockState(p.above()).getCollisionShape(l, p.above()).isEmpty()
-                                && l.getBlockState(p.below()).isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP)) return p;
-                    }
-        return l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, h.south(3));
     }
 
     /** Chispas en un anillo a los pies que suben (lejos de la cámara, para que no tapen la vista en primera persona). */
@@ -305,71 +261,5 @@ public final class ObjetosDiarios {
         if (p.hasEffect(BRAZOS_LENADOR) && s.is(BlockTags.LOGS)) e.setNewSpeed(e.getNewSpeed() * 1.5f);
         if (p.hasEffect(MANO_MINERO) && s.is(BlockTags.MINEABLE_WITH_PICKAXE) && p.getMainHandItem().getItem() instanceof PickaxeItem)
             e.setNewSpeed(e.getNewSpeed() * 1.4f);
-    }
-
-    // ---------- amuleto de la hoguera ----------
-
-    /** Va antes que todo lo demás de la muerte (p. ej. perder monedas): si el amuleto salva, no se murió. */
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
-    public static void salvar(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || p.isSpectator()) return;
-        int slot = -1;
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(AMULETO.get())) { slot = i; break; }
-        if (slot < 0) return;
-        e.setCanceled(true);
-        p.getInventory().getItem(slot).shrink(1);
-        p.setHealth(8f);
-        p.clearFire();
-        p.removeEffect(MobEffects.POISON);
-        p.removeEffect(MobEffects.WITHER);
-        p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, false, false, true));
-        p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, false, false, true));
-        p.fallDistance = 0;
-        ServerLevel lv = p.serverLevel();
-        anillo(lv, p, 24);
-        lv.playSound(null, p.blockPosition(), Sonidos.AMULETO_ROTO.get(), SoundSource.PLAYERS, 1f, 1f);
-        // dentro de un cuento despiertas en la hoguera del cuento; fuera, en la hoguera del pueblo
-        ServerLevel destino; double x, y, z;
-        if (lv.dimension() == Cuentos.DIM) { destino = lv; x = 0.5; y = 65; z = 0.5; }
-        else {
-            destino = p.server.overworld();
-            BlockPos h = Hogueras.de(p.server).masCerca(destino.getSharedSpawnPos());
-            h = h == null ? destino.getSharedSpawnPos() : sitioLibre(destino, h);
-            x = h.getX() + 0.5; y = h.getY(); z = h.getZ() + 0.5;
-        }
-        p.teleportTo(destino, x, y, z, p.getYRot(), 0f);
-        PacketDistributor.sendToPlayer(p, new RedCuentos.Fundido(0, 10, 30, "El amuleto de la hoguera se rompió"));
-        destino.playSound(null, BlockPos.containing(x, y, z), Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.PLAYERS, 0.8f, 1.1f);
-    }
-
-    /** Dónde están las hogueras del pueblo (para el amuleto). */
-    public static final class Hogueras extends SavedData {
-        private final List<Long> sitios = new ArrayList<>();
-
-        public static Hogueras de(net.minecraft.server.MinecraftServer s) {
-            return s.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Hogueras::new, Hogueras::leer, null), "engrasacoins_hogueras");
-        }
-
-        private static Hogueras leer(CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
-            Hogueras h = new Hogueras();
-            for (Tag x : t.getList("sitios", Tag.TAG_LONG)) h.sitios.add(((LongTag) x).getAsLong());
-            return h;
-        }
-
-        @Override public CompoundTag save(CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
-            var l = new net.minecraft.nbt.ListTag();
-            for (long s : sitios) l.add(LongTag.valueOf(s));
-            t.put("sitios", l);
-            return t;
-        }
-
-        public void poner(BlockPos p) { if (!sitios.contains(p.asLong())) { sitios.add(p.asLong()); setDirty(); } }
-        public void quitar(BlockPos p) { if (sitios.remove(Long.valueOf(p.asLong()))) setDirty(); }
-
-        public BlockPos masCerca(BlockPos a) {
-            BlockPos mejor = null;
-            for (long s : sitios) { BlockPos b = BlockPos.of(s); if (mejor == null || b.distSqr(a) < mejor.distSqr(a)) mejor = b; }
-            return mejor;
-        }
     }
 }

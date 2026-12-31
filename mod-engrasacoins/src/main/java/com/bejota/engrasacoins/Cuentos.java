@@ -391,7 +391,6 @@ public final class Cuentos {
         // el fuego se vuelve blanco y plata (una fogata normal se cambia por la hoguera propia mientras dura)
         r.nivel.setBlockAndUpdate(fuego, Registro.HOGUERA.get().defaultBlockState().setValue(HogueraCuentos.CUENTO, true).setValue(HogueraCuentos.BRILLO, 15).setValue(HogueraCuentos.TONO, r.cuento == null ? 0 : r.cuento.indice() & 3));
         r.nivel.playSound(null, fuego, Sonidos.HOGUERA_ACTIVAR.get(), SoundSource.BLOCKS, 1.3f, 1f);
-        if (r.nivel.dimension() == net.minecraft.world.level.Level.OVERWORLD) ObjetosDiarios.Hogueras.de(r.nivel.getServer()).poner(fuego);
         // anillos de luz en el suelo mientras se cuenta la historia (con una onda grande al empezar)
         PacketDistributor.sendToPlayersNear(r.nivel, null, fuego.getX() + 0.5, fuego.getY(), fuego.getZ() + 0.5, 96,
                 new RedCuentos.AnillosLuz(fuego, r.cuento == null ? "cripta" : r.cuento.id(), DURACION, true));
