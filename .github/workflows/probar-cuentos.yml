@@ -82,7 +82,7 @@ jobs:
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada
             if [ -n "$SERV" ]; then   # paquete para HolyHosting: entra un jugador, se espera y se cierra bien
-              c 'curios replace back 0 Prueba with artefactos:capa_ceniza' 60; foto 2-dentro; c 'neoforge tps' 4; c 'list' 2
+              c 'curios replace back 0 Prueba with artefactos:capa_ceniza' 20; foto 2-dentro; c 'rango admin Prueba' 3; xdotool keydown Tab; sleep 5; foto 3-tab; xdotool keyup Tab; c 'neoforge tps' 4; c 'list' 2
               echo "server rss $(ps -o rss= -p $(pgrep -f 'neoforge.*nogui' | tail -1))" | tee /tmp/l/medidas.txt; c 'stop' 15; touch /tmp/server-bien; exit 0
             fi
             if [ -n "$CAPA" ]; then   # la capa puesta, caminando, con armadura, cayendo y planeando (la maneja FotoCapa dentro del juego)
