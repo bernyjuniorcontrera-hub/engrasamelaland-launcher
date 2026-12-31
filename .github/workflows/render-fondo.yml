@@ -35,6 +35,9 @@ jobs:
           path: cuadros/*.png
   malo:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tramo: ['111 119', '120 128', '129 137', '138 146', '147 152']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,11 +49,12 @@ jobs:
           python render-fondo/texturas_vanilla.py
       - name: Render de Embarraman (cuadros del glitch)
         run: |
-          python render-fondo/escena.py --malo --ancho 1280 --alto 720 --muestras 24 --desde 119 --hasta 124 --salida malo 2>&1 | grep -E "Saved|Error|Trace" || true
+          set -- ${{ matrix.tramo }}
+          python render-fondo/escena.py --malo --ancho 1280 --alto 720 --muestras 24 --desde $1 --hasta $2 --salida malo 2>&1 | grep -E "Saved|Error|Trace" || true
           ls malo | wc -l
       - uses: actions/upload-artifact@v4
         with:
-          name: malo
+          name: malo-${{ strategy.job-index }}
           path: malo/*.png
   video:
     needs: [cuadros, malo]
@@ -63,8 +67,9 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
-          name: malo
+          pattern: malo-*
           path: malo
+          merge-multiple: true
       - uses: actions/checkout@v4
         with:
           path: repo
@@ -82,7 +87,7 @@ jobs:
           ls todos | wc -l
           ffmpeg -y -loglevel error -framerate 20 -i todos/c%04d.png -vf "scale=1920:1080:flags=lanczos,format=yuv420p" -c:v libx264 -crf 17 -preset slow -movflags +faststart fondo.mp4
           ls -la fondo.mp4
-          mkdir -p /tmp/cap && cp fondo.mp4 /tmp/cap/ && cp todos/c0000.png todos/c0090.png todos/c0118.png todos/c0121.png /tmp/cap/
+          mkdir -p /tmp/cap && cp fondo.mp4 /tmp/cap/ && cp todos/c0000.png todos/c0090.png todos/c0110.png todos/c0130.png todos/c0152.png /tmp/cap/
           cd /tmp/cap && git init -q -b render-fondo && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898732+github-actions[bot]@users.noreply.github.com" commit -qm "render $GITHUB_SHA"
           git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" render-fondo
