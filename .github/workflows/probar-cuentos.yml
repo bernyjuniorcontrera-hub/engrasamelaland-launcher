@@ -33,10 +33,12 @@ jobs:
       - name: Armar
         run: node scripts/armar-servidor.mjs . /tmp/paquete
       - name: Preparar el juego con el código del launcher
+        if: "!contains(github.event.head_commit.message, '[paquete]')"
         run: |
           npm ci --ignore-scripts > /dev/null 2>&1
           node scripts/abrir-juego-prueba.js instalar | tail -5
       - name: Server y jugador de prueba
+        if: "!contains(github.event.head_commit.message, '[paquete]')"
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libopenal1 > /dev/null
           NEO=$(jq -r .neoforgeVersion modpack/config.json); REPO=$PWD
@@ -130,9 +132,9 @@ jobs:
           c 'stop' 15
           grep -q 'Prueba joined the game' log.txt
       - name: Guardar el paquete del server (prelanzamiento, el launcher no lo mira)
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          [ -f /tmp/server-bien ] || exit 0
+          case "${{ github.event.head_commit.message }}" in *'[paquete]'*) ;; *) [ -f /tmp/server-bien ] || exit 0;; esac; mkdir -p /tmp/l
           cd /tmp/paquete && zip -qr /tmp/servidor-cuentos.zip . && ls -la /tmp/servidor-cuentos.zip . | tee /tmp/l/paquete.txt; unzip -l /tmp/servidor-cuentos.zip | awk '{print $4}' | cut -d/ -f1-2 | sort | uniq -c | head -40 >> /tmp/l/paquete.txt
           gh release view servidor-cuentos > /dev/null 2>&1 || gh release create servidor-cuentos --prerelease --latest=false --title "Server Cuentos (HolyHosting)" --notes "Paquete para el server. No es el launcher ni el modpack." --target cuentos
           gh release upload servidor-cuentos /tmp/servidor-cuentos.zip --clobber
