@@ -132,7 +132,7 @@ if len(sys.argv) > 4: grises(sys.argv[4] + '/trash/common/src/main/resources/ass
 # cubo de la papelera en dorado, para que se vea sobre la casilla oscura
 f = sys.argv[4] + '/trash/common/src/main/resources/assets/trashslot/textures/item/trashcan.png'; a = np.array(Image.open(f).convert('RGBA')); L = a[..., :3].mean(-1); v = a[..., 3] > 0
 lo, hi = L[v].min(), max(L[v].max(), L[v].min() + 1); k = (L - lo) / (hi - lo)
-a[..., :3] = np.stack([np.interp(k, [0, .5, 1], c) for c in ((150, 214, 255), (80, 140, 226), (20, 40, 134))], -1); os.makedirs(sys.argv[2] + '/assets/trashslot/textures/item', exist_ok=True); Image.fromarray(a).save(sys.argv[2] + '/assets/trashslot/textures/item/trashcan.png')
+a[..., :3] = np.stack([np.interp(k, [0, .5, 1], c) for c in ((236, 246, 255), (166, 196, 226), (50, 90, 134))], -1); os.makedirs(sys.argv[2] + '/assets/trashslot/textures/item', exist_ok=True); Image.fromarray(a).save(sys.argv[2] + '/assets/trashslot/textures/item/trashcan.png')
 # cuadros de texto (buscadores): hueco oscuro con borde de bronce, dorado al escribir
 for n, c in (('text_field', CAS_L), ('text_field_highlighted', ORO)):
     t = T(200, 20); t.r(0, 0, 200, 20, c); t.r(1, 1, 198, 18, CAS); t.ya(MC + f'sprites/widget/{n}.png'); open(MC + f'sprites/widget/{n}.png.mcmeta', 'w').write('{"gui":{"scaling":{"type":"nine_slice","width":200,"height":20,"border":1}}}')
