@@ -204,7 +204,7 @@ public final class RenderAccesorios {
                 ps.mulPose(Axis.YP.rotationDegrees(giro + i * 36F));
                 ps.mulPose(Axis.XP.rotationDegrees(incl));
                 ps.translate(0, i * 0.002F, 0);
-                pano().render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
+                pano().render(ps, buf.getBuffer(RenderType.entityCutout(CAPA)), luz, OverlayTexture.NO_OVERLAY);
                 ps.popPose();
             }
             ps.popPose();
