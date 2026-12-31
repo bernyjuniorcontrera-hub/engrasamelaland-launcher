@@ -24,9 +24,12 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 public final class HudCuentos {
     private HudCuentos() {}
 
-    /** Caja del minimapa de Xaero (tamaño 70, arriba a la derecha) en píxeles de interfaz. */
+    /** Caja del minimapa de Xaero (tamaño 70, arriba a la derecha). El mapa mide siempre lo mismo en la pantalla,
+     *  2 píxeles por punto, sea cual sea la escala de la interfaz: el marco se dibuja con esa misma medida. */
     private static final int MAPA = 80, MARGEN = 4;
-    static final int BAJO_MAPA = MARGEN + MAPA + 2, MONEDAS_Y = BAJO_MAPA + 18;
+    private static float escalaMapa() { return 2f / (float) Minecraft.getInstance().getWindow().getGuiScale(); }
+    private static int bajoMapa() { return Mth.ceil((MARGEN + MAPA) * escalaMapa()) + 2; }
+    static int monedasY() { return Config.HUD_CUENTOS.get() && Config.MARCO_MINIMAPA.get() ? bajoMapa() + 18 : Config.ALTURA_PANEL.get(); }
 
     private static boolean oculto(Minecraft mc) {
         return !Config.HUD_CUENTOS.get() || mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || ClienteCuentos.conCamara();
@@ -168,7 +171,11 @@ public final class HudCuentos {
 
     // ---------- minimapa ----------
     private static void minimapa(GuiGraphics g, Player p) {
-        int x0 = g.guiWidth() - MARGEN - MAPA, y0 = MARGEN, x1 = x0 + MAPA, y1 = y0 + MAPA;
+        float e0 = escalaMapa();
+        g.pose().pushPose();
+        g.pose().translate(g.guiWidth(), 0, 0);
+        g.pose().scale(e0, e0, 1);
+        int x0 = -MARGEN - MAPA, y0 = MARGEN, x1 = x0 + MAPA, y1 = y0 + MAPA;
         int[] c = {0xFF1C0C06, 0xFFECA632, 0xFF180A05, 0xFF3A1C0D, 0xFF2E150A};
         for (int k = 0; k < 5; k++) {
             int a = k == 1 ? 0xFFFFE286 : c[k], b = k == 1 ? 0xFF965014 : c[k];
@@ -179,10 +186,11 @@ public final class HudCuentos {
         }
         for (int[] e : new int[][] {{x0 + 3, y0 + 3}, {x1 - 4, y0 + 3}, {x0 + 3, y1 - 4}, {x1 - 4, y1 - 4}}) rombo(g, e[0], e[1], 2, 0xFFECA632, 0xFF1C0C06, 0xFFFFE286);
         String t = p.getBlockX() + ", " + p.getBlockY() + ", " + p.getBlockZ();
-        int w = Minecraft.getInstance().font.width(t), cx = (x0 + x1) / 2;
+        g.pose().popPose();
+        int w = Minecraft.getInstance().font.width(t), cx = g.guiWidth() - Math.round((MARGEN + MAPA / 2f) * e0), y = bajoMapa();
         int x = Math.min(cx - w / 2 - 9, g.guiWidth() - MARGEN - w - 18);
-        Placa.pintar(g, x, BAJO_MAPA, w + 18, 15, 5, 1);
-        Placa.texto(g, t, x + 9, BAJO_MAPA + 4, Placa.CREMA, 1);
+        Placa.pintar(g, x, y, w + 18, 15, 5, 1);
+        Placa.texto(g, t, x + 9, y + 4, Placa.CREMA, 1);
     }
 
     static void rombo(GuiGraphics g, int x, int y, int r, int color, int borde, int brillo) {

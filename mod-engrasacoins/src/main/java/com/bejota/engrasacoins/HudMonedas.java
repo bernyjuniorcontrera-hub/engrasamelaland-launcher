@@ -142,7 +142,7 @@ public final class HudMonedas {
 
         var lugar = Config.ESQUINA.get();
         long saldo = SaldoCliente.conocido ? SaldoCliente.valor() : 0;
-        int y = lugar == Config.Esquina.JUNTO_A_LA_BARRA ? g.guiHeight() - 60 : lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA ? HudCuentos.MONEDAS_Y : 4;
+        int y = lugar == Config.Esquina.JUNTO_A_LA_BARRA ? g.guiHeight() - 60 : lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA ? HudCuentos.monedasY() : 4;
         boolean derecha = lugar != Config.Esquina.ARRIBA_IZQUIERDA;
         if (tieneMonedero) { fila(g, cuenta, null, derecha, y, alfa); y += 17; }
         // debajo, lo que tienes en el banco
