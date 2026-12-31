@@ -101,7 +101,6 @@ public final class ClienteArte {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         tiempo++;
-        PantallaEfectos.tick();
         if (temblor > 0) temblor--;
         if (destello > 0 && --destello == 0) combo = 0;
         if (p == null || mc.level == null) { carga = 0; planeando = false; OTROS.clear(); return; }

@@ -43,6 +43,7 @@ final class RenderCapa {
         if (mc.isPaused()) return;
         AIRE.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         for (Player p : mc.level.players()) {
+            if (ClienteArte.abierta(p, 1) > 0) p.walkAnimation.setSpeed(0);          // planeando no se corre en el aire
             float cae = p.onGround() || p.isInWater() ? 0 : Mth.clamp((float) (p.yo - p.getY() - 0.25) * 1.3F, 0F, 1F);
             float[] a = AIRE.computeIfAbsent(p.getId(), i -> new float[2]);
             a[0] = a[1];
@@ -73,7 +74,7 @@ final class RenderCapa {
         fijas(vc, ps.last(), MallaCapa.CAPUCHA, luz, pasada); ps.popPose();
         for (int s = -1; s <= 1; s += 2) {
             ps.pushPose(); (s < 0 ? c.rightArm : c.leftArm).translateAndRotate(ps);
-            if (peto) ps.scale(1.14F, 1.03F, 1.2F);
+            if (peto) { ps.translate(0, -0.035F, 0); ps.scale(1.16F, 1.1F, 1.2F); }
             fijas(vc, ps.last(), s < 0 ? MallaCapa.BRAZO_D : MallaCapa.BRAZO_I, luz, pasada); ps.popPose();
         }
         ps.pushPose(); c.body.translateAndRotate(ps);
@@ -96,7 +97,7 @@ final class RenderCapa {
         }
         if (p.isCrouching()) corre *= 0.3F;
         float paso = Mth.clamp(andar, 0F, 1F) * (1 - g) * (1 - v);
-        float th = Math.min(1.75F, 1.75F * v + corre) + ondea * 0.05F + 0.02F * Mth.sin(t * 0.09F), tf = v - ondea * 0.05F;
+        float th = Math.min(1.45F, 1.45F * v + corre) + ondea * 0.05F + 0.02F * Mth.sin(t * 0.09F), tf = v - ondea * 0.05F;
         float ze = 3 + 20.5F * Mth.sin(th + 0.09F), ye = 0.2F + 20.5F * Mth.cos(th + 0.09F);
         float yf = 0.4F + 17.3F * Mth.cos(tf * 0.8F), zf = -3.7F - 8.4F * Mth.sin(tf * 0.8F) - 1.6F * paso;
         float recoge = 1 - Mth.clamp((Math.max(th - 0.35F, 0) + g * 2) * 2F, 0F, 1F);     // el costado se recoge cuando la espalda se levanta
