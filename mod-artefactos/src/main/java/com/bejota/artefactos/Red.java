@@ -16,6 +16,7 @@ public final class Red {
         PayloadRegistrar r = e.registrar("1");
         r.playToServer(Salto.TYPE, Salto.CODEC, Salto::recibir);
         r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
+        r.playToClient(Planea.TYPE, Planea.CODEC, Planea::recibir);
         r.playToServer(Embestida.TYPE, Embestida.CODEC, Embestida::recibir);
         r.playToServer(Puno.TYPE, Puno.CODEC, Puno::recibir);
         r.playToClient(Anillo.TYPE, Anillo.CODEC, Anillo::recibir);
@@ -40,6 +41,16 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
         static void recibir(Planeo s, IPayloadContext ctx) {
             ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.planeo(p, s.si); });
+        }
+    }
+
+    /** Del servidor: otro jugador abrió o cerró la túnica para planear (para dibujarlo planeando). */
+    public record Planea(int id, boolean si) implements CustomPacketPayload {
+        public static final Type<Planea> TYPE = new Type<>(Artefactos.id("planea"));
+        public static final StreamCodec<FriendlyByteBuf, Planea> CODEC = CustomPacketPayload.codec((m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.si); }, b -> new Planea(b.readVarInt(), b.readBoolean()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Planea s, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> ClienteArte.otroPlanea(s.id, s.si));
         }
     }
 

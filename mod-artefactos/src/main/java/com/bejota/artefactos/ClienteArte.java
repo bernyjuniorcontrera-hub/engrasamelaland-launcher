@@ -1,5 +1,6 @@
 package com.bejota.artefactos;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +22,24 @@ public final class ClienteArte {
     public static final int CARGA_LLENA = 20;    // 1 segundo agachado
     static int carga = 0;
     static boolean planeando = false;
+    static long desdeLocal = -1;                                                   // tick en que abrió la túnica
+    static final java.util.Map<Integer, Long> OTROS = new java.util.HashMap<>();   // otros jugadores planeando -> tick en que abrieron
+
+    static void otroPlanea(int id, boolean si) {
+        var l = Minecraft.getInstance().level;
+        if (l == null) return;
+        if (si) OTROS.putIfAbsent(id, l.getGameTime()); else OTROS.remove(id);
+    }
+
+    /** Cuánto está abierta la túnica de este jugador (0 cerrada, 1 abierta del todo), suave. */
+    static float abierta(Player p, float pt) {
+        var l = Minecraft.getInstance().level;
+        if (l == null) return 0;
+        long desde = p == Minecraft.getInstance().player ? (planeando ? desdeLocal : -1) : OTROS.getOrDefault(p.getId(), -1L);
+        if (desde < 0) return 0;
+        float k = Mth.clamp((l.getGameTime() - desde + pt) / 7F, 0F, 1F);
+        return 1F - (1F - k) * (1F - k) * (1F - k);
+    }
     static int combo = 0, destello = 0, temblor = 0, tiempo = 0, embiste = 0;
     static boolean escudoAntes = false, corriaAntes = false, escudoManoAntes = false, saltoAntes = false, dobleUsado = false;
     public static final int PUNO_LLENO = 12;
@@ -84,7 +103,9 @@ public final class ClienteArte {
         PantallaEfectos.tick();
         if (temblor > 0) temblor--;
         if (destello > 0 && --destello == 0) combo = 0;
-        if (p == null || mc.level == null) { carga = 0; planeando = false; return; }
+        if (p == null || mc.level == null) { carga = 0; planeando = false; OTROS.clear(); return; }
+        if (planeando && desdeLocal < 0) desdeLocal = mc.level.getGameTime();
+        if (!planeando) desdeLocal = -1;
 
         // --- escudo: subirlo corriendo = embestida ---
         boolean escudo = p.isUsingItem() && p.getUseItem().getItem() instanceof EscudoBrasas;
@@ -168,10 +189,12 @@ public final class ClienteArte {
             Vec3 mira = p.getLookAngle();
             Vec3 h = new Vec3(mira.x, 0, mira.z);
             if (h.lengthSqr() > 1e-4) h = h.normalize();
-            double nx = v.x * 0.9 + h.x * 0.05, nz = v.z * 0.9 + h.z * 0.05;
-            double vel = Math.sqrt(nx * nx + nz * nz);
-            if (vel > 0.45) { nx *= 0.45 / vel; nz *= 0.45 / vel; }
-            p.setDeltaMovement(nx, Math.max(v.y * 0.6, -0.1), nz);    // frena de golpe la caída al abrirse
+            // planear como Batman: avanza hacia donde miras; mirar abajo = más rápido y baja más, mirar al frente = baja lento
+            float baja = Mth.clamp(p.getXRot() / 60F, 0F, 1F);
+            double vel = 0.32 + 0.4 * baja;
+            double nx = Mth.lerp(0.12, v.x, h.x * vel), nz = Mth.lerp(0.12, v.z, h.z * vel);
+            double ny = Mth.lerp(0.35, v.y, -0.05 - 0.28 * baja);
+            p.setDeltaMovement(nx, ny, nz);
             p.fallDistance = 0;
         }
     }

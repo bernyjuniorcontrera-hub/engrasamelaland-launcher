@@ -29,6 +29,7 @@ public final class Servidor {
     private Servidor() {}
 
     private static final Map<UUID, Integer> VUELO = new HashMap<>();      // ticks desde el despegue de las botas
+    private static final Set<UUID> ANUNCIADO = new java.util.HashSet<>();  // a quién ya se le dijo a los demás que planea
     private static final Map<UUID, Double> PICO = new HashMap<>();        // altura máxima del vuelo (para medir la caída)
     private static final java.util.Set<UUID> EN_AIRE = new java.util.HashSet<>(); // ya se vio despegado del suelo (la onda sale al volver al suelo, no al despegar)
     private static final Map<UUID, Long> GRACIA = new HashMap<>();        // sin daño de caída hasta este tick
@@ -190,6 +191,11 @@ public final class Servidor {
             else if (t > 300) { VUELO.remove(id); EN_AIRE.remove(id); }
             else VUELO.put(id, t + 1);
         }
+        boolean pl = PLANEANDO.contains(id);
+        if (pl != ANUNCIADO.contains(id)) {
+            if (pl) ANUNCIADO.add(id); else ANUNCIADO.remove(id);
+            PacketDistributor.sendToPlayersTrackingEntity(p, new Red.Planea(p.getId(), pl));
+        }
         if (PLANEANDO.contains(id)) {
             if (p.onGround() || p.isInWater() || !Artefactos.lleva(p, Artefactos.CAPA.get())) PLANEANDO.remove(id);
             else {
@@ -222,6 +228,6 @@ public final class Servidor {
     @SubscribeEvent
     public static void sale(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
-        VUELO.remove(id); EN_AIRE.remove(id); PICO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
+        ANUNCIADO.remove(id); VUELO.remove(id); EN_AIRE.remove(id); PICO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
     }
 }
