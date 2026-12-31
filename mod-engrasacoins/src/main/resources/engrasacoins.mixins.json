@@ -3,7 +3,17 @@
   "minVersion": "0.8",
   "package": "com.bejota.engrasacoins.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["PantallaLogroMixin", "AvisoRecogidaMixin"],
-  "client": ["ModeloJugadorMixin", "TextoHudMixin", "CasillaMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "PantallaLogroMixin",
+    "AvisoRecogidaMixin"
+  ],
+  "client": [
+    "ModeloJugadorMixin",
+    "TextoHudMixin",
+    "CasillaMixin",
+    "ListaJugadoresMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
