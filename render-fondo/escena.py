@@ -166,7 +166,7 @@ def modelo_mc(malla, ruta, base_m, mats, giro_y=0, fuego=None):
 # ---------------- Engrasaman (GeckoLib) ----------------
 def engrasaman(pos_m, giro_y, pose):
     g = json.load(open(os.path.join(MOD, 'engrasaman.geo.json')))['minecraft:geometry'][0]
-    mat = material('engrasaman')
+    mat = material('embarraman' if '--malo' in args else 'engrasaman')  # --malo: Embarraman, para el glitch
     W, H = g['description']['texture_width'], g['description']['texture_height']
     raiz = bpy.data.objects.new('engrasaman', None); bpy.context.collection.objects.link(raiz)
     raiz.location = M(pos_m)
