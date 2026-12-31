@@ -11,13 +11,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Pantalla del banco con el estilo de la referencia: marco metálico, luces de neón en las esquinas y los lados,
- * pestaña de título arriba, el saldo en dorado, columnas de monedas con flechas ▲ ▼ para elegir cuánto sacar
- * y el botón Sacar. Abajo, la ranura para meter monedas. Sin rojo en las luces.
+ * Pantalla del banco. De la referencia se toma la idea (pestaña de título, saldo arriba, una columna por moneda
+ * con ▲ ▼ para elegir cuánto sacar y el botón Sacar), pero con el aspecto de los menús de Minecraft
+ * (gris claro con bisel, ranuras hundidas, botones como los del juego) para que no desentone.
  */
 public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
-    private static final int FONDO = 0xF00C0D12, METAL_LUZ = 0xFF9BA1AB, METAL = 0xFF6B717B, METAL_OSC = 0xFF3A3F47,
-            TEXTO = 0xFFFFFF, TEXTO_2 = 0xB8BCC4, DORADO = 0xFFD45A, CASILLA = 0xFF1C1E26;
+    // colores de los menús de Minecraft (cofre, horno...): gris claro con bisel blanco y gris oscuro
+    private static final int GRIS = 0xFFC6C6C6, LUZ = 0xFFFFFFFF, SOMBRA = 0xFF555555, NEGRO = 0xFF000000,
+            HUECO = 0xFF8B8B8B, HUECO_OSC = 0xFF373737, TEXTO = 0x404040, TEXTO_2 = 0x606060;
     private final int[] pedir = new int[3];
     private int reloj = 0;
 
@@ -44,18 +45,21 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             boolean encima = isHoveredOrFocused();
-            if (flecha) {   // triángulo blanco, como en la referencia
-                int cx = x + w / 2, col = encima ? 0xFF7FF6FF : 0xFFEDEFF4;
-                for (int i = 0; i < 5; i++) {          // ▲ punta arriba, ▼ punta abajo
-                    int yy = arriba ? y + 6 - i : y + 2 + i;
-                    g.fill(cx - 5 + i, yy, cx + 5 - i, yy + 1, col);
+            // botón como los de Minecraft: bisel claro arriba, oscuro abajo; más claro con el ratón encima
+            g.fill(x, y, x + w, y + h, NEGRO);
+            g.fill(x + 1, y + 1, x + w - 1, y + h - 1, encima ? 0xFF8C96C8 : 0xFF6F6F6F);
+            g.fill(x + 1, y + 1, x + w - 1, y + 2, encima ? 0xFFBCC6F0 : 0xFFAAAAAA);
+            g.fill(x + 1, y + 1, x + 2, y + h - 1, encima ? 0xFFBCC6F0 : 0xFFAAAAAA);
+            g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0xFF3F3F3F);
+            if (flecha) {
+                int cx = x + w / 2, col = 0xFFFFFFFF;
+                for (int i = 0; i < 3; i++) {
+                    int yy = arriba ? y + h / 2 + 1 - i : y + h / 2 - 2 + i;
+                    g.fill(cx - 3 + i, yy, cx + 3 - i, yy + 1, col);
                 }
                 return;
             }
-            g.fill(x, y, x + w, y + h, encima ? METAL_LUZ : METAL);
-            g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF15171E);
-            if (encima) g.renderOutline(x - 1, y - 1, w + 2, h + 2, 0xFF5FE6FF);
-            g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, TEXTO);
+            g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, encima ? 0xFFFFA0 : 0xFFFFFF);
         }
     }
 
@@ -70,7 +74,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
             int t = 2 - c, cx = x + 46 + c * 70;
             final int tt = t;
             addRenderableWidget(new Boton(cx - 8, y + 38, 16, 9, "", () -> pedir[tt] = Math.min(menu.saldo(tt), pedir[tt] + (hasShiftDown() ? 10 : 1)), true, true));
-            addRenderableWidget(new Boton(cx - 8, y + 66, 16, 9, "", () -> pedir[tt] = Math.max(0, pedir[tt] - (hasShiftDown() ? 10 : 1)), true, false));
+            addRenderableWidget(new Boton(cx - 8, y + 68, 16, 9, "", () -> pedir[tt] = Math.max(0, pedir[tt] - (hasShiftDown() ? 10 : 1)), true, false));
         }
         addRenderableWidget(new Boton(x + 86, y + 80, 60, 14, "Sacar", this::sacar));
         addRenderableWidget(new Boton(x + 176, y + MenuBanco.RANURA_Y, 46, 16, "Todas", () -> click(MenuBanco.DEPOSITAR_TODAS)));
@@ -93,72 +97,68 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     @Override
     protected void containerTick() { super.containerTick(); reloj++; for (int t = 0; t < 3; t++) pedir[t] = Math.min(pedir[t], menu.saldo(t)); }
 
-    /** Color de las luces de neón: cian, azul, morado y verde (sin rojo), corriendo con el tiempo. */
-    private int neon(float f) {
-        float h = (f + reloj * 0.01f) % 1f;
-        float hue = 0.30f + h * 0.55f;          // de verde (0.30) a morado (0.85)
-        int rgb = Mth.hsvToRgb(hue, 0.75f, 1f);
-        return 0xFF000000 | rgb;
+    /** Panel con el bisel de los menús de Minecraft (esquinas recortadas). */
+    private void panel(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 2, y, x + w - 2, y + h, NEGRO);
+        g.fill(x, y + 2, x + w, y + h - 2, NEGRO);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, NEGRO);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, GRIS);
+        g.fill(x + 1, y + 1, x + w - 3, y + 3, LUZ);
+        g.fill(x + 1, y + 1, x + 3, y + h - 3, LUZ);
+        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, SOMBRA);
+        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, SOMBRA);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, GRIS);
     }
 
-    private void marco(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y, x + w - 2, y + h, METAL);                       // esquinas redondeadas
-        g.fill(x, y + 2, x + w, y + h - 2, METAL);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, METAL);
-        g.fill(x + 1, y + 1, x + w - 1, y + 2, METAL_LUZ);               // brillo arriba
-        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, METAL_OSC);       // sombra abajo
-        g.fill(x + 4, y + 4, x + w - 4, y + h - 4, METAL_OSC);
-        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, FONDO);
+    /** Zona hundida (como una ranura grande). */
+    private void hundido(GuiGraphics g, int x, int y, int w, int h, int relleno) {
+        g.fill(x, y, x + w, y + h, relleno);
+        g.fill(x, y, x + w - 1, y + 1, HUECO_OSC);
+        g.fill(x, y, x + 1, y + h - 1, HUECO_OSC);
+        g.fill(x + 1, y + h - 1, x + w, y + h, LUZ);
+        g.fill(x + w - 1, y + 1, x + w, y + h, LUZ);
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
-        marco(g, x, y, w, h);
-        // luces de neón: esquinas cian y tiras en los lados
-        int cian = 0xFF5FE6FF;
-        for (int[] e : new int[][]{{x + 8, y + 2}, {x + w - 30, y + 2}, {x + 8, y + h - 4}, {x + w - 30, y + h - 4}}) g.fill(e[0], e[1], e[0] + 22, e[1] + 2, cian);
-        for (int i = 0; i < 9; i++) {
-            int ly = y + 24 + i * 7;
-            g.fill(x + 1, ly, x + 3, ly + 5, neon(i / 9f));
-            g.fill(x + w - 3, ly, x + w - 1, ly + 5, neon(1 - i / 9f));
-        }
-        for (int i = 0; i < 6; i++) g.fill(x + w / 2 - 33 + i * 11, y + h - 3, x + w / 2 - 25 + i * 11, y + h - 1, neon(i / 6f));
-        // pestaña del título
-        int tw = font.width(title) + 20, tx = x + (w - tw) / 2;
-        marco(g, tx, y - 9, tw, 20);
-        g.fill(tx + 6, y - 9, tx + tw - 6, y - 8, cian);
-        // tarjeta del saldo y de sacar
-        g.fill(x + 8, y + 14, x + w - 8, y + 98 - 2, 0x22FFFFFF);
+        // pestaña del título pegada arriba, como las pestañas del modo creativo
+        int tw = font.width(title) + 16, tx = x + (w - tw) / 2;
+        panel(g, tx, y - 12, tw, 18);
+        panel(g, x, y, w, h);
+        g.fill(tx + 3, y, tx + tw - 3, y + 3, GRIS);                 // la pestaña se une al panel
+        // saldo y lo que vas a sacar, en una zona hundida
+        hundido(g, x + 8, y + 15, w - 16, 18, 0xFFB4B4B4);
+        hundido(g, x + 8, y + 36, w - 16, 58, 0xFFB4B4B4);
         for (int c = 0; c < 3; c++) {
             int t = 2 - c, cx = x + 46 + c * 70;
-            g.renderItem(new ItemStack(Monedas.item(t)), cx - 18, y + 50);
-            g.drawString(font, String.valueOf(pedir[t]), cx + 2, y + 54, TEXTO, false);
+            hundido(g, cx - 20, y + 48, 40, 18, HUECO);
+            g.renderItem(new ItemStack(Monedas.item(t)), cx - 18, y + 49);
         }
-        // ranuras
+        // ranuras como las de Minecraft
         for (Slot s : menu.slots) {
             int sx = x + s.x - 1, sy = y + s.y - 1;
-            g.fill(sx, sy, sx + 18, sy + 18, CASILLA);
-            g.renderOutline(sx, sy, 18, 18, s.index == 0 ? cian : 0x33FFFFFF);
+            hundido(g, sx, sy, 18, 18, HUECO);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, (imageWidth - font.width(title)) / 2, -3, TEXTO, false);
+        g.drawString(font, title, (imageWidth - font.width(title)) / 2, -7, TEXTO, false);
         // saldo en dorado con cada moneda
         String s = "Saldo:";
         int sx = 18;
-        g.drawString(font, s, sx, 22, DORADO, false);
+        g.drawString(font, s, sx, 20, TEXTO, false);
         sx += font.width(s) + 6;
         for (int t = 2; t >= 0; t--) {
-            g.renderItem(new ItemStack(Monedas.item(t)), sx, 18);
-            g.drawString(font, String.valueOf(menu.saldo(t)), sx + 17, 22, DORADO, false);
+            g.renderItem(new ItemStack(Monedas.item(t)), sx, 16);
+            g.drawString(font, String.valueOf(menu.saldo(t)), sx + 17, 20, TEXTO, false);
             sx += 17 + font.width(String.valueOf(menu.saldo(t))) + 10;
         }
         long total = (long) pedir[0] + pedir[1] * 9L + pedir[2] * 81L;
         String v = total + " cobre";
-        g.drawString(font, v, 30, 84, TEXTO_2, false);
+        g.drawString(font, v, 20, 83, TEXTO_2, false);
+        for (int c = 0; c < 3; c++) { int t = 2 - c; String n = String.valueOf(pedir[t]); g.drawString(font, n, 46 + c * 70 + 2, 53, 0xFFFFFF, true); }
         g.drawString(font, "Meter:", MenuBanco.RANURA_X - 2 - font.width("Meter:") - 2, MenuBanco.RANURA_Y + 4, TEXTO_2, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO_2, false);
     }
