@@ -46,6 +46,13 @@ public final class HudCuentos {
 
     /** El blanco pasa a crema mientras se juega (no en inventarios ni menús); los demás colores no se tocan. */
     public static int colorTexto(int c) {
+        // los títulos gris oscuro de los inventarios (cofres, horno...) pasan a crema: ahora van sobre marrón
+        if ((c & 0xFFFFFF) == 0x404040) {
+            var p = Minecraft.getInstance().screen;
+            if (p instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
+                    && (p.getClass().getName().startsWith("net.minecraft.") || p.getClass().getName().startsWith("com.bejota."))) return c & 0xFF000000 | Placa.CREMA;
+            return c;
+        }
         if ((c & 0xFFFFFF) != 0xFFFFFF || !Config.SPEC.isLoaded() || !Config.HUD_CUENTOS.get()) return c;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return c;

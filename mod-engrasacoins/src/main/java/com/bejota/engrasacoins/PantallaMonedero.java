@@ -9,14 +9,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Pantalla de la Bolsa: fondo de pergamino como los demás menús, tres huecos separados (cobre, plata, oro)
+ * Pantalla de la Bolsa: fondo marrón y dorado como los demás menús, tres huecos separados (cobre, plata, oro)
  * y debajo de cada uno su cuenta (x/64) y su nombre. Sin monedas apagadas de fondo.
  */
 public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
     private static final ResourceLocation TOLVA = ResourceLocation.withDefaultNamespace("textures/gui/container/hopper.png");
     private static final ResourceLocation HUECO = ResourceLocation.withDefaultNamespace("container/slot");
     private static final int ARRIBA = 18, MEDIO = 44, ABAJO_V = 38, ABAJO_ALTO = 95;
-    private static final int TEXTO = 0x404040, NOMBRE = 0x7A6040;
+    private static final int TEXTO = 0x404040, NOMBRE = 0xD0A468;
 
     public PantallaMonedero(MenuMonedero menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
@@ -30,7 +30,7 @@ public class PantallaMonedero extends AbstractContainerScreen<MenuMonedero> {
         int x = leftPos, y = topPos;
         // arriba (título), una franja lisa estirada para la zona de las monedas, y abajo el inventario
         g.blit(TOLVA, x, y, 0, 0, imageWidth, ARRIBA, 256, 256);
-        for (int k = 0; k < MEDIO; k += 11) g.blit(TOLVA, x, y + ARRIBA + k, 0, 6, imageWidth, Math.min(11, MEDIO - k), 256, 256);   // trozos lisos del pergamino, sin estirar
+        for (int k = 0; k < MEDIO; k += 11) g.blit(TOLVA, x, y + ARRIBA + k, 0, 6, imageWidth, Math.min(11, MEDIO - k), 256, 256);   // trozos lisos de la placa, sin estirar
         g.blit(TOLVA, x, y + ARRIBA + MEDIO, 0, ABAJO_V, imageWidth, ABAJO_ALTO, 256, 256);
         for (int t = 0; t < 3; t++) {
             Slot s = menu.slots.get(t);

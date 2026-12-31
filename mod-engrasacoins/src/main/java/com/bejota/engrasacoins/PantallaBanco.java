@@ -10,14 +10,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Banco de Villa Engrasa, con el estilo propio de las interfaces del servidor: blancos y grises sobre fondo oscuro,
- * sin neones ni marcos metálicos. De la referencia solo se toma la idea: elegir cuánto sacar de cada moneda y un botón.
+ * Banco de Villa Engrasa, con el estilo propio de las interfaces del servidor: placas marrones con borde dorado, como el HUD. De la referencia solo se toma la idea: elegir cuánto sacar de cada moneda y un botón.
  * Cambiar monedas (9 cobre por 1 plata, etc.) lo hace el Banquero, comerciando con él.
  * Cada moneda es una tarjeta: clic izquierdo suma, clic derecho resta, la rueda del ratón también, con Mayús de 10 en 10.
  */
 public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
-    private static final int FONDO = 0xEE101114, LINEA = 0x59FFFFFF, TARJETA = 0x14FFFFFF, TARJETA_ENCIMA = 0x26FFFFFF,
-            BLANCO = 0xFFFFFFFF, TEXTO = 0xFFFFFF, TEXTO_2 = 0xA9ADB5, CASILLA = 0xFF1B1C21;
+    private static final int LINEA = 0xFF965014,
+            TEXTO = 0xFFF0CE, TEXTO_2 = 0xD0A468;
     private static final int TARJ_Y = 28, TARJ_W = 64, TARJ_H = 54;
     private final int[] pedir = new int[3];
 
@@ -41,10 +40,9 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             boolean encima = isHoveredOrFocused();
-            int fondo = llena ? (encima ? 0xFFFFFFFF : 0xFFE6E8EC) : (encima ? 0x33FFFFFF : 0x00000000);
-            g.fill(x + 2, y, x + w - 2, y + h, fondo); g.fill(x, y + 2, x + w, y + h - 2, fondo); g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fondo);
-            if (!llena) { g.fill(x + 2, y, x + w - 2, y + 1, LINEA); g.fill(x + 2, y + h - 1, x + w - 2, y + h, LINEA); g.fill(x, y + 2, x + 1, y + h - 2, LINEA); g.fill(x + w - 1, y + 2, x + w, y + h - 2, LINEA); }
-            g.drawString(font, getMessage(), x + (w - font.width(getMessage())) / 2, y + 4, llena ? 0x15161A : TEXTO, false);
+            Placa.pintar(g, x, y, w, h, 5, 1);   // la placa del HUD; con el ratón encima se enciende
+            if (encima) g.fill(x + 6, y + 3, x + w - 6, y + h - 3, 0x66FFA028);
+            Placa.texto(g, getMessage().getString(), x + (w - font.width(getMessage())) / 2, y + 4, Placa.CREMA, 1);
         }
     }
 
@@ -99,17 +97,16 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos, w = imageWidth, h = imageHeight;
-        g.fill(x + 3, y, x + w - 3, y + h, FONDO); g.fill(x, y + 3, x + w, y + h - 3, FONDO); g.fill(x + 1, y + 1, x + w - 1, y + h - 1, FONDO);
-        g.fill(x + 3, y, x + w - 3, y + 1, LINEA); g.fill(x + 3, y + h - 1, x + w - 3, y + h, LINEA);
-        g.fill(x, y + 3, x + 1, y + h - 3, LINEA); g.fill(x + w - 1, y + 3, x + w, y + h - 3, LINEA);
-        g.fill(x + 10, y + 22, x + w - 10, y + 23, 0x26FFFFFF);                         // línea bajo el título
-        g.fill(x + 10, y + 105, x + w - 10, y + 106, 0x1AFFFFFF);                       // sacar | meter
+        Placa.pintar(g, x, y, w, h, 0, 1);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF3A1C0D);
+        g.fill(x + 10, y + 22, x + w - 10, y + 23, LINEA);                         // línea bajo el título
+        g.fill(x + 10, y + 105, x + w - 10, y + 106, LINEA);                       // sacar | meter
         int sobre = tarjeta(mx, my);
         for (int c = 0; c < 3; c++) {
             int t = 2 - c, tx = x + 10 + c * (TARJ_W + 7), ty = y + TARJ_Y;
             boolean encima = sobre == t;
-            g.fill(tx, ty, tx + TARJ_W, ty + TARJ_H, encima ? TARJETA_ENCIMA : TARJETA);
-            if (encima) g.renderOutline(tx, ty, TARJ_W, TARJ_H, 0x80FFFFFF);
+            g.fill(tx, ty, tx + TARJ_W, ty + TARJ_H, encima ? 0xFF5A2E14 : 0xFF2A130A);
+            g.renderOutline(tx, ty, TARJ_W, TARJ_H, encima ? 0xFFFFE286 : 0xFF6C3C1A);
             // moneda grande
             g.pose().pushPose();
             g.pose().translate(tx + TARJ_W / 2f - 12, ty + 4, 0);
@@ -119,12 +116,14 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
             String n = Monedas.NOMBRES[t];
             g.drawString(font, n, tx + (TARJ_W - font.width(n)) / 2, ty + 30, TEXTO_2, false);
             String cant = pedir[t] > 0 ? "− " + pedir[t] + " +" : "+";
-            g.drawString(font, cant, tx + (TARJ_W - font.width(cant)) / 2, ty + 42, pedir[t] > 0 ? TEXTO : 0x5C6068, false);
+            g.drawString(font, cant, tx + (TARJ_W - font.width(cant)) / 2, ty + 42, pedir[t] > 0 ? TEXTO : 0x9A6A3C, false);
         }
         for (Slot s : menu.slots) {
             int sx = x + s.x - 1, sy = y + s.y - 1;
-            g.fill(sx, sy, sx + 18, sy + 18, CASILLA);
-            g.renderOutline(sx, sy, 18, 18, s.index == 0 ? 0xCCFFFFFF : 0x1FFFFFFF);
+            g.fill(sx, sy, sx + 18, sy + 18, 0xFF6C3C1A);
+            g.fill(sx, sy, sx + 17, sy + 17, 0xFF120804);
+            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF1E0E07);
+            if (s.index == 0) g.renderOutline(sx, sy, 18, 18, 0xFFECA632);
         }
     }
 

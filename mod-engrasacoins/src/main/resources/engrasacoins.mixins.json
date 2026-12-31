@@ -4,6 +4,6 @@
   "package": "com.bejota.engrasacoins.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["PantallaLogroMixin"],
-  "client": ["ModeloJugadorMixin", "TextoHudMixin"],
+  "client": ["ModeloJugadorMixin", "TextoHudMixin", "CasillaMixin"],
   "injectors": { "defaultRequire": 1 }
 }
