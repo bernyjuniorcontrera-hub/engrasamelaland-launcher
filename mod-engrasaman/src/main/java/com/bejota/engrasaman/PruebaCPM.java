@@ -111,7 +111,16 @@ public final class PruebaCPM {
         if (t == f + 89) foto(t, t, "cpm-8-chica-sit");
         if (t == f + 95) { mc.player.connection.sendCommand("engrasaman tamano 1"); otraMano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)); angulo = -50; }
         foto(t, f + 101, "cpm-9-antorcha");
-        if (t == f + 105) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
+        // Embarraman: el mismo modelo en negativo (/engrasaman forma embarraman)
+        if (t == f + 103) { otraMano(mc, net.minecraft.world.item.ItemStack.EMPTY); mc.player.connection.sendCommand("engrasaman forma embarraman"); angulo = 0; }
+        foto(t, f + 112, "cpm-a-embarraman-frente");
+        if (t == f + 113) angulo = 90;
+        foto(t, f + 118, "cpm-b-embarraman-lado");
+        if (t == f + 119) angulo = 30;
+        foto(t, f + 124, "cpm-c-embarraman-tres-cuartos");
+        if (t == f + 125) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
+        foto(t, f + 132, "cpm-d-embarraman-brazo");
+        if (t == f + 136) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
     }
 
     /** La cámara (un soporte invisible) da vueltas alrededor del jugador a 3,2 bloques, mirándolo. */
