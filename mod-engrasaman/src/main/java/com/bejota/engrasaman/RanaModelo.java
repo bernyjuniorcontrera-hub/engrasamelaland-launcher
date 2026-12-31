@@ -86,7 +86,7 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         if (rana.portador != null) {
             float t = estado.getPartialTick();
             float pos = rana.portador.walkAnimation.position(t), vel = Math.min(1f, rana.portador.walkAnimation.speed(t));
-            float c = Mth.cos(pos * 0.6662f), piernas = c * (malo(rana) ? 0.45f : 1.1f) * vel,   // con túnica, pasos cortos
+            float c = Mth.cos(pos * 0.6662f), piernas = c * (malo(rana) ? 0.32f : 1.1f) * vel,   // con túnica, pasos cortos
                      brazos = c * 0.8f * vel;
             // piernas y cuerpo no tienen animación de quieto: se ponen en absoluto (sumar acumulaba el giro de cada fotograma)
             fijar("leg_l", piernas); fijar("leg_r", -piernas);
