@@ -114,21 +114,21 @@ public final class PruebaCPM {
         // Embarraman, con su propio modelo (/engrasaman forma embarraman). Primero un baile corto: corta el "Sit", que se repite sin fin
         if (t == f + 103) { otraMano(mc, net.minecraft.world.item.ItemStack.EMPTY); mc.player.connection.sendCommand("engrasaman forma embarraman"); angulo = 30; bailar("Dab"); }
         foto(t, f + 125, "cpm-c-embarraman-dab");
-        int e = f + 175;
-        if (t == e) angulo = 0;
-        foto(t, e + 6, "cpm-a-embarraman-frente");
-        if (t == e + 7) angulo = 90;
-        foto(t, e + 12, "cpm-b-embarraman-lado");
-        if (t == e + 13) angulo = 30;
-        foto(t, e + 18, "cpm-c-embarraman-tres-cuartos");
-        if (t == e + 19) { DibujoJugador.yawPrueba = 45; angulo = 0; }
-        foto(t, e + 23, "cpm-c-embarraman-mira-lado");
-        if (t == e + 24) { DibujoJugador.yawPrueba = 0; angulo = 150; }
-        foto(t, e + 28, "cpm-c-embarraman-espalda");
-        if (t == e + 29) { angulo = 30; mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); }
-        foto(t, e + 34, "cpm-c-embarraman-espada");
+        int ini = f + 175;
+        if (t == ini) angulo = 0;
+        foto(t, ini + 6, "cpm-a-embarraman-frente");
+        if (t == ini + 7) angulo = 90;
+        foto(t, ini + 12, "cpm-b-embarraman-lado");
+        if (t == ini + 13) angulo = 30;
+        foto(t, ini + 18, "cpm-c-embarraman-tres-cuartos");
+        if (t == ini + 19) { DibujoJugador.yawPrueba = 45; angulo = 0; }
+        foto(t, ini + 23, "cpm-c-embarraman-mira-lado");
+        if (t == ini + 24) { DibujoJugador.yawPrueba = 0; angulo = 150; }
+        foto(t, ini + 28, "cpm-c-embarraman-espalda");
+        if (t == ini + 29) { angulo = 30; mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)); }
+        foto(t, ini + 34, "cpm-c-embarraman-espada");
         // sentado de verdad (montado, como en la hoguera) leyendo un libro
-        if (t == e + 35) {
+        if (t == ini + 35) {
             mano(mc, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK));
             var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
             srv.execute(() -> {
@@ -140,18 +140,18 @@ public final class PruebaCPM {
                 sp.startRiding(asiento, true);
             });
         }
-        foto(t, e + 45, "cpm-c-embarraman-sentado");
-        if (t == e + 46) {
+        foto(t, ini + 45, "cpm-c-embarraman-sentado");
+        if (t == ini + 46) {
             mano(mc, net.minecraft.world.item.ItemStack.EMPTY);
             var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
             srv.execute(() -> { var sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.stopRiding(); });
         }
-        if (t == e + 60) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.hideGui = true; mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.keyUp.setDown(true); }
-        for (int i = 0; i < 3; i++) foto(t, e + 69 + i * 3, "cpm-c-embarraman-camina-" + i);
-        if (t == e + 77) mc.options.keyUp.setDown(false);
-        if (t == e + 80) { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
-        foto(t, e + 88, "cpm-d-embarraman-brazo");
-        if (t == e + 92) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
+        if (t == ini + 60) { mc.setCameraEntity(mc.player); camaraLibre = false; mc.options.hideGui = true; mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.keyUp.setDown(true); }
+        for (int i = 0; i < 3; i++) foto(t, ini + 69 + i * 3, "cpm-c-embarraman-camina-" + i);
+        if (t == ini + 77) mc.options.keyUp.setDown(false);
+        if (t == ini + 80) { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
+        foto(t, ini + 88, "cpm-d-embarraman-brazo");
+        if (t == ini + 92) { LOG.info("PRUEBA CPM OK"); mc.stop(); }
     }
 
     /** La cámara (un soporte invisible) da vueltas alrededor del jugador a 3,2 bloques, mirándolo. */
