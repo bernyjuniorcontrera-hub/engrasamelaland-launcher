@@ -45,7 +45,7 @@ jobs:
           java -jar inst.jar --installServer > /dev/null
           cp -r /tmp/paquete/* .
           echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-name=world\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\n' > server.properties
+          printf 'online-mode=false\nlevel-name=world\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\nallow-flight=true\n' > server.properties
           echo "-Xmx5G" > user_jvm_args.txt
           mkfifo consola; sleep 3000 > consola &
           (timeout 2900 ./run.sh nogui < consola > log.txt 2>&1 &)
@@ -55,7 +55,7 @@ jobs:
           c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
           for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; esac
+          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; *'[capa]'*) CAPA=1; export JAVA_TOOL_OPTIONS=-Dartefactos.fotocapa=true;; esac
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
@@ -79,6 +79,14 @@ jobs:
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada
+            if [ -n "$CAPA" ]; then   # la capa puesta, caminando, con armadura, cayendo y planeando (la maneja FotoCapa dentro del juego)
+              c 'op Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'; c 'gamerule sendCommandFeedback false'
+              c 'gamemode survival Prueba'; c 'clear Prueba'; c 'fill 0 199 0 20 199 45 minecraft:grass_block'; c 'effect give Prueba minecraft:resistance infinite 4 true'
+              c 'tick rate 5'; c 'curios replace back 0 Prueba with artefactos:capa_ceniza' 5
+              for i in $(seq 1 80); do sleep 5; [ $i = 8 ] && foto 2-durante; grep -q 'FOTOCAPA FIN' /tmp/juego/game/logs/latest.log && break; done; sleep 8
+              grep FOTOCAPA /tmp/juego/game/logs/latest.log | tail -40; mv /tmp/juego/game/screenshots/* /tmp/l/ || true
+              c 'stop' 10; exit 0
+            fi
             if [ -n "$PANT" ]; then   # inventario, libro de recetas, JEI, cofre, mesa, horno, banco, bolsa y libros de cuentos
               raton() { xdotool mousemove $1 $2; sleep 0.3; xdotool mousemove $(($1+3)) $2; sleep 2; }
               tecla() { xdotool key $1; sleep "${2:-3}"; }
