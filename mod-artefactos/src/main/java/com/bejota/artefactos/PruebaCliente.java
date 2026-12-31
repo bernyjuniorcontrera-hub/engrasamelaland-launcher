@@ -126,6 +126,7 @@ public final class PruebaCliente {
             case 86 -> { mc.options.keyShift.setDown(false); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); volando = true; }
             case 93 -> foto(mc, "05_botas_vuelo");
             case 99 -> foto(mc, "06_botas_vuelo_alto");
+            case 101 -> p.setXRot(60);
             // --- botas: doble salto ---
             case 150 -> { p.setXRot(10); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); mc.options.keyJump.setDown(true); }
             case 152 -> mc.options.keyJump.setDown(false);
@@ -217,7 +218,9 @@ public final class PruebaCliente {
         }
         if (volando && t > 95) {
             if (p.onGround() && aterrizo < 0) { aterrizo = t; Artefactos.LOG.info("PRUEBA C aterrizó en t={} a {} bloques del despegue, vida {}", t, String.format("%.1f", Math.sqrt(p.distanceToSqr(ox, oy, oz))), p.getHealth()); }
-            if (aterrizo > 0 && t == aterrizo + 2) { foto(mc, "06b_botas_onda"); volando = false; }
+            if (aterrizo > 0 && t == aterrizo + 1) foto(mc, "06b_botas_onda");
+            if (aterrizo > 0 && t == aterrizo + 3) foto(mc, "06b2_botas_onda");
+            if (aterrizo > 0 && t == aterrizo + 6) { foto(mc, "06b3_botas_onda"); volando = false; }
             if (t > 220) volando = false;
         }
     }
