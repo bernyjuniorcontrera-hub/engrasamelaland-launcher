@@ -26,7 +26,7 @@ def boton(k, f, ancla, x, y, w, h, accion=None, valor='', vanilla=None):
     b, a = uid('b' + k), uid('a' + k); d = {'button_element_executable_block_identifier': b}
     if accion: d[f'[executable_action_instance:{a}][action_type:{accion}]'] = valor
     d[f'[executable_block:{b}][type:generic]'] = f'[executables:{a + ";" if accion else ""}]'
-    d |= {'backgroundnormal': f'{IMG}cuentos/{f}.png', 'backgroundhovered': f'{IMG}cuentos/{f}_encima.png', 'restartbackgroundanimations': 'true', 'nine_slice_custom_background': 'false', 'transparent_background': 'false', 'label': ' ', 'hoverlabel': ' ', 'navigatable': 'true', 'is_template': 'false',
+    d |= {'backgroundnormal': f'{IMG}cuentos/{f}.png', 'backgroundhovered': f'{IMG}cuentos/{f}_encima.png', 'background_texture_inactive': f'{IMG}cuentos/{f}.png', 'restartbackgroundanimations': 'true', 'nine_slice_custom_background': 'false', 'transparent_background': 'false', 'label': ' ', 'hoverlabel': ' ', 'navigatable': 'true', 'is_template': 'false',
           'element_type': 'vanilla_button' if vanilla else 'custom_button', **base(vanilla or 'cuentos_' + k), **sitio(ancla, x, y, w, h)}
     if vanilla: d |= {'automated_button_clicks': 0, 'is_hidden': 'false'}
     return caja('vanilla_button' if vanilla else 'element', d)
@@ -72,7 +72,7 @@ s += boton('mods', 'mods', 'mid-left', 128, 776, 604, 76, 'opengui', 'net.neofor
 s += boton('salir', 'salir', 'mid-left', 128, 852, 604, 76, vanilla='mc_titlescreen_quit_button')
 s += ocultos(viejo, ())
 cop = re.search(r'^vanilla_button \{\n(?:(?!^\}).)*title_screen_copyright_button.*?^\}\n', viejo, re.S | re.M)[0]
-for k, v in dict(anchor_point='bottom-right', x=-198, y=-11, base_opacity=0.45).items(): cop = re.sub(rf'^  {k} = .*', f'  {k} = {v}', cop, flags=re.M)
+for k, v in dict(anchor_point='bottom-left', x=2, y=-11, base_opacity=0.45).items(): cop = re.sub(rf'^  {k} = .*', f'  {k} = {v}', cop, flags=re.M)
 open(C + 'titulo.txt', 'w').write(s + cop)
 
 # ---------- pausa ----------

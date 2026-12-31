@@ -113,6 +113,7 @@ vanilla_button {
   [executable_block:84c4af0d-c1f1-5ebc-8cf8-1207e7c7066f-1798000000000][type:generic] = [executables:]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/volver.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/volver_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/volver.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -147,6 +148,7 @@ vanilla_button {
   [executable_block:6c0fe76a-8ae9-5b9b-a2fb-ded813559e23-1798000000000][type:generic] = [executables:]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -182,6 +184,7 @@ element {
   [executable_block:47d39493-5959-52e5-ad89-6f9cc0b5aaa0-1798000000000][type:generic] = [executables:20c08354-84a8-5d31-b933-910ed0da7464-1798000000000;]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -215,6 +218,7 @@ element {
   [executable_block:8108bfb4-ddda-5e13-a5ab-4497b7b223a1-1798000000000][type:generic] = [executables:88634268-3d4d-557b-915c-a717576c0fb8-1798000000000;]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/desconectar.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/desconectar_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/desconectar.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false

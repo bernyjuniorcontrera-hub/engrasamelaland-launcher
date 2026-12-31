@@ -126,6 +126,7 @@ element {
   [executable_block:e076ef8d-b437-5b24-9b60-f2eb52f3d7c9-1798000000000][type:generic] = [executables:7506ea83-b585-58fe-815d-0193e4c68e5a-1798000000000;]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/jugar.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/jugar_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/jugar.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -158,6 +159,7 @@ vanilla_button {
   [executable_block:6c0fe76a-8ae9-5b9b-a2fb-ded813559e23-1798000000000][type:generic] = [executables:]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -193,6 +195,7 @@ element {
   [executable_block:47d39493-5959-52e5-ad89-6f9cc0b5aaa0-1798000000000][type:generic] = [executables:20c08354-84a8-5d31-b933-910ed0da7464-1798000000000;]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -225,6 +228,7 @@ vanilla_button {
   [executable_block:149b0015-03fe-507d-9040-8d296191396b-1798000000000][type:generic] = [executables:]
   backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/salir.png
   backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/salir_encima.png
+  background_texture_inactive = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/salir.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
   transparent_background = false
@@ -1287,8 +1291,8 @@ vanilla_button {
   auto_sizing_base_gui_width = 0
   auto_sizing_base_gui_height = 0
   sticky_anchor = false
-  anchor_point = bottom-right
-  x = -198
+  anchor_point = bottom-left
+  x = 2
   y = -11
   width = 196
   height = 10

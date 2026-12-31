@@ -1,0 +1,9 @@
+type = panorama
+
+panorama-meta {
+  name = villa_engrasa
+  speed = 0.6
+  fov = 78
+  angle = 6
+  start_rotation = 10
+}
