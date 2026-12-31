@@ -249,8 +249,8 @@ public final class RenderAccesorios {
                 float mx = lado * (5F + 9.5F * Mth.sin(ang)), my = 2F + 9.5F * Mth.cos(ang);
                 float[] A = {lado * 4.2F, 0.3F, 2.75F};
                 float[] B = {mx, my, 2.2F + ondea};
-                float[] C = {lado * (4.6F + 6F * k), 19F - 3F * k, 2.75F + ondea * 0.5F};
-                float[] D = {0F, 19F, 2.75F};
+                float[] C = {lado * (4.6F + 9F * k), 21F - 2F * k, 2.75F + ondea * 0.5F};
+                float[] D = {0F, 21F, 2.75F};
                 cuadro(vc, pose, A, B, C, D, luz, lado > 0);
             }
             ps.popPose();
@@ -264,6 +264,7 @@ public final class RenderAccesorios {
             float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, nl = Mth.sqrt(nx * nx + ny * ny + nz * nz);
             if (nl < 1e-5F) return;
             nx /= nl; ny /= nl; nz /= nl;
+            if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }          // las dos alas con la cara de fuera hacia la espalda: misma luz
             float[][] pts = {a, b, c, d}; float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
             for (int i = 0; i < 4; i++)
                 vc.addVertex(pose, pts[i][0] / 16F, pts[i][1] / 16F, pts[i][2] / 16F).setColor(-1).setUv(uv[i][0], uv[i][1])
