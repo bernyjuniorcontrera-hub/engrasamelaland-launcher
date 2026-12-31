@@ -88,8 +88,14 @@ jobs:
               c 'item replace entity Prueba armor.head with minecraft:iron_helmet'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate' 20
               foto i0-en-mano; tecla e 5; raton 676 580; foto i1-inventario; raton 1064 488; xdotool click 1; sleep 5; raton 1000 1000; foto i2-libro
               raton 1372 488; xdotool click 1; sleep 3; raton 676 580; tecla r 6; foto i4-jei; tecla Escape 2; foto i5-tras-jei; tecla Escape 2
-              for b in chest crafting_table furnace anvil enchanting_table engrasacoins:banco; do c "setblock 10 201 5 $b" 3; xdotool click 3; sleep 4; raton 700 600; foto "j-${b#*:}"; tecla Escape 2; done
-              c 'setblock 10 201 5 air'; c 'item replace entity Prueba weapon.mainhand with treasure2:pouch' 3; xdotool click 3; sleep 4; foto k1-bolsa; tecla Escape 2
+              hay() { import -window root /tmp/v.png; [ "$(convert /tmp/v.png -fill black +opaque '#3A1C0D' -fill white -opaque '#3A1C0D' -format '%[fx:mean>0.03?1:0]' info:)" = 1 ]; }   # hay una pantalla marron abierta
+              abre() { for q in 1 2 3; do xdotool mousemove 960 540; xdotool click 3; sleep 4; hay && return 0; done; true; }
+              cierra() { hay && tecla Escape 2; true; }
+              cierra; c 'kill @e[type=item]'
+              for b in chest crafting_table furnace anvil enchanting_table loom smithing_table engrasacoins:banco; do c "setblock 10 201 5 $b" 4; abre; raton 700 600; foto "j-${b#*:}"; cierra; done
+              c 'setblock 10 201 5 air'; c 'summon villager 10.5 200 5.7 {NoAI:1b,Rotation:[180f,0f],VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}' 3; abre; foto j-aldeano; cierra; c 'kill @e[type=villager]' 2
+              c 'gamemode creative Prueba' 2; tecla e 5; foto j-creativo; tecla Escape 2; c 'gamemode survival Prueba' 2
+              c 'setblock 10 201 5 air'; c 'item replace entity Prueba weapon.mainhand with treasure2:pouch' 3; abre; foto k1-bolsa; cierra
               c 'item replace entity Prueba weapon.mainhand with artefactos:espada_brasas' 2; c 'summon zombie 10.5 200 5.7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000d}],Health:1000f}' 3; foto e0
               vida() { c 'data get entity @e[type=zombie,limit=1,sort=nearest] Health' 0.6; }
               for f in 1 2 3; do for k in 1 2 3 4; do vida; xdotool click 1; sleep 0.9; done; vida; sleep 1; foto e$f; done; xdotool click 1; sleep 0.8; vida; tecla e 3; raton 676 800; foto e4-inventario; tecla Escape 1
