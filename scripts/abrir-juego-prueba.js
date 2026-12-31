@@ -22,6 +22,6 @@ const MR = path.join(ROOT, 'prueba.mrpack');
   const ctx = await inst.install(pack, mr);
   console.log('mods instalados:', fs.readdirSync(path.join(ROOT, 'game/mods')).length);
   if (process.argv[2] !== 'abrir') return;
-  const args = inst.buildArgs(ctx, auth.login('Prueba'), { ramGb: 6 }, pack);
+  const args = inst.buildArgs(ctx, auth.login('Prueba'), { ramGb: 6, width: 1920, height: 1080 }, pack);
   spawn(ctx.java, [...args, '--quickPlayMultiplayer', '127.0.0.1:25565'], { cwd: inst.dirs.game, stdio: 'inherit' }).on('exit', c => { console.log('salida', c); process.exit(0); });
 })().catch(e => { console.error(e); process.exit(1); });

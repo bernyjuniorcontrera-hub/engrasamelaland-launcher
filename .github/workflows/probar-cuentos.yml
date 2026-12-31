@@ -49,10 +49,10 @@ jobs:
           grep -q 'Done (' log.txt || exit 1
           c() { echo "$1" > consola; sleep "${2:-2}"; }
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:3/' /tmp/juego/game/options.txt
+          grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
-          Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 3
+          Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 & sleep 3
           (cd $REPO && timeout 2400 node scripts/abrir-juego-prueba.js abrir > /tmp/l/cliente.log 2>&1 &)
           foto() { import -window root "/tmp/l/$1.png" 2>/dev/null || true; }
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
