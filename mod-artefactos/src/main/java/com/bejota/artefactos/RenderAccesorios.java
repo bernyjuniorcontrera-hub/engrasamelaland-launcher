@@ -166,7 +166,7 @@ public final class RenderAccesorios {
         b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
     }
 
-    /** Túnica de ceniza con capucha; al planear se abre un faldón de tela en la espalda, como unas alas. */
+    /** Túnica de ceniza con capucha; al planear en caída libre el faldón se abre como una sombrilla. */
     public static class Capa implements ICurioRenderer {
         private ModelPart modelo;
 
@@ -186,24 +186,26 @@ public final class RenderAccesorios {
             if (!(ctx.entity() instanceof Player p) || p.isInvisible()) return;
             HumanoidModel<LivingEntity> c = cuello();          // la túnica sigue la pose del jugador
             copiar(padre, c);
-            c.body.visible = c.head.visible = c.rightArm.visible = c.leftArm.visible = c.rightLeg.visible = c.leftLeg.visible = true;
+            boolean planea = p == Minecraft.getInstance().player && ClienteArte.planeando;
+            c.body.visible = c.head.visible = c.rightArm.visible = c.leftArm.visible = true;
+            c.rightLeg.visible = c.leftLeg.visible = !planea;
             c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
             boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
             if (abierta && desde < 0) desde = p.tickCount;
             if (!abierta) { desde = -1; return; }
-            // sombrilla: 10 paños de tela que se abren desde arriba de la cabeza (cerrados apuntan arriba, abiertos forman la cúpula)
+            // la túnica se abre como una sombrilla: el faldón se despliega desde la cintura en 12 paños (cúpula alrededor del cuerpo)
             float k = Mth.clamp((p.tickCount - desde + pt) / 6F, 0F, 1F);
             k = 1F - (1F - k) * (1F - k) * (1F - k);
-            float incl = Mth.lerp(k, 80F, -26F) + Mth.sin((p.tickCount + pt) * 0.5F) * 2F * k;
-            float giro = (p.tickCount + pt) * 3F;
+            float incl = Mth.lerp(k, -88F, -28F) + Mth.sin((p.tickCount + pt) * 0.6F) * 3F * k;
+            float giro = (p.tickCount + pt) * 1.5F;
             ps.pushPose();
             c.body.translateAndRotate(ps);
-            ps.translate(0, -0.95F, 0);
-            for (int i = 0; i < 10; i++) {
+            ps.translate(0, 0.72F, 0);
+            for (int i = 0; i < 12; i++) {
                 ps.pushPose();
-                ps.mulPose(Axis.YP.rotationDegrees(giro + i * 36F));
-                ps.mulPose(Axis.XP.rotationDegrees(incl));
-                ps.translate(0, i * 0.002F, 0);
+                ps.mulPose(Axis.YP.rotationDegrees(giro + i * 30F));
+                ps.translate(0, 0, 0.26F);
+                ps.mulPose(Axis.XP.rotationDegrees(incl + (i % 2) * 1.5F));
                 pano().render(ps, buf.getBuffer(RenderType.entityCutout(CAPA)), luz, OverlayTexture.NO_OVERLAY);
                 ps.popPose();
             }
