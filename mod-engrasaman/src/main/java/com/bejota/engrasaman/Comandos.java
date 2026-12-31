@@ -20,6 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * /engrasaman tamano <0.25-3> [jugadores]  tamaño del modelo, del jugador y de la cámara (como /scale de Pehkui)
  * /engrasaman objeto <0.25-3> [jugadores]  tamaño de los objetos en las manos
  * /engrasaman variante pipa|baston [jugadores]
+ * /engrasaman forma engrasaman|embarraman [jugadores]   Embarraman: el hermano malvado (mismo modelo en negativo)
  */
 @EventBusSubscriber(modid = Engrasaman.MODID)
 public final class Comandos {
@@ -46,7 +47,12 @@ public final class Comandos {
                         .then(Commands.literal("pipa").executes(c -> variante(java.util.List.of(c.getSource().getPlayerOrException()), 0))
                                 .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> variante(EntityArgument.getPlayers(c, "jugadores"), 0))))
                         .then(Commands.literal("baston").executes(c -> variante(java.util.List.of(c.getSource().getPlayerOrException()), 1))
-                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> variante(EntityArgument.getPlayers(c, "jugadores"), 1))))));
+                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> variante(EntityArgument.getPlayers(c, "jugadores"), 1)))))
+                .then(Commands.literal("forma")
+                        .then(Commands.literal("engrasaman").executes(c -> forma(java.util.List.of(c.getSource().getPlayerOrException()), false))
+                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> forma(EntityArgument.getPlayers(c, "jugadores"), false))))
+                        .then(Commands.literal("embarraman").executes(c -> forma(java.util.List.of(c.getSource().getPlayerOrException()), true))
+                                .then(Commands.argument("jugadores", EntityArgument.players()).requires(s -> s.hasPermission(2)).executes(c -> forma(EntityArgument.getPlayers(c, "jugadores"), true))))));
     }
 
     static int cambiar(CommandSourceStack src, Collection<ServerPlayer> jugadores, boolean poner) {
@@ -54,7 +60,8 @@ public final class Comandos {
             p.setData(Engrasaman.PUESTO.get(), poner);
             p.refreshDimensions();
             Red.avisarTodos(p);
-            p.sendSystemMessage(Component.literal(poner ? "Ahora eres Engrasaman. Quítatelo con /engrasaman quitarme." : "Ya no eres Engrasaman.")
+            String quien = p.getData(Engrasaman.MALO.get()) ? "Embarraman" : "Engrasaman";
+            p.sendSystemMessage(Component.literal(poner ? "Ahora eres " + quien + ". Quítatelo con /engrasaman quitarme." : "Ya no eres " + quien + ".")
                     .withStyle(ChatFormatting.GREEN));
         }
         return jugadores.size();
@@ -75,6 +82,18 @@ public final class Comandos {
             p.setData(Engrasaman.VARIANTE.get(), v);
             Red.avisarTodos(p);
             p.sendSystemMessage(Component.literal(v == 0 ? "Engrasaman con pipa." : "Engrasaman con bastón.").withStyle(ChatFormatting.GREEN));
+        }
+        return jugadores.size();
+    }
+
+    /** Cambia entre Engrasaman y Embarraman; si no llevaba el modelo puesto, se lo pone. */
+    static int forma(Collection<ServerPlayer> jugadores, boolean malo) {
+        for (ServerPlayer p : jugadores) {
+            p.setData(Engrasaman.MALO.get(), malo);
+            p.setData(Engrasaman.PUESTO.get(), true);
+            p.refreshDimensions();
+            Red.avisarTodos(p);
+            p.sendSystemMessage(Component.literal(malo ? "Ahora eres Embarraman." : "Ahora eres Engrasaman.").withStyle(ChatFormatting.GREEN));
         }
         return jugadores.size();
     }

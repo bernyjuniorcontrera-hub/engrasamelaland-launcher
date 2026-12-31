@@ -146,7 +146,19 @@ public final class PruebaCliente {
         }
         foto(t, 440, "o-objeto-2");
         if (t == 441) LOG.info("PRUEBA CLIENTE tamaño final {}x{}", mc.player.getBbWidth(), mc.player.getBbHeight());
-        if (t == 445) {
+        // Embarraman: el mismo modelo en negativo
+        if (t == 445) { mc.player.connection.sendCommand("engrasaman objeto 1"); mc.player.connection.sendCommand("engrasaman forma embarraman");
+            var srv = mc.getSingleplayerServer(); var id = mc.player.getUUID();
+            srv.execute(() -> { ServerPlayer sp = srv.getPlayerList().getPlayer(id); if (sp != null) sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); });
+            DibujoJugador.giroPrueba = 0; }
+        foto(t, 460, "p-embarraman-frente");
+        if (t == 461) DibujoJugador.giroPrueba = 90;
+        foto(t, 470, "q-embarraman-lado");
+        if (t == 472) { DibujoJugador.giroPrueba = 0; mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.player.setXRot(20); }
+        foto(t, 482, "r-embarraman-primera-persona");
+        if (t == 484) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); mc.options.hideGui = true; mc.player.connection.sendCommand("engrasaman forma engrasaman"); }
+        foto(t, 495, "s-vuelve-engrasaman");
+        if (t == 500) {
             LOG.info("PRUEBA CLIENTE OK: tamaño del jugador {}x{}, ojos a {}", mc.player.getBbWidth(), mc.player.getBbHeight(), mc.player.getEyeHeight());
             mc.stop();
         }

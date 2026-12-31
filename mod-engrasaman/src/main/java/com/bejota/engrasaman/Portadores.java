@@ -10,8 +10,8 @@ public final class Portadores {
     private Portadores() {}
     public static final Set<UUID> PUESTOS = ConcurrentHashMap.newKeySet();
 
-    public record Datos(float escala, float objeto, int variante) {
-        static final Datos NORMAL = new Datos(1f, 1f, 0);
+    public record Datos(float escala, float objeto, int variante, boolean malo) {
+        static final Datos NORMAL = new Datos(1f, 1f, 0, false);
     }
 
     public static final Map<UUID, Datos> DATOS = new ConcurrentHashMap<>();

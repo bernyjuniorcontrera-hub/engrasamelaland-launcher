@@ -22,7 +22,7 @@ public final class Prueba {
         boolean ok;
         try {
             var raiz = s.getCommands().getDispatcher().getRoot().getChild("engrasaman");
-            boolean cmd = raiz != null && raiz.getChild("ponerme") != null && raiz.getChild("quitarme") != null && raiz.getChild("poner") != null;
+            boolean cmd = raiz != null && raiz.getChild("ponerme") != null && raiz.getChild("quitarme") != null && raiz.getChild("poner") != null && raiz.getChild("forma") != null;
             var r = Engrasaman.RANA.get().create(s.overworld());
             LOG.info("PRUEBA comando /engrasaman: {}; cuerpo de la rana se crea: {}", cmd, r != null);
             ok = cmd && r != null;

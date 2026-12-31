@@ -41,6 +41,10 @@ public final class Engrasaman {
     public static final Supplier<AttachmentType<Integer>> VARIANTE = ADJUNTOS.register("variante",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 
+    /** Forma: false = Engrasaman, true = Embarraman (su hermano malvado, el mismo modelo en negativo). */
+    public static final Supplier<AttachmentType<Boolean>> MALO = ADJUNTOS.register("malo",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     public Engrasaman(IEventBus bus) {
         ENTIDADES.register(bus);
         ADJUNTOS.register(bus);

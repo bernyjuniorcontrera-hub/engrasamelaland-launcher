@@ -17,6 +17,15 @@ public class RanaModelo extends DefaultedEntityGeoModel<RanaEntity> {
         super(ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "engrasaman"), true);
     }
 
+    private static final ResourceLocation TEX_MALO = ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "textures/entity/embarraman.png");
+
+    /** Embarraman (el hermano malvado) usa el mismo modelo con la textura en negativo. */
+    @Override
+    public ResourceLocation getTextureResource(RanaEntity rana) {
+        if (rana.portador != null && Portadores.de(rana.portador.getUUID()).malo()) return TEX_MALO;
+        return super.getTextureResource(rana);
+    }
+
     private void fijar(String hueso, float rad) {
         GeoBone b = getAnimationProcessor().getBone(hueso);
         if (b != null) b.setRotX(rad);

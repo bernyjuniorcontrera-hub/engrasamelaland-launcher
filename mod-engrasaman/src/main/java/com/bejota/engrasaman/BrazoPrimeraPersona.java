@@ -21,6 +21,7 @@ public final class BrazoPrimeraPersona {
     private BrazoPrimeraPersona() {}
 
     private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "textures/entity/brazo.png");
+    private static final ResourceLocation TEX_MALO = ResourceLocation.fromNamespaceAndPath(Engrasaman.MODID, "textures/entity/brazo_embarraman.png");
     private static ModelPart derecho, izquierdo;
 
     private static ModelPart hacer(boolean der) {
@@ -40,7 +41,7 @@ public final class BrazoPrimeraPersona {
         if (derecho == null) { derecho = hacer(true); izquierdo = hacer(false); }
         ModelPart m = e.getArm() == HumanoidArm.RIGHT ? derecho : izquierdo;
         m.xRot = 0; m.yRot = 0; m.zRot = e.getArm() == HumanoidArm.RIGHT ? 0.1f : -0.1f;
-        RenderType tipo = RenderType.entityCutoutNoCull(TEX);   // sin cel shade
+        RenderType tipo = RenderType.entityCutoutNoCull(Portadores.de(e.getPlayer().getUUID()).malo() ? TEX_MALO : TEX);   // sin cel shade
         m.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(tipo), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         e.setCanceled(true);
     }
