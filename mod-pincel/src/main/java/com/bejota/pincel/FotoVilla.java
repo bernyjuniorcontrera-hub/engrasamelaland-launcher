@@ -22,14 +22,9 @@ public final class FotoVilla {
     private static int t, n;
     private static long desde;
     private static int[] f;
-    /** nombre, dx, dy, dz, giro, inclinación, hora, panorama (1) o foto (0) */
+    /** nombre, dx, dy, dz, hora: seis caras de 90 grados, cada una cargada del todo antes de la foto */
     private static final Object[][] TOMAS = {
-        {"p-plaza", 0, 7, 0, 0f, 0f, 1000, 1}, {"p-plaza-tarde", 0, 7, 0, 0f, 0f, 12300, 1},
-        {"p-techos", 0, 24, 0, 0f, 0f, 1000, 1}, {"p-techos-tarde", 0, 24, 0, 0f, 0f, 12300, 1},
-        {"p-calle", 14, 3, 0, 0f, 0f, 1000, 1},
-        {"f-sur", 0, 50, -120, 0f, 22f, 1000, 0}, {"f-norte", 0, 50, 120, 180f, 22f, 1000, 0},
-        {"f-este", -120, 50, 0, -90f, 22f, 1000, 0}, {"f-oeste", 120, 50, 0, 90f, 22f, 1000, 0},
-        {"f-esquina", -95, 42, -95, -45f, 18f, 12300, 0}, {"f-esquina2", 95, 42, 95, 135f, 18f, 12300, 0},
+        {"a", 16, 5, 6, 9500}, {"b", 22, 11, -14, 9500}, {"c", -16, 6, -12, 9500}, {"d", 13, 4, -9, 9500},
     };
 
     @SubscribeEvent
@@ -46,22 +41,27 @@ public final class FotoVilla {
                 mc.options.pauseOnLostFocus = false;
             }
             if (mc.screen != null) mc.setScreen(null);
-            if (n >= TOMAS.length) { if (++t > 60) { LOG.info("FOTOS LISTAS"); mc.stop(); } return; }
-            Object[] o = TOMAS[n];
+            if (n >= TOMAS.length * 6) { if (++t > 60) { LOG.info("FOTOS LISTAS"); mc.stop(); } return; }
+            mc.gameRenderer.setPanoramicMode(true);
+            Object[] o = TOMAS[n / 6];
+            int k = n % 6;
+            float giro = k < 4 ? k * 90f : 0f, alto = k == 4 ? -90f : k == 5 ? 90f : 0f;
             if (t++ == 0) {
                 desde = System.currentTimeMillis();
-                orden("time set " + o[6]);
-                orden("tp @a " + (f[0] + (int) o[1] + 0.5) + " " + (f[1] + (int) o[2]) + " " + (f[2] + (int) o[3] + 0.5) + " " + o[4] + " " + o[5]);
+                if (k == 0) {
+                    orden("time set " + o[4]);
+                    orden("tp @a " + (f[0] + (int) o[1] + 0.5) + " " + (f[1] + (int) o[2]) + " " + (f[2] + (int) o[3] + 0.5));
+                }
             }
+            mc.player.setYRot(giro); mc.player.setXRot(alto); mc.player.yRotO = giro; mc.player.xRotO = alto; mc.player.setYHeadRot(giro);
             long va = System.currentTimeMillis() - desde;
-            if (va < (n == 0 ? 90000 : 12000) || va < 150000 && !mc.levelRenderer.hasRenderedAllSections()) return;
+            if (va < (n == 0 ? 90000 : k == 0 ? 15000 : 7000) || va < 120000 && !mc.levelRenderer.hasRenderedAllSections()) return;
             File d = new File("fotos/" + o[0]);
             d.mkdirs();
-            if ((int) o[7] == 1) { mc.grabPanoramixScreenshot(d, 1024, 1024); }
-            else Screenshot.grab(d, "foto.png", mc.getMainRenderTarget(), c -> {});
-            LOG.info("FOTO {} a los {} ms", o[0], va);
+            Screenshot.grab(d, "panorama_" + k + ".png", mc.getMainRenderTarget(), c -> {});
+            LOG.info("FOTO {} {} a los {} ms", o[0], k, va);
             n++; t = 0;
-        } catch (Throwable ex) { LOG.error("FOTO FALLO", ex); n = TOMAS.length; }
+        } catch (Throwable ex) { LOG.error("FOTO FALLO", ex); n = TOMAS.length * 6; }
     }
 
     private static void orden(String c) {

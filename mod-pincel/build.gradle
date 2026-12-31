@@ -26,7 +26,7 @@ neoForge {
             client()
             gameDirectory = file('run-cliente')
             systemProperty 'pincel.panorama', 'true'
-            programArguments.addAll '--quickPlaySingleplayer', 'villa', '--username', 'Prueba', '--width', '1920', '--height', '1080'
+            programArguments.addAll '--quickPlaySingleplayer', 'villa', '--username', 'Prueba', '--width', '1536', '--height', '1536'
         }
     }
 }
