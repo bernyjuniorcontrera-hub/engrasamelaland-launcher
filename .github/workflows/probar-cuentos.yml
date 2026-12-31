@@ -49,6 +49,7 @@ jobs:
           grep -q 'Done (' log.txt || exit 1
           c() { echo "$1" > consola; sleep "${2:-2}"; }
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
+          grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:3/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 3
@@ -64,7 +65,7 @@ jobs:
             c 'item replace entity Prueba armor.legs with minecraft:iron_leggings'; c 'item replace entity Prueba armor.feet with minecraft:leather_boots[damage=50]'
             c 'item replace entity Prueba hotbar.0 with minecraft:iron_sword'; c 'item replace entity Prueba hotbar.1 with minecraft:bow'; c 'item replace entity Prueba hotbar.2 with minecraft:bread 12'; c 'give Prueba minecraft:arrow 37'
             c 'give Prueba treasure2:pouch'; c 'effect give Prueba minecraft:night_vision 462 0 true'; c 'effect give Prueba minecraft:speed 90 1 true' 15
-            c 'give Prueba treasure2:gold_coin 2'; c 'give Prueba treasure2:silver_coin 5'; c 'give Prueba treasure2:copper_coin 7' 2; foto 2-hud
+            for m in gold:2 silver:5 copper:7; do c "execute at Prueba run summon minecraft:item ~ ~0.5 ~ {Item:{id:\"treasure2:${m%:*}_coin\",count:${m#*:}}}" 1; done; sleep 2; foto 2-hud
             c 'item replace entity Prueba weapon.offhand with minecraft:shield'; c 'item replace entity Prueba weapon.mainhand with minecraft:bow'; c 'tp Prueba 10.5 200 3.5 35 5' 4; foto 3-mano-izquierda
             c 'bossbar add prueba:jefe "Jefe de prueba"'; c 'bossbar set prueba:jefe players @a'; c 'bossbar set prueba:jefe color pink'; c 'bossbar set prueba:jefe value 70' 5; foto 4-jefe
           fi
