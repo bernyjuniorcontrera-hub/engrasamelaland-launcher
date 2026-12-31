@@ -60,10 +60,10 @@ public final class ClienteArte {
 
     public static void efecto(int tipo) {
         if (tipo >= 100) { temblor = Math.round(2 + 6 * (tipo - 100) / 100f); return; }   // aterrizaje de las botas: solo un temblor
-        if (tipo == 1) { }
-        else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); }
-        else if (tipo == 5) { }
-        else if (tipo == 6) { PantallaEfectos.lanzar(PantallaEfectos.ESPADA); }
+        if (tipo == 1) { temblor = 8; }
+        else if (tipo == 4) { temblor = 6; }
+        else if (tipo == 5) { temblor = 9; }
+        else if (tipo == 6) { temblor = 8; }
     }
 
     private static void dibujarPantalla(GuiGraphics g, float pt) {
@@ -113,7 +113,7 @@ public final class ClienteArte {
         if (escudo && !escudoAntes && corriaAntes && !p.getCooldowns().isOnCooldown(p.getUseItem().getItem())) {
             embiste = Servidor.DURA;
             PacketDistributor.sendToServer(new Red.Embestida(0));
-            PantallaEfectos.lanzar(PantallaEfectos.EMBESTIDA);
+            temblor = 6;
 
         }
         if (embiste > 0) {
@@ -138,7 +138,7 @@ public final class ClienteArte {
         boolean cargaPuno = guante && p.getMainHandItem().isEmpty() && mc.options.keyUse.isDown() && mc.screen == null;
         if (cargaPuno) { if (puno < 30) puno++; }
         else if (puno > 0) {
-            if (guante && puno >= PUNO_LLENO) { PacketDistributor.sendToServer(new Red.Puno(puno)); p.swing(net.minecraft.world.InteractionHand.MAIN_HAND); PantallaEfectos.lanzar(PantallaEfectos.PUNO); }
+            if (guante && puno >= PUNO_LLENO) { PacketDistributor.sendToServer(new Red.Puno(puno)); p.swing(net.minecraft.world.InteractionHand.MAIN_HAND); temblor = 6; }
             puno = 0;
         }
 
@@ -167,7 +167,6 @@ public final class ClienteArte {
             if (capa && caidaLibre) {
                 planeando = true;
                 PacketDistributor.sendToServer(new Red.Planeo(true));
-                PantallaEfectos.lanzar(PantallaEfectos.CAPA);
             } else if (botas && !dobleUsado && ticksAire >= 4 && v.y < 0.2 && p.fallDistance < 2.5F) {   // el salto normal no cuenta
                 dobleUsado = true;
                 Vec3 mira = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
@@ -175,7 +174,6 @@ public final class ClienteArte {
                 p.setDeltaMovement(v.x + mira.x, 0.62, v.z + mira.z);
                 p.fallDistance = 0;
                 PacketDistributor.sendToServer(new Red.Salto(-1));
-                PantallaEfectos.lanzar(PantallaEfectos.DOBLE);
             }
         } else if (pulsoSalto && planeando) {
             planeando = false;                                // saltar otra vez la cierra
@@ -208,7 +206,6 @@ public final class ClienteArte {
         p.setDeltaMovement(v);
         p.hasImpulse = true;
         PacketDistributor.sendToServer(new Red.Salto(carga));
-        PantallaEfectos.lanzar(PantallaEfectos.DESPEGUE);
         Artefactos.LOG.info("PRUEBA C despegue con carga {} velocidad {}", carga, v);
     }
 
