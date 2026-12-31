@@ -1,0 +1,63 @@
+[07:37:32] [Render thread/INFO] [engrasaman/]: PRUEBA C bailes de la rana: Emotecraft true
+[07:37:33] [Render thread/INFO] [engrasaman/]: PRUEBA CPM hay 45 bailes: [cross, Inspect, into pieces, Selfie, Lay on your back, item look, Ground sit, Naruto, lean, Head Yeet, Sit, Bow 1, Look Around, Headspin, Bow 2, hello, cool sit, Meditation, Hunchback, Twerk, Dab, club penguin dance, penguin, T-Pose, Lay down, Sitting, gestures, Jumping Jacks, Take the L, The dab, Hug, Floss Dance, Hand on heart, good bit, grace, do eternal rest and respawn, <3, BPS Bloopers, Jump, Sit, Shy/Nervous, Give respects, Orange Justice, The floss, HeadBall]
+[07:37:34] [IO-Worker-6/INFO] [engrasaman/]: PRUEBA CPM foto cpm-1-frente
+[07:37:35] [IO-Worker-6/INFO] [engrasaman/]: PRUEBA CPM foto cpm-2-lado
+[07:37:35] [IO-Worker-6/INFO] [engrasaman/]: PRUEBA CPM foto cpm-3-espalda
+[07:37:35] [IO-Worker-6/INFO] [engrasaman/]: PRUEBA CPM foto cpm-7-agachado-lado
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-0
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-1
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-2
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-3
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-4
+[07:37:36] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-4-camina-frente-5
+[07:37:37] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-6-espada-frente
+[07:37:37] [IO-Worker-4/INFO] [engrasaman/]: PRUEBA CPM foto cpm-6-espada-lado
+[07:37:37] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Dab -> true
+[07:37:37] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [0.0, 0.0, 0.0]
+[07:37:39] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-0-Dab
+[07:37:39] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Take the L -> true
+[07:37:39] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [-0.005746411, -0.0026612761, -0.011974567]
+[07:37:41] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-1-Take_the_L
+[07:37:41] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Orange Justice -> true
+[07:37:41] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0069797104 -0.003988406 -1.3651733E-10 / brazo der [-0.018449984, -0.023167627, -0.029798059]
+[07:37:43] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-2-Orange_Justice
+[07:37:43] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Hug -> true
+[07:37:43] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [-0.040406667, 0.030306626, 0.0]
+[07:37:45] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-3-Hug
+[07:37:45] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Sit -> true
+[07:37:45] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 -0.034160737 0.0 / brazo der [-0.053392593, -0.013348148, 0.07119012]
+[07:37:47] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-4-Sit
+[07:37:47] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Naruto -> true
+[07:37:47] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [0.21000169, 0.0, 0.0]
+[07:37:49] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-5-Naruto
+[07:37:49] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Twerk -> true
+[07:37:49] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [2.1302583, -1.8113997, -2.042951]
+[07:37:50] [IO-Worker-7/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-6-Twerk
+[07:37:51] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile The floss -> true
+[07:37:51] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo -0.048977137 0.0 0.0 / brazo der [-1.124947E-8, -2.4124567E-8, 0.8206198]
+[07:37:52] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-5-baile-7-The_floss
+[07:37:53] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo -0.0035203546 0.0 0.0 / brazo der [-0.2058778, -0.20587781, 0.100159705]
+[07:37:54] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Sit -> true
+[07:37:55] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-8-grande-sit
+[07:37:55] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Dab -> true
+[07:37:55] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [-0.5673262, -0.43262604, -0.7589705]
+[07:37:56] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-8-grande-dab
+[07:37:57] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Sit -> true
+[07:37:58] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 -0.67 0.0 / brazo der [-1.0471976, -0.2617994, 1.3962634]
+[07:37:58] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-8-chica-sit
+[07:37:58] [IO-Worker-5/INFO] [engrasaman/]: PRUEBA CPM foto cpm-9-antorcha
+[07:37:58] [Render thread/INFO] [engrasaman/]: PRUEBA CPM baile Dab -> true
+[07:38:00] [Render thread/INFO] [engrasaman/]: PRUEBA C la rana baila: cuerpo 0.0 0.0 0.0 / brazo der [-0.89704156, -0.6840572, -1.2000647]
+[07:38:00] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-dab
+[07:38:02] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-a-embarraman-frente
+[07:38:03] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-b-embarraman-lado
+[07:38:03] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-tres-cuartos
+[07:38:03] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-mira-lado
+[07:38:04] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-espalda
+[07:38:04] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-espada
+[07:38:04] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-sentado
+[07:38:06] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-camina-0
+[07:38:06] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-camina-1
+[07:38:06] [IO-Worker-2/INFO] [engrasaman/]: PRUEBA CPM foto cpm-c-embarraman-camina-2
+[07:38:07] [IO-Worker-6/INFO] [engrasaman/]: PRUEBA CPM foto cpm-d-embarraman-brazo
+[07:38:07] [Render thread/INFO] [engrasaman/]: PRUEBA CPM OK
