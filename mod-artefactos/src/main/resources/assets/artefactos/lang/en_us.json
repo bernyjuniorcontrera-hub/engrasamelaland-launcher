@@ -11,7 +11,7 @@
  "block.artefactos.roca_agrietada": "Cracked Ember Rock",
  "block.artefactos.caja_pesada": "Heavy Crate",
  "item.artefactos.espada_brasas": "Ember Sword",
- "tooltip.artefactos.espada_brasas": "Sharper than netherite. Critical hits release an ember slash around the target.",
+ "tooltip.artefactos.espada_brasas": "Every hit heats it up: hotter means more damage. It cools down when you stop fighting. Critical hits release an ember slash.",
  "subtitulo.artefactos.botas_salto": "Botas: salto",
  "subtitulo.artefactos.botas_doble": "Botas: doble salto",
  "subtitulo.artefactos.botas_aterriza": "Botas: aterrizaje",
@@ -21,5 +21,9 @@
  "subtitulo.artefactos.escudo_embestida": "Escudo: embestida",
  "subtitulo.artefactos.escudo_golpe": "Escudo: golpe",
  "subtitulo.artefactos.espada_corte": "Espada: corte",
- "subtitulo.artefactos.espada_especial": "Espada: tajo de brasas"
+ "subtitulo.artefactos.espada_especial": "Espada: tajo de brasas",
+ "tooltip.artefactos.espada_fase_0": "Cold",
+ "tooltip.artefactos.espada_fase_1": "Warm",
+ "tooltip.artefactos.espada_fase_2": "Red-hot",
+ "tooltip.artefactos.espada_fase_3": "Igneous"
 }
