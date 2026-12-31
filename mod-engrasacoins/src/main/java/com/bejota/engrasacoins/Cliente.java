@@ -21,6 +21,7 @@ public final class Cliente {
     public static void capasHud(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "contador_monedas"),
                 HudMonedas::dibujar);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "hud_cuentos"), HudCuentos::dibujar);
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "waypoints"), Marcas::dibujar);
         event.registerBelow(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "subtitulos_cuento"), Subtitulos::dibujar);
         event.registerBelow(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT, ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "titulo_zona"), TituloZona::dibujar);
@@ -87,6 +88,15 @@ public final class Cliente {
         @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
         static void hudPropio(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
             HudEngrasa.antesDeCapa(e);
+            if (e.isCanceled()) return;
+            if (e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR)) HudCuentos.barra(e.getGuiGraphics());
+            else if (e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY)) HudCuentos.finJefes = 0;
+        }
+
+        /** La brújula se pone debajo de las barras de los jefes. */
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+        static void barraDeJefe(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
+            HudCuentos.finJefes = Math.max(HudCuentos.finJefes, e.getY() + 5);
         }
 
         /** Con la cámara del ritual solo se ven las frases y los ojos: nada de barra, vida ni chat. */

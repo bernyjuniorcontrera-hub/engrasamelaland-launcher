@@ -132,13 +132,21 @@ public final class Marcas {
         return out;
     }
 
-    public static void dibujar(GuiGraphics g, DeltaTracker dt) {
+    /** Las del mapa y las de las aldeas en esta dimensión. */
+    static List<Marca> todas() {
         Minecraft mc = Minecraft.getInstance();
-        if (!listo || mc.level == null || mc.player == null || mc.options.hideGui) return;
         List<Marca> todas = new ArrayList<>(lista);
+        if (mc.level == null) return todas;
         String dimActual = mc.level.dimension().location().toString();
         for (Red.MarcaAldea a : aldeas)
             if (a.dim().equals(dimActual)) todas.add(new Marca(a.nombre(), a.x() + 0.5, a.y() + 0.5, a.z() + 0.5, false, DORADO, "aldea@" + a.x() + "," + a.z()));
+        return todas;
+    }
+
+    public static void dibujar(GuiGraphics g, DeltaTracker dt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!listo || mc.level == null || mc.player == null || mc.options.hideGui) return;
+        List<Marca> todas = todas();
         if (todas.isEmpty()) return;
         int ancho = g.guiWidth(), alto = g.guiHeight();
         float cx = ancho / 2f, cy = alto / 2f;

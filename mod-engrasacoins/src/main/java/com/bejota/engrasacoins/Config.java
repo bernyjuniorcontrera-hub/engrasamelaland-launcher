@@ -36,5 +36,12 @@ public final class Config {
                     "por defecto debajo del minimapa.")
             .defineInRange("altura_panel", 96, 0, 1000);
 
+    public static final ModConfigSpec.BooleanValue HUD_CUENTOS = B
+            .comment("HUD de Cuentos: armadura, efectos, marco del minimapa y brújula.").define("hud_cuentos", true);
+    public static final ModConfigSpec.BooleanValue BRUJULA = B
+            .comment("La brújula de arriba con los waypoints.").define("brujula", true);
+    public static final ModConfigSpec.BooleanValue MARCO_MINIMAPA = B
+            .comment("El marco del minimapa con las coordenadas (apágalo si apagas o mueves el minimapa).").define("marco_minimapa", true);
+
     public static final ModConfigSpec SPEC = B.build();
 }

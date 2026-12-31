@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,9 +61,9 @@ public final class HudMonedas {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { valorAnterior = -1; saldoAnterior = -1; return; }
         long v = valorLlevado(mc.player);
-        // el contador solo se ve un rato cuando depositas en el banco (sube tu saldo)
+        // el contador se ve un rato cuando ganas, gastas o mueves dinero en el banco
         long saldo = SaldoCliente.conocido ? SaldoCliente.valor() : -1;
-        if (saldoAnterior >= 0 && saldo > saldoAnterior) cambioEn = net.minecraft.Util.getMillis();
+        if (saldoAnterior >= 0 && saldo != saldoAnterior || valorAnterior >= 0 && v != valorAnterior) cambioEn = net.minecraft.Util.getMillis();
         saldoAnterior = saldo;
         if (valorAnterior >= 0 && v != valorAnterior) {
             org.slf4j.LoggerFactory.getLogger("engrasacoins").info("Monedas: {} -> {} (sonido {})", valorAnterior, v, sonido);
@@ -100,12 +99,11 @@ public final class HudMonedas {
     public static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || !Config.MOSTRAR.get() || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
+        if (player == null || ClienteCuentos.conCamara() || !Config.MOSTRAR.get() || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
         float alfa = opacidad();
         if (alfa <= 0.02f) return;
-        int a = Math.max(4, (int) (alfa * 255)) << 24;
 
         long[] cuenta = new long[TIPOS.length];
         boolean tieneMonedero = false;
@@ -142,88 +140,33 @@ public final class HudMonedas {
         cuenta[1] = (total % 81) / 9;
         cuenta[2] = total % 9;
 
-        boolean derecha = Config.ESQUINA.get() == Config.Esquina.ARRIBA_DERECHA;
-        boolean barra = Config.ESQUINA.get() == Config.Esquina.JUNTO_A_LA_BARRA;
-        boolean medio = Config.ESQUINA.get() == Config.Esquina.DEBAJO_DEL_MINIMAPA;
-        int y = barra ? g.guiHeight() - 15 : medio ? HudEngrasa.panelY() + (HudEngrasa.avisoVisible ? 10 : 0) : 4;
-        if (medio) derecha = true;
-        if (derecha && !medio && !Config.OCULTAR_ICONOS_EFECTOS.get()) {
-            // Debajo de los iconos de efectos de pocion, que van arriba a la derecha.
-            boolean buenos = false, malos = false;
-            for (MobEffectInstance efecto : player.getActiveEffects()) {
-                if (!efecto.showIcon()) continue;
-                if (efecto.getEffect().value().isBeneficial()) buenos = true; else malos = true;
-            }
-            if (buenos) y += 25;
-            if (malos) y += 26;
-        }
+        var lugar = Config.ESQUINA.get();
+        long saldo = SaldoCliente.conocido ? SaldoCliente.valor() : 0;
+        int y = lugar == Config.Esquina.JUNTO_A_LA_BARRA ? g.guiHeight() - 60 : lugar == Config.Esquina.DEBAJO_DEL_MINIMAPA ? HudCuentos.MONEDAS_Y : 4;
+        boolean derecha = lugar != Config.Esquina.ARRIBA_IZQUIERDA;
+        if (tieneMonedero) { fila(g, cuenta, null, derecha, y, alfa); y += 17; }
+        // debajo, lo que tienes en el banco
+        if (banco) fila(g, new long[] {saldo / 81, (saldo % 81) / 9, saldo % 9}, new ItemStack(Registro.BANCO_ITEM.get()), derecha, y, alfa);
+    }
 
-        Font font = mc.font;
-        ItemStack[] icono = iconos();
-        boolean vacio = cuenta[0] == 0 && cuenta[1] == 0 && cuenta[2] == 0;
-
-        // En una fila: numero y moneda, uno al lado del otro (cobre, plata, oro). Sin fondo.
-        List<Integer> mostrar = new ArrayList<>();
-        for (int t = TIPOS.length - 1; t >= 0; t--) {
-            if (vacio ? t == TIPOS.length - 1 : cuenta[t] > 0) mostrar.add(t);
-        }
-        if (!tieneMonedero) mostrar.clear();
-        // Numero del tamano normal del texto y moneda pequena (9 px), como el contador de referencia.
-        final float escalaTexto = 1.0f;
-        final float escalaMoneda = 9f / 16f;
-        final int lado = Math.round(16 * escalaMoneda);
-        int anchoTotal = 0;
-        for (int t : mostrar) {
-            anchoTotal += Math.round(font.width(String.valueOf(cuenta[t])) * escalaTexto) + 3 + lado + 6;
-        }
-        anchoTotal -= 6;
-        int x0 = g.guiWidth() / 2 + 91 + 8; // a la derecha de la barra de objetos
-        int x = barra ? x0 : derecha ? g.guiWidth() - 4 - anchoTotal : 4;
-
-        for (int t : mostrar) {
-            String texto = String.valueOf(cuenta[t]);
-            g.pose().pushPose();
-            g.pose().translate(x, y + 1, 0);
-            g.pose().scale(escalaTexto, escalaTexto, 1f);
-            g.drawString(font, texto, 0, 0, a | 0xFFFFFF, true);
-            g.pose().popPose();
-            x += Math.round(font.width(texto) * escalaTexto) + 3;
-
-            g.pose().pushPose();
-            g.pose().translate(x, y, 0);
-            g.pose().scale(escalaMoneda, escalaMoneda, 1f);
-            if (alfa > 0.45f) g.renderItem(icono[t], 0, 0);
-            g.pose().popPose();
-            x += lado + 6;
-        }
-        // debajo, lo que tienes en el banco: el icono del banco y luego número y moneda, como la fila de arriba (más apagado)
-        if (banco) {
-            long v = SaldoCliente.valor();
-            long[] b = {v / 81, (v % 81) / 9, v % 9};
-            List<Integer> filas = new ArrayList<>();
-            for (int t = TIPOS.length - 1; t >= 0; t--) if (v == 0 ? t == TIPOS.length - 1 : b[t] > 0) filas.add(t);
-            int ancho = lado + 4;
-            for (int t : filas) ancho += font.width(String.valueOf(b[t])) + 3 + lado + 6;
-            ancho -= 6;
-            int yb = barra ? (tieneMonedero ? y - 11 : y) : tieneMonedero ? y + 12 : y;
-            int xb = barra ? x0 : derecha ? g.guiWidth() - 4 - ancho : 4;
-            g.pose().pushPose();
-            g.pose().translate(xb, yb, 0);
-            g.pose().scale(escalaMoneda, escalaMoneda, 1f);
-            if (alfa > 0.45f) g.renderItem(new ItemStack(Registro.BANCO_ITEM.get()), 0, 0);
-            g.pose().popPose();
-            xb += lado + 4;
-            for (int t : filas) {
-                String texto = String.valueOf(b[t]);
-                g.drawString(font, texto, xb, yb + 1, a | 0xD8D0B8, true);
-                xb += font.width(texto) + 3;
-                g.pose().pushPose();
-                g.pose().translate(xb, yb, 0);
-                g.pose().scale(escalaMoneda, escalaMoneda, 1f);
-                if (alfa > 0.45f) g.renderItem(icono[t], 0, 0);
-                g.pose().popPose();
-                xb += lado + 6;
-            }
+    /** Una placa con oro, plata y cobre (los que tengas); en el banco lleva su icono delante. */
+    private static void fila(GuiGraphics g, long[] n, ItemStack delante, boolean derecha, int y, float alfa) {
+        Font f = Minecraft.getInstance().font;
+        List<Integer> ver = new ArrayList<>();
+        for (int t = 0; t < TIPOS.length; t++) if (n[t] > 0) ver.add(t);
+        if (ver.isEmpty()) ver.add(TIPOS.length - 1);
+        int w = 16 - 5 + (delante != null ? 12 : 0);
+        for (int t : ver) w += 15 + f.width(String.valueOf(n[t]));
+        int x = derecha ? g.guiWidth() - 4 - w : 4;
+        Placa.pintar(g, x, y, w, 15, 5, alfa);
+        x += 8;
+        boolean items = alfa > 0.45f;   // los objetos no se pueden apagar poco a poco
+        if (delante != null) { if (items) Placa.icono(g, delante, x - 1, y + 3, 9); x += 12; }
+        for (int t : ver) {
+            if (items) Placa.icono(g, iconos()[t], x, y + 3, 9);
+            String s = String.valueOf(n[t]);
+            Placa.texto(g, s, x + 10, y + 4, Placa.CREMA, alfa);
+            x += 15 + f.width(s);
         }
     }
 }

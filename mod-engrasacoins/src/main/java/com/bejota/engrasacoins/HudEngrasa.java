@@ -143,7 +143,7 @@ public final class HudEngrasa {
         float esc = 0.7f;
         int ancho = (int) (f.width(linea) * esc);
         // arriba en el centro, como el objetivo de una misión
-        int x = (g.guiWidth() - ancho) / 2 + 5, y = 6;
+        int x = (g.guiWidth() - ancho) / 2 + 5, y = Config.BRUJULA.get() && Config.HUD_CUENTOS.get() ? 40 + HudCuentos.bajada() : 6;
         g.pose().pushPose();
         g.pose().translate(x - 10, y - 1, 0);
         g.pose().scale(0.55f, 0.55f, 1);
