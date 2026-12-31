@@ -34,7 +34,7 @@ jobs:
           node scripts/abrir-juego-prueba.js instalar | tail -5
       - name: Server y jugador de prueba
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libopenal1 > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri libopenal1 > /dev/null
           NEO=$(jq -r .neoforgeVersion modpack/config.json); REPO=$PWD
           mkdir -p /tmp/prueba /tmp/l && cd /tmp/prueba
           curl -fsSL -o inst.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
@@ -51,12 +51,27 @@ jobs:
           c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
           for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
+          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; esac
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
           Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 & sleep 3
           (cd $REPO && timeout 2400 node scripts/abrir-juego-prueba.js abrir > /tmp/l/cliente.log 2>&1 &)
           foto() { import -window root "/tmp/l/$1.png" 2>/dev/null || true; }
+          if [ -n "$MENU" ]; then   # prueba del menú: abre en el título, pulsa JUGAR y fotografía cada pantalla
+            sed -i 's/action_type:joinserver\] = .*/action_type:joinserver] = 127.0.0.1:25565/' /tmp/juego/game/config/fancymenu/customization/engrasamelaland_titulo.txt
+            raton() { xdotool mousemove $1 $2; sleep 0.3; xdotool mousemove $(($1+3)) $2; sleep 2; }
+            for i in $(seq 1 110); do sleep 10; grep -q 'FFMediaPlayer started' /tmp/l/cliente.log && break; pgrep -f BejotaLauncher > /dev/null || [ $i -lt 7 ] || break; done
+            raton 1500 300; sleep 25; foto m1-menu; raton 430 612; foto m2-jugar; raton 430 740; foto m3-opciones-encima
+            xdotool click 1; sleep 6; raton 1500 1000; foto m4-opciones; xdotool key Escape; sleep 4
+            raton 430 814; xdotool click 1; sleep 8; foto m4b-mods; xdotool key Escape; sleep 4
+            raton 430 612; xdotool click 1
+            (for k in $(seq 1 60); do foto carga-$(printf %02d $k); grep -q 'Prueba joined the game' log.txt && z=$((z+1)); [ "${z:-0}" -gt 22 ] && break; sleep 1; done)
+            c 'time set noon'; c 'weather clear'; c 'gamemode survival Prueba'; c 'tp Prueba 10.5 200 3.5 0 5' 20
+            xdotool key Escape; sleep 5; raton 1500 1000; foto m5-pausa; raton 960 600; foto m6-pausa-encima; raton 960 720; xdotool click 1; sleep 5; raton 1500 1000; foto m7-opciones-en-juego; xdotool key Escape; sleep 3
+            raton 960 868; foto m8-desconectar; xdotool click 1; sleep 12; foto m9-de-vuelta
+            grep -E 'FANCYMENU|fancymenu' /tmp/juego/game/logs/latest.log | grep -iE 'error|warn' | head -40 > /tmp/l/fancymenu.txt; c 'stop' 10; exit 0
+          fi
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada

@@ -2,526 +2,25 @@ type = fancymenu_layout
 
 layout-meta {
   identifier = pause_screen
-  render_custom_elements_behind_vanilla = false
-  last_edited_time = 1797379238403
+  render_custom_elements_behind_vanilla = true
+  last_edited_time = 1798000000000
   is_enabled = true
   widget_identifier_revision = 2
   randommode = false
   randomgroup = 1
   randomonlyfirsttime = false
   layout_index = 0
-  [loading_requirement_container_meta:dd568e0a-ba28-450f-b84a-74860a79c1dc-1797379204344] = [groups:][instances:]
 }
 
-menu_background {
-  instance_identifier = 740c6f0a-6a6c-453f-aabe-30c1433c6f4b-1796760243332
-  background_type = color_fancymenu
-  show_background = false
-  color = #FFC800FF
+customization {
+  action = setscale
+  scale = 4
 }
 
-menu_background {
-  instance_identifier = c5eb5a42-6990-4d3c-9fc2-11009b154988-1796760243334
-  background_type = panorama
-  show_background = false
-}
-
-menu_background {
-  instance_identifier = 64e0ee1c-bd22-4349-9209-55c531042ad1-1796760243331
-  background_type = image
-  show_background = false
-  image_path = [source:local]/config/fancymenu/assets/engrasamelaland/fondo-difuminado.png
-  slide = false
-  repeat_texture = false
-  parallax = false
-  parallax_intensity_x = 0.02
-  parallax_intensity_y = 0.02
-  invert_parallax = false
-  restart_animated_on_menu_load = false
-}
-
-menu_background {
-  instance_identifier = 64009fe7-a427-4064-9519-8169c31ae1e4-1796760243335
-  background_type = slideshow
-  show_background = false
-}
-
-menu_background {
-  instance_identifier = ecce351f-09c3-479c-8add-c8e28f062f2f-1796760243335
-  background_type = video
-  show_background = false
-  loop = false
-  volume = 1.0
-  sound_source = master
-  parallax = false
-  parallax_intensity_x = 0.02
-  parallax_intensity_y = 0.02
-  invert_parallax = false
-  play_in_editor = true
-}
-
-menu_background {
-  instance_identifier = c234661a-d17c-4d29-a32d-938689d790ea-1796760243335
-  background_type = video_rinku
-  show_background = false
-  loop = false
-  volume = 1.0
-  sound_source = master
-  parallax = false
-  parallax_intensity_x = 0.02
-  parallax_intensity_y = 0.02
-  invert_parallax = false
-}
-
-menu_background {
-  instance_identifier = ac5ace2a-67b7-4038-be1f-08f94a1c4e2d-1796760243335
-  background_type = browser
-  show_background = false
-  url = https://www.curseforge.com/minecraft
-  consume_mouse_clicks = true
-  consume_mouse_scrolls = true
-  consume_keyboard_presses = true
-  process_mouse_clicks = true
-  process_mouse_scrolls = true
-  process_keyboard_presses = true
-  hide_video_controls = false
-  loop_videos = false
-  mute_media = false
-  media_volume = 1.0
-}
-
-menu_background {
-  instance_identifier = 809f36fb-5e07-4ca6-a381-ad34c986f71a-1796760243335
-  background_type = glsl
-  show_background = false
-  inline_shader_source = 
-  buffer_a_inline_source = 
-  buffer_b_inline_source = 
-  buffer_c_inline_source = 
-  buffer_d_inline_source = 
-  image_ichannel0_input = none
-  image_ichannel1_input = none
-  image_ichannel2_input = none
-  image_ichannel3_input = none
-  buffer_a_ichannel0_input = none
-  buffer_a_ichannel1_input = none
-  buffer_a_ichannel2_input = none
-  buffer_a_ichannel3_input = none
-  buffer_b_ichannel0_input = none
-  buffer_b_ichannel1_input = none
-  buffer_b_ichannel2_input = none
-  buffer_b_ichannel3_input = none
-  buffer_c_ichannel0_input = none
-  buffer_c_ichannel1_input = none
-  buffer_c_ichannel2_input = none
-  buffer_c_ichannel3_input = none
-  buffer_d_ichannel0_input = none
-  buffer_d_ichannel1_input = none
-  buffer_d_ichannel2_input = none
-  buffer_d_ichannel3_input = none
-  compile_mode = auto
-  force_shadertoy_compatibility = true
-  freeze_time = false
-  time_scale = 1.0
-  enable_blending = true
-  use_input = true
-  mouse_position_requires_hold = false
-  opacity_multiplier = 1.0
-  show_compile_errors = true
-}
-
-decoration_overlay {
-  overlay_type = browser
-  instance_identifier = c4153308-3ce1-4a60-bc48-195d073480a3-1796760243338
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  url = https://www.curseforge.com/minecraft
-  consume_mouse_clicks = true
-  consume_mouse_scrolls = true
-  consume_keyboard_presses = true
-  process_mouse_clicks = true
-  process_mouse_scrolls = true
-  process_keyboard_presses = true
-  hide_video_controls = false
-  loop_videos = false
-  mute_media = false
-  media_volume = 1.0
-}
-
-decoration_overlay {
-  overlay_type = glsl
-  instance_identifier = 52534def-8f28-4bf3-bd15-cd6f68fc64ba-1796760243338
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  inline_shader_source = 
-  buffer_a_inline_source = 
-  buffer_b_inline_source = 
-  buffer_c_inline_source = 
-  buffer_d_inline_source = 
-  image_ichannel0_input = none
-  image_ichannel1_input = none
-  image_ichannel2_input = none
-  image_ichannel3_input = none
-  buffer_a_ichannel0_input = none
-  buffer_a_ichannel1_input = none
-  buffer_a_ichannel2_input = none
-  buffer_a_ichannel3_input = none
-  buffer_b_ichannel0_input = none
-  buffer_b_ichannel1_input = none
-  buffer_b_ichannel2_input = none
-  buffer_b_ichannel3_input = none
-  buffer_c_ichannel0_input = none
-  buffer_c_ichannel1_input = none
-  buffer_c_ichannel2_input = none
-  buffer_c_ichannel3_input = none
-  buffer_d_ichannel0_input = none
-  buffer_d_ichannel1_input = none
-  buffer_d_ichannel2_input = none
-  buffer_d_ichannel3_input = none
-  compile_mode = auto
-  force_shadertoy_compatibility = true
-  freeze_time = false
-  time_scale = 1.0
-  enable_blending = true
-  use_input = true
-  mouse_position_requires_hold = false
-  opacity_multiplier = 1.0
-  show_compile_errors = true
-}
-
-decoration_overlay {
-  overlay_type = shooting_stars
-  instance_identifier = e65e6ad6-2f6b-486c-a0ac-9e755fcf796f-1796760243339
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-}
-
-decoration_overlay {
-  overlay_type = aurora
-  instance_identifier = 4f5a5d42-5c13-4ecc-bd10-94100d75ba6d-1796760243339
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  edge_color = #58F2A2
-  tip_color = #AA52BC
-}
-
-decoration_overlay {
-  overlay_type = clouds
-  instance_identifier = fdff52b1-e70d-434f-a077-2d9421b9f5fe-1796760243339
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-}
-
-decoration_overlay {
-  overlay_type = buddy
-  instance_identifier = 5d9bbba2-56f7-431e-b489-88a105cfd418-1796760243339
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  buddy_hunger_decay_per_tick = 0.005
-  buddy_happiness_decay_per_tick = 0.003
-  buddy_fun_decay_per_tick = 0.002
-  buddy_energy_decay_per_tick = 0.002
-  buddy_energy_sleep_regen_per_tick = 0.03
-  buddy_play_energy_drain_per_tick = 0.03
-  buddy_play_fun_gain_per_tick = 0.05
-  buddy_play_happiness_gain_per_tick = 0.01
-  buddy_play_hunger_drain_per_tick = 0.01
-  buddy_chase_energy_drain_per_tick = 0.024
-  buddy_chase_hunger_drain_per_tick = 0.005
-  buddy_hop_energy_drain_per_tick = 0.005
-  buddy_hop_hunger_drain_per_tick = 0.002
-  buddy_excited_energy_drain_per_tick = 0.01
-  buddy_excited_happiness_gain_per_tick = 0.01
-  buddy_excited_hunger_drain_per_tick = 0.003
-  buddy_running_energy_drain_per_tick = 0.01
-  buddy_running_hunger_drain_per_tick = 0.005
-  buddy_food_hunger_gain = 20.0
-  buddy_food_happiness_gain = 5.0
-  buddy_pet_happiness_gain = 15.0
-  buddy_wakeup_happiness_penalty = 2.5
-  buddy_max_poops_cap = 10
-  buddy_can_die = true
-}
-
-decoration_overlay {
-  overlay_type = string_lights
-  instance_identifier = 53ffc157-62fa-4c5c-aa55-5e9b258e4e32-1796760243340
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  look = simple
-  string_lights_pine_garland = false
-  string_lights_program = on
-  string_lights_scale = 1.0
-  string_lights_wind_strength = 1.0
-  string_lights_flicker_speed = 1.0
-  string_lights_left_center_to_top_center = true
-  string_lights_left_center_to_top_center_christmas_mode = false
-  string_lights_left_center_to_top_center_color_hex = #FFD27A
-  string_lights_left_center_to_top_center_light_count = 0
-  string_lights_left_center_to_top_center_string_color_hex = #2B2B2BD2
-  string_lights_left_center_to_top_center_light_sizes = 
-  string_lights_left_center_to_top_center_light_colors = 
-  string_lights_right_center_to_top_center = true
-  string_lights_right_center_to_top_center_christmas_mode = false
-  string_lights_right_center_to_top_center_color_hex = #FFD27A
-  string_lights_right_center_to_top_center_light_count = 0
-  string_lights_right_center_to_top_center_string_color_hex = #2B2B2BD2
-  string_lights_right_center_to_top_center_light_sizes = 
-  string_lights_right_center_to_top_center_light_colors = 
-  string_lights_bottom_left_to_top_center = false
-  string_lights_bottom_left_to_top_center_christmas_mode = false
-  string_lights_bottom_left_to_top_center_color_hex = #FFD27A
-  string_lights_bottom_left_to_top_center_light_count = 0
-  string_lights_bottom_left_to_top_center_string_color_hex = #2B2B2BD2
-  string_lights_bottom_left_to_top_center_light_sizes = 
-  string_lights_bottom_left_to_top_center_light_colors = 
-  string_lights_bottom_right_to_top_center = false
-  string_lights_bottom_right_to_top_center_christmas_mode = false
-  string_lights_bottom_right_to_top_center_color_hex = #FFD27A
-  string_lights_bottom_right_to_top_center_light_count = 0
-  string_lights_bottom_right_to_top_center_string_color_hex = #2B2B2BD2
-  string_lights_bottom_right_to_top_center_light_sizes = 
-  string_lights_bottom_right_to_top_center_light_colors = 
-  string_lights_top_left_to_top_right = true
-  string_lights_top_left_to_top_right_christmas_mode = false
-  string_lights_top_left_to_top_right_color_hex = #FFD27A
-  string_lights_top_left_to_top_right_light_count = 0
-  string_lights_top_left_to_top_right_string_color_hex = #2B2B2BD2
-  string_lights_top_left_to_top_right_light_sizes = 
-  string_lights_top_left_to_top_right_light_colors = 
-  string_lights_bottom_left_to_bottom_right = false
-  string_lights_bottom_left_to_bottom_right_christmas_mode = false
-  string_lights_bottom_left_to_bottom_right_color_hex = #FFD27A
-  string_lights_bottom_left_to_bottom_right_light_count = 0
-  string_lights_bottom_left_to_bottom_right_string_color_hex = #2B2B2BD2
-  string_lights_bottom_left_to_bottom_right_light_sizes = 
-  string_lights_bottom_left_to_bottom_right_light_colors = 
-  string_lights_loose_left_top = false
-  string_lights_loose_left_top_christmas_mode = false
-  string_lights_loose_left_top_color_hex = #FFD27A
-  string_lights_loose_left_top_light_count = 0
-  string_lights_loose_left_top_string_color_hex = #2B2B2BD2
-  string_lights_loose_left_top_light_sizes = 
-  string_lights_loose_left_top_light_colors = 
-  string_lights_loose_right_top = false
-  string_lights_loose_right_top_christmas_mode = false
-  string_lights_loose_right_top_color_hex = #FFD27A
-  string_lights_loose_right_top_light_count = 0
-  string_lights_loose_right_top_string_color_hex = #2B2B2BD2
-  string_lights_loose_right_top_light_sizes = 
-  string_lights_loose_right_top_light_colors = 
-}
-
-decoration_overlay {
-  overlay_type = fireworks
-  instance_identifier = 752169d9-a3b4-454d-b22f-76ae4defcdac-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-  fireworks_explosion_size = 1.0
-  fireworks_show_rockets = true
-}
-
-decoration_overlay {
-  overlay_type = snowfall
-  instance_identifier = 7e38baa0-ab3f-47b2-84fb-e5ee39ae143f-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-  snow_speed = 1.0
-  snow_accumulation = true
-  snow_color_hex = #FFFFFF
-}
-
-decoration_overlay {
-  overlay_type = rainfall
-  instance_identifier = 82774e3f-f81c-4d5b-9deb-57cf5f329d7a-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-  rain_thunder_brightness = 1.0
-  rain_puddles = true
-  rain_drips = true
-  rain_thunder = false
-  rain_color_hex = #CFE7FF
-}
-
-decoration_overlay {
-  overlay_type = fireflies
-  instance_identifier = 40ddd821-2dfa-4d66-8fcd-2ea7ab97aa6c-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  look = simple
-  firefly_unlit_bodies = false
-  firefly_group_density = 1.0
-  firefly_group_amount = 1.0
-  firefly_group_size = 1.0
-  firefly_scale = 1.0
-  firefly_follow_mouse = true
-  firefly_landing = true
-  firefly_color_hex = #FFE08A
-}
-
-decoration_overlay {
-  overlay_type = sky_lanterns
-  instance_identifier = b985a3f3-7471-4344-a910-80b2bc16a2d8-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-}
-
-decoration_overlay {
-  overlay_type = butterflies
-  instance_identifier = 01d57027-ee55-4e83-8cb7-e3be9c9c1ef6-1796760243342
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-}
-
-decoration_overlay {
-  overlay_type = birds
-  instance_identifier = 7c0c0621-b807-446f-b598-0aa8bdd5d5a4-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-}
-
-decoration_overlay {
-  overlay_type = bats
-  instance_identifier = 8415e0a8-7476-4ea8-991c-30351acdc707-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-}
-
-decoration_overlay {
-  overlay_type = bubbles
-  instance_identifier = 22bdc540-9c29-4dd7-9b9e-6fd27666cdf9-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-}
-
-decoration_overlay {
-  overlay_type = leaves
-  instance_identifier = df11e015-0e02-41ff-8dac-6db76d124039-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  look = detailed
-  leaves_colors = autumn_mix
-  leaves_density = 1.0
-  leaves_wind_intensity = 1.0
-  leaves_wind_blows = true
-  leaves_fall_speed = 1.0
-  leaves_scale = 1.0
-  leaves_color_start_hex = #7BA84F
-  leaves_color_end_hex = #D58A3B
-}
-
-decoration_overlay {
-  overlay_type = cherry_blossoms
-  instance_identifier = d1a807de-c33f-4396-b877-5fda8c044ec1-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  look = detailed
-  cherry_blossoms_left_branch = true
-  cherry_blossoms_right_branch = true
-  amount = 100
-}
-
-decoration_overlay {
-  overlay_type = confetti
-  instance_identifier = 0796ef03-7635-4c06-ad55-8006df1766a9-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  amount = 100
-  size = 1
-  confetti_poppers = true
-  confetti_click_bursts = true
-  confetti_fall_speed = 1.0
-  confetti_particle_cap = 260
-  confetti_color_mix_mode = true
-  confetti_color_hex = #FFFFFF
-}
-
-decoration_overlay {
-  overlay_type = embers
-  instance_identifier = 62013272-a1cc-4df6-ac22-1ac92ff5f0e7-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  ash_on_floor = true
-  ash_on_elements = true
-}
-
-decoration_overlay {
-  overlay_type = fog
-  instance_identifier = bca9d1e2-4a93-4a26-a67d-56429513df9c-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  clear_around_pointer = true
-}
-
-decoration_overlay {
-  overlay_type = sunbeams
-  instance_identifier = b5c763d5-7e00-41fd-91a4-520f9e805f5b-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  sun_side = top
-  sun_angle = -50
-  sun_color = #FFE9A6
-  sun_intensity = 100
-  sun_glow = true
-  dust = true
-  hit_elements = true
-}
-
-decoration_overlay {
-  overlay_type = overgrowth
-  instance_identifier = fb8d43c7-6517-4c1d-b19f-dfb5394b81b6-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  grass = true
-  left_vines = true
-  right_vines = true
-  on_elements = true
-  flowers_on_vines = true
-  flowers_on_elements = true
-  flowers_in_grass = true
-  flower_amount = 25
-}
-
-decoration_overlay {
-  overlay_type = cobwebs
-  instance_identifier = 1823cd28-6fe6-4c20-892f-b07b5fc7ada7-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  left_web = true
-  right_web = true
-  spiders = true
-  closed_front = false
-}
-
-decoration_overlay {
-  overlay_type = frost
-  instance_identifier = 83b0bf99-412a-43de-9177-15c897c3d919-1796760243345
-  show_decoration_overlay = false
-  decoration_overlay_layers = background_and_foreground
-  screen_edges = true
-  corners = true
-  on_elements = true
-}
-
-screen_audio_settings {
-  open_audio_volume = 1.0
-  open_audio_sound_channel = master
-  close_audio_volume = 1.0
-  close_audio_sound_channel = master
+customization {
+  action = autoscale
+  basewidth = 1920
+  baseheight = 1080
 }
 
 customization {
@@ -530,325 +29,217 @@ customization {
 }
 
 scroll_list_customization {
-  preserve_scroll_list_header_footer_aspect_ratio = true
-  render_scroll_list_header_shadow = true
-  render_scroll_list_footer_shadow = true
-  show_scroll_list_header_footer_preview_in_editor = false
-  repeat_scroll_list_header_texture = false
-  repeat_scroll_list_footer_texture = false
   show_screen_background_overlay_on_custom_background = false
   apply_vanilla_background_blur = false
 }
 
-layout_action_executable_blocks {
+element {
+  element_type = image
+  instance_identifier = cuentos_sombra
+  appearance_delay = no_delay
+  fade_in_v2 = no_fading
+  fade_out = no_fading
+  auto_sizing = false
+  sticky_anchor = false
+  stay_on_screen = false
+  enable_parallax = false
+  load_once_per_session = false
+  base_opacity = 1.0
+  anchor_point = top-left
+  x = 0
+  y = 0
+  width = 480
+  height = 270
+  stretch_x = true
+  stretch_y = true
+  source = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/sombra_pausa.png
+  repeat_texture = false
+  nine_slice_texture = false
+  image_tint = #FFFFFF
 }
 
 element {
   element_type = image
-  instance_identifier = engrasamelaland_pausa_logo
+  instance_identifier = cuentos_estudio
   appearance_delay = no_delay
-  disappearance_delay = no_delay
   fade_in_v2 = no_fading
   fade_out = no_fading
   auto_sizing = false
-  auto_sizing_base_screen_width = 1366
-  auto_sizing_base_screen_height = 768
-  auto_sizing_base_gui_scale = 1
-  auto_sizing_base_gui_width = 1366
-  auto_sizing_base_gui_height = 768
   sticky_anchor = false
-  anchor_point = top-centered
-  x = -120
-  y = 34
-  width = 240
-  height = 25
   stay_on_screen = false
-  element_loading_requirement_container_identifier = 2c724f99-60e3-457f-9873-67cb5d55e790-1765195200000
-  [loading_requirement_container_meta:2c724f99-60e3-457f-9873-67cb5d55e790-1765195200000] = [groups:][instances:]
   enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
   load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = false
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
+  base_opacity = 1.0
+  anchor_point = mid-centered
+  x = -36
+  y = -105
+  width = 73
+  height = 8
   stretch_x = false
   stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
-  base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  source = [source:local]/config/fancymenu/assets/engrasamelaland/titulo.png
+  source = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/estudio.png
   repeat_texture = false
   nine_slice_texture = false
-  nine_slice_texture_border_x = 5
-  nine_slice_texture_border_y = 5
-  restart_animated_on_menu_load = false
   image_tint = #FFFFFF
-  rounding_radius_top_left = 0.0
-  rounding_radius_top_right = 0.0
-  rounding_radius_bottom_right = 0.0
-  rounding_radius_bottom_left = 0.0
 }
 
 element {
   element_type = image
-  instance_identifier = engrasamelaland_pausa_estudio
+  instance_identifier = cuentos_titulo
   appearance_delay = no_delay
-  disappearance_delay = no_delay
   fade_in_v2 = no_fading
   fade_out = no_fading
   auto_sizing = false
-  auto_sizing_base_screen_width = 1366
-  auto_sizing_base_screen_height = 768
-  auto_sizing_base_gui_scale = 1
-  auto_sizing_base_gui_width = 1366
-  auto_sizing_base_gui_height = 768
   sticky_anchor = false
-  anchor_point = top-centered
-  x = -25
-  y = 29
-  width = 50
-  height = 4
   stay_on_screen = false
-  element_loading_requirement_container_identifier = aae8f60d-10b5-4034-8a8e-855505fe0905-1796840100000
-  [loading_requirement_container_meta:aae8f60d-10b5-4034-8a8e-855505fe0905-1796840100000] = [groups:][instances:]
   enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
   load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = false
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
+  base_opacity = 1.0
+  anchor_point = mid-centered
+  x = -97
+  y = -95
+  width = 195
+  height = 75
   stretch_x = false
   stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
-  base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  source = [source:local]/config/fancymenu/assets/engrasamelaland/estudio.png
+  source = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/titulo.png
   repeat_texture = false
   nine_slice_texture = false
-  nine_slice_texture_border_x = 5
-  nine_slice_texture_border_y = 5
-  restart_animated_on_menu_load = false
   image_tint = #FFFFFF
-  rounding_radius_top_left = 0.0
-  rounding_radius_top_right = 0.0
-  rounding_radius_bottom_right = 0.0
-  rounding_radius_bottom_left = 0.0
 }
 
-element {
-  button_element_executable_block_identifier = 7f1555dc-67a8-48f2-ac65-75e586d8c817-1797125096242
-  [executable_action_instance:b9acb72b-aa23-48dc-bf8d-b6160a1da25d-1797125096242][action_type:disconnect_server_or_world] = title_screen
-  [executable_block:7f1555dc-67a8-48f2-ac65-75e586d8c817-1797125096242][type:generic] = [executables:b9acb72b-aa23-48dc-bf8d-b6160a1da25d-1797125096242;]
-  underline_label_on_hover = false
-  transparent_background = true
+vanilla_button {
+  button_element_executable_block_identifier = 84c4af0d-c1f1-5ebc-8cf8-1207e7c7066f-1798000000000
+  [executable_block:84c4af0d-c1f1-5ebc-8cf8-1207e7c7066f-1798000000000][type:generic] = [executables:]
+  backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/volver.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/volver_encima.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
-  hoverlabel = {"text": "» DESCONECTAR", "font": "engrasamelaland:botones", "color": "white"}
-  label = {"text": "DESCONECTAR", "font": "engrasamelaland:botones", "color": "white"}
+  transparent_background = false
+  label =  
+  hoverlabel =  
   navigatable = true
-  widget_active_state_requirement_container_identifier = 316f4c27-a03b-4fb3-970a-b3e5f0e630f3-1797379204356
-  [loading_requirement_container_meta:316f4c27-a03b-4fb3-970a-b3e5f0e630f3-1797379204356] = [groups:][instances:]
   is_template = false
-  template_apply_width = false
-  template_apply_height = false
-  template_apply_posx = false
-  template_apply_posy = false
-  template_apply_opacity = false
-  template_apply_visibility = false
-  template_apply_label = false
-  template_share_with = buttons
-  nine_slice_slider_handle = false
-  element_type = custom_button
-  instance_identifier = engrasamelaland_pausa_desconectar
+  element_type = vanilla_button
+  instance_identifier = pause_return_to_game_button
   appearance_delay = no_delay
-  disappearance_delay = no_delay
   fade_in_v2 = no_fading
   fade_out = no_fading
   auto_sizing = false
-  auto_sizing_base_screen_width = 1280
-  auto_sizing_base_screen_height = 720
-  auto_sizing_base_gui_scale = 2
-  auto_sizing_base_gui_width = 640
-  auto_sizing_base_gui_height = 360
   sticky_anchor = false
-  anchor_point = mid-centered
-  x = -70
-  y = 34
-  width = 140
-  height = 14
   stay_on_screen = false
-  element_loading_requirement_container_identifier = e99eb676-c1c2-4f7c-aeee-b00ac8a36213-1797379204356
-  [loading_requirement_container_meta:e99eb676-c1c2-4f7c-aeee-b00ac8a36213-1797379204356] = [groups:][instances:]
   enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
   load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = true
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
+  base_opacity = 1.0
+  anchor_point = mid-centered
+  x = -75
+  y = -8
+  width = 151
+  height = 44
   stretch_x = false
   stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
-  base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  click_sound_volume = 1.0
-  click_sound_channel = master
-  hover_sound_volume = 1.0
-  hover_sound_channel = master
-  label_scale = 0.75
-  label_alignment = centered
-  label_shadow = true
-  nine_slice_border_x = 5
-  nine_slice_border_y = 5
-  nine_slice_slider_handle_border_x = 5
-  nine_slice_slider_handle_border_y = 5
-  unhover_sound_volume = 1.0
-  unhover_sound_channel = master
+  automated_button_clicks = 0
+  is_hidden = false
 }
 
-element {
-  button_element_executable_block_identifier = 1456b2bb-a0aa-40fe-b828-368c4dccd5bc-1765195200000
-  [executable_action_instance:1e8601d2-d016-4673-8b9f-91fe2746cc8d-1765195200000][action_type:opengui] = net.neoforged.neoforge.client.gui.ModListScreen
-  [executable_block:1456b2bb-a0aa-40fe-b828-368c4dccd5bc-1765195200000][type:generic] = [executables:1e8601d2-d016-4673-8b9f-91fe2746cc8d-1765195200000;]
-  underline_label_on_hover = false
-  transparent_background = true
+vanilla_button {
+  button_element_executable_block_identifier = 6c0fe76a-8ae9-5b9b-a2fb-ded813559e23-1798000000000
+  [executable_block:6c0fe76a-8ae9-5b9b-a2fb-ded813559e23-1798000000000][type:generic] = [executables:]
+  backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/opciones_encima.png
   restartbackgroundanimations = true
   nine_slice_custom_background = false
-  hoverlabel = {"text": "» MODS", "font": "engrasamelaland:botones", "color": "white"}
-  label = {"text": "MODS", "font": "engrasamelaland:botones", "color": "white"}
+  transparent_background = false
+  label =  
+  hoverlabel =  
   navigatable = true
-  widget_active_state_requirement_container_identifier = 01b90860-ef39-4bd7-9586-aca293378fae-1797379204356
-  [loading_requirement_container_meta:01b90860-ef39-4bd7-9586-aca293378fae-1797379204356] = [groups:][instances:]
   is_template = false
-  template_apply_width = false
-  template_apply_height = false
-  template_apply_posx = false
-  template_apply_posy = false
-  template_apply_opacity = false
-  template_apply_visibility = false
-  template_apply_label = false
-  template_share_with = buttons
-  nine_slice_slider_handle = false
-  element_type = custom_button
-  instance_identifier = engrasamelaland_pausa_mods
+  element_type = vanilla_button
+  instance_identifier = pause_options_button
   appearance_delay = no_delay
-  disappearance_delay = no_delay
   fade_in_v2 = no_fading
   fade_out = no_fading
   auto_sizing = false
-  auto_sizing_base_screen_width = 1280
-  auto_sizing_base_screen_height = 720
-  auto_sizing_base_gui_scale = 2
-  auto_sizing_base_gui_width = 640
-  auto_sizing_base_gui_height = 360
   sticky_anchor = false
-  anchor_point = mid-centered
-  x = -70
-  y = 2
-  width = 140
-  height = 14
   stay_on_screen = false
-  element_loading_requirement_container_identifier = 2cbf20d6-a780-43cb-996b-773bb479ea6f-1797379204356
-  [loading_requirement_container_meta:2cbf20d6-a780-43cb-996b-773bb479ea6f-1797379204356] = [groups:][instances:]
   enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
   load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = true
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
+  base_opacity = 1.0
+  anchor_point = mid-centered
+  x = -75
+  y = 36
+  width = 151
+  height = 18
   stretch_x = false
   stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
+  automated_button_clicks = 0
+  is_hidden = false
+}
+
+element {
+  button_element_executable_block_identifier = 47d39493-5959-52e5-ad89-6f9cc0b5aaa0-1798000000000
+  [executable_action_instance:20c08354-84a8-5d31-b933-910ed0da7464-1798000000000][action_type:opengui] = net.neoforged.neoforge.client.gui.ModListScreen
+  [executable_block:47d39493-5959-52e5-ad89-6f9cc0b5aaa0-1798000000000][type:generic] = [executables:20c08354-84a8-5d31-b933-910ed0da7464-1798000000000;]
+  backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/mods_encima.png
+  restartbackgroundanimations = true
+  nine_slice_custom_background = false
+  transparent_background = false
+  label =  
+  hoverlabel =  
+  navigatable = true
+  is_template = false
+  element_type = custom_button
+  instance_identifier = cuentos_mods
+  appearance_delay = no_delay
+  fade_in_v2 = no_fading
+  fade_out = no_fading
+  auto_sizing = false
+  sticky_anchor = false
+  stay_on_screen = false
+  enable_parallax = false
+  load_once_per_session = false
   base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  click_sound_volume = 1.0
-  click_sound_channel = master
-  hover_sound_volume = 1.0
-  hover_sound_channel = master
-  label_scale = 0.75
-  label_alignment = centered
-  label_shadow = true
-  nine_slice_border_x = 5
-  nine_slice_border_y = 5
-  nine_slice_slider_handle_border_x = 5
-  nine_slice_slider_handle_border_y = 5
-  unhover_sound_volume = 1.0
-  unhover_sound_channel = master
+  anchor_point = mid-centered
+  x = -75
+  y = 54
+  width = 151
+  height = 19
+  stretch_x = false
+  stretch_y = false
+}
+
+element {
+  button_element_executable_block_identifier = 8108bfb4-ddda-5e13-a5ab-4497b7b223a1-1798000000000
+  [executable_action_instance:88634268-3d4d-557b-915c-a717576c0fb8-1798000000000][action_type:disconnect_server_or_world] = title_screen
+  [executable_block:8108bfb4-ddda-5e13-a5ab-4497b7b223a1-1798000000000][type:generic] = [executables:88634268-3d4d-557b-915c-a717576c0fb8-1798000000000;]
+  backgroundnormal = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/desconectar.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/engrasamelaland/cuentos/desconectar_encima.png
+  restartbackgroundanimations = true
+  nine_slice_custom_background = false
+  transparent_background = false
+  label =  
+  hoverlabel =  
+  navigatable = true
+  is_template = false
+  element_type = custom_button
+  instance_identifier = cuentos_desconectar
+  appearance_delay = no_delay
+  fade_in_v2 = no_fading
+  fade_out = no_fading
+  auto_sizing = false
+  sticky_anchor = false
+  stay_on_screen = false
+  enable_parallax = false
+  load_once_per_session = false
+  base_opacity = 1.0
+  anchor_point = mid-centered
+  x = -75
+  y = 73
+  width = 151
+  height = 18
+  stretch_x = false
+  stretch_y = false
 }
 
 vanilla_button {
@@ -1206,96 +597,6 @@ vanilla_button {
 }
 
 vanilla_button {
-  button_element_executable_block_identifier = 964af1e4-7ab9-4cb4-a3ea-c5ecbdd39953-1765195200000
-  [executable_block:964af1e4-7ab9-4cb4-a3ea-c5ecbdd39953-1765195200000][type:generic] = [executables:]
-  underline_label_on_hover = false
-  transparent_background = true
-  restartbackgroundanimations = true
-  nine_slice_custom_background = false
-  hoverlabel = {"text": "» VOLVER AL JUEGO", "font": "engrasamelaland:botones", "color": "white"}
-  label = {"text": "VOLVER AL JUEGO", "font": "engrasamelaland:botones", "color": "white"}
-  navigatable = true
-  widget_active_state_requirement_container_identifier = d78894d1-ab7d-468c-a227-1e70f5076b7a-1765195200000
-  [loading_requirement_container_meta:d78894d1-ab7d-468c-a227-1e70f5076b7a-1765195200000] = [groups:][instances:]
-  is_template = false
-  template_apply_width = false
-  template_apply_height = false
-  template_apply_posx = false
-  template_apply_posy = false
-  template_apply_opacity = false
-  template_apply_visibility = false
-  template_apply_label = false
-  template_share_with = buttons
-  nine_slice_slider_handle = false
-  element_type = vanilla_button
-  instance_identifier = pause_return_to_game_button
-  appearance_delay = no_delay
-  disappearance_delay = no_delay
-  fade_in_v2 = no_fading
-  fade_out = no_fading
-  auto_sizing = false
-  auto_sizing_base_screen_width = 0
-  auto_sizing_base_screen_height = 0
-  auto_sizing_base_gui_scale = 0
-  auto_sizing_base_gui_width = 0
-  auto_sizing_base_gui_height = 0
-  sticky_anchor = false
-  anchor_point = mid-centered
-  x = -70
-  y = -14
-  width = 140
-  height = 14
-  stay_on_screen = false
-  element_loading_requirement_container_identifier = be47dc23-0f4b-4b59-bbb7-d62f7fbd2dba-1765195200000
-  [loading_requirement_container_meta:be47dc23-0f4b-4b59-bbb7-d62f7fbd2dba-1765195200000] = [groups:][instances:]
-  enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
-  load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = true
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
-  stretch_x = false
-  stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
-  base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  click_sound_volume = 1.0
-  click_sound_channel = master
-  hover_sound_volume = 1.0
-  hover_sound_channel = master
-  label_scale = 0.75
-  label_alignment = centered
-  label_shadow = true
-  nine_slice_border_x = 5
-  nine_slice_border_y = 5
-  nine_slice_slider_handle_border_x = 5
-  nine_slice_slider_handle_border_y = 5
-  unhover_sound_volume = 1.0
-  unhover_sound_channel = master
-  automated_button_clicks = 0
-  is_hidden = false
-}
-
-vanilla_button {
   button_element_executable_block_identifier = c0f639d5-4d5d-4edf-a732-ebf347993258-1765195200000
   [executable_block:c0f639d5-4d5d-4edf-a732-ebf347993258-1765195200000][type:generic] = [executables:]
   underline_label_on_hover = false
@@ -1645,96 +946,6 @@ vanilla_button {
   unhover_sound_channel = master
   automated_button_clicks = 0
   is_hidden = true
-}
-
-vanilla_button {
-  button_element_executable_block_identifier = 48c5b05b-197f-4a04-ae00-c00297e1df4f-1765195200000
-  [executable_block:48c5b05b-197f-4a04-ae00-c00297e1df4f-1765195200000][type:generic] = [executables:]
-  underline_label_on_hover = false
-  transparent_background = true
-  restartbackgroundanimations = true
-  nine_slice_custom_background = false
-  hoverlabel = {"text": "» OPCIONES", "font": "engrasamelaland:botones", "color": "white"}
-  label = {"text": "OPCIONES", "font": "engrasamelaland:botones", "color": "white"}
-  navigatable = true
-  widget_active_state_requirement_container_identifier = 533854af-d47c-4c9c-bcb1-0bdb940e811b-1765195200000
-  [loading_requirement_container_meta:533854af-d47c-4c9c-bcb1-0bdb940e811b-1765195200000] = [groups:][instances:]
-  is_template = false
-  template_apply_width = false
-  template_apply_height = false
-  template_apply_posx = false
-  template_apply_posy = false
-  template_apply_opacity = false
-  template_apply_visibility = false
-  template_apply_label = false
-  template_share_with = buttons
-  nine_slice_slider_handle = false
-  element_type = vanilla_button
-  instance_identifier = pause_options_button
-  appearance_delay = no_delay
-  disappearance_delay = no_delay
-  fade_in_v2 = no_fading
-  fade_out = no_fading
-  auto_sizing = false
-  auto_sizing_base_screen_width = 0
-  auto_sizing_base_screen_height = 0
-  auto_sizing_base_gui_scale = 0
-  auto_sizing_base_gui_width = 0
-  auto_sizing_base_gui_height = 0
-  sticky_anchor = false
-  anchor_point = mid-centered
-  x = -70
-  y = 18
-  width = 140
-  height = 14
-  stay_on_screen = false
-  element_loading_requirement_container_identifier = e23706e7-7d93-4a32-a9a2-9d6f4ae6b919-1765195200000
-  [loading_requirement_container_meta:e23706e7-7d93-4a32-a9a2-9d6f4ae6b919-1765195200000] = [groups:][instances:]
-  enable_parallax = false
-  invert_parallax = false
-  animated_offset_x = 0
-  animated_offset_y = 0
-  load_once_per_session = false
-  layer_hidden_in_editor = false
-  advanced_rotation_mode = false
-  advanced_vertical_tilt_mode = false
-  advanced_horizontal_tilt_mode = false
-  should_be_affected_by_decoration_overlays = true
-  in_editor_color = #FFC800FF
-  advanced_posx = -2147483648
-  advanced_posy = -2147483648
-  advanced_width = -2147483648
-  advanced_height = -2147483648
-  stretch_x = false
-  stretch_y = false
-  appearance_delay_seconds = 1.0
-  disappearance_delay_seconds = 1.0
-  fade_in_speed = 1.0
-  fade_out_speed = 1.0
-  base_opacity = 1.0
-  parallax_intensity_x = 0.5
-  parallax_intensity_y = 0.5
-  rotation_degrees = 0.0
-  advanced_rotation_degrees = 0.0
-  vertical_tilt_degrees = 0.0
-  advanced_vertical_tilt_degrees = 0.0
-  horizontal_tilt_degrees = 0.0
-  advanced_horizontal_tilt_degrees = 0.0
-  click_sound_volume = 1.0
-  click_sound_channel = master
-  hover_sound_volume = 1.0
-  hover_sound_channel = master
-  label_scale = 0.75
-  label_alignment = centered
-  label_shadow = true
-  nine_slice_border_x = 5
-  nine_slice_border_y = 5
-  nine_slice_slider_handle_border_x = 5
-  nine_slice_slider_handle_border_y = 5
-  unhover_sound_volume = 1.0
-  unhover_sound_channel = master
-  automated_button_clicks = 0
-  is_hidden = false
 }
 
 vanilla_button {
