@@ -22,7 +22,7 @@ public final class Humo {
         for (Player p : mc.level.players()) {
             if (!Portadores.PUESTOS.contains(p.getUUID()) || p.isInvisible()) continue;
             if ((p.tickCount + p.getId()) % 9 != 0) continue;
-            if (Portadores.de(p.getUUID()).variante() != 0) continue;   // solo con la pipa
+            if (Portadores.de(p.getUUID()).variante() != 0 || Portadores.de(p.getUUID()).malo()) continue;   // solo con la pipa (Embarraman no fuma)
             float k = Portadores.de(p.getUUID()).escala();
             // el humo es de tamaño fijo: en una rana pequeña le taparía la cara; y bailando la pipa no está donde se calcula
             if (k < 0.75f || BailesRana.de(p, 0f) != null) continue;
