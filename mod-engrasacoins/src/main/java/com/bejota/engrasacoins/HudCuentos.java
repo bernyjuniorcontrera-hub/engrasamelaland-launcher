@@ -143,16 +143,18 @@ public final class HudCuentos {
     /** Efectos: en fila desde la esquina de abajo a la izquierda; si no caben, otra fila encima. */
     private static void efectos(GuiGraphics g, Player p) {
         Minecraft mc = Minecraft.getInstance();
-        List<MobEffectInstance> l = new ArrayList<>();
-        for (MobEffectInstance e : p.getActiveEffects()) if (e.showIcon()) l.add(e);
+        List<MobEffectInstance> l = new ArrayList<>(p.getActiveEffects());
         if (l.isEmpty()) return;
         l.sort(Comparator.comparingInt((MobEffectInstance e) -> e.isInfiniteDuration() ? Integer.MAX_VALUE : e.getDuration()).reversed());
         int x = 6, y = g.guiHeight() - 23 - Cliente.Juego.SUBIR, tope = g.guiWidth() / 2 - 174;
+        boolean primera = true;
         for (MobEffectInstance e : l) {
             int s = e.getDuration() / 20;
             String t = e.isInfiniteDuration() ? "∞" : s >= 3600 ? s / 3600 + "h" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
             int w = 36 + mc.font.width(t);
-            if (x > 6 && x + w > tope) { x = 6; y -= 26; }
+            // no cabe al lado de la armadura (interfaz grande): una encima de otra
+            if (x + w > tope && (x > 6 || primera)) { x = 6; y -= 26; }
+            primera = false;
             boolean acaba = !e.isInfiniteDuration() && s < 10 && (net.minecraft.Util.getMillis() / 400) % 2 == 0;
             Placa.pintar(g, x, y, w, 24, 0, 1);
             g.fill(x + 24, y + 4, x + 25, y + 20, 0xFF180A05);
