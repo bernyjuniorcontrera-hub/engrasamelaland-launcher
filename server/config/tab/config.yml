@@ -14,7 +14,7 @@ header-footer:
         - "&f\ue013"
       footer:
         - "&f\ue013"
-        - "&#FFE286%online%&#FFF0CE de &#FFE28620&#FFF0CE en el server"
+        - "&#FFF0CEJugadores activos: &#FFE286%online%"
         - "&#FFF0CE%time%   &#ECA632-   &#FFF0CEPing &#FFE286%ping%"
 
 # https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Tablist-name-formatting
