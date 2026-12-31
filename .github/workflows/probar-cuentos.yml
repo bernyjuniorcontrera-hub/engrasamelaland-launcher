@@ -112,6 +112,7 @@ jobs:
             for m in gold:2 silver:5 copper:7; do c "execute at Prueba run summon minecraft:item ~ ~0.5 ~ {Item:{id:\"treasure2:${m%:*}_coin\",count:${m#*:}}}" 1; done; sleep 2; foto 2-hud
             c 'item replace entity Prueba weapon.offhand with minecraft:shield'; c 'item replace entity Prueba weapon.mainhand with minecraft:bow'; c 'tp Prueba 10.5 200 3.5 35 5' 4; foto 3-mano-izquierda
             c 'bossbar add prueba:jefe "Jefe de prueba"'; c 'bossbar set prueba:jefe players @a'; c 'bossbar set prueba:jefe color pink'; c 'bossbar set prueba:jefe value 70' 5; foto 4-jefe
+            xdotool key Escape; sleep 4; foto 5-pausa; xdotool key Escape; sleep 2; c 'tp Prueba 10.5 200 3.5 75 5' 4; foto 6-mapa-girado
           fi
           c 'neoforge tps' 3; p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "server rss $(ps -o rss= -p $p)" | tee /tmp/l/medidas.txt; echo "cliente rss $(ps -o rss= -p $(pgrep -f BejotaLauncher | tail -1))" | tee -a /tmp/l/medidas.txt
           c 'stop' 15
