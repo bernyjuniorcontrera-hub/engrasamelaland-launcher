@@ -50,7 +50,10 @@ jobs:
             c 'forceload add 0 0 31 31' 8
             c 'fill 0 199 0 20 199 20 minecraft:stone'; c 'fill 4 200 12 9 204 12 minecraft:glass'; c 'fill 11 200 12 16 204 12 minecraft:glass_pane'; c 'fill 4 200 13 16 200 13 minecraft:bookshelf'
             c 'effect give Prueba minecraft:night_vision infinite 0 true'; c 'tp Prueba 10.5 200 3.5 0 0' 45; foto 2-vidrio
-            sleep 25; foto 3-vidrio
+            sleep 5; foto 3-brujula
+            c 'gamemode survival Prueba'; c 'summon minecraft:zombie 10.5 200 10.5 {NoAI:1b,PersistenceRequired:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}' 12; foto 4-zombi-delante
+            c 'summon minecraft:zombie 2.5 200 3.5 {NoAI:1b,PersistenceRequired:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}'; c 'tp @e[type=minecraft:zombie,limit=1,sort=nearest,x=10.5,y=200,z=10.5] 10.5 200 18.5' 12; foto 5-zombi-lado
+            c 'bossbar add prueba:jefe "Jefe de prueba"'; c 'bossbar set prueba:jefe players @a' 8; foto 6-con-jefe
           fi
           c 'neoforge tps' 3; p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "server rss $(ps -o rss= -p $p)" | tee /tmp/l/medidas.txt; echo "cliente rss $(ps -o rss= -p $(pgrep -f BejotaLauncher | tail -1))" | tee -a /tmp/l/medidas.txt
           c 'stop' 15
