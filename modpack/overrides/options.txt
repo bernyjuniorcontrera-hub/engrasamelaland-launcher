@@ -48,7 +48,7 @@ mouseSensitivity:0.5
 damageTiltStrength:1.0
 highContrast:false
 narratorHotkey:true
-resourcePacks:["vanilla","fabric","file/Engrasamelaland-botones.zip","file/Engrasamelaland-xp.zip"]
+resourcePacks:["vanilla","fabric","continuity:default","continuity:glass_pane_culling_fix","file/Engrasamelaland-botones.zip","file/Engrasamelaland-xp.zip"]
 incompatibleResourcePacks:[]
 lastServer:
 lang:es_mx

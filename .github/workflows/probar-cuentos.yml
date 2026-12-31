@@ -10,7 +10,7 @@ permissions:
 jobs:
   server:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,39 +19,45 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Armar
         run: node scripts/armar-servidor.mjs . /tmp/paquete
-      - name: Arrancar y probar
+      - name: Preparar el juego con el código del launcher
         run: |
-          NEO=$(jq -r .neoforgeVersion modpack/config.json)
-          mkdir -p /tmp/prueba && cd /tmp/prueba
+          npm ci --ignore-scripts > /dev/null 2>&1
+          node scripts/abrir-juego-prueba.js instalar | tail -5
+      - name: Server y jugador de prueba
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libopenal1 > /dev/null
+          NEO=$(jq -r .neoforgeVersion modpack/config.json); REPO=$PWD
+          mkdir -p /tmp/prueba /tmp/l && cd /tmp/prueba
           curl -fsSL -o inst.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
           java -jar inst.jar --installServer > /dev/null
           cp -r /tmp/paquete/* .
           echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-name=world\nmax-tick-time=-1\nview-distance=10\nsimulation-distance=6\n' > server.properties
-          echo "-Xmx8G" > user_jvm_args.txt
-          mkfifo consola; sleep 2000 > consola &
-          (timeout 1900 ./run.sh nogui < consola > log.txt 2>&1 &)
-          for i in $(seq 1 180); do
-            grep -q 'Done (' log.txt && break
-            grep -qE 'Crash report saved|Failed to start the minecraft server|Mod loading failed|ModLoadingException' log.txt && break
-            sleep 5
-          done
-          mem() { p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "MEM $1 heap: $(jcmd $p GC.heap_info 2>/dev/null | grep -oE 'used [0-9]+K' | head -1) rss: $(ps -o rss= -p $p)" | tee -a medidas.txt; }
-          if grep -q 'Done (' log.txt; then
-            c() { echo "$1" > consola; sleep "${2:-3}"; }
-            p=$(pgrep -f 'neoforge.*nogui' | tail -1); jcmd $p GC.run >/dev/null; sleep 5; mem arranque
-            c 'datapack list'
-            for k in 1 2 3 4 5 6 7 8; do c "summon minecraft:villager 0 200 0 {NoAI:1b,Invulnerable:1b,Tags:[\"engrasa_mercader\"],VillagerData:{profession:\"minecraft:cartographer\",level:5,type:\"minecraft:plains\"}}" 1; c "function engrasa:mercado/oferta_$k" 1; c 'data get entity @e[tag=engrasa_mercader,limit=1] Offers.Recipes[].sell.id' 1; c 'kill @e[tag=engrasa_mercader]' 1; done
-            c 'execute in minecraft:overworld run chunky radius 700'; c 'chunky start' 1; S=$(date +%s)
-            for i in $(seq 1 60); do sleep 10; [ $((i%6)) = 0 ] && mem "generando $((i*10))s"; grep -qE 'Task finished' log.txt && break; done
-            echo "GENERACION $(( $(date +%s) - S ))s" | tee -a medidas.txt
-            jcmd $p GC.run >/dev/null; sleep 20; mem final; c 'neoforge tps' 4; c 'save-all flush' 15; c stop 25
+          printf 'online-mode=false\nlevel-name=world\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\n' > server.properties
+          echo "-Xmx5G" > user_jvm_args.txt
+          mkfifo consola; sleep 3000 > consola &
+          (timeout 2900 ./run.sh nogui < consola > log.txt 2>&1 &)
+          for i in $(seq 1 120); do grep -qE 'Done \(|Crash report saved|Failed to start|ModLoadingException' log.txt && break; sleep 5; done
+          grep -q 'Done (' log.txt || exit 1
+          c() { echo "$1" > consola; sleep "${2:-2}"; }
+          export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
+          Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 3
+          (cd $REPO && timeout 2400 node scripts/abrir-juego-prueba.js abrir > /tmp/l/cliente.log 2>&1 &)
+          foto() { import -window root "/tmp/l/$1.png" 2>/dev/null || true; }
+          for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
+          if grep -q 'Prueba joined the game' log.txt; then
+            sleep 60; foto 1-entrada
+            c 'gamemode creative Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'
+            c 'forceload add 0 0 31 31' 8
+            c 'fill 0 199 0 20 199 20 minecraft:stone'; c 'fill 4 200 12 9 204 12 minecraft:glass'; c 'fill 11 200 12 16 204 12 minecraft:glass_pane'; c 'fill 4 200 13 16 200 13 minecraft:bookshelf'
+            c 'effect give Prueba minecraft:night_vision infinite 0 true'; c 'tp Prueba 10.5 200 3.5 0 0' 45; foto 2-vidrio
+            sleep 25; foto 3-vidrio
           fi
-          grep -E 'Done \(|requires|Missing' log.txt | head; cat medidas.txt || true
-          grep -q 'Done (' log.txt
-      - name: Guardar registro
+          c 'neoforge tps' 3; p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "server rss $(ps -o rss= -p $p)" | tee /tmp/l/medidas.txt; echo "cliente rss $(ps -o rss= -p $(pgrep -f BejotaLauncher | tail -1))" | tee -a /tmp/l/medidas.txt
+          c 'stop' 15
+          grep -q 'Prueba joined the game' log.txt
+      - name: Guardar registro y capturas
         if: always()
         run: |
-          mkdir -p /tmp/l && cd /tmp/l; cp /tmp/prueba/log.txt /tmp/prueba/medidas.txt /tmp/paquete/MODS-DEL-PAQUETE.txt . || true; cp /tmp/prueba/crash-reports/* . 2>/dev/null || true
+          mkdir -p /tmp/l && cd /tmp/l; cp /tmp/prueba/log.txt /tmp/paquete/MODS-DEL-PAQUETE.txt . || true; cp /tmp/juego/game/logs/latest.log cliente-latest.log || true; cp /tmp/prueba/crash-reports/* /tmp/juego/game/crash-reports/* . 2>/dev/null || true
           git init -q && git checkout -q -b cuentos-log && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm "log $GITHUB_SHA"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" cuentos-log
