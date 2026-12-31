@@ -8,13 +8,19 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "pattern": [
-  " F ",
-  "FFF",
+  " C ",
+  "FEF",
   " B "
  ],
  "key": {
+  "C": {
+   "item": "engrasacoins:corazon_brasa"
+  },
   "F": {
    "item": "engrasacoins:fragmento_brasa"
+  },
+  "E": {
+   "item": "minecraft:netherite_sword"
   },
   "B": {
    "item": "minecraft:blaze_rod"
