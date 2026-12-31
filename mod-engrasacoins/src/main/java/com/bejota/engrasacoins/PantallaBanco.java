@@ -46,8 +46,8 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
             boolean encima = isHoveredOrFocused();
             if (flecha) {   // triángulo blanco, como en la referencia
                 int cx = x + w / 2, col = encima ? 0xFF7FF6FF : 0xFFEDEFF4;
-                for (int i = 0; i < 5; i++) {
-                    int yy = arriba ? y + 2 + i : y + h - 3 - i;
+                for (int i = 0; i < 5; i++) {          // ▲ punta arriba, ▼ punta abajo
+                    int yy = arriba ? y + 6 - i : y + 2 + i;
                     g.fill(cx - 5 + i, yy, cx + 5 - i, yy + 1, col);
                 }
                 return;
