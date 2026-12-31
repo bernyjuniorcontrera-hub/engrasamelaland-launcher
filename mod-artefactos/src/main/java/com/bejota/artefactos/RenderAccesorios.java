@@ -189,28 +189,36 @@ public final class RenderAccesorios {
             c.body.visible = c.head.visible = c.rightArm.visible = c.leftArm.visible = c.rightLeg.visible = c.leftLeg.visible = true;
             c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
             boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
-            if (!abierta) return;                                // el faldón de la espalda solo sale al planear
+            if (abierta && desde < 0) desde = p.tickCount;
+            if (!abierta) { desde = -1; return; }
+            // sombrilla: 10 paños de tela que se abren desde arriba de la cabeza (cerrados apuntan arriba, abiertos forman la cúpula)
+            float k = Mth.clamp((p.tickCount - desde + pt) / 6F, 0F, 1F);
+            k = 1F - (1F - k) * (1F - k) * (1F - k);
+            float incl = Mth.lerp(k, 80F, -26F) + Mth.sin((p.tickCount + pt) * 0.5F) * 2F * k;
+            float giro = (p.tickCount + pt) * 3F;
             ps.pushPose();
-            if (!p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) ps.translate(0.0F, -0.053125F, 0.06875F);
-            ps.translate(0.0F, 0.0F, 0.125F);
-            double d0 = Mth.lerp(pt, p.xCloakO, p.xCloak) - Mth.lerp(pt, p.xo, p.getX());
-            double d1 = Mth.lerp(pt, p.yCloakO, p.yCloak) - Mth.lerp(pt, p.yo, p.getY());
-            double d2 = Mth.lerp(pt, p.zCloakO, p.zCloak) - Mth.lerp(pt, p.zo, p.getZ());
-            float f = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot);
-            double d3 = Mth.sin(f * ((float) Math.PI / 180F)), d4 = -Mth.cos(f * ((float) Math.PI / 180F));
-            float f1 = Mth.clamp((float) d1 * 10.0F, -6.0F, 32.0F);
-            float f2 = Mth.clamp((float) (d0 * d3 + d2 * d4) * 100.0F, 0.0F, 150.0F);
-            float f3 = Mth.clamp((float) (d0 * d4 - d2 * d3) * 100.0F, -20.0F, 20.0F);
-            float bob = Mth.lerp(pt, p.oBob, p.bob);
-            f1 += Mth.sin(Mth.lerp(pt, p.walkDistO, p.walkDist) * 6.0F) * 32.0F * bob;
-            if (p.isCrouching()) f1 += 25.0F;
-            if (abierta) f2 = Math.max(f2, 150.0F + Mth.sin((p.tickCount + pt) * 0.9F) * 10.0F);   // abierta: casi horizontal, ondeando
-            ps.mulPose(Axis.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
-            ps.mulPose(Axis.ZP.rotationDegrees(f3 / 2.0F));
-            ps.mulPose(Axis.YP.rotationDegrees(180.0F - f3 / 2.0F));
-            if (abierta) ps.scale(1.9F, 1.15F, 1.0F);                       // se extiende hacia los lados como unas alas
-            modelo().render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
+            c.body.translateAndRotate(ps);
+            ps.translate(0, -0.95F, 0);
+            for (int i = 0; i < 10; i++) {
+                ps.pushPose();
+                ps.mulPose(Axis.YP.rotationDegrees(giro + i * 36F));
+                ps.mulPose(Axis.XP.rotationDegrees(incl));
+                ps.translate(0, i * 0.002F, 0);
+                pano().render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
+                ps.popPose();
+            }
             ps.popPose();
+        }
+
+        private static long desde = -1;
+        private ModelPart pano;
+
+        private ModelPart pano() {
+            if (pano != null) return pano;
+            MeshDefinition md = new MeshDefinition();
+            md.getRoot().addOrReplaceChild("pano", CubeListBuilder.create().texOffs(24, 40).addBox(-5.0F, 0.0F, 0.0F, 10.0F, 0.0F, 16.0F), PartPose.ZERO);
+            pano = LayerDefinition.create(md, 64, 64).bakeRoot();
+            return pano;
         }
     }
 }
