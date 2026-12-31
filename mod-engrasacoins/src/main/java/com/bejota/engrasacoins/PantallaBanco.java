@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Banco de Villa Engrasa, con el estilo propio de las interfaces del servidor: blancos y grises sobre fondo oscuro,
  * sin neones ni marcos metálicos. De la referencia solo se toma la idea: elegir cuánto sacar de cada moneda y un botón.
+ * Cambiar monedas (9 cobre por 1 plata, etc.) lo hace el Banquero, comerciando con él.
  * Cada moneda es una tarjeta: clic izquierdo suma, clic derecho resta, la rueda del ratón también, con Mayús de 10 en 10.
  */
 public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
@@ -23,7 +24,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     public PantallaBanco(MenuBanco menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         imageWidth = 232;
-        imageHeight = 278;
+        imageHeight = 226;
         inventoryLabelY = MenuBanco.INV_Y - 11;
         inventoryLabelX = 20;
     }
@@ -47,26 +48,6 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         }
     }
 
-    /** Botón de cambio: "9 [moneda] → 1 [moneda]" con las monedas dibujadas, para que se entienda solo. */
-    private class Cambio extends Pildora {
-        private final int de, a, nDe, nA;
-        Cambio(int x, int y, int de, int a, int id) {
-            super(x, y, 100, "", false, () -> click(id));
-            this.de = de; this.a = a; this.nDe = de < a ? 9 : 1; this.nA = de < a ? 1 : 9;
-            setHeight(18);
-        }
-        @Override
-        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
-            super.renderWidget(g, mx, my, pt);
-            int x = getX() + 8, y = getY() + 1;
-            g.drawString(font, String.valueOf(nDe), x, y + 5, TEXTO, false);
-            g.renderItem(new ItemStack(Monedas.item(de)), x + 8, y);
-            g.drawString(font, "→", x + 30, y + 5, TEXTO_2, false);
-            g.drawString(font, String.valueOf(nA), x + 44, y + 5, TEXTO, false);
-            g.renderItem(new ItemStack(Monedas.item(a)), x + 52, y);
-        }
-    }
-
     private void click(int id) { if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
 
     @Override
@@ -75,11 +56,6 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         int x = leftPos, y = topPos;
         addRenderableWidget(new Pildora(x + 150, y + 86, 72, "Sacar", true, this::sacar));
         addRenderableWidget(new Pildora(x + 176, y + MenuBanco.RANURA_Y + 1, 46, "Todas", false, () -> click(MenuBanco.DEPOSITAR_TODAS)));
-        // cambiar dentro de la cuenta: arriba de abajo a arriba, abajo al revés
-        addRenderableWidget(new Cambio(x + 10, y + 140, 0, 1, MenuBanco.SUBIR + 1));
-        addRenderableWidget(new Cambio(x + 122, y + 140, 1, 2, MenuBanco.SUBIR + 2));
-        addRenderableWidget(new Cambio(x + 10, y + 161, 1, 0, MenuBanco.BAJAR + 1));
-        addRenderableWidget(new Cambio(x + 122, y + 161, 2, 1, MenuBanco.BAJAR + 2));
     }
 
     private void sacar() {
@@ -128,7 +104,6 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         g.fill(x, y + 3, x + 1, y + h - 3, LINEA); g.fill(x + w - 1, y + 3, x + w, y + h - 3, LINEA);
         g.fill(x + 10, y + 22, x + w - 10, y + 23, 0x26FFFFFF);                         // línea bajo el título
         g.fill(x + 10, y + 105, x + w - 10, y + 106, 0x1AFFFFFF);                       // sacar | meter
-        g.fill(x + 10, y + 129, x + w - 10, y + 130, 0x1AFFFFFF);                       // meter | cambiar
         int sobre = tarjeta(mx, my);
         for (int c = 0; c < 3; c++) {
             int t = 2 - c, tx = x + 10 + c * (TARJ_W + 7), ty = y + TARJ_Y;
@@ -166,7 +141,6 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         long sale = (long) pedir[0] + pedir[1] * 9L + pedir[2] * 81L;
         g.drawString(font, sale > 0 ? "Sacas " + sale + " cobre" : "Toca una moneda", 12, 90, TEXTO_2, false);
         g.drawString(font, "Meter monedas →", MenuBanco.RANURA_X - 6 - font.width("Meter monedas →"), MenuBanco.RANURA_Y + 5, TEXTO, false);
-        g.drawString(font, "Cambiar monedas de tu cuenta", 12, 132 - 1, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO_2, false);
     }
 

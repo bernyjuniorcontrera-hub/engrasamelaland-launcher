@@ -90,7 +90,12 @@ public final class Aldeanos {
                 v.setCustomName(Component.literal(nombre(oficio)).withStyle(ChatFormatting.WHITE));
                 v.setCustomNameVisible(true);
                 MerchantOffers ofertas = new MerchantOffers();
-                // el banquero ya no cambia monedas sueltas: solo el mostrador del banco cambia, con el dinero guardado
+                if (oficio.equals("banquero")) {   // el banquero cambia monedas: 9 de una por 1 de la siguiente y al revés
+                    ofertas.add(oferta(0, 9, 1, 1));
+                    ofertas.add(oferta(1, 1, 0, 9));
+                    ofertas.add(oferta(1, 9, 2, 1));
+                    ofertas.add(oferta(2, 1, 1, 9));
+                }
                 v.setOffers(ofertas);
                 level.addFreshEntity(v);
                 n++;
@@ -131,7 +136,7 @@ public final class Aldeanos {
 
     private static String saludo(String oficio, int q) {
         String[][] f = {
-                {"banquero", "Guarda tus monedas en el mostrador: lo del banco nunca se pierde.", "Los cambios de monedas se hacen en el mostrador, con lo que tengas guardado."},
+                {"banquero", "Guarda tus monedas en el mostrador: lo del banco nunca se pierde.", "¿Quieres cambiar monedas? Comercia conmigo."},
                 {"tabernero", "¡Bienvenido! Pronto tendré algo bueno para ti.", "Siéntate donde quieras, la casa invita a la charla."},
                 {"herrero", "El yunque está caliente. Vuelve pronto.", "Buen acero, buen viaje."},
                 {"granjero", "Este año la cosecha viene buena.", "¿Has visto qué trigo más alto?"},
