@@ -17,13 +17,13 @@ import net.minecraft.world.item.ItemStack;
 public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     private static final int FONDO = 0xEE101114, LINEA = 0x59FFFFFF, TARJETA = 0x14FFFFFF, TARJETA_ENCIMA = 0x26FFFFFF,
             BLANCO = 0xFFFFFFFF, TEXTO = 0xFFFFFF, TEXTO_2 = 0xA9ADB5, CASILLA = 0xFF1B1C21;
-    private static final int TARJ_Y = 30, TARJ_W = 64, TARJ_H = 54;
+    private static final int TARJ_Y = 28, TARJ_W = 64, TARJ_H = 54;
     private final int[] pedir = new int[3];
 
     public PantallaBanco(MenuBanco menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         imageWidth = 232;
-        imageHeight = 224;
+        imageHeight = 266;
         inventoryLabelY = MenuBanco.INV_Y - 11;
         inventoryLabelX = 20;
     }
@@ -47,16 +47,39 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         }
     }
 
+    /** Botón de cambio: "9 [moneda] → 1 [moneda]" con las monedas dibujadas, para que se entienda solo. */
+    private class Cambio extends Pildora {
+        private final int de, a, nDe, nA;
+        Cambio(int x, int y, int de, int a, int id) {
+            super(x, y, 100, "", false, () -> click(id));
+            this.de = de; this.a = a; this.nDe = de < a ? 9 : 1; this.nA = de < a ? 1 : 9;
+            setHeight(18);
+        }
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+            super.renderWidget(g, mx, my, pt);
+            int x = getX() + 8, y = getY() + 1;
+            g.drawString(font, String.valueOf(nDe), x, y + 5, TEXTO, false);
+            g.renderItem(new ItemStack(Monedas.item(de)), x + 8, y);
+            g.drawString(font, "→", x + 30, y + 5, TEXTO_2, false);
+            g.drawString(font, String.valueOf(nA), x + 44, y + 5, TEXTO, false);
+            g.renderItem(new ItemStack(Monedas.item(a)), x + 52, y);
+        }
+    }
+
     private void click(int id) { if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
 
     @Override
     protected void init() {
         super.init();
         int x = leftPos, y = topPos;
-        addRenderableWidget(new Pildora(x + 150, y + 88, 72, "Sacar", true, this::sacar));
-        addRenderableWidget(new Pildora(x + 176, y + MenuBanco.RANURA_Y + 1, 46, "Todo", false, () -> click(MenuBanco.DEPOSITAR_TODAS)));
-        addRenderableWidget(new Pildora(x + 10, y + MenuBanco.RANURA_Y + 1, 54, "9 → 1", false, () -> click(MenuBanco.SUBIR + (hasShiftDown() ? 2 : 1))));
-        addRenderableWidget(new Pildora(x + 68, y + MenuBanco.RANURA_Y + 1, 54, "1 → 9", false, () -> click(MenuBanco.BAJAR + (hasShiftDown() ? 2 : 1))));
+        addRenderableWidget(new Pildora(x + 150, y + 86, 72, "Sacar", true, this::sacar));
+        addRenderableWidget(new Pildora(x + 176, y + MenuBanco.RANURA_Y + 1, 46, "Todas", false, () -> click(MenuBanco.DEPOSITAR_TODAS)));
+        // cambiar dentro de la cuenta: arriba de abajo a arriba, abajo al revés
+        addRenderableWidget(new Cambio(x + 10, y + 140, 0, 1, MenuBanco.SUBIR + 1));
+        addRenderableWidget(new Cambio(x + 122, y + 140, 1, 2, MenuBanco.SUBIR + 2));
+        addRenderableWidget(new Cambio(x + 10, y + 160, 1, 0, MenuBanco.BAJAR + 1));
+        addRenderableWidget(new Cambio(x + 122, y + 160, 2, 1, MenuBanco.BAJAR + 2));
     }
 
     private void sacar() {
@@ -104,6 +127,8 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         g.fill(x + 3, y, x + w - 3, y + 1, LINEA); g.fill(x + 3, y + h - 1, x + w - 3, y + h, LINEA);
         g.fill(x, y + 3, x + 1, y + h - 3, LINEA); g.fill(x + w - 1, y + 3, x + w, y + h - 3, LINEA);
         g.fill(x + 10, y + 22, x + w - 10, y + 23, 0x26FFFFFF);                         // línea bajo el título
+        g.fill(x + 10, y + 105, x + w - 10, y + 106, 0x1AFFFFFF);                       // sacar | meter
+        g.fill(x + 10, y + 129, x + w - 10, y + 130, 0x1AFFFFFF);                       // meter | cambiar
         int sobre = tarjeta(mx, my);
         for (int c = 0; c < 3; c++) {
             int t = 2 - c, tx = x + 10 + c * (TARJ_W + 7), ty = y + TARJ_Y;
@@ -139,8 +164,9 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
             g.drawString(font, s, 10 + c * (TARJ_W + 7) + TARJ_W - 4 - font.width(s), TARJ_Y + 4, TEXTO, false);
         }
         long sale = (long) pedir[0] + pedir[1] * 9L + pedir[2] * 81L;
-        g.drawString(font, sale > 0 ? "Sacas " + sale + " cobre" : "Toca una moneda", 12, 92, TEXTO_2, false);
-        g.drawString(font, "Meter", MenuBanco.RANURA_X - 2 - font.width("Meter") - 3, MenuBanco.RANURA_Y + 4, TEXTO_2, false);
+        g.drawString(font, sale > 0 ? "Sacas " + sale + " cobre" : "Toca una moneda", 12, 90, TEXTO_2, false);
+        g.drawString(font, "Meter: arrastra monedas →", 12, MenuBanco.RANURA_Y + 5, TEXTO, false);
+        g.drawString(font, "Cambiar monedas de tu cuenta", 12, 132 - 1, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO_2, false);
     }
 
@@ -150,10 +176,5 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         renderTooltip(g, mx, my);
         int t = tarjeta(mx, my);
         if (t >= 0) g.renderTooltip(font, Component.literal("Clic: +1 · Clic derecho: −1 · Rueda · Mayús: de 10 en 10"), mx, my);
-        int by = topPos + MenuBanco.RANURA_Y + 1;
-        if (my >= by && my < by + 16) {
-            if (mx >= leftPos + 10 && mx < leftPos + 64) g.renderTooltip(font, Component.literal("Cambiar 9 cobre por 1 plata (Mayús: 9 plata por 1 oro)"), mx, my);
-            if (mx >= leftPos + 68 && mx < leftPos + 122) g.renderTooltip(font, Component.literal("Cambiar 1 plata por 9 cobre (Mayús: 1 oro por 9 plata)"), mx, my);
-        }
     }
 }
