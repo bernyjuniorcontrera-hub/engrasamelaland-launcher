@@ -26,6 +26,20 @@ public final class PantallaEfectos {
     private record Activo(int tipo, long inicio) {}
     private static final List<Activo> ACTIVOS = new ArrayList<>();
     private static PostChain cadena;
+    /** Además del shader propio, un shader de Minecraft unos ticks (como hace Eufonia con los "super secret settings"):
+     *  invertir en el tajo de la espada, manchas en el puñetazo, temblor de imagen al aterrizar, estela al embestir y planear. */
+    private static final java.util.Map<String, PostChain> VANILLA = new java.util.HashMap<>();
+    private static final java.util.Set<String> ROTOS = new java.util.HashSet<>();
+    private static String vanillaDe(int tipo, float t) {
+        return switch (tipo) {
+            case ESPADA -> t < 2 ? "invert" : null;
+            case PUNO -> t < 5 ? "blobs2" : null;
+            case ATERRIZAJE -> t < 10 ? "wobble" : null;
+            case EMBESTIDA -> t < Servidor.DURA + 2 ? "phosphor" : null;
+            case DESPEGUE -> t < 8 ? "deconverge" : null;
+            default -> null;
+        };
+    }
     private static boolean roto = false;
     private static int ancho, alto;
     private static long reloj = 0;
@@ -76,7 +90,7 @@ public final class PantallaEfectos {
                 cadena = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), Artefactos.id("shaders/post/impacto.json"));
                 ancho = alto = -1;
             }
-            if (w != ancho || h != alto) { cadena.resize(w, h); ancho = w; alto = h; }
+            if (w != ancho || h != alto) { cadena.resize(w, h); for (PostChain c2 : VANILLA.values()) c2.resize(w, h); ancho = w; alto = h; }
             cadena.setUniform("Onda", onda);
             cadena.setUniform("Fuerza", fuerza);
             cadena.setUniform("Croma", Math.min(croma, 2.5f));
@@ -93,6 +107,15 @@ public final class PantallaEfectos {
             RenderSystem.disableDepthTest();
             RenderSystem.resetTextureMatrix();
             cadena.process(pt);
+            String otro = ClienteArte.planeando ? "phosphor" : null;
+            for (Activo a : ACTIVOS) { String v = vanillaDe(a.tipo, reloj - a.inicio + pt); if (v != null) { otro = v; break; } }
+            if (otro != null && !ROTOS.contains(otro)) {
+                try {
+                    PostChain c2 = VANILLA.get(otro);
+                    if (c2 == null) { c2 = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("shaders/post/" + otro + ".json")); VANILLA.put(otro, c2); c2.resize(w, h); }
+                    c2.process(pt);
+                } catch (Exception ex) { ROTOS.add(otro); Artefactos.LOG.error("Shader {} no disponible", otro, ex); }
+            }
             mc.getMainRenderTarget().bindWrite(true);
             RenderSystem.enableDepthTest();
         } catch (Exception ex) {
