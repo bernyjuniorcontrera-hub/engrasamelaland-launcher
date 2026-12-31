@@ -175,7 +175,8 @@
     "architectury-api": "13.0.12+neoforge",
     "cloth-config": "15.0.140+neoforge",
     "luminos-additional-lights": "1.0.0",
-    "inventoryhudplus": "3.4.28"
+    "inventoryhudplus": "3.4.28",
+    "sound": "2.4.22+lts+1.21.1-neoforge"
   },
   "localMods": [
     {

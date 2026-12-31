@@ -5,14 +5,16 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { Installer } = require('../src/installer');
-const { buildMrpack, reportMarkdown } = require('../src/packbuilder');
+const { buildMrpack } = require('../src/packbuilder');
 const auth = require('../src/auth');
 const ROOT = '/tmp/juego';
 const MR = path.join(ROOT, 'prueba.mrpack');
 (async () => {
   if (process.argv[2] === 'instalar') {
     const r = await buildMrpack({ modpackDir: path.join(__dirname, '../modpack'), info: {}, outFile: MR, onStatus: () => {} });
-    console.log(reportMarkdown(r.cfg, r.report).slice(-1500));
+    fs.mkdirSync('/tmp/l', { recursive: true });
+    fs.writeFileSync('/tmp/l/versiones.json', JSON.stringify(r.report, null, 1));
+    if (r.report.missing.length) console.log('FALTAN', r.report.missing);
   }
   const inst = new Installer(ROOT, () => {});
   const mr = Installer.readMrpack(MR);
