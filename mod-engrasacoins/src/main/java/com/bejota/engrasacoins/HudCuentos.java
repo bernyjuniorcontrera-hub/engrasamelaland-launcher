@@ -117,7 +117,8 @@ public final class HudCuentos {
         if (oculto(mc)) return;
         Player p = mc.player;
         if (!p.isSpectator()) { armadura(g, p); efectos(g, p); }
-        if (Config.MARCO_MINIMAPA.get() && !(Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) minimapa(g, p);   // con un inventario abierto va ahí la lista de JEI
+        var abierta = Minecraft.getInstance().screen;   // Xaero esconde el mapa con cualquier pantalla menos el chat: el marco también
+        if (Config.MARCO_MINIMAPA.get() && (abierta == null || abierta instanceof net.minecraft.client.gui.screens.ChatScreen)) minimapa(g, p);
         if (Config.BRUJULA.get()) brujula(g, d, mc, p);
     }
 
