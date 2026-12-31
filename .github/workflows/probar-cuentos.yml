@@ -48,6 +48,8 @@ jobs:
           for i in $(seq 1 120); do grep -qE 'Done \(|Crash report saved|Failed to start|ModLoadingException' log.txt && break; sleep 5; done
           grep -q 'Done (' log.txt || exit 1
           c() { echo "$1" > consola; sleep "${2:-2}"; }
+          c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
+          for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
@@ -59,7 +61,6 @@ jobs:
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada
             c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'
-            c 'forceload add 0 0 31 31' 6; c 'fill 0 199 0 20 199 20 minecraft:grass_block'
             c 'gamemode survival Prueba'; c 'clear Prueba'; c 'tp Prueba 10.5 200 3.5 0 5'
             c 'item replace entity Prueba armor.head with minecraft:iron_helmet[damage=20]'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate[damage=200]'
             c 'item replace entity Prueba armor.legs with minecraft:iron_leggings'; c 'item replace entity Prueba armor.feet with minecraft:leather_boots[damage=50]'
