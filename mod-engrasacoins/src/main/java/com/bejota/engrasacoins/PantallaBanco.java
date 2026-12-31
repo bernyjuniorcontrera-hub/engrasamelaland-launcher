@@ -53,7 +53,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     protected void init() {
         super.init();
         int x = leftPos, y = topPos;
-        addRenderableWidget(new Pildora(x + 132, y + 88, 90, "Sacar", true, this::sacar));
+        addRenderableWidget(new Pildora(x + 150, y + 88, 72, "Sacar", true, this::sacar));
         addRenderableWidget(new Pildora(x + 176, y + MenuBanco.RANURA_Y + 1, 46, "Todo", false, () -> click(MenuBanco.DEPOSITAR_TODAS)));
         addRenderableWidget(new Pildora(x + 10, y + MenuBanco.RANURA_Y + 1, 54, "9 → 1", false, () -> click(MenuBanco.SUBIR + (hasShiftDown() ? 2 : 1))));
         addRenderableWidget(new Pildora(x + 68, y + MenuBanco.RANURA_Y + 1, 54, "1 → 9", false, () -> click(MenuBanco.BAJAR + (hasShiftDown() ? 2 : 1))));
@@ -130,16 +130,16 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, "Banco de Villa Engrasa", 12, 9, TEXTO, false);
+        g.drawString(font, "Banco", 12, 9, TEXTO, false);
         long cuenta = (long) menu.saldo(0) + menu.saldo(1) * 9L + menu.saldo(2) * 81L;
-        String total = cuenta + " cobre en cuenta";
+        String total = "Total: " + cuenta + " cobre";
         g.drawString(font, total, imageWidth - 12 - font.width(total), 9, TEXTO_2, false);
         for (int c = 0; c < 3; c++) {   // lo que hay de cada moneda, en la esquina de su tarjeta
             int t = 2 - c; String s = String.valueOf(menu.saldo(t));
             g.drawString(font, s, 10 + c * (TARJ_W + 7) + TARJ_W - 4 - font.width(s), TARJ_Y + 4, TEXTO, false);
         }
         long sale = (long) pedir[0] + pedir[1] * 9L + pedir[2] * 81L;
-        g.drawString(font, sale > 0 ? "Vas a sacar " + sale + " cobre" : "Toca una moneda para elegir", 12, 92, TEXTO_2, false);
+        g.drawString(font, sale > 0 ? "Sacas " + sale + " cobre" : "Toca una moneda", 12, 92, TEXTO_2, false);
         g.drawString(font, "Meter", MenuBanco.RANURA_X - 2 - font.width("Meter") - 3, MenuBanco.RANURA_Y + 4, TEXTO_2, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO_2, false);
     }
