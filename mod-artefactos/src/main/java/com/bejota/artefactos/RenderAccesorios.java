@@ -82,16 +82,27 @@ public final class RenderAccesorios {
         return piernas;
     }
 
-    /** Capucha puesta en la cabeza (con forro oscuro) y el cuello de la capa con su broche. */
+    /** Túnica de ceniza (como las túnicas de Iron's Spells): capucha con forro y pico, túnica con cinturón de soga,
+     *  faldón hasta las rodillas en cada pierna (se mueve al andar) y mangas con puño ancho. */
     static HumanoidModel<LivingEntity> cuello() {
         if (cuello == null) cuello = modelo(64, r -> {
             r.addOrReplaceChild("head", CubeListBuilder.create()
-                    .texOffs(0, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.85F))
-                    .texOffs(32, 48).addBox(-4, -8, -4, 8, 8, 8, d(0.55F))
-                    .texOffs(0, 40).addBox(-4, -7.9F, 4.33F, 8, 2, 2, d(0.84F)), PartPose.ZERO);
+                    .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8, d(0.85F))
+                    .texOffs(32, 0).addBox(-4, -8, -4, 8, 8, 8, d(0.55F))
+                    .texOffs(0, 16).addBox(-4, -7.9F, 4.33F, 8, 2, 2, d(0.84F)), PartPose.ZERO);
             r.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, 32).addBox(-4.5F, -0.5F, -2.5F, 9, 2, 5, d(0.15F))
-                    .texOffs(30, 32).addBox(-1, 0, -3.2F, 2, 2, 1), PartPose.ZERO);
+                    .texOffs(0, 20).addBox(-4.5F, -0.3F, -2.5F, 9, 13, 5, d(0.25F))
+                    .texOffs(24, 16).addBox(-1, 0.4F, -3.15F, 2, 2, 1), PartPose.ZERO);
+            r.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                    .texOffs(44, 20).addBox(-3, -2, -2, 4, 6, 4, d(0.45F))
+                    .texOffs(44, 30).addBox(-3.5F, 2.5F, -2.5F, 5, 2, 5, d(0.15F)), PartPose.offset(-5, 2, 0));
+            r.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror()
+                    .texOffs(44, 20).addBox(-1, -2, -2, 4, 6, 4, d(0.45F))
+                    .texOffs(44, 30).addBox(-1.5F, 2.5F, -2.5F, 5, 2, 5, d(0.15F)), PartPose.offset(5, 2, 0));
+            r.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                    .texOffs(28, 20).addBox(-2, -0.5F, -2, 4, 7, 4, d(0.6F)), PartPose.offset(-1.9F, 12, 0));
+            r.addOrReplaceChild("left_leg", CubeListBuilder.create().mirror()
+                    .texOffs(28, 20).addBox(-2, -0.5F, -2, 4, 7, 4, d(0.6F)), PartPose.offset(1.9F, 12, 0));
         });
         return cuello;
     }
@@ -135,6 +146,17 @@ public final class RenderAccesorios {
 
     /** El guantelete también en la mano de primera persona. */
     @SubscribeEvent
+    public static void mangaPrimeraPersona(RenderArmEvent e) {
+        if (!puesto(e.getPlayer(), Artefactos.CAPA.get())) return;
+        HumanoidModel<LivingEntity> c = cuello();
+        c.attackTime = 0; c.crouching = false; c.swimAmount = 0;
+        c.setupAnim(e.getPlayer(), 0, 0, 0, 0, 0);
+        ModelPart brazo = e.getArm() == HumanoidArm.RIGHT ? c.rightArm : c.leftArm;
+        brazo.xRot = 0;
+        brazo.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(CAPA)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+    }
+
+    @SubscribeEvent
     public static void manoPrimeraPersona(RenderArmEvent e) {
         if (e.getArm() != HumanoidArm.RIGHT || !puesto(e.getPlayer(), Artefactos.GUANTE.get())) return;
         HumanoidModel<LivingEntity> b = brazo();
@@ -144,7 +166,7 @@ public final class RenderAccesorios {
         b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
     }
 
-    /** Capa de ceniza con capucha caída sobre los hombros, que ondea como la capa de Minecraft. */
+    /** Túnica de ceniza con capucha; al planear se abre un faldón de tela en la espalda, como unas alas. */
     public static class Capa implements ICurioRenderer {
         private ModelPart modelo;
 
@@ -152,7 +174,7 @@ public final class RenderAccesorios {
             if (modelo != null) return modelo;
             MeshDefinition md = new MeshDefinition();
             PartDefinition r = md.getRoot();
-            r.addOrReplaceChild("capa", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F), PartPose.ZERO);
+            r.addOrReplaceChild("capa", CubeListBuilder.create().texOffs(0, 40).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F), PartPose.ZERO);
             modelo = LayerDefinition.create(md, 64, 64).bakeRoot();
             return modelo;
         }
@@ -162,10 +184,12 @@ public final class RenderAccesorios {
                 RenderLayerParent<T, M> padre, MultiBufferSource buf, int luz, float limbSwing, float limbSwingAmount,
                 float pt, float edad, float yawCabeza, float pitchCabeza) {
             if (!(ctx.entity() instanceof Player p) || p.isInvisible()) return;
-            HumanoidModel<LivingEntity> c = cuello();          // cuello y capucha siguen al cuerpo
+            HumanoidModel<LivingEntity> c = cuello();          // la túnica sigue la pose del jugador
             copiar(padre, c);
-            c.body.visible = c.head.visible = true;
+            c.body.visible = c.head.visible = c.rightArm.visible = c.leftArm.visible = c.rightLeg.visible = c.leftLeg.visible = true;
             c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
+            boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
+            if (!abierta) return;                                // el faldón de la espalda solo sale al planear
             ps.pushPose();
             if (!p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) ps.translate(0.0F, -0.053125F, 0.06875F);
             ps.translate(0.0F, 0.0F, 0.125F);
@@ -180,7 +204,6 @@ public final class RenderAccesorios {
             float bob = Mth.lerp(pt, p.oBob, p.bob);
             f1 += Mth.sin(Mth.lerp(pt, p.walkDistO, p.walkDist) * 6.0F) * 32.0F * bob;
             if (p.isCrouching()) f1 += 25.0F;
-            boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
             if (abierta) f2 = Math.max(f2, 150.0F + Mth.sin((p.tickCount + pt) * 0.9F) * 10.0F);   // abierta: casi horizontal, ondeando
             ps.mulPose(Axis.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
             ps.mulPose(Axis.ZP.rotationDegrees(f3 / 2.0F));
