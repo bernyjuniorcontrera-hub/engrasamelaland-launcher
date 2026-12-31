@@ -10,7 +10,7 @@ guiAlignment = "bottom_right"
 # of the screen.
 guiOffset = [4, 4]
 # Scale to render notifications at.
-guiScale = 1.0
+guiScale = 0.75
 # How many notifications can be on the screen at a time.
 # Additional notifications will be queued up and shown once
 # there is room.
@@ -24,8 +24,8 @@ iconAlignment = "outside"
 # in the notifications.
 showUniqueInfo = true
 # Whether to render the background behind notifications.
-renderBackground = true
+renderBackground = false
 # Opacity of the notification background color.
 backgroundOpacity = 0.5
 # Whether to render text shadow in notifications.
-renderShadow = false
+renderShadow = true
