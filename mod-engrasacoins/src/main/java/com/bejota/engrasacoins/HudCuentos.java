@@ -119,7 +119,7 @@ public final class HudCuentos {
         if (!p.isSpectator()) { armadura(g, p); efectos(g, p); }
         var abierta = Minecraft.getInstance().screen;   // Xaero esconde el mapa con cualquier pantalla menos el chat: el marco también
         if (Config.MARCO_MINIMAPA.get() && (abierta == null || abierta instanceof net.minecraft.client.gui.screens.ChatScreen)) minimapa(g, p);
-        if (Config.BRUJULA.get()) brujula(g, d, mc, p);
+        if (Config.BRUJULA.get() && !mc.options.keyPlayerList.isDown()) brujula(g, d, mc, p);
     }
 
     private static final int ALTO_ARMADURA = 45;

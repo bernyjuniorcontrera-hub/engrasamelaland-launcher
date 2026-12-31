@@ -27,12 +27,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class Rangos {
     private Rangos() {}
 
-    private static final ResourceLocation FUENTE = ResourceLocation.fromNamespaceAndPath(EngrasaCoins.MODID, "etiquetas");
+    // Las etiquetas van en la letra normal del juego (assets/minecraft/font/default.json): así todos los mods les miden bien el ancho.
 
     public enum Rango {
-        MIEMBRO("miembro", "\ue001", ChatFormatting.WHITE),
-        ADMIN("admin", "\ue002", ChatFormatting.WHITE),
-        CREADOR("creador", "\ue003", ChatFormatting.WHITE);
+        MIEMBRO("miembro", "\ue031", ChatFormatting.WHITE),
+        ADMIN("admin", "\ue032", ChatFormatting.WHITE),
+        CREADOR("creador", "\ue033", ChatFormatting.WHITE);
 
         final String equipo, letra;
         final ChatFormatting color;
@@ -49,7 +49,7 @@ public final class Rangos {
         Scoreboard sb = server.getScoreboard();
         PlayerTeam t = sb.getPlayerTeam(r.equipo);
         if (t == null) t = sb.addPlayerTeam(r.equipo);
-        MutableComponent prefijo = Component.literal(r.letra).withStyle(s -> s.withFont(FUENTE).withColor(ChatFormatting.WHITE));
+        MutableComponent prefijo = Component.literal(r.letra).withStyle(s -> s.withColor(ChatFormatting.WHITE));
         t.setPlayerPrefix(prefijo.append(Component.literal(" ").withStyle(s -> s.withFont(net.minecraft.network.chat.Style.DEFAULT_FONT))));
         t.setColor(r.color);
         return t;
@@ -80,7 +80,7 @@ public final class Rangos {
                 Collection<ServerPlayer> js = EntityArgument.getPlayers(ctx, "jugadores");
                 for (ServerPlayer p : js) {
                     poner(p, r);
-                    p.sendSystemMessage(Component.literal("Ahora eres ").append(Component.literal(r.letra).withStyle(s -> s.withFont(FUENTE))));
+                    p.sendSystemMessage(Component.literal("Ahora eres ").append(Component.literal(r.letra)));
                 }
                 ctx.getSource().sendSuccess(() -> Component.literal(js.size() == 1 ? js.iterator().next().getScoreboardName() + " ahora es " + r.equipo : js.size() + " jugadores ahora son " + r.equipo), true);
                 return js.size();
