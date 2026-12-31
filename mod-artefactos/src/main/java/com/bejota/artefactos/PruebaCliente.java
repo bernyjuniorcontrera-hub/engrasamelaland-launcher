@@ -141,10 +141,14 @@ public final class PruebaCliente {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 247 -> { mc.options.keyJump.setDown(true); Artefactos.LOG.info("PRUEBA C capa: caída {} vy {}", String.format("%.1f", p.fallDistance), String.format("%.2f", p.getDeltaMovement().y)); }
-            case 250 -> mc.options.keyJump.setDown(false);
-            case 254 -> { foto(mc, "07_capa_planeando"); Artefactos.LOG.info("PRUEBA C capa vy={}", String.format("%.3f", p.getDeltaMovement().y)); }
-            case 262 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 266 -> foto(mc, "08_capa_vista");
+            case 250 -> { mc.options.keyJump.setDown(false); srv.execute(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "tick rate 6")); }
+            case 258 -> { foto(mc, "07_capa_planeando"); Artefactos.LOG.info("PRUEBA C capa vy={} vel={}", String.format("%.3f", p.getDeltaMovement().y), String.format("%.2f", p.getDeltaMovement().horizontalDistance())); }
+            case 260 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 264 -> foto(mc, "07b_capa_frente");
+            case 266 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); p.setXRot(45); }
+            case 270 -> foto(mc, "07c_capa_arriba");
+            case 272 -> { p.setXRot(15); srv.execute(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "tick rate 20")); mc.options.setCameraType(CameraType.FIRST_PERSON); }
+            case 276 -> foto(mc, "08_capa_vista");
             case 330 -> { mc.options.keyJump.setDown(false); Artefactos.LOG.info("PRUEBA C capa en suelo={} vida={}", p.onGround(), p.getHealth()); }
             // --- guantelete: puñetazo cargado (empuja la caja pesada y lanza un cerdo) ---
             case 340 -> {
