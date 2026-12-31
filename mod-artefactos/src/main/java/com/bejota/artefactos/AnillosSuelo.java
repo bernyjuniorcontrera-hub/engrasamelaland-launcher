@@ -22,7 +22,7 @@ import org.joml.Matrix4f;
 public final class AnillosSuelo {
     private AnillosSuelo() {}
 
-    private record Golpe(double x, double y, double z, long desde) {}
+    private record Golpe(double x, double y, double z, long desde, float f) {}
     private static final List<Golpe> GOLPES = new ArrayList<>();
     private static final int LUZ1 = 0xFFC24A, LUZ2 = 0xFF8A3D;
     private static final float ONDA_TICKS = 10f, ONDA_RADIO = 7f, VIDA = 12f, RADIO = 4f;
@@ -30,10 +30,10 @@ public final class AnillosSuelo {
     /** Para la prueba: el tick de juego en que llegó el último golpe. */
     public static long ultimoGolpe = -1;
 
-    public static void empezar(double x, double y, double z) {
+    public static void empezar(double x, double y, double z, float f) {
         if (Minecraft.getInstance().level != null) ultimoGolpe = Minecraft.getInstance().level.getGameTime();
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) GOLPES.add(new Golpe(x, y, z, mc.level.getGameTime()));
+        if (mc.level != null) GOLPES.add(new Golpe(x, y, z, mc.level.getGameTime(), f));
     }
 
     @SubscribeEvent
@@ -49,20 +49,13 @@ public final class AnillosSuelo {
         for (Iterator<Golpe> it = GOLPES.iterator(); it.hasNext(); ) {
             Golpe g = it.next();
             float t = ahora - g.desde;
-            if (t > 6 + VIDA) { it.remove(); continue; }
+            if (t > ONDA_TICKS) { it.remove(); continue; }
             ps.pushPose();
             ps.translate(g.x - cam.x, g.y + 0.03 - cam.y, g.z - cam.z);
             Matrix4f m = ps.last().pose();
-            if (t < ONDA_TICKS) {
-                float k = t / ONDA_TICKS, r = ONDA_RADIO * (1 - (1 - k) * (1 - k));
-                anillo(vc, m, r, 0.5f + 1.0f * k, LUZ1, (1 - k) * 0.95f, 0.002f);
-                anillo(vc, m, r * 0.8f, 0.3f + 0.5f * k, LUZ2, (1 - k) * 0.7f, 0.004f);
-            }
-            for (int n = 0; n < 3; n++) {
-                float edad = t - n * 3;
-                if (edad < 0 || edad > VIDA) continue;
-                float k = edad / VIDA, r = 0.5f + (RADIO - 0.5f) * (1 - (1 - k) * (1 - k));
-                anillo(vc, m, r, 0.2f + 0.15f * k, n % 2 == 0 ? LUZ1 : LUZ2, Math.min(1f, edad / 2f) * (1 - k) * 0.9f, 0.006f + n * 0.002f);
+            if (t < ONDA_TICKS) {        // un solo aro que se abre rápido, tan grande como fuerte fue la caída
+                float k = t / ONDA_TICKS, r = (1.5f + 3f * g.f) * (1 - (1 - k) * (1 - k));
+                anillo(vc, m, r, 0.15f + 0.35f * k, LUZ1, (1 - k) * (0.35f + 0.45f * g.f), 0.004f);
             }
             ps.popPose();
         }

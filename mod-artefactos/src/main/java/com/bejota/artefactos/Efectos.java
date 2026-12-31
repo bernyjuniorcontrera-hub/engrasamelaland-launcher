@@ -46,28 +46,25 @@ public final class Efectos {
 
     /** Al caer del salto de las botas: aros de luz en el suelo como los de la hoguera (más rápidos), la tierra que se levanta
      *  (como el mazo) y el sonido del mazo al caer. */
-    public static void aterrizaje(ServerPlayer pl) {
+    /** Aterrizaje de las botas: polvo del bloque donde caes, unas chispas y llamitas en los pies, un aro corto y el golpe del mazo.
+     *  Todo crece con la fuerza (0.2 = salto pequeño, 1 = caída grande). */
+    public static void aterrizaje(ServerPlayer pl, float f) {
         ServerLevel l = pl.serverLevel();
         net.minecraft.core.BlockPos bajo = pl.blockPosition().below();
         net.minecraft.world.level.block.state.BlockState suelo = l.getBlockState(bajo);
         if (suelo.isAir()) suelo = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
         var polvo = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.DUST_PILLAR, suelo);
-        for (int i = 0; i < 40; i++) {
-            double a = Math.PI * 2 * i / 40, r = 0.6 + l.random.nextDouble() * 2.4;
-            l.sendParticles(polvo, pl.getX() + Math.cos(a) * r, pl.getY() + 0.05, pl.getZ() + Math.sin(a) * r, 0, 0, 0.6 + l.random.nextDouble() * 0.4, 0, 1.0);
+        int n = (int) (8 + 16 * f);
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n, r = 0.5 + l.random.nextDouble() * (0.6 + 1.2 * f);
+            l.sendParticles(polvo, pl.getX() + Math.cos(a) * r, pl.getY() + 0.05, pl.getZ() + Math.sin(a) * r, 0, 0, 0.3 + 0.4 * f, 0, 1.0);
         }
-        l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, suelo), pl.getX(), pl.getY() + 0.1, pl.getZ(), 30, 1.2, 0.1, 1.2, 0.2);
-        // fuego al caer: un aro de llamas que sale hacia fuera por el suelo y chispas que saltan
-        for (int i = 0; i < 28; i++) {
-            double a = Math.PI * 2 * i / 28, v = 0.18 + l.random.nextDouble() * 0.12;
-            l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, pl.getX() + Math.cos(a) * 0.4, pl.getY() + 0.1, pl.getZ() + Math.sin(a) * 0.4,
-                    0, Math.cos(a), 0.08, Math.sin(a), v);
-        }
-        l.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, pl.getX(), pl.getY() + 0.2, pl.getZ(), 16, 1.0, 0.1, 1.0, 0.04);
-        l.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, pl.getX(), pl.getY() + 0.1, pl.getZ(), 6, 0.6, 0.05, 0.6, 0);
-        l.playSound(null, pl.blockPosition(), net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1f, 1f);
-        PacketDistributor.sendToPlayersNear(l, null, pl.getX(), pl.getY(), pl.getZ(), 64, new Red.Anillo(pl.getX(), pl.getY() + 0.02, pl.getZ()));
-        PacketDistributor.sendToPlayer(pl, new Red.Efecto(1));
+        l.sendParticles(Particulas.BOTAS_CHISPA.get(), pl.getX(), pl.getY() + 0.1, pl.getZ(), (int) (4 + 6 * f), 0.4, 0.05, 0.4, 0.08);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, pl.getX(), pl.getY() + 0.1, pl.getZ(), (int) (2 + 4 * f), 0.3, 0.02, 0.3, 0.01);
+        l.playSound(null, pl.blockPosition(), f > 0.75f ? net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND_HEAVY : net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND,
+                SoundSource.PLAYERS, 0.4f + 0.6f * f, 1.1f - 0.2f * f);
+        PacketDistributor.sendToPlayersNear(l, null, pl.getX(), pl.getY(), pl.getZ(), 48, new Red.Anillo(pl.getX(), pl.getY() + 0.02, pl.getZ(), f));
+        PacketDistributor.sendToPlayer(pl, new Red.Efecto(100 + Math.round(f * 100)));
     }
 
     public static void cargaBotas(Level l, Player pl) {

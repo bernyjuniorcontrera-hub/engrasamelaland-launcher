@@ -29,6 +29,7 @@ public final class Servidor {
     private Servidor() {}
 
     private static final Map<UUID, Integer> VUELO = new HashMap<>();      // ticks desde el despegue de las botas
+    private static final Map<UUID, Double> PICO = new HashMap<>();        // altura máxima del vuelo (para medir la caída)
     private static final java.util.Set<UUID> EN_AIRE = new java.util.HashSet<>(); // ya se vio despegado del suelo (la onda sale al volver al suelo, no al despegar)
     private static final Map<UUID, Long> GRACIA = new HashMap<>();        // sin daño de caída hasta este tick
     private static final Set<UUID> PLANEANDO = new HashSet<>();
@@ -40,19 +41,23 @@ public final class Servidor {
         if (carga < 15) return;
         VUELO.put(p.getUUID(), 0);
         EN_AIRE.remove(p.getUUID());
+        PICO.put(p.getUUID(), p.getY());
         Efectos.despegue(p);
     }
 
     private static void onda(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
         double x = p.getX(), y = p.getY() + 0.15, z = p.getZ();
-        Efectos.aterrizaje(p);
-        for (LivingEntity le : l.getEntitiesOfClass(LivingEntity.class, new AABB(x - 4, y - 2, z - 4, x + 4, y + 2, z + 4))) {
-            if (le == p || le.distanceToSqr(p) > 16) continue;
-            le.knockback(1.1, p.getX() - le.getX(), p.getZ() - le.getZ());
+        Double pico = PICO.remove(p.getUUID());
+        float fuerza = (float) Math.max(0.2, Math.min(1.0, ((pico == null ? p.getY() : pico) - p.getY()) / 14.0));   // según lo alto que cayó
+        Efectos.aterrizaje(p, fuerza);
+        double radio = 1.5 + 2.5 * fuerza;
+        for (LivingEntity le : l.getEntitiesOfClass(LivingEntity.class, new AABB(x - radio, y - 2, z - radio, x + radio, y + 2, z + radio))) {
+            if (le == p || le.distanceToSqr(p) > radio * radio) continue;
+            le.knockback(0.4 + 0.7 * fuerza, p.getX() - le.getX(), p.getZ() - le.getZ());
             le.hurtMarked = true;
         }
-        Artefactos.LOG.info("PRUEBA S onda de fuego al aterrizar en {} {} {}", (int) x, (int) y, (int) z);
+        Artefactos.LOG.info("PRUEBA S onda al aterrizar en {} {} {} fuerza {}", (int) x, (int) y, (int) z, String.format("%.2f", fuerza));
     }
 
     // ---------- guantelete del tizón: puñetazo cargado ----------
@@ -179,6 +184,7 @@ public final class Servidor {
         if (t != null) {
             p.fallDistance = 0;
             if (t % 2 == 0) Efectos.estelaVuelo(p);
+            PICO.merge(id, p.getY(), Math::max);
             if (!p.onGround()) EN_AIRE.add(id);
             if (EN_AIRE.contains(id) && p.onGround()) { VUELO.remove(id); EN_AIRE.remove(id); GRACIA.put(id, l.getGameTime() + 10); onda(p); }
             else if (t > 300) { VUELO.remove(id); EN_AIRE.remove(id); }
@@ -216,6 +222,6 @@ public final class Servidor {
     @SubscribeEvent
     public static void sale(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
-        VUELO.remove(id); EN_AIRE.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
+        VUELO.remove(id); EN_AIRE.remove(id); PICO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
     }
 }

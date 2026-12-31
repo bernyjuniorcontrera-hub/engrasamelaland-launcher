@@ -193,19 +193,21 @@ public final class RenderAccesorios {
             boolean abierta = p == Minecraft.getInstance().player && ClienteArte.planeando;
             if (abierta && desde < 0) desde = p.tickCount;
             if (!abierta) { desde = -1; return; }
-            // la túnica se abre como una sombrilla: el faldón se despliega desde la cintura en 12 paños (cúpula alrededor del cuerpo)
+            // la túnica se abre como sombrilla desde los hombros (referencia: Capes & Cloaks al caer):
+            // 16 paños seguidos que pasan de colgar a formar una campana que tapa los brazos; por debajo se ven las piernas
             float k = Mth.clamp((p.tickCount - desde + pt) / 6F, 0F, 1F);
             k = 1F - (1F - k) * (1F - k) * (1F - k);
-            float incl = Mth.lerp(k, -88F, -28F) + Mth.sin((p.tickCount + pt) * 0.6F) * 3F * k;
-            float giro = (p.tickCount + pt) * 1.5F;
+            float ondea = Mth.sin((p.tickCount + pt) * 0.7F) * 2.5F * k;
+            float incl = Mth.lerp(k, -88F, -48F);
+            float largo = (13F + 5F * k) / 16F, ancho = (4.6F + 3.2F * k) / 10F;
             ps.pushPose();
             c.body.translateAndRotate(ps);
-            ps.translate(0, 0.72F, 0);
-            for (int i = 0; i < 12; i++) {
+            for (int i = 0; i < 16; i++) {
                 ps.pushPose();
-                ps.mulPose(Axis.YP.rotationDegrees(giro + i * 30F));
-                ps.translate(0, 0, 0.26F);
-                ps.mulPose(Axis.XP.rotationDegrees(incl + (i % 2) * 1.5F));
+                ps.mulPose(Axis.YP.rotationDegrees(i * 22.5F));
+                ps.translate(0, 0, 0.1F);
+                ps.mulPose(Axis.XP.rotationDegrees(incl + ondea * Mth.sin(i * 1.7F)));
+                ps.scale(ancho, 1F, largo);
                 pano().render(ps, buf.getBuffer(RenderType.entityCutout(CAPA)), luz, OverlayTexture.NO_OVERLAY);
                 ps.popPose();
             }

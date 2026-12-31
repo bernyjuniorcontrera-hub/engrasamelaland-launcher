@@ -85,13 +85,13 @@ public final class Red {
     }
 
     /** Al cliente: aros de luz en el suelo donde cayó alguien con las botas. */
-    public record Anillo(double x, double y, double z) implements CustomPacketPayload {
+    public record Anillo(double x, double y, double z, float f) implements CustomPacketPayload {
         public static final Type<Anillo> TYPE = new Type<>(Artefactos.id("anillo"));
         public static final StreamCodec<FriendlyByteBuf, Anillo> CODEC = CustomPacketPayload.codec(
-                (m, b) -> { b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); }, b -> new Anillo(b.readDouble(), b.readDouble(), b.readDouble()));
+                (m, b) -> { b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.f); }, b -> new Anillo(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
         static void recibir(Anillo a, IPayloadContext ctx) {
-            ctx.enqueueWork(() -> AnillosSuelo.empezar(a.x, a.y, a.z));
+            ctx.enqueueWork(() -> AnillosSuelo.empezar(a.x, a.y, a.z, a.f));
         }
     }
 }
