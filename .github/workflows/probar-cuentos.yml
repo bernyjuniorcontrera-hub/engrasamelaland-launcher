@@ -51,7 +51,7 @@ jobs:
           c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
           for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; esac
+          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; esac
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
@@ -75,6 +75,21 @@ jobs:
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada
+            if [ -n "$PANT" ]; then   # inventario, libro de recetas, JEI, cofre, mesa, horno, banco, bolsa y libros de cuentos
+              raton() { xdotool mousemove $1 $2; sleep 0.3; xdotool mousemove $(($1+3)) $2; sleep 2; }
+              tecla() { xdotool key $1; sleep "${2:-3}"; }
+              c 'time set noon'; c 'weather clear'; c 'gamerule doMobSpawning false'; c 'gamemode survival Prueba'; c 'clear Prueba'; c 'tp Prueba 10.5 200 3.5 0 5' 4
+              for k in cripta bosque barco volcan; do c "give Prueba engrasacoins:libro_cuentos[custom_data={cuento:\"$k\"}]" 1; done
+              for k in artefactos:espada_brasas artefactos:escudo_brasas artefactos:guantelete_tizon treasure2:pouch 'treasure2:copper_coin 37' 'treasure2:silver_coin 5' 'treasure2:gold_coin 2' minecraft:oak_log minecraft:iron_ingot minecraft:stick minecraft:bread 'minecraft:cobblestone 40'; do c "give Prueba $k" 1; done
+              c 'item replace entity Prueba armor.head with minecraft:iron_helmet'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate' 20
+              foto i0-en-mano; tecla e 5; raton 700 600; foto i1-inventario; raton 1010 480; xdotool click 1; sleep 5; raton 1000 1000; foto i2-libro; raton 1310 480; foto i3-libro-boton
+              xdotool click 1; sleep 3; raton 760 648; tecla r 5; foto i4-jei; tecla Escape 2; tecla Escape 2
+              for b in chest crafting_table furnace anvil enchanting_table engrasacoins:banco; do c "setblock 10 201 5 $b" 3; tecla Escape 0.2; tecla Escape 1; c 'tp Prueba 10.5 200 3.5 0 5' 2; xdotool mousemove 960 540; xdotool click 3; sleep 4; raton 1000 1000; foto "j-${b#*:}"; tecla e 2; done
+              c 'setblock 10 201 5 air'; c 'item replace entity Prueba weapon.mainhand with treasure2:pouch' 3; xdotool click 3; sleep 4; foto k1-bolsa; tecla e 2
+              c 'item replace entity Prueba weapon.mainhand with artefactos:espada_brasas' 4; foto k2-espada
+              c 'item replace entity Prueba weapon.mainhand with engrasacoins:libro_cuentos[custom_data={cuento:"volcan"}]' 4; foto k3-libro; xdotool click 3; for k in 1 2 3 4 5 6; do foto k4-abre-$k; done
+              c 'stop' 10; exit 0
+            fi
             c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'
             c 'gamemode survival Prueba'; c 'clear Prueba'; c 'tp Prueba 10.5 200 3.5 0 5'
             c 'item replace entity Prueba armor.head with minecraft:iron_helmet[damage=20]'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate[damage=200]'
