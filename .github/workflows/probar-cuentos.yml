@@ -17,6 +17,15 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
+      - uses: actions/checkout@v4
+        with: { ref: mod-engrasacoins, path: mod-fuente }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Compilar Engrasacoins (rama mod-engrasacoins)
+        run: |
+          cd mod-fuente/mod-engrasacoins && gradle build --no-daemon -q 2>&1 | tee /tmp/compila.txt | grep -E "error|FAIL" -A3 | head -60 || true
+          mkdir -p /tmp/l && cp /tmp/compila.txt /tmp/l/; rm -f ../../modpack/overrides/mods/engrasacoins-*.jar && cp build/libs/engrasacoins-1.21.1-1.0.0.jar ../../modpack/overrides/mods/
+          cd ../.. && rm -rf mod-fuente
       - name: Armar
         run: node scripts/armar-servidor.mjs . /tmp/paquete
       - name: Preparar el juego con el código del launcher
@@ -40,20 +49,24 @@ jobs:
           grep -q 'Done (' log.txt || exit 1
           c() { echo "$1" > consola; sleep "${2:-2}"; }
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
+          X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
+          printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 3
           (cd $REPO && timeout 2400 node scripts/abrir-juego-prueba.js abrir > /tmp/l/cliente.log 2>&1 &)
           foto() { import -window root "/tmp/l/$1.png" 2>/dev/null || true; }
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
-            sleep 60; foto 1-entrada
-            c 'gamemode creative Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'
-            c 'forceload add 0 0 31 31' 8
-            c 'fill 0 199 0 20 199 20 minecraft:stone'; c 'fill 4 200 12 9 204 12 minecraft:glass'; c 'fill 11 200 12 16 204 12 minecraft:glass_pane'; c 'fill 4 200 13 16 200 13 minecraft:bookshelf'
-            c 'effect give Prueba minecraft:night_vision infinite 0 true'; c 'tp Prueba 10.5 200 3.5 0 0' 45; foto 2-vidrio
-            sleep 5; foto 3-brujula
-            c 'gamemode survival Prueba'; c 'summon minecraft:zombie 10.5 200 10.5 {NoAI:1b,PersistenceRequired:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}' 12; foto 4-zombi-delante
-            c 'summon minecraft:zombie 2.5 200 3.5 {NoAI:1b,PersistenceRequired:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}'; c 'tp @e[type=minecraft:zombie,limit=1,sort=nearest,x=10.5,y=200,z=10.5] 10.5 200 18.5' 12; foto 5-zombi-lado
-            c 'bossbar add prueba:jefe "Jefe de prueba"'; c 'bossbar set prueba:jefe players @a' 8; foto 6-con-jefe
+            sleep 45; foto 1-entrada
+            c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'
+            c 'forceload add 0 0 31 31' 6; c 'fill 0 199 0 20 199 20 minecraft:grass_block'
+            c 'gamemode survival Prueba'; c 'clear Prueba'; c 'tp Prueba 10.5 200 3.5 0 5'
+            c 'item replace entity Prueba armor.head with minecraft:iron_helmet[damage=20]'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate[damage=200]'
+            c 'item replace entity Prueba armor.legs with minecraft:iron_leggings'; c 'item replace entity Prueba armor.feet with minecraft:leather_boots[damage=50]'
+            c 'item replace entity Prueba hotbar.0 with minecraft:iron_sword'; c 'item replace entity Prueba hotbar.1 with minecraft:bow'; c 'item replace entity Prueba hotbar.2 with minecraft:bread 12'; c 'give Prueba minecraft:arrow 37'
+            c 'give Prueba treasure2:pouch'; c 'effect give Prueba minecraft:night_vision 462 0 true'; c 'effect give Prueba minecraft:speed 90 1 true' 15
+            c 'give Prueba treasure2:gold_coin 2'; c 'give Prueba treasure2:silver_coin 5'; c 'give Prueba treasure2:copper_coin 7' 2; foto 2-hud
+            c 'item replace entity Prueba weapon.offhand with minecraft:shield'; c 'item replace entity Prueba weapon.mainhand with minecraft:bow'; c 'tp Prueba 10.5 200 3.5 35 5' 4; foto 3-mano-izquierda
+            c 'bossbar add prueba:jefe "Jefe de prueba"'; c 'bossbar set prueba:jefe players @a'; c 'bossbar set prueba:jefe color pink'; c 'bossbar set prueba:jefe value 70' 5; foto 4-jefe
           fi
           c 'neoforge tps' 3; p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "server rss $(ps -o rss= -p $p)" | tee /tmp/l/medidas.txt; echo "cliente rss $(ps -o rss= -p $(pgrep -f BejotaLauncher | tail -1))" | tee -a /tmp/l/medidas.txt
           c 'stop' 15

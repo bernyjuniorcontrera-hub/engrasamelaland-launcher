@@ -137,8 +137,7 @@
     "easy-npc-core",
     "easy-npc-config-ui",
     "not-enough-animations",
-    "fens-mmorpg-titles",
-    "warncompass"
+    "fens-mmorpg-titles"
   ],
   "modPins": {
     "drippy-early-loading-module": "3.2.0-1.21.1-neoforge",
