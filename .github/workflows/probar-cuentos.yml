@@ -43,7 +43,7 @@ jobs:
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 & sleep 3
           (cd $REPO && timeout 2400 node scripts/abrir-juego-prueba.js abrir > /tmp/l/cliente.log 2>&1 &)
           foto() { import -window root "/tmp/l/$1.png" 2>/dev/null || true; }
-          for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
+          for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 60; foto 1-entrada
             c 'gamemode creative Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'
