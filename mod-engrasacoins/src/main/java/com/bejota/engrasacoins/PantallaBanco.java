@@ -165,7 +165,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         }
         long sale = (long) pedir[0] + pedir[1] * 9L + pedir[2] * 81L;
         g.drawString(font, sale > 0 ? "Sacas " + sale + " cobre" : "Toca una moneda", 12, 90, TEXTO_2, false);
-        g.drawString(font, "Meter: arrastra monedas →", 12, MenuBanco.RANURA_Y + 5, TEXTO, false);
+        g.drawString(font, "Meter monedas →", MenuBanco.RANURA_X - 6 - font.width("Meter monedas →"), MenuBanco.RANURA_Y + 5, TEXTO, false);
         g.drawString(font, "Cambiar monedas de tu cuenta", 12, 132 - 1, TEXTO, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXTO_2, false);
     }
