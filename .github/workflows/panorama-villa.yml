@@ -1,0 +1,40 @@
+name: Panorama de Villa Engrasa
+on:
+  push:
+    branches: [panorama-villa]
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: mod-pincel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.10.2'}
+      - run: gradle build --no-daemon
+      - name: Construir la villa
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf "level-seed=engrasamelaland\nspawn-protection=0\nmax-tick-time=-1\n" > run/server.properties
+          timeout 900 gradle runServer --no-daemon > prueba.log 2>&1 || true
+          grep -q "PRUEBA PINCEL OK" prueba.log; cat run/fuente.txt
+          mkdir -p run-cliente/saves && cp -r run/world run-cliente/saves/villa && rm -f run-cliente/saves/villa/session.lock && cp run/fuente.txt run-cliente/
+          printf 'renderDistance:16\nsimulationDistance:5\ngraphicsMode:1\nao:true\nmaxFps:260\nmipmapLevels:4\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\npauseOnLostFocus:false\nentityDistanceScaling:2.0\nrenderClouds:"true"\n' > run-cliente/options.txt
+      - name: Sacar las fotos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libopenal1 > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 2100 xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClient --no-daemon > cliente.log 2>&1 || true
+          grep -E "FOTO|Exception" cliente.log | head -40 || true
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p /tmp/s && cp -r run-cliente/fotos /tmp/s/ 2>/dev/null || true; cp cliente.log prueba.log run/fuente.txt /tmp/s/ 2>/dev/null || true
+          cd /tmp/s && git init -q -b capturas-villa && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "fotos de la villa"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-villa

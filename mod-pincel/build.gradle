@@ -19,7 +19,14 @@ neoForge {
         server {
             server()
             systemProperty 'pincel.prueba', 'true'
+            systemProperty 'pincel.villa', 'true'
             programArgument '--nogui'
+        }
+        client {
+            client()
+            gameDirectory = file('run-cliente')
+            systemProperty 'pincel.panorama', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'villa', '--username', 'Prueba', '--width', '1920', '--height', '1080'
         }
     }
 }
