@@ -44,7 +44,8 @@ public final class PantallaEfectos {
     private static int ancho, alto;
     private static long reloj = 0;
 
-    public static void lanzar(int tipo) { ACTIVOS.add(new Activo(tipo, reloj)); }
+    /** Sin efectos en pantalla (el usuario los quitó: estaban solo por estar). Se deja el método para no tocar las llamadas. */
+    public static void lanzar(int tipo) { }
 
     public static void tick() { reloj++; ACTIVOS.removeIf(a -> reloj - a.inicio > 30); }
 

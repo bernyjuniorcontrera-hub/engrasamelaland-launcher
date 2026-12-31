@@ -41,13 +41,14 @@ public final class ClienteArte {
         return 1F - (1F - k) * (1F - k) * (1F - k);
     }
     static int combo = 0, destello = 0, temblor = 0, tiempo = 0, embiste = 0;
+    static int ticksAire = 0;
     static boolean escudoAntes = false, corriaAntes = false, escudoManoAntes = false, saltoAntes = false, dobleUsado = false;
     public static final int PUNO_LLENO = 12;
     static int puno = 0;
 
     public static void combo(int n, boolean estallo) {
         combo = estallo ? 3 : n;
-        if (estallo) { destello = 16; temblor = 10; efecto(3); }
+        if (estallo) { destello = 16; efecto(3); }
     }
 
     // efectos en pantalla al estilo DEDsafío/Eufonia: aros pixelados y brasas grandes que salen del centro
@@ -59,10 +60,10 @@ public final class ClienteArte {
 
     public static void efecto(int tipo) {
         if (tipo >= 100) { temblor = Math.round(2 + 6 * (tipo - 100) / 100f); return; }   // aterrizaje de las botas: solo un temblor
-        if (tipo == 1) { temblor = 8; }
-        else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); temblor = 6; }
-        else if (tipo == 5) { temblor = 9; }
-        else if (tipo == 6) { PantallaEfectos.lanzar(PantallaEfectos.ESPADA); temblor = 8; }
+        if (tipo == 1) { }
+        else if (tipo == 4) { PantallaEfectos.lanzar(PantallaEfectos.TUMBA); }
+        else if (tipo == 5) { }
+        else if (tipo == 6) { PantallaEfectos.lanzar(PantallaEfectos.ESPADA); }
     }
 
     private static void dibujarPantalla(GuiGraphics g, float pt) {
@@ -113,7 +114,7 @@ public final class ClienteArte {
             embiste = Servidor.DURA;
             PacketDistributor.sendToServer(new Red.Embestida(0));
             PantallaEfectos.lanzar(PantallaEfectos.EMBESTIDA);
-            temblor = 6;
+
         }
         if (embiste > 0) {
             embiste--;
@@ -137,7 +138,7 @@ public final class ClienteArte {
         boolean cargaPuno = guante && p.getMainHandItem().isEmpty() && mc.options.keyUse.isDown() && mc.screen == null;
         if (cargaPuno) { if (puno < 30) puno++; }
         else if (puno > 0) {
-            if (guante && puno >= PUNO_LLENO) { PacketDistributor.sendToServer(new Red.Puno(puno)); p.swing(net.minecraft.world.InteractionHand.MAIN_HAND); temblor = 6; PantallaEfectos.lanzar(PantallaEfectos.PUNO); }
+            if (guante && puno >= PUNO_LLENO) { PacketDistributor.sendToServer(new Red.Puno(puno)); p.swing(net.minecraft.world.InteractionHand.MAIN_HAND); PantallaEfectos.lanzar(PantallaEfectos.PUNO); }
             puno = 0;
         }
 
@@ -158,7 +159,7 @@ public final class ClienteArte {
         boolean pulsoSalto = salto && !saltoAntes;
         saltoAntes = salto;
         boolean enAire = !p.onGround() && !p.getAbilities().flying && !p.isFallFlying() && !p.isInWater() && !p.onClimbable() && !p.isPassenger();
-        if (!enAire) dobleUsado = false;
+        if (!enAire) { dobleUsado = false; ticksAire = 0; } else ticksAire++;
         boolean capa = Artefactos.lleva(p, Artefactos.CAPA.get());
         Vec3 v = p.getDeltaMovement();
         boolean caidaLibre = enAire && p.fallDistance > 2.5F && v.y < -0.35;
@@ -167,7 +168,7 @@ public final class ClienteArte {
                 planeando = true;
                 PacketDistributor.sendToServer(new Red.Planeo(true));
                 PantallaEfectos.lanzar(PantallaEfectos.CAPA);
-            } else if (botas && !dobleUsado && p.fallDistance < 2.5F) {
+            } else if (botas && !dobleUsado && ticksAire >= 4 && v.y < 0.2 && p.fallDistance < 2.5F) {   // el salto normal no cuenta
                 dobleUsado = true;
                 Vec3 mira = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z);
                 if (mira.lengthSqr() > 1e-4) mira = mira.normalize().scale(0.25);
@@ -260,8 +261,8 @@ public final class ClienteArte {
             }
         }
 
-        // rayas de viento en los bordes mientras planea
-        if (planeando) {
+        // rayas de viento en los bordes mientras planea: quitadas (sin efectos en pantalla)
+        if (false && planeando) {
             int w = g.guiWidth(), h = g.guiHeight();
             for (int i = 0; i < 14; i++) {
                 int semilla = i * 7919;
