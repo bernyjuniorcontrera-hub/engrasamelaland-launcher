@@ -57,6 +57,14 @@ public final class Efectos {
             l.sendParticles(polvo, pl.getX() + Math.cos(a) * r, pl.getY() + 0.05, pl.getZ() + Math.sin(a) * r, 0, 0, 0.6 + l.random.nextDouble() * 0.4, 0, 1.0);
         }
         l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, suelo), pl.getX(), pl.getY() + 0.1, pl.getZ(), 30, 1.2, 0.1, 1.2, 0.2);
+        // fuego al caer: un aro de llamas que sale hacia fuera por el suelo y chispas que saltan
+        for (int i = 0; i < 28; i++) {
+            double a = Math.PI * 2 * i / 28, v = 0.18 + l.random.nextDouble() * 0.12;
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, pl.getX() + Math.cos(a) * 0.4, pl.getY() + 0.1, pl.getZ() + Math.sin(a) * 0.4,
+                    0, Math.cos(a), 0.08, Math.sin(a), v);
+        }
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, pl.getX(), pl.getY() + 0.2, pl.getZ(), 16, 1.0, 0.1, 1.0, 0.04);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, pl.getX(), pl.getY() + 0.1, pl.getZ(), 6, 0.6, 0.05, 0.6, 0);
         l.playSound(null, pl.blockPosition(), net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1f, 1f);
         PacketDistributor.sendToPlayersNear(l, null, pl.getX(), pl.getY(), pl.getZ(), 64, new Red.Anillo(pl.getX(), pl.getY() + 0.02, pl.getZ()));
         PacketDistributor.sendToPlayer(pl, new Red.Efecto(1));
