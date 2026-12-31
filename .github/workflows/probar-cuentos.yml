@@ -21,10 +21,14 @@ jobs:
         with: { ref: mod-engrasacoins, path: mod-fuente }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
+      - uses: actions/checkout@v4
+        with: { ref: mod-artefactos, path: arte-fuente }
       - name: Compilar Engrasacoins (rama mod-engrasacoins)
         run: |
           cd mod-fuente/mod-engrasacoins && gradle build --no-daemon -q 2>&1 | tee /tmp/compila.txt | grep -E "error|FAIL" -A3 | head -60 || true
           mkdir -p /tmp/l && cp /tmp/compila.txt /tmp/l/; rm -f ../../modpack/overrides/mods/engrasacoins-*.jar && cp build/libs/engrasacoins-1.21.1-1.0.0.jar ../../modpack/overrides/mods/
+          cd ../../arte-fuente/mod-artefactos && gradle build --no-daemon -q 2>&1 | tee -a /tmp/compila.txt | grep -E "error|FAIL" -A3 | head -60 || true
+          cp /tmp/compila.txt /tmp/l/; rm -f ../../modpack/overrides/mods/artefactos-*.jar && cp build/libs/artefactos-*1.0.0.jar ../../modpack/overrides/mods/artefactos-hoguera-1.21.1-1.0.0.jar
           cd ../.. && rm -rf mod-fuente
       - name: Armar
         run: node scripts/armar-servidor.mjs . /tmp/paquete
@@ -82,11 +86,14 @@ jobs:
               for k in cripta bosque barco volcan; do c "give Prueba engrasacoins:libro_cuentos[custom_data={cuento:\"$k\"}]" 1; done
               for k in artefactos:espada_brasas artefactos:escudo_brasas artefactos:guantelete_tizon treasure2:pouch 'treasure2:copper_coin 37' 'treasure2:silver_coin 5' 'treasure2:gold_coin 2' minecraft:oak_log minecraft:iron_ingot minecraft:stick minecraft:bread 'minecraft:cobblestone 40'; do c "give Prueba $k" 1; done
               c 'item replace entity Prueba armor.head with minecraft:iron_helmet'; c 'item replace entity Prueba armor.chest with minecraft:diamond_chestplate' 20
-              foto i0-en-mano; tecla e 5; raton 700 600; foto i1-inventario; raton 1010 480; xdotool click 1; sleep 5; raton 1000 1000; foto i2-libro; raton 1310 480; foto i3-libro-boton
-              xdotool click 1; sleep 3; raton 760 648; tecla r 5; foto i4-jei; tecla Escape 2; tecla Escape 2
-              for b in chest crafting_table furnace anvil enchanting_table engrasacoins:banco; do c "setblock 10 201 5 $b" 3; tecla Escape 0.2; tecla Escape 1; c 'tp Prueba 10.5 200 3.5 0 5' 2; xdotool mousemove 960 540; xdotool click 3; sleep 4; raton 1000 1000; foto "j-${b#*:}"; tecla e 2; done
-              c 'setblock 10 201 5 air'; c 'item replace entity Prueba weapon.mainhand with treasure2:pouch' 3; xdotool click 3; sleep 4; foto k1-bolsa; tecla e 2
-              c 'item replace entity Prueba weapon.mainhand with artefactos:espada_brasas' 4; foto k2-espada
+              foto i0-en-mano; tecla e 5; raton 676 580; foto i1-inventario; raton 1064 488; xdotool click 1; sleep 5; raton 1000 1000; foto i2-libro
+              raton 1372 488; xdotool click 1; sleep 3; raton 676 580; tecla r 6; foto i4-jei; tecla Escape 2; foto i5-tras-jei; tecla Escape 2
+              for b in chest crafting_table furnace anvil enchanting_table engrasacoins:banco; do c "setblock 10 201 5 $b" 3; xdotool click 3; sleep 4; raton 700 600; foto "j-${b#*:}"; tecla Escape 2; done
+              c 'setblock 10 201 5 air'; c 'item replace entity Prueba weapon.mainhand with treasure2:pouch' 3; xdotool click 3; sleep 4; foto k1-bolsa; tecla Escape 2
+              c 'item replace entity Prueba weapon.mainhand with artefactos:espada_brasas' 2; c 'summon zombie 10.5 200 5.7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000d}],Health:1000f}' 3; foto e0
+              vida() { c 'data get entity @e[type=zombie,limit=1,sort=nearest] Health' 0.6; }
+              for f in 1 2 3; do for k in 1 2 3 4; do vida; xdotool click 1; sleep 0.9; done; vida; sleep 1; foto e$f; done; xdotool click 1; sleep 0.8; vida; tecla e 3; raton 676 800; foto e4-inventario; tecla Escape 1
+              c 'kill @e[type=zombie]' 25; foto e5-fria; c 'recipe give Prueba iceandfire:dragonbone_sword_fire' 1; c 'recipe give Prueba iceandfire:dragonsteel_fire_sword' 1
               c 'item replace entity Prueba weapon.mainhand with engrasacoins:libro_cuentos[custom_data={cuento:"volcan"}]' 4; foto k3-libro; xdotool click 3; for k in 1 2 3 4 5 6; do foto k4-abre-$k; done
               c 'stop' 10; exit 0
             fi
