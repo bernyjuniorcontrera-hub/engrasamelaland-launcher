@@ -23,7 +23,7 @@ public class MenuBanco extends AbstractContainerMenu {
     public static final int DEPOSITAR = 0, RETIRAR_1 = 1, RETIRAR_10 = 2, RETIRAR_64 = 3, DEPOSITAR_TODAS = 30;
     /** Cambio dentro de la cuenta (solo el banco cambia monedas): 50 + t sube 9 del tipo de abajo a 1 de t; 60 + t baja 1 de t a 9 del de abajo. */
     public static final int SUBIR = 50, BAJAR = 60;
-    public static final int RANURA_X = 152, RANURA_Y = 110, INV_Y = 182;
+    public static final int RANURA_X = 152, RANURA_Y = 110, INV_Y = 194;
 
     private final SimpleContainer ranura = new SimpleContainer(1);
     private final ContainerData datos;

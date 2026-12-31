@@ -23,7 +23,7 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
     public PantallaBanco(MenuBanco menu, Inventory inv, Component titulo) {
         super(menu, inv, titulo);
         imageWidth = 232;
-        imageHeight = 266;
+        imageHeight = 278;
         inventoryLabelY = MenuBanco.INV_Y - 11;
         inventoryLabelX = 20;
     }
@@ -78,8 +78,8 @@ public class PantallaBanco extends AbstractContainerScreen<MenuBanco> {
         // cambiar dentro de la cuenta: arriba de abajo a arriba, abajo al revés
         addRenderableWidget(new Cambio(x + 10, y + 140, 0, 1, MenuBanco.SUBIR + 1));
         addRenderableWidget(new Cambio(x + 122, y + 140, 1, 2, MenuBanco.SUBIR + 2));
-        addRenderableWidget(new Cambio(x + 10, y + 160, 1, 0, MenuBanco.BAJAR + 1));
-        addRenderableWidget(new Cambio(x + 122, y + 160, 2, 1, MenuBanco.BAJAR + 2));
+        addRenderableWidget(new Cambio(x + 10, y + 161, 1, 0, MenuBanco.BAJAR + 1));
+        addRenderableWidget(new Cambio(x + 122, y + 161, 2, 1, MenuBanco.BAJAR + 2));
     }
 
     private void sacar() {
