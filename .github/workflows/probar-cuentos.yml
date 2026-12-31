@@ -55,7 +55,7 @@ jobs:
           c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
           for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; *'[capa]'*) CAPA=1; export JAVA_TOOL_OPTIONS=-Dartefactos.fotocapa=true;; esac
+          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; *'[capa]'*) CAPA=1; export JAVA_TOOL_OPTIONS=-Dartefactos.fotocapa=true;; *'[server]'*) SERV=1;; esac
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
@@ -79,6 +79,10 @@ jobs:
           for i in $(seq 1 110); do sleep 10; [ $((i%12)) = 0 ] && foto carga-$(printf %02d $((i/12))); grep -q 'Prueba joined the game' log.txt && { echo "ENTRO en $((i*10))s"; break; }; grep -q 'lost connection' log.txt && { echo NO LO DEJO ENTRAR; sleep 5; foto rechazado; break; }; pgrep -f BejotaLauncher > /dev/null || { [ $i -gt 6 ] && { echo EL JUEGO SE CERRO; break; }; }; done
           if grep -q 'Prueba joined the game' log.txt; then
             sleep 45; foto 1-entrada
+            if [ -n "$SERV" ]; then   # paquete para HolyHosting: entra un jugador, se espera y se cierra bien
+              c 'curios replace back 0 Prueba with artefactos:capa_ceniza' 60; foto 2-dentro; c 'neoforge tps' 4; c 'list' 2
+              echo "server rss $(ps -o rss= -p $(pgrep -f 'neoforge.*nogui' | tail -1))" | tee /tmp/l/medidas.txt; c 'stop' 15; touch /tmp/server-bien; exit 0
+            fi
             if [ -n "$CAPA" ]; then   # la capa puesta, caminando, con armadura, cayendo y planeando (la maneja FotoCapa dentro del juego)
               c 'op Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'; c 'gamerule sendCommandFeedback false'
               c 'gamemode survival Prueba'; c 'clear Prueba'; c 'fill 0 199 0 20 199 45 minecraft:grass_block'; c 'effect give Prueba minecraft:resistance infinite 4 true'
@@ -125,6 +129,13 @@ jobs:
           c 'neoforge tps' 3; p=$(pgrep -f 'neoforge.*nogui' | tail -1); echo "server rss $(ps -o rss= -p $p)" | tee /tmp/l/medidas.txt; echo "cliente rss $(ps -o rss= -p $(pgrep -f BejotaLauncher | tail -1))" | tee -a /tmp/l/medidas.txt
           c 'stop' 15
           grep -q 'Prueba joined the game' log.txt
+      - name: Guardar el paquete del server (prelanzamiento, el launcher no lo mira)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f /tmp/server-bien ] || exit 0
+          cd /tmp/paquete && zip -qr /tmp/servidor-cuentos.zip . && ls -la /tmp/servidor-cuentos.zip . | tee /tmp/l/paquete.txt; unzip -l /tmp/servidor-cuentos.zip | awk '{print $4}' | cut -d/ -f1-2 | sort | uniq -c | head -40 >> /tmp/l/paquete.txt
+          gh release view servidor-cuentos > /dev/null 2>&1 || gh release create servidor-cuentos --prerelease --latest=false --title "Server Cuentos (HolyHosting)" --notes "Paquete para el server. No es el launcher ni el modpack." --target cuentos
+          gh release upload servidor-cuentos /tmp/servidor-cuentos.zip --clobber
       - name: Guardar registro y capturas
         if: always()
         run: |
