@@ -18,6 +18,7 @@ public final class Red {
         r.playToServer(Planeo.TYPE, Planeo.CODEC, Planeo::recibir);
         r.playToServer(Embestida.TYPE, Embestida.CODEC, Embestida::recibir);
         r.playToServer(Puno.TYPE, Puno.CODEC, Puno::recibir);
+        r.playToClient(Anillo.TYPE, Anillo.CODEC, Anillo::recibir);
         r.playToClient(Combo.TYPE, Combo.CODEC, Combo::recibir);
         r.playToClient(Efecto.TYPE, Efecto.CODEC, Efecto::recibir);
     }
@@ -80,6 +81,17 @@ public final class Red {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
         static void recibir(Puno s, IPayloadContext ctx) {
             ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) Servidor.puno(p, s.carga); });
+        }
+    }
+
+    /** Al cliente: aros de luz en el suelo donde cayó alguien con las botas. */
+    public record Anillo(double x, double y, double z) implements CustomPacketPayload {
+        public static final Type<Anillo> TYPE = new Type<>(Artefactos.id("anillo"));
+        public static final StreamCodec<FriendlyByteBuf, Anillo> CODEC = CustomPacketPayload.codec(
+                (m, b) -> { b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); }, b -> new Anillo(b.readDouble(), b.readDouble(), b.readDouble()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+        static void recibir(Anillo a, IPayloadContext ctx) {
+            ctx.enqueueWork(() -> AnillosSuelo.empezar(a.x, a.y, a.z));
         }
     }
 }

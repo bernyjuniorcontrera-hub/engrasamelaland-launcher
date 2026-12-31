@@ -44,13 +44,21 @@ public final class Efectos {
         p(pl.serverLevel(), Particulas.BOTAS_CHISPA.get(), pl.position().add(0, 0.2, 0), 2, 0.15, 0.1, 0.15, 0.02);
     }
 
+    /** Al caer del salto de las botas: aros de luz en el suelo como los de la hoguera (más rápidos), la tierra que se levanta
+     *  (como el mazo) y el sonido del mazo al caer. */
     public static void aterrizaje(ServerPlayer pl) {
-        ServerLevel l = pl.serverLevel(); Vec3 c = pl.position().add(0, 0.15, 0);
-        p(l, Particulas.BOTAS_ARO.get(), c, 1, 0, 0, 0, 0);
-        p(l, Particulas.BOTAS_ARO.get(), c.add(0, 0.05, 0), 1, 0, 0, 0, 0);
-        aroSuelo(l, Particulas.BOTAS_CHISPA.get(), c, 0.6, 28, 0.45);
-        p(l, Particulas.BOTAS_CHISPA.get(), c, 20, 0.6, 0.1, 0.6, 0.2);
-        l.playSound(null, pl.blockPosition(), Sonidos.BOTAS_ATERRIZA.get(), SoundSource.PLAYERS, 1f, 1f);
+        ServerLevel l = pl.serverLevel();
+        net.minecraft.core.BlockPos bajo = pl.blockPosition().below();
+        net.minecraft.world.level.block.state.BlockState suelo = l.getBlockState(bajo);
+        if (suelo.isAir()) suelo = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+        var polvo = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.DUST_PILLAR, suelo);
+        for (int i = 0; i < 40; i++) {
+            double a = Math.PI * 2 * i / 40, r = 0.6 + l.random.nextDouble() * 2.4;
+            l.sendParticles(polvo, pl.getX() + Math.cos(a) * r, pl.getY() + 0.05, pl.getZ() + Math.sin(a) * r, 0, 0, 0.6 + l.random.nextDouble() * 0.4, 0, 1.0);
+        }
+        l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, suelo), pl.getX(), pl.getY() + 0.1, pl.getZ(), 30, 1.2, 0.1, 1.2, 0.2);
+        l.playSound(null, pl.blockPosition(), net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1f, 1f);
+        PacketDistributor.sendToPlayersNear(l, null, pl.getX(), pl.getY(), pl.getZ(), 64, new Red.Anillo(pl.getX(), pl.getY() + 0.02, pl.getZ()));
         PacketDistributor.sendToPlayer(pl, new Red.Efecto(1));
     }
 
