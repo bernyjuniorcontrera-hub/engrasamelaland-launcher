@@ -165,7 +165,7 @@ def modelo_mc(malla, ruta, base_m, mats, giro_y=0, fuego=None):
 
 # ---------------- Engrasaman (GeckoLib) ----------------
 def engrasaman(pos_m, giro_y, pose):
-    g = json.load(open(os.path.join(MOD, 'engrasaman.geo.json')))['minecraft:geometry'][0]
+    g = json.load(open(os.path.join(MOD, 'embarraman.geo.json' if '--malo' in args else 'engrasaman.geo.json')))['minecraft:geometry'][0]
     mat = material('embarraman' if '--malo' in args else 'engrasaman')  # --malo: Embarraman, para el glitch
     W, H = g['description']['texture_width'], g['description']['texture_height']
     raiz = bpy.data.objects.new('engrasaman', None); bpy.context.collection.objects.link(raiz)
@@ -200,13 +200,14 @@ def engrasaman(pos_m, giro_y, pose):
                         'north': (u + d, v + d, w, h), 'west': (u + d + w, v + d, d, h), 'south': (u + 2 * d + w, v + d, w, h)}
             else:
                 caja = {k: (fv['uv'][0], fv['uv'][1], fv['uv_size'][0], fv['uv_size'][1]) for k, fv in uvd.items()}
+            giro_z = -1 if '--malo' in args and nom not in ('libro', 'hoja') else 1   # cejas y bigote de Embarraman, como en el juego
             crot = cu.get('rotation'); cpiv = Vector(cu.get('pivot', [0, 0, 0])) / 16
             for nomc, (u0, v0, uw, vh) in caja.items():
                 # en Bedrock el eje x está espejado: este y oeste se cambian
                 cara = {'east': 'west', 'west': 'east'}.get(nomc, nomc)
                 pts = [Vector(p) for p in CARAS[cara](a, b)]
                 if crot:
-                    R = Euler([math.radians(-crot[0]), math.radians(-crot[1]), math.radians(crot[2])], 'ZYX').to_matrix()
+                    R = Euler([math.radians(-crot[0]), math.radians(-crot[1]), math.radians(crot[2] * giro_z)], 'ZYX').to_matrix()
                     pts = [cpiv + R @ (p - cpiv) for p in pts]
                 pts = [p - piv for p in pts]
                 f = lambda uu, vv: (uu / W, 1 - vv / H)
@@ -315,6 +316,7 @@ POSE = {
 }
 raiz, huesos = engrasaman((0.5, 10 / 16 - 4 / 16 + 0.01, -2.5), 180, {'_ocultos': ('pipe', 'staff', 'libro', 'hoja')} if '--sinpose' in args else POSE)
 
+if '--malo' in args: huesos['falda'][0].scale = (1, 1, 0.35)   # sentado, la túnica se recoge
 # respirar, mirar al libro y pasar la hoja (todo en ciclos de 200)
 cuerpo = huesos['body'][0]; cabeza = huesos['head'][0]; hoja = huesos['hoja'][0]; libro = huesos['libro'][0]
 base_c = cuerpo.scale.copy(); base_h = cabeza.rotation_euler.copy(); base_l = libro.rotation_euler.copy()
@@ -347,16 +349,17 @@ def cubito(nombre, lado, mat):
     me = bpy.data.meshes.new(nombre); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=lado); bm.to_mesh(me); bm.free()
     me.materials.append(mat); ob = bpy.data.objects.new(nombre, me); bpy.context.collection.objects.link(ob); return ob
 # la boca de la cazoleta de la pipa, fotograma a fotograma (la cabeza se mueve al respirar)
-pm = bpy.data.objects['pipe_mouth_m']
+MALO = '--malo' in args   # Embarraman no fuma pipa: sin humo
+pm = None if MALO else bpy.data.objects['pipe_mouth_m']
 BOCA = {}
-for f in range(0, N + 1, 2):
+for f in range(0, 0 if MALO else N + 1, 2):
     esc.frame_set(f); bpy.context.view_layer.update()
     vs = [pm.matrix_world @ v.co for v in pm.data.vertices]
     zt = max(v.z for v in vs)
     arriba = [v for v in vs if v.z > zt - 0.004]
     BOCA[f] = sum(arriba, Vector()) / len(arriba)
-boca = BOCA[0]
-for i in range(5):
+boca = BOCA.get(0)
+for i in range(0 if MALO else 5):
     ob = cubito(f'humo{i}', 0.045, m_humo)
     for f in range(0, N + 1, 2):
         t = ((f / 50.0) + i / 5) % 1
