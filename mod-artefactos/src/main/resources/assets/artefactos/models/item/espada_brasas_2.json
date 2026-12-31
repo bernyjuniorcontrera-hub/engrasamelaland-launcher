@@ -1,0 +1,17 @@
+{
+ "parent": "minecraft:item/handheld",
+ "loader": "neoforge:item_layers",
+ "textures": {
+  "layer0": "artefactos:item/espada_brasas_2",
+  "layer1": "artefactos:item/espada_brasas_2_luz"
+ },
+ "neoforge_data": {
+  "layers": {
+   "1": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   }
+  }
+ }
+}

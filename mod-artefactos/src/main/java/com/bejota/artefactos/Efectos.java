@@ -129,4 +129,11 @@ public final class Efectos {
             PacketDistributor.sendToPlayer(pl, new Red.Efecto(6));
         } else l.playSound(null, net.minecraft.core.BlockPos.containing(donde), Sonidos.ESPADA_CORTE.get(), SoundSource.PLAYERS, 0.7f, 0.9f + l.random.nextFloat() * 0.2f);
     }
+
+    /** La espada pasa a una fase más caliente: unas brasas, y el golpe de fuego al quedar ígnea. */
+    public static void espadaSube(ServerPlayer pl, Vec3 donde, int fase) {
+        ServerLevel l = pl.serverLevel();
+        p(l, Particulas.ESPADA_BRASA.get(), donde, 6 * fase, 0.3, 0.3, 0.3, 0.06);
+        l.playSound(null, pl.blockPosition(), fase == 3 ? Sonidos.ESPADA_ESPECIAL.get() : net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, fase == 3 ? 0.9f : 0.35f, 0.8f + 0.15f * fase);
+    }
 }

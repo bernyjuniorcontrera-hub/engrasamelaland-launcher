@@ -2,5 +2,25 @@
  "parent": "minecraft:item/handheld",
  "textures": {
   "layer0": "artefactos:item/espada_brasas"
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "artefactos:calor": 0.3
+   },
+   "model": "artefactos:item/espada_brasas_1"
+  },
+  {
+   "predicate": {
+    "artefactos:calor": 0.6
+   },
+   "model": "artefactos:item/espada_brasas_2"
+  },
+  {
+   "predicate": {
+    "artefactos:calor": 0.95
+   },
+   "model": "artefactos:item/espada_brasas_3"
+  }
+ ]
 }

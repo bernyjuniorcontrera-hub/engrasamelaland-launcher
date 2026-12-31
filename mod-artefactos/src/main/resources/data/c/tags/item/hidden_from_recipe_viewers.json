@@ -1,0 +1,12 @@
+{
+ "values": [
+  {
+   "id": "iceandfire:dragonbone_sword_fire",
+   "required": false
+  },
+  {
+   "id": "iceandfire:dragonsteel_fire_sword",
+   "required": false
+  }
+ ]
+}

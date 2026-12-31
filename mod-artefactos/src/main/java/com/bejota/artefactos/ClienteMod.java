@@ -19,6 +19,7 @@ public final class ClienteMod {
             int c = EscudoBrasas.calor(s);
             return c >= EscudoBrasas.MAX ? 1f : c >= 1 ? 0.5f : 0f;
         }));
+        e.enqueueWork(() -> ItemProperties.register(Artefactos.ESPADA.get(), Artefactos.id("calor"), (s, nivel, quien, semilla) -> EspadaBrasas.fase(s) / 3f));
         e.enqueueWork(() -> ItemProperties.register(Artefactos.ESCUDO.get(), net.minecraft.resources.ResourceLocation.withDefaultNamespace("blocking"),
                 (s, nivel, quien, semilla) -> quien != null && quien.isUsingItem() && quien.getUseItem() == s ? 1f : 0f));
         e.enqueueWork(() -> {

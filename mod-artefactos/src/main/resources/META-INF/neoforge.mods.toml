@@ -29,3 +29,11 @@ type = "required"
 versionRange = "[9.0,)"
 ordering = "NONE"
 side = "BOTH"
+
+
+[[dependencies.artefactos]]
+modId = "iceandfire"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
