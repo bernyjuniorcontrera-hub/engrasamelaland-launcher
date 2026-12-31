@@ -29,6 +29,7 @@ public final class Servidor {
     private Servidor() {}
 
     private static final Map<UUID, Integer> VUELO = new HashMap<>();      // ticks desde el despegue de las botas
+    private static final java.util.Set<UUID> EN_AIRE = new java.util.HashSet<>(); // ya se vio despegado del suelo (la onda sale al volver al suelo, no al despegar)
     private static final Map<UUID, Long> GRACIA = new HashMap<>();        // sin daño de caída hasta este tick
     private static final Set<UUID> PLANEANDO = new HashSet<>();
 
@@ -38,6 +39,7 @@ public final class Servidor {
         if (carga < 0) { p.fallDistance = 0; Efectos.dobleSalto(p); return; }   // doble salto en el aire
         if (carga < 15) return;
         VUELO.put(p.getUUID(), 0);
+        EN_AIRE.remove(p.getUUID());
         Efectos.despegue(p);
     }
 
@@ -177,8 +179,9 @@ public final class Servidor {
         if (t != null) {
             p.fallDistance = 0;
             if (t % 2 == 0) Efectos.estelaVuelo(p);
-            if (t > 4 && p.onGround()) { VUELO.remove(id); GRACIA.put(id, l.getGameTime() + 10); onda(p); }
-            else if (t > 300) VUELO.remove(id);
+            if (!p.onGround()) EN_AIRE.add(id);
+            if (EN_AIRE.contains(id) && p.onGround()) { VUELO.remove(id); EN_AIRE.remove(id); GRACIA.put(id, l.getGameTime() + 10); onda(p); }
+            else if (t > 300) { VUELO.remove(id); EN_AIRE.remove(id); }
             else VUELO.put(id, t + 1);
         }
         if (PLANEANDO.contains(id)) {
@@ -213,6 +216,6 @@ public final class Servidor {
     @SubscribeEvent
     public static void sale(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
-        VUELO.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
+        VUELO.remove(id); EN_AIRE.remove(id); GRACIA.remove(id); PLANEANDO.remove(id); EMBISTE.remove(id); ESPERA.remove(id); TUMBADOS.remove(id);
     }
 }

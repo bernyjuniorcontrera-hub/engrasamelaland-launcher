@@ -126,7 +126,7 @@ public final class PruebaCliente {
             case 86 -> { mc.options.keyShift.setDown(false); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); volando = true; }
             case 93 -> foto(mc, "05_botas_vuelo");
             case 99 -> foto(mc, "06_botas_vuelo_alto");
-            case 101 -> p.setXRot(60);
+            case 101 -> { p.setXRot(60); srv.execute(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "tick rate 4")); }
             // --- botas: doble salto ---
             case 150 -> { p.setXRot(10); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); mc.options.keyJump.setDown(true); }
             case 152 -> mc.options.keyJump.setDown(false);
@@ -222,7 +222,8 @@ public final class PruebaCliente {
             if (golpeEn > 0 && t == golpeEn + 1) foto(mc, "06b_botas_onda");
             if (golpeEn > 0 && t == golpeEn + 4) foto(mc, "06b2_botas_onda");
             if (golpeEn > 0 && t == golpeEn + 8) { foto(mc, "06b3_botas_onda"); volando = false; }
-            if (t > 240) volando = false;
+            if (golpeEn > 0 && t == golpeEn + 10) srv.execute(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "tick rate 20"));
+            if (t > 240) { volando = false; srv.execute(() -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack(), "tick rate 20")); }
         }
     }
 }
