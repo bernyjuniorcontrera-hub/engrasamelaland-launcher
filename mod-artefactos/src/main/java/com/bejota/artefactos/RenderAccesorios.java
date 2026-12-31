@@ -37,10 +37,9 @@ public final class RenderAccesorios {
     private RenderAccesorios() {}
 
     static final ResourceLocation GUANTE = Artefactos.id("textures/entity/guante_brazo.png");
-    static final ResourceLocation CAPA = Artefactos.id("textures/entity/capa_ceniza.png");
     static final ResourceLocation BOTAS = Artefactos.id("textures/entity/botas_puestas.png");
 
-    private static HumanoidModel<LivingEntity> brazo, piernas, cuello;
+    private static HumanoidModel<LivingEntity> brazo, piernas, pose;
 
     /** Un HumanoidModel vacío donde solo una parte lleva cubos propios (así copia la pose del jugador). */
     private static HumanoidModel<LivingEntity> modelo(int alto, java.util.function.Consumer<PartDefinition> partes) {
@@ -82,29 +81,10 @@ public final class RenderAccesorios {
         return piernas;
     }
 
-    /** Túnica de ceniza (como las túnicas de Iron's Spells): capucha con forro y pico, túnica con cinturón de soga,
-     *  faldón hasta las rodillas en cada pierna (se mueve al andar) y mangas con puño ancho. */
-    static HumanoidModel<LivingEntity> cuello() {
-        if (cuello == null) cuello = modelo(64, r -> {
-            r.addOrReplaceChild("head", CubeListBuilder.create()
-                    .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8, d(0.85F))
-                    .texOffs(32, 0).addBox(-4, -8, -4, 8, 8, 8, d(0.55F))
-                    .texOffs(0, 16).addBox(-4, -7.9F, 4.33F, 8, 2, 2, d(0.84F)), PartPose.ZERO);
-            r.addOrReplaceChild("body", CubeListBuilder.create()
-                    .texOffs(0, 20).addBox(-4.5F, -0.3F, -2.5F, 9, 13, 5, d(0.25F))
-                    .texOffs(24, 16).addBox(-1, 0.4F, -3.15F, 2, 2, 1), PartPose.ZERO);
-            r.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                    .texOffs(44, 20).addBox(-3, -2, -2, 4, 6, 4, d(0.45F))
-                    .texOffs(44, 30).addBox(-3.5F, 2.5F, -2.5F, 5, 2, 5, d(0.15F)), PartPose.offset(-5, 2, 0));
-            r.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror()
-                    .texOffs(44, 20).addBox(-1, -2, -2, 4, 6, 4, d(0.45F))
-                    .texOffs(44, 30).addBox(-1.5F, 2.5F, -2.5F, 5, 2, 5, d(0.15F)), PartPose.offset(5, 2, 0));
-            r.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                    .texOffs(28, 20).addBox(-2, -0.5F, -2, 4, 7, 4, d(0.6F)), PartPose.offset(-1.9F, 12, 0));
-            r.addOrReplaceChild("left_leg", CubeListBuilder.create().mirror()
-                    .texOffs(28, 20).addBox(-2, -0.5F, -2, 4, 7, 4, d(0.6F)), PartPose.offset(1.9F, 12, 0));
-        });
-        return cuello;
+    /** Solo las articulaciones (sin cubos): la capa copia aquí la pose del jugador y cuelga sus telas de cada parte. */
+    static HumanoidModel<LivingEntity> pose() {
+        if (pose == null) pose = modelo(32, r -> {});
+        return pose;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -122,6 +102,7 @@ public final class RenderAccesorios {
         if (m instanceof net.minecraft.client.model.PlayerModel<?> pm) { pm.rightSleeve.copyFrom(pm.rightArm); pm.leftSleeve.copyFrom(pm.leftArm); }
     }
 
+    private static final java.util.Map<Integer, float[]> CABEZA = new java.util.HashMap<>();
     private static final java.util.Set<Integer> INCLINADOS = new java.util.HashSet<>();
 
     /** Planeando: el cuerpo se inclina hacia delante como Batman y se esconden los brazos normales (se dibujan abiertos con la túnica). */
@@ -133,6 +114,8 @@ public final class RenderAccesorios {
         var m = e.getRenderer().getModel();
         m.rightArm.visible = m.leftArm.visible = m.rightSleeve.visible = m.leftSleeve.visible = false;
         float yaw = Mth.rotLerp(e.getPartialTick(), p.yBodyRotO, p.yBodyRot);
+        CABEZA.put(p.getId(), new float[]{p.getXRot(), p.xRotO});      // el cuerpo se tumba pero la cabeza sigue mirando al frente
+        p.setXRot(p.getXRot() - 55F * k); p.xRotO -= 55F * k;
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         ps.translate(0, 0.9, 0);
@@ -146,6 +129,8 @@ public final class RenderAccesorios {
     @SubscribeEvent
     public static void despuesJugador(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) {
         if (INCLINADOS.remove(e.getEntity().getId())) e.getPoseStack().popPose();
+        float[] c = CABEZA.remove(e.getEntity().getId());
+        if (c != null) { e.getEntity().setXRot(c[0]); e.getEntity().xRotO = c[1]; }
     }
 
     /** Botas puestas sobre los pies. */
@@ -184,12 +169,17 @@ public final class RenderAccesorios {
     @SubscribeEvent
     public static void mangaPrimeraPersona(RenderArmEvent e) {
         if (!puesto(e.getPlayer(), Artefactos.CAPA.get())) return;
-        HumanoidModel<LivingEntity> c = cuello();
+        HumanoidModel<LivingEntity> c = pose();
         c.attackTime = 0; c.crouching = false; c.swimAmount = 0;
         c.setupAnim(e.getPlayer(), 0, 0, 0, 0, 0);
-        ModelPart brazo = e.getArm() == HumanoidArm.RIGHT ? c.rightArm : c.leftArm;
+        boolean der = e.getArm() == HumanoidArm.RIGHT;
+        ModelPart brazo = der ? c.rightArm : c.leftArm;
         brazo.xRot = 0;
-        brazo.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(CAPA)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+        PoseStack ps = e.getPoseStack();
+        ps.pushPose();
+        brazo.translateAndRotate(ps);
+        RenderCapa.pieza(ps, e.getMultiBufferSource(), der ? MallaCapa.BRAZO_D : MallaCapa.BRAZO_I, e.getPackedLight());
+        ps.popPose();
     }
 
     @SubscribeEvent
@@ -202,33 +192,19 @@ public final class RenderAccesorios {
         b.rightArm.render(e.getPoseStack(), e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(GUANTE)), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
     }
 
-    /** Túnica de ceniza con capucha; al planear se abre por delante y la espalda se estira entre los brazos como un ala. */
+    /** Capa de ceniza con capucha: el dibujo está en RenderCapa. */
     public static class Capa implements ICurioRenderer {
-        private ModelPart modelo;
-
-        private ModelPart modelo() {
-            if (modelo != null) return modelo;
-            MeshDefinition md = new MeshDefinition();
-            PartDefinition r = md.getRoot();
-            r.addOrReplaceChild("capa", CubeListBuilder.create().texOffs(0, 40).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F), PartPose.ZERO);
-            modelo = LayerDefinition.create(md, 64, 64).bakeRoot();
-            return modelo;
-        }
-
         @Override
         public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext ctx, PoseStack ps,
                 RenderLayerParent<T, M> padre, MultiBufferSource buf, int luz, float limbSwing, float limbSwingAmount,
                 float pt, float edad, float yawCabeza, float pitchCabeza) {
             if (!(ctx.entity() instanceof Player p) || p.isInvisible()) return;
-            HumanoidModel<LivingEntity> c = cuello();          // la túnica sigue la pose del jugador
+            HumanoidModel<LivingEntity> c = pose();
             copiar(padre, c);
             float k = ClienteArte.abierta(p, pt);
-            c.body.visible = c.head.visible = c.rightArm.visible = c.leftArm.visible = c.rightLeg.visible = c.leftLeg.visible = true;
             abrirBrazos(c, k);
-            c.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
-            if (k <= 0) return;
-            // brazos del jugador abiertos (los normales se esconden en RenderPlayerEvent.Pre)
-            if (padre.getModel() instanceof net.minecraft.client.model.PlayerModel<?> pm && p instanceof net.minecraft.client.player.AbstractClientPlayer ap) {
+            if (k > 0 && padre.getModel() instanceof net.minecraft.client.model.PlayerModel<?> pm && p instanceof net.minecraft.client.player.AbstractClientPlayer ap) {
+                // brazos del jugador abiertos (los normales se esconden en RenderPlayerEvent.Pre)
                 abrirBrazos(pm, k);
                 var piel = buf.getBuffer(RenderType.entityTranslucent(ap.getSkin().texture()));
                 for (ModelPart b : new ModelPart[]{pm.rightArm, pm.leftArm, pm.rightSleeve, pm.leftSleeve}) {
@@ -236,39 +212,8 @@ public final class RenderAccesorios {
                     b.render(ps, piel, luz, OverlayTexture.NO_OVERLAY);
                     b.visible = v;
                 }
-                c.rightArm.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
-                c.leftArm.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(CAPA)), luz, OverlayTexture.NO_OVERLAY);
             }
-            // la tela de la espalda estirada entre el hombro, la muñeca y el dobladillo: el "ala"
-            float ang = 80F * k * Mth.DEG_TO_RAD, ondea = Mth.sin((p.tickCount + pt) * 0.8F) * 0.6F * k;
-            var vc = buf.getBuffer(RenderType.entityCutoutNoCull(CAPA));
-            ps.pushPose();
-            c.body.translateAndRotate(ps);
-            var pose = ps.last();
-            for (int lado = -1; lado <= 1; lado += 2) {
-                float mx = lado * (5F + 9.5F * Mth.sin(ang)), my = 2F + 9.5F * Mth.cos(ang);
-                float[] A = {lado * 4.2F, 0.3F, 2.75F};
-                float[] B = {mx, my, 2.2F + ondea};
-                float[] C = {lado * (4.6F + 9F * k), 21F - 2F * k, 2.75F + ondea * 0.5F};
-                float[] D = {0F, 21F, 2.75F};
-                cuadro(vc, pose, A, B, C, D, luz, lado > 0);
-            }
-            ps.popPose();
-        }
-
-        /** Un cuadro de tela con la textura del paño de la túnica (fuera ceniza), por las dos caras. */
-        private static void cuadro(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose pose, float[] a, float[] b, float[] c, float[] d, int luz, boolean espejo) {
-            float u0 = 40 / 64F, u1 = 50 / 64F, v0 = 41 / 64F, v1 = 55 / 64F;
-            if (espejo) { float t = u0; u0 = u1; u1 = t; }
-            float ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
-            float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, nl = Mth.sqrt(nx * nx + ny * ny + nz * nz);
-            if (nl < 1e-5F) return;
-            nx /= nl; ny /= nl; nz /= nl;
-            if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }          // las dos alas con la cara de fuera hacia la espalda: misma luz
-            float[][] pts = {a, b, c, d}; float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
-            for (int i = 0; i < 4; i++)
-                vc.addVertex(pose, pts[i][0] / 16F, pts[i][1] / 16F, pts[i][2] / 16F).setColor(-1).setUv(uv[i][0], uv[i][1])
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(luz).setNormal(pose, nx, ny, nz);
+            RenderCapa.dibujar(p, c, ps, buf, luz, k, limbSwingAmount, pt);
         }
     }
 }
