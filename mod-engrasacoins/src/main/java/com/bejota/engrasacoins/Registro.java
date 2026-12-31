@@ -52,7 +52,7 @@ public final class Registro {
             () -> net.minecraft.world.entity.EntityType.Builder.<Asiento>of(Asiento::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.01f, 0.01f).noSummon().clientTrackingRange(8).build("asiento"));
     public static final DeferredItem<LibroCuentos> LIBRO = ITEMS.register("libro_cuentos",
-            () -> new LibroCuentos(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+            () -> new LibroCuentos(new Item.Properties().stacksTo(1))   /* sin brillo de encantado: teñía de morado las tapas */);
 
     public static final DeferredItem<UltimaHoja> HOJA = ITEMS.register("ultima_hoja",
             () -> new UltimaHoja(new Item.Properties().stacksTo(1).component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));

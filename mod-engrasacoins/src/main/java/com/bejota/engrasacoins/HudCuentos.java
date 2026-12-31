@@ -117,7 +117,7 @@ public final class HudCuentos {
         if (oculto(mc)) return;
         Player p = mc.player;
         if (!p.isSpectator()) { armadura(g, p); efectos(g, p); }
-        if (Config.MARCO_MINIMAPA.get()) minimapa(g, p);
+        if (Config.MARCO_MINIMAPA.get() && !(Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) minimapa(g, p);   // con un inventario abierto va ahí la lista de JEI
         if (Config.BRUJULA.get()) brujula(g, d, mc, p);
     }
 

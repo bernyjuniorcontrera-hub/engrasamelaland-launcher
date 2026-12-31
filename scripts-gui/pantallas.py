@@ -96,7 +96,10 @@ def recetas():
 
 def jei(D, R):
     D += '/assets/jei/'; S = D + 'textures/gui/sprites/'; R += '/'
-    def g(n, t): t.ya(S + n + '.png'); (os.path.exists(R + n + '.png.mcmeta') and shutil.copy(R + n + '.png.mcmeta', S + n + '.png.mcmeta'))
+    V = D + 'textures/jei/atlas/gui/'                                  # carpeta de las versiones de JEI anteriores a la 19.8x
+    def g(n, t):
+        for d in (S, V): t.ya(d + n + '.png'); (os.path.exists(R + n + '.png.mcmeta') and shutil.copy(R + n + '.png.mcmeta', d + n + '.png.mcmeta'))
+        if n == 'brewing_stand_background_v2': t.ya(V + 'brewing_stand_background.png')
     for n in ('gui_background_v2', 'ingredient_list_background_v2', 'bookmark_list_background_v2', 'interactive_ingredient_tooltip_background'): t = T(64, 64); t.placa(0, 0, 64, 64, FL); g(n, t)
     for n in ('single_recipe_background_v2', 'recipe_preview_background_v2'): t = T(64, 64); t.r(0, 0, 64, 64, CAS_L); t.r(1, 1, 62, 62, (50,24,11)); g(n, t)
     for n in ('slot', 'ingredient_list_slot_background_v2', 'bookmark_list_slot_background_v2', 'recipe_catalyst_slot_background_v2'): t = T(18, 18); t.hueco(0, 0, 18, 18); g(n, t)
@@ -117,3 +120,7 @@ def jei(D, R):
 
 for f in glob.glob(MC + 'container/**/*.png', recursive=True) + glob.glob(MC + 'sprites/container/**/*.png', recursive=True): recolor(f)
 recetas(); jei(sys.argv[2], sys.argv[3])
+def grises(f, sal, X=([0, 55, 85, 139, 175, 198, 255], [(20,9,5),(108,60,26),(30,14,7),(214,140,40),(74,38,18),(58,28,13),(236,166,50)])):
+    a = np.array(Image.open(f).convert('RGBA')); q = a[..., :3].astype(float); m = (q.max(-1) - q.min(-1) < 14); L = q.mean(-1)
+    k = np.stack([np.interp(L, X[0], [c[i] for c in X[1]]) for i in range(3)], -1); a[..., :3][m] = k[m]; os.makedirs(os.path.dirname(sal), exist_ok=True); Image.fromarray(a).save(sal)
+if len(sys.argv) > 4: grises(sys.argv[4] + '/trash/common/src/main/resources/assets/trashslot/textures/gui/slot.png', sys.argv[2] + '/assets/trashslot/textures/gui/slot.png'); grises(sys.argv[4] + '/quark/src/main/resources/assets/quark/textures/gui/general_icons.png', sys.argv[2] + '/assets/quark/textures/gui/general_icons.png')
