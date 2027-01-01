@@ -8,10 +8,8 @@ Cuando Berny diga "continúa": leer esto, decirle en 3 líneas dónde quedamos y
 - Nada publicado en `main` ni en el launcher.
 
 ## Sigue, en este orden
-1. Meter al mod (bocetos hechos, rama `cuentos-bocetos`): hierro de brasas (mena en piedra y pizarra que suelta pepitas, 9 pepitas = 1 lingote, lingotes en las 4 esquinas de la espada), mango amarillo de la espada, corazón hecho con fragmentos, y el brillo que se apaga y prende en mena, pepita, lingote y corazón.
-   - Por confirmar con él: cantidad de pepitas (2-4), de dónde salen los fragmentos (propuesta: cofres de mazmorra) y cuántos hacen un corazón (4).
-   - El boceto animado ya lo vio; no pidió cambios después de la pepita.
-2. Probar todo en la nube en una sola corrida (`[pantallas]` o `[server]`) y mandar capturas.
+1. HECHO (31 dic, prueba 53065682314 en verde): hierro de brasas, pepitas, lingote, fragmentos del corazón, brillo y mango amarillo ya en el mod. Después de esa prueba solo se bajó la mena de 4 a 2 vetas por chunk (sin volver a probar). Nota: fragmentos del corazón 15% por cofre de mazmorra; pepitas 2-4 (Fortuna suma); pico de diamante; bajo la capa 16, más abajo = más.
+2. Revisar la corrida "[server]" que quedó lanzada en `cuentos` (arma el prelanzamiento `servidor-cuentos` con los mods nuevos). Luego pasar al hosting los dos jars propios (`engrasacoins`, `artefactos-hoguera`) con un zip por `servidor-parche` y Unarchive. El server está APAGADO.
 3. Publicar el modpack en el launcher con JUGAR apuntando al server nuevo (`scripts/menu-cuentos.py` y `launcher-info.json`). NECESITA SU SÍ: se lo preguntamos y no contestó.
 4. Lista de invitados y contraseña antes de dar admin.
 5. Mundo definitivo + Villa Engrasa (después del paso 1, la mena solo sale en terreno nuevo).
