@@ -63,7 +63,7 @@ def mueve(L,x,y,z):
         e['tr']=(x,y,z)
     return L
 
-def lobo():
+def lobo(libro=True):
     P='light_gray_wool*.62,.62,.72';PC='light_gray_wool*.92,.92,1';PO='gray_wool*.95,.95,1.15';L=[
     caja(-6.5,0,-4,6.5,11,4,P,up=PO),caja(-6.5,8.6,3.6,6.5,11.2,4.5,PO),                       # cabeza y frente
     caja(-1.2,5,4,1.2,11.3,4.9,PO),
@@ -77,7 +77,11 @@ def lobo():
         x0,x1=q(1.7,5);L.append(caja(x0,5.9,3.9,x1,7.9,4.5,'#ffcf3a:6',luz=1));x0,x1=q(2.3,3.3);L.append(caja(x0,5.9,4.3,x1,7.6,4.75,'#2a1418:3'))
         x0,x1=q(1.2,5.8);c=[caja(x0,7.4,3.9,x1,8.9,5.3,PO)];giro(c,'z',s*16,(s*3.4,8,4));L+=c
         x0,x1=q(2.6,6.6);L+=giro([caja(x0,10.6,-1.6,x1,14.5,1,PO),caja(x0+.7,10.8,.9,x1-.7,13.9,1.25,'#c8707a:7'),caja(min(s*3.6,s*6),14.5,-1.3,max(s*3.6,s*6),16.4,.7,PO)],'z',-s*9,(s*4,11,0))
-    return render(L,9,10,19)
+    if not libro:return render(L,9,10,19)
+    for e in L:e['tr']=(0,6.2,.5)                          # el jefe sale del libro de su cuento
+    hojas=[]
+    for s,x,y,z,a in((-1,-9.5,8.5,1,28),(1,9.8,10,0,-24),(1,10.5,4.8,3,12)):hojas+=giro([caja(x-1.7,y,z,x+1.7,y+4,z+.35,CRE),caja(x-1.1,y+2.5,z+.3,x+1.1,y+3,z+.45,TIN),caja(x-1.1,y+1.2,z+.3,x+1.1,y+1.7,z+.45,TIN)],'z',a,(x,y+2,z))
+    return render(_libro('red_wool*.95,.85,.85')+L+hojas,7.7,19,17)
 def _libro(c):
     L=[]
     for s in(-1,1):
@@ -126,7 +130,7 @@ def megafono():
     giro(L,'z',16)
     for a,l in((-30,4.4),(0,5.6),(30,4.4)):L+=giro([caja(11,-.9,-.9,11+l,.9,.9,'quartz_bricks',luz=1)],'z',a+16,(-1,0,0))
     return render(L,7.4,12,-24)
-TODO=dict(jefe=lobo,cuento=caperuza,mision=tablon,mercado=puesto,cambio=yunque,aviso=megafono)
+TODO=dict(jefe=lobo,mision=tablon,mercado=puesto,cambio=yunque,aviso=megafono)
 if __name__=='__main__':
     O=Image.new('RGB',(900,640),(112,150,214))
     for i,(k,f) in enumerate(TODO.items()):

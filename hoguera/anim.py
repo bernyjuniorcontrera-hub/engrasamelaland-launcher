@@ -83,7 +83,7 @@ def cuadro(t,s):
         if 0<k<1:
             x=CX+x0*(1+.5*k)+14*math.sin(k*9+i);y=SU-170-v*k*1.1;q=g*(1-k*.6);d.rectangle((x-q/2-1,y-q/2-1,x+q/2+1,y+q/2+1),fill=ram[1]);d.rectangle((x-q/2,y-q/2,x+q/2,y+q/2),fill=ram[3] if k<.6 else ram[2])
     return K
-MSG=dict(cambio='Ahora la Espada de brasas se craftea con 4 lingotes de hierro de brasas, uno en cada esquina.',jefe='Ahora el Lobo ronda el bosque. Despierta hoy a las 8:00 PM en la hoguera de Villa Engrasa.',cuento='Ahora puedes entrar al cuento de Caperucita Roja. Busca su libro y siéntate en la hoguera.',mision='Ahora el herrero tiene un encargo nuevo. Paga 3 monedas de plata.',mercado='Ahora el pan cuesta la mitad en el mercado, solo hasta la noche.',aviso='El server se reinicia en 5 minutos. Guarda tus cosas en un cofre.')
+MSG=dict(cambio='Ahora la Espada de brasas se craftea con 4 lingotes de hierro de brasas, uno en cada esquina.',jefe='Un cuento nuevo se abrió y su jefe despertó. Diríjanse todos a la hoguera de Villa Engrasa.',cuento='Ahora puedes entrar al cuento de Caperucita Roja. Busca su libro y siéntate en la hoguera.',mision='Ahora el herrero tiene un encargo nuevo. Paga 3 monedas de plata.',mercado='Ahora el pan cuesta la mitad en el mercado, solo hasta la noche.',aviso='El server se reinicia en 5 minutos. Guarda tus cosas en un cofre.')
 TIT=dict(cambio='Cambio:',jefe='Jefe del sábado:',cuento='Cuento nuevo:',mision='Misión nueva:',mercado='Mercado:',aviso='Aviso:')
 _ico={}
 def icono(k):
@@ -113,7 +113,7 @@ def chat(t,s):
 def full(t,s):
     F=L2.FN.copy().convert('RGBA');F.alpha_composite(cuadro(t,s));F.alpha_composite(chat(t,s));return F.convert('RGB')
 if __name__=='__main__':
-    import simbolos,modelos as M3;ti=[(k_,0,0,0,M3.TODO[k_]()) for k_ in('cambio','jefe','cuento','mision','mercado','aviso')]
+    import simbolos,modelos as M3;ti=[(k_,0,0,0,M3.TODO[k_]()) for k_ in('jefe','cambio','mision','mercado','aviso')]
     RM.update(sys.modules['anim'].RM);pass
     if sys.argv[1:]==['chat']:
         O=Image.new('RGB',(1440,1215))
