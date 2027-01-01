@@ -1,0 +1,4 @@
+cd /home/claude/pack; R=bernyjuniorcontrera-hub/engrasamelaland-launcher; H=$(git rev-parse HEAD); sleep 15
+ID=$(gh api "repos/$R/actions/workflows/probar-cuentos.yml/runs?branch=cuentos&per_page=5" --jq ".workflow_runs[]|select(.head_sha==\"$H\")|.id" | head -1); echo $ID
+for i in $(seq 1 ${1:-18}); do s=$(gh api repos/$R/actions/runs/$ID --jq '"\(.status) \(.conclusion)"'); case "$s" in completed*) break;; esac; sleep 30; done; echo "$s"
+case "$s" in completed*) git fetch -q origin cuentos-log; rm -rf /tmp/log; mkdir /tmp/log; git archive FETCH_HEAD | tar x -C /tmp/log; ls /tmp/log; cat /tmp/log/medidas.txt; grep -hE "Prueba joined|Prueba lost|Prueba left|Disconnect" /tmp/log/log.txt | tail -4 | cut -c1-250; for f in /tmp/log/crash*; do [ -f $f ] && sed -n '/^Description/,+9p' $f | cut -c1-230; done; tail -3 /tmp/log/cliente.log | cut -c1-200;; esac
