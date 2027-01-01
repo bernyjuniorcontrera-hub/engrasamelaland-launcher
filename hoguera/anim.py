@@ -13,9 +13,9 @@ ease=lambda u:1-(1-max(0,min(1,u)))**3
 def resorte(u):                                      # entra, se pasa un poco y se asienta
     if u<=0:return 0
     return 1-math.exp(-6*u)*math.cos(9*u)
-T_ENC,T_IT,T_SAL,T_FIN=.9,2.7,6.5,7.9
+T_ENC,T_COL,T_SON,T_IT,T_SAL,T_FIN=.9,2.3,2.85,3.35,7.3,8.7   # prende, color, sonido del tipo, sale el item, se quema
 T_AP=T_SAL+1.1                                       # el fuego se apaga cuando ya casi se quemó el dibujo
-TQ=1.15;TS=1.5
+TQ=1.15;TS=1.5;DUR=9.4
 _rc={}
 def ruido(t,w,h,sem):
     if (t[0],sem) not in _rc:
@@ -62,9 +62,9 @@ def cuadro(t,s):
     sy=(.55+.45*p);sx=(1.12-.12*p)
     am=0
     if s>T_ENC:
-        u=s-T_ENC;am=resorte(u*1.9)*1.0+.28*math.exp(-((u-.28)/.2)**2)+.16*math.exp(-((s-T_IT)/.16)**2)
+        u=s-T_ENC;am=resorte(u*1.9)*1.0+.28*math.exp(-((u-.28)/.2)**2)+.16*math.exp(-((s-T_SON)/.16)**2)
     if s>T_AP:am*=max(0,1-((s-T_AP)/.5)**1.6)
-    ram=mez(NAT,r,ease((s-T_IT+.45)/.6))
+    ram=mez(NAT,r,ease((s-T_COL)/.6))
     def pon(I,cx,by,a=1):
         if a<1:I=I.copy();I.putalpha(I.getchannel('A').point(lambda v:int(v*a)))
         K.alpha_composite(I,(int(cx-I.width/2),int(by-I.height)))
@@ -78,20 +78,47 @@ def cuadro(t,s):
     # brasas que suben
     d=ImageDraw.Draw(K);R_=random.Random(8)
     for i in range(44):
-        n0=T_ENC+.1+R_.random()*5.6;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
+        n0=T_ENC+.1+R_.random()*6.4;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
         if i<14:n0=T_ENC+R_.random()*.15;k=(s-n0)/vi;v*=1.5
         if 0<k<1:
             x=CX+x0*(1+.5*k)+14*math.sin(k*9+i);y=SU-170-v*k*1.1;q=g*(1-k*.6);d.rectangle((x-q/2-1,y-q/2-1,x+q/2+1,y+q/2+1),fill=ram[1]);d.rectangle((x-q/2,y-q/2,x+q/2,y+q/2),fill=ram[3] if k<.6 else ram[2])
     return K
+MSG=dict(cambio='Ahora la Espada de brasas se craftea con 4 lingotes de hierro de brasas, uno en cada esquina.',jefe='Ahora el Lobo ronda el bosque. Despierta hoy a las 8:00 PM en la hoguera de Villa Engrasa.',cuento='Ahora puedes entrar al cuento de Caperucita Roja. Busca su libro y siéntate en la hoguera.',mision='Ahora el herrero tiene un encargo nuevo. Paga 3 monedas de plata.',mercado='Ahora el pan cuesta la mitad en el mercado, solo hasta la noche.',aviso='El server se reinicia en 5 minutos. Guarda tus cosas en un cofre.')
+TIT=dict(cambio='Cambio:',jefe='Jefe del sábado:',cuento='Cuento nuevo:',mision='Misión nueva:',mercado='Mercado:',aviso='Aviso:')
+_ico={}
+def icono(k):
+    """mini hoguera delante del mensaje, con el fuego del color del tipo"""
+    if k not in _ico:
+        r=RM[k];I=Image.new('RGBA',(9,9));m=['....a....','...ab....','...abba..','..abccba.','..abcdcba','..abcdcb.','.wabccbaw','swwwwwwws','.ss.s.ss.']
+        q=dict(a=r[1],b=r[2],c=r[3],d=r[4],w=(122,78,42),s=(150,146,140))
+        for y,l in enumerate(m):
+            for x,c in enumerate(l[:9]):
+                if c!='.':I.putpixel((x,y),tuple(q[c])+(255,))
+        _ico[k]=I
+    return _ico[k]
 def chat(t,s):
-    L=Image.new('RGBA',(480,270),(0,0,0,0))
-    if s>T_IT+.9:i=t[4];n=max(i.size);q=Image.new('RGBA',(n,n));q.paste(i,((n-i.width)//2,(n-i.height)//2));L2.chat(L,(*t[:4],q.resize((10,10),Image.LANCZOS)),99)
+    """como en DEDsafio: bloque de varias lineas, todo del color del tipo, con una linea vacia arriba y otra abajo"""
+    L=Image.new('RGBA',(480,270),(0,0,0,0));u=s-T_IT-.75
+    if u<=0:return L.resize((W,H),0)
+    an=158;li=['']                                     # titulo / linea vacia / explicacion con sangria en las lineas que siguen
+    for p in MSG[t[0]].split():
+        n=(li[-1]+' '+p).strip()
+        if L2.lg(n)>an-(0 if len(li)==1 else 4):li.append(p)
+        else:li[-1]=n
+    al=9;h=al*(len(li)+2)+3;y=224-h;a=min(1,u/.12);B=Image.new('RGBA',L.size);ImageDraw.Draw(B).rectangle((0,y,an+6,y+h-1),fill=(0,0,0,int(128*a)));L.alpha_composite(B)
+    L.alpha_composite(icono(t[0]),(3,y+1));r=RM[t[0]];c=r[2] if t[0] in('jefe','mercado','mision') else r[3];cl=tuple(int(p+(q-p)*.35) for p,q in zip(r[3],(255,255,235)));cl=tuple(int(p+(q-p)*.5) for p,q in zip(cl,r[4]))
+    for dx in(0,1):L2.tx(L,TIT[t[0]],15+dx,y+2,c,1,tuple(int(v*.25) for v in c) if dx==0 else None)
+    for i,l in enumerate(li):L2.tx(L,l,3 if i==0 else 7,y+2+al*(i+2),cl,1,tuple(int(v*.25) for v in cl))
     return L.resize((W,H),0)
 def full(t,s):
     F=L2.FN.copy().convert('RGBA');F.alpha_composite(cuadro(t,s));F.alpha_composite(chat(t,s));return F.convert('RGB')
 if __name__=='__main__':
-    import simbolos,modelos as M3;ti=[('cambio',(150,78,200),0,0,M3.yunque()),('jefe',(196,56,44),0,0,M3.lobo()),('cuento',(56,118,220),0,0,M3.caperuza())]
-    RM.update(sys.modules['anim'].RM);L2.CH['cuento']=[('Caperucita Roja',1),(' ya se puede leer en la hoguera.',0)]
+    import simbolos,modelos as M3;ti=[(k_,0,0,0,M3.TODO[k_]()) for k_ in('cambio','jefe','cuento','mision','mercado','aviso')]
+    RM.update(sys.modules['anim'].RM);pass
+    if sys.argv[1:]==['chat']:
+        O=Image.new('RGB',(1440,1215))
+        for i,t in enumerate(ti):O.paste(full(t,5.6).resize((720,405),Image.LANCZOS),(i%2*720,i//2*405))
+        O.save('/tmp/h.png');sys.exit()
     if sys.argv[1:]==['seis']:
         O=Image.new('RGB',(1440,1120),(24,12,6))
         for i,(k_,f_) in enumerate(M3.TODO.items()):
@@ -103,9 +130,9 @@ if __name__=='__main__':
         for i,s in enumerate(ss):O.paste(full(ti[i//4 if 0 else 0 if i<12 else 1],s).crop((CX-240,140,CX+240,652)),(i%4*480,i//4*512))
         O.save('/tmp/h.png');sys.exit()
     from multiprocessing import Pool
-    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(8.7*FPS)
+    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(DUR*FPS)
     global tarea
     def tarea(a):
-        i,t,s=a;full(t,s).save(f'/tmp/c/{i:03}.png',compress_level=1)
+        i,t,s=a;full(t,s).save(f'/tmp/c/{i:04}.png',compress_level=1)
     with Pool(2) as p:p.map(tarea,[(j*N+f,t,f/FPS) for j,t in enumerate(ti) for f in range(N)])
-    subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i /tmp/c/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 17 mudo.mp4',shell=True,check=True);shutil.rmtree('/tmp/c')
+    subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i /tmp/c/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 mudo.mp4',shell=True,check=True);shutil.rmtree('/tmp/c')
