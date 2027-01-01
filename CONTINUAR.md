@@ -22,3 +22,9 @@ Cuando Berny diga "continúa": leer esto, decirle en 3 líneas dónde quedamos y
 ## Reglas
 - Boceto antes de meter cosas al juego; una prueba por tanda; economizar.
 - En el panel, para reemplazar archivos: subir un zip por enlace y darle Unarchive (sobrescribe). El zip sale de la rama `servidor-parche`.
+
+## Anuncio en pantalla (pedido el 31 dic, SOLO BOCETO, esperando su visto bueno)
+- Pidió algo "como la ruleta dedsafio" para enseñar cambios o información. Boceto: `bocetos/anuncio/` (anuncio.py, anuncio_libro.mp4, pasos.png).
+- Referencia vista en recreaciones de YouTube (3 y 4): sale sola al centro, sin fondo ni cuadro, mitad del alto, 8 colores, puntero dorado; el color dice qué tocó.
+- Lo nuestro: libro de CUENTOS que cae, pasa páginas de colores frenándose y se queda en la noticia. Tipos propuestos: Jefe, Mercado, Misión, Aviso, Cambio.
+- Si lo aprueba: va en `engrasacoins` (HUD del cliente + paquete del server) con un comando de admin, p. ej. `/anuncio cambio "texto"`. Falta elegir sonido (descargado, no sintetizado) y sin tintes de pantalla.
