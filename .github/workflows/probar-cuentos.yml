@@ -57,7 +57,7 @@ jobs:
           c 'forceload add -48 -48 63 63' 20; c 'fill 0 199 0 20 199 20 minecraft:grass_block'; c 'setworldspawn 10 200 3'; c 'gamerule spawnRadius 0'
           for i in $(seq 1 60); do grep -q 'Successfully filled' log.txt && break; sleep 3; done; sleep 30
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; *'[capa]'*) CAPA=1; export JAVA_TOOL_OPTIONS=-Dartefactos.fotocapa=true;; *'[server]'*) SERV=1;; esac
+          case "$(git -C $REPO log -1 --format=%s)" in *'[menu]'*) export MENU=1;; *'[pantallas]'*) PANT=1;; *'[capa]'*) CAPA=1; export JAVA_TOOL_OPTIONS=-Dartefactos.fotocapa=true;; *'[server]'*) SERV=1;; *'[hierro]'*) HIER=1;; esac
           grep guiScale /tmp/juego/game/options.txt; sed -i 's/^guiScale:.*/guiScale:4/' /tmp/juego/game/options.txt
           X=/tmp/juego/game/xaero/minimap/Multiplayer_127.0.0.1/dim%0; mkdir -p "$X"
           printf 'waypoint:Casa:C:70:70:90:5:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Mina:M:12:60:130:3:false:0:gui.xaero_default:false:0:0:false\nwaypoint:Granja:G:-90:70:40:4:false:0:gui.xaero_default:false:0:0:false\n' > "$X/mw\$default_1.txt"
@@ -84,6 +84,19 @@ jobs:
             if [ -n "$SERV" ]; then   # paquete para HolyHosting: entra un jugador, se espera y se cierra bien
               c 'curios replace back 0 Prueba with artefactos:capa_ceniza' 20; foto 2-dentro; c 'rango admin Prueba' 3; xdotool keydown Tab; sleep 5; foto 3-tab; xdotool keyup Tab; c 'neoforge tps' 4; c 'list' 2
               echo "server rss $(ps -o rss= -p $(pgrep -f 'neoforge.*nogui' | tail -1))" | tee /tmp/l/medidas.txt; c 'stop' 15; touch /tmp/server-bien; exit 0
+            fi
+            if [ -n "$HIER" ]; then   # hierro de brasas: generación, minado, recetas (con el fabricador) y fotos del brillo
+              c 'time set noon'; c 'weather clear'; c 'gamerule doMobSpawning false'; c 'gamerule doDaylightCycle false'; c 'gamemode survival Prueba'; c 'clear Prueba'; c 'tp Prueba 10.5 200 3.5 0 5' 4
+              for x in -48 -16 16; do for z in -48 -16 16; do c "fill $x -63 $z $((x+31)) -32 $((z+31)) minecraft:glass replace artefactos:mena_profunda_hierro_brasas" 1; c "fill $x -31 $z $((x+31)) 0 $((z+31)) minecraft:glass replace artefactos:mena_profunda_hierro_brasas" 1; c "fill $x 1 $z $((x+31)) 16 $((z+31)) minecraft:glass replace artefactos:mena_hierro_brasas" 1; done; done
+              c 'setblock 2 200 16 artefactos:mena_hierro_brasas'; for k in 1 2 3; do c 'loot spawn 2 202 18 mine 2 200 16 minecraft:diamond_pickaxe' 1; done
+              P=artefactos:pepita_hierro_brasas; H=artefactos:lingote_hierro_brasas; F=engrasacoins:fragmento_brasa; Q=engrasacoins:fragmento_corazon
+              hace() { x=$1; shift; i=0; t=; for k in "$@"; do [ "$k" = - ] || t="$t,{Slot:${i}b,id:\"$k\",count:1}"; i=$((i+1)); done; c "setblock $x 201 18 minecraft:crafter[orientation=up_south]{Items:[${t#,}]}" 1; c "setblock $x 200 18 minecraft:redstone_block" 2; }
+              hace 6 $P $P $P $P $P $P $P $P $P; hace 9 $Q $Q - $Q $Q; hace 12 $H engrasacoins:corazon_brasa $H $F minecraft:netherite_sword $F $H minecraft:blaze_rod $H; hace 15 $H
+              c 'execute as @e[type=item] run data get entity @s Item' 3; c 'kill @e[type=item]'
+              c 'fill 7 200 7 13 203 7 minecraft:stone'; c 'fill 7 200 7 13 201 7 minecraft:deepslate'; for b in '8 202' '10 203' '12 202'; do c "setblock $b 7 artefactos:mena_hierro_brasas" 0.3; done; for b in '9 201' '11 201' '12 200'; do c "setblock $b 7 artefactos:mena_profunda_hierro_brasas" 0.3; done
+              for k in artefactos:espada_brasas "$P 12" "$H 4" "$Q 4" engrasacoins:corazon_brasa artefactos:mena_hierro_brasas artefactos:mena_profunda_hierro_brasas $F; do c "give Prueba $k" 0.5; done; sleep 15
+              for k in 1 2 3 4; do foto h$k; sleep 0.6; done; xdotool key e; sleep 4; for k in 1 2 3 4; do foto i$k; sleep 0.6; done
+              c 'stop' 10; exit 0
             fi
             if [ -n "$CAPA" ]; then   # la capa puesta, caminando, con armadura, cayendo y planeando (la maneja FotoCapa dentro del juego)
               c 'op Prueba'; c 'time set noon'; c 'weather clear'; c 'gamerule doDaylightCycle false'; c 'gamerule doMobSpawning false'; c 'gamerule fallDamage false'; c 'gamerule sendCommandFeedback false'
