@@ -148,6 +148,8 @@ public final class ObjetosDiarios {
     public static final DeferredItem<Plato> GUISO_MINERO = Registro.ITEMS.register("guiso_minero", () -> new Plato(comida(8, 0.6f, MANO_MINERO), "Mano de minero: picas piedra y menas más rápido"));
     public static final DeferredItem<Plato> BOCADILLO_CONSTRUCTOR = Registro.ITEMS.register("bocadillo_constructor", () -> new Plato(comida(6, 0.6f, BRAZO_LARGO), "Brazo largo: alcanzas bloques más lejos"));
 
+    /** Cuatro hacen un Corazón de brasa; salen en los cofres de las mazmorras. */
+    public static final DeferredItem<Item> FRAGMENTO_CORAZON = Registro.ITEMS.register("fragmento_corazon", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     /** El material de las mazmorras: solo sale en cofres de estructuras (no de aldeas) y de monstruos que mueren dentro de ellas. */
     public static final DeferredItem<Item> FRAGMENTO = Registro.ITEMS.register("fragmento_brasa", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)) {
         @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) {
@@ -167,6 +169,7 @@ public final class ObjetosDiarios {
             String ruta = tabla.getPath();
             if (!ruta.startsWith("chests/") || ruta.contains("village") || tabla.getNamespace().equals(EngrasaCoins.MODID)) return loot;
             if (ctx.getRandom().nextFloat() < prob) loot.add(new ItemStack(FRAGMENTO.get(), 1 + ctx.getRandom().nextInt(2)));
+            if (ctx.getRandom().nextFloat() < prob / 2) loot.add(new ItemStack(FRAGMENTO_CORAZON.get()));
             return loot;
         }
         @Override public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier> codec() { return CODEC; }
@@ -191,7 +194,7 @@ public final class ObjetosDiarios {
     }
 
     public static List<DeferredItem<? extends Item>> todos() {
-        return List.of(FRAGMENTO, CORAZON, SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR);
+        return List.of(FRAGMENTO, FRAGMENTO_CORAZON, CORAZON, SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR);
     }
 
     public static void registrar(IEventBus bus) {
@@ -201,7 +204,7 @@ public final class ObjetosDiarios {
             if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS)
                 for (var i : List.of(SOPA_VIAJERO, CALDO_HOGUERA, PESCADO_AHUMADO, ESTOFADO_LENADOR, GUISO_MINERO, BOCADILLO_CONSTRUCTOR)) e.accept(i.get());
             if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
-                for (var i : List.of(FRAGMENTO, CORAZON)) e.accept(i.get());
+                for (var i : List.of(FRAGMENTO, FRAGMENTO_CORAZON, CORAZON)) e.accept(i.get());
         });
     }
 
