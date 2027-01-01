@@ -1,0 +1,50 @@
+-rw-r--r-- 1 runner runner 455177495 Jan  1 01:21 /tmp/servidor-cuentos.zip
+
+.:
+total 44
+drwxr-xr-x  5 runner runner  4096 Jan  1 01:14 .
+drwxrwxrwt 21 root   root    4096 Jan  1 01:21 ..
+-rw-r--r--  1 runner runner  4497 Jan  1 01:14 MODS-DEL-PAQUETE.txt
+drwxr-xr-x 21 runner runner 12288 Jan  1 01:14 config
+drwxr-xr-x  2 runner runner 12288 Jan  1 01:14 mods
+drwxr-xr-x  3 runner runner  4096 Jan  1 01:14 world
+      3 
+      1 ----
+      1 MODS-DEL-PAQUETE.txt
+      1 Name
+      1 config/
+      1 config/Hexerei-client.toml
+      1 config/Hexerei-common.toml
+      2 config/InventoryHUD
+      1 config/advancementplaques.toml
+      1 config/alexscaves-client.toml
+      1 config/alexscaves-general.toml
+      1 config/ambientsounds-client.json
+      1 config/amc.json
+      1 config/appleskin-client.toml
+      1 config/armoroftheages.json
+      1 config/atmospheric-common.toml
+      5 config/biomeswevegone
+      1 config/blueprint-client.toml
+      1 config/blueprint-common.toml
+      1 config/camerapture.client.json
+      1 config/camerapture.server.json
+      1 config/carryon-client.toml
+      1 config/carryon-common.toml
+      1 config/chat_heads.json5
+      1 config/chococraft-4-breeding.json
+      1 config/chococraft-common.toml
+      1 config/citadel-common.toml
+      1 config/codxlib.json
+      1 config/comforts-common.toml
+      1 config/comforts-server.toml
+      1 config/connector.json
+      1 config/continuity.json
+      1 config/cosmeticarmorreworked-client.toml
+      1 config/cosmeticarmorreworked-common.toml
+      1 config/create-client.toml
+      1 config/create-common.toml
+      1 config/creativecore-client.json
+      1 config/creaturesandbeasts-common.toml
+      1 config/creeperoverhaul.jsonc
+      1 config/crepperoverhaul-client.jsonc
