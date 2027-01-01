@@ -13,7 +13,7 @@ ease=lambda u:1-(1-max(0,min(1,u)))**3
 def resorte(u):                                      # entra, se pasa un poco y se asienta
     if u<=0:return 0
     return 1-math.exp(-6*u)*math.cos(9*u)
-T_ENC,T_IT,T_SAL,T_FIN=.55,1.05,4.3,5.1
+T_ENC,T_IT,T_SAL,T_FIN=.9,2.9,6.1,6.9
 def cuadro(t,s):
     K=Image.new('RGBA',(W,H),(0,0,0,0));r=RM[t[0]]
     # la base: cae y se asienta; al final se hunde y se va
@@ -22,9 +22,9 @@ def cuadro(t,s):
     sy=(.55+.45*p);sx=(1.12-.12*p)
     am=0
     if s>T_ENC:
-        u=s-T_ENC;am=resorte(u*1.9)*1.0+.28*math.exp(-((u-.28)/.2)**2)
+        u=s-T_ENC;am=resorte(u*1.9)*1.0+.28*math.exp(-((u-.28)/.2)**2)+.16*math.exp(-((s-T_IT)/.16)**2)
     if s>T_SAL:am*=max(0,1-((s-T_SAL)/.5)**1.6)
-    ram=mez(NAT,r,ease((s-T_IT+.1)/.45))
+    ram=mez(NAT,r,ease((s-T_IT+.45)/.6))
     def pon(I,cx,by,a=1):
         if a<1:I=I.copy();I.putalpha(I.getchannel('A').point(lambda v:int(v*a)))
         K.alpha_composite(I,(int(cx-I.width/2),int(by-I.height)))
@@ -46,8 +46,8 @@ def cuadro(t,s):
             pon(halo,CX,y+halo.height/2);pon(J,CX,y+J.height/2,a)
     # brasas que suben
     d=ImageDraw.Draw(K);R_=random.Random(8)
-    for i in range(34):
-        n0=T_ENC+.1+R_.random()*3.9;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
+    for i in range(44):
+        n0=T_ENC+.1+R_.random()*5.3;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
         if i<14:n0=T_ENC+R_.random()*.15;k=(s-n0)/vi;v*=1.5
         if 0<k<1:
             x=CX+x0*(1+.5*k)+14*math.sin(k*9+i);y=SU-170-v*k*1.1;q=g*(1-k*.6);d.rectangle((x-q/2-1,y-q/2-1,x+q/2+1,y+q/2+1),fill=ram[1]);d.rectangle((x-q/2,y-q/2,x+q/2,y+q/2),fill=ram[3] if k<.6 else ram[2])
@@ -61,11 +61,11 @@ def full(t,s):
 if __name__=='__main__':
     ti=[L2.TIPOS[0],L2.TIPOS[1]]
     if len(sys.argv)>1:
-        ss=(.2,.75,1.2,2.6,4.55);O=Image.new('RGB',(720*2,405*3))
+        ss=(.6,1.2,2.3,2.7,3.2);O=Image.new('RGB',(720*2,405*3))
         for i,s in enumerate(ss):O.paste(full(ti[0],s).resize((720,405)),(i%2*720,i//2*405))
-        O.paste(full(ti[1],2.9).resize((720,405)),(720,810));O.save('/tmp/h.png');sys.exit()
+        O.paste(full(ti[1],4.6).resize((720,405)),(720,810));O.save('/tmp/h.png');sys.exit()
     from multiprocessing import Pool
-    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(5.6*FPS)
+    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(7.4*FPS)
     global tarea
     def tarea(a):
         i,t,s=a;full(t,s).save(f'/tmp/c/{i:03}.png',compress_level=1)
