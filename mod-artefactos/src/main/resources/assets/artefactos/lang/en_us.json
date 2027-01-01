@@ -25,5 +25,9 @@
  "tooltip.artefactos.espada_fase_0": "Cold",
  "tooltip.artefactos.espada_fase_1": "Warm",
  "tooltip.artefactos.espada_fase_2": "Red-hot",
- "tooltip.artefactos.espada_fase_3": "Igneous"
+ "tooltip.artefactos.espada_fase_3": "Igneous",
+ "block.artefactos.mena_hierro_brasas": "Ember Iron Ore",
+ "block.artefactos.mena_profunda_hierro_brasas": "Deepslate Ember Iron Ore",
+ "item.artefactos.pepita_hierro_brasas": "Ember Iron Nugget",
+ "item.artefactos.lingote_hierro_brasas": "Ember Iron Ingot"
 }

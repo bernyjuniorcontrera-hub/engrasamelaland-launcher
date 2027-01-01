@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "PPP",
+  "PPP"
+ ],
+ "key": {
+  "P": {
+   "item": "artefactos:pepita_hierro_brasas"
+  }
+ },
+ "result": {
+  "id": "artefactos:lingote_hierro_brasas",
+  "count": 1
+ }
+}

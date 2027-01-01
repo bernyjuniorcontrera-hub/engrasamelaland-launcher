@@ -1,0 +1,6 @@
+{
+ "type": "neoforge:add_features",
+ "biomes": "#minecraft:is_overworld",
+ "features": "artefactos:mena_hierro_brasas",
+ "step": "underground_ores"
+}

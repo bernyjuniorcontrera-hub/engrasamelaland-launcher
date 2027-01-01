@@ -34,6 +34,17 @@ public class Artefactos {
                     .strength(-1.0F, 3600000.0F).noLootTable()));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CAJA_ITEM = ITEMS.registerSimpleBlockItem("caja_pesada", CAJA);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ROCA_ITEM = ITEMS.registerSimpleBlockItem("roca_agrietada", ROCA);
+    /** Hierro de brasas: sale bajo la capa 0, suelta pepitas y 9 hacen un lingote (esquinas de la Espada de brasas). */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block> MENA = mena("mena_hierro_brasas", net.minecraft.world.level.block.Blocks.DIAMOND_ORE);
+    public static final net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block> MENA_PROFUNDA = mena("mena_profunda_hierro_brasas", net.minecraft.world.level.block.Blocks.DEEPSLATE_DIAMOND_ORE);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MENA_ITEM = ITEMS.registerSimpleBlockItem("mena_hierro_brasas", MENA);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MENA_PROFUNDA_ITEM = ITEMS.registerSimpleBlockItem("mena_profunda_hierro_brasas", MENA_PROFUNDA);
+    public static final DeferredItem<Item> PEPITA = ITEMS.registerSimpleItem("pepita_hierro_brasas");
+    public static final DeferredItem<Item> LINGOTE = ITEMS.registerSimpleItem("lingote_hierro_brasas", new Item.Properties().rarity(Rarity.UNCOMMON));
+    private static net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block> mena(String n, net.minecraft.world.level.block.Block como) {
+        return BLOQUES.register(n, () -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(2, 5),
+                net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(como)));
+    }
     public static final DeferredRegister<CreativeModeTab> PESTANAS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     public static final DeferredItem<Accesorio> BOTAS = ITEMS.register("botas_chispa",
@@ -48,7 +59,7 @@ public class Artefactos {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PESTANA = PESTANAS.register("artefactos",
             () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.artefactos"))
                     .icon(() -> new ItemStack(ESCUDO.get()))
-                    .displayItems((p, o) -> { o.accept(BOTAS.get()); o.accept(CAPA.get()); o.accept(GUANTE.get()); o.accept(ESCUDO.get()); o.accept(ESPADA.get()); o.accept(ROCA_ITEM.get()); o.accept(CAJA_ITEM.get()); })
+                    .displayItems((p, o) -> { o.accept(BOTAS.get()); o.accept(CAPA.get()); o.accept(GUANTE.get()); o.accept(ESCUDO.get()); o.accept(ESPADA.get()); o.accept(MENA_ITEM.get()); o.accept(MENA_PROFUNDA_ITEM.get()); o.accept(PEPITA.get()); o.accept(LINGOTE.get()); o.accept(ROCA_ITEM.get()); o.accept(CAJA_ITEM.get()); })
                     .build());
 
     public Artefactos(IEventBus bus) {

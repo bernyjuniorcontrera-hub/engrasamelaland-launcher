@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "artefactos:lingote_hierro_brasas"
+  }
+ ],
+ "result": {
+  "id": "artefactos:pepita_hierro_brasas",
+  "count": 9
+ }
+}

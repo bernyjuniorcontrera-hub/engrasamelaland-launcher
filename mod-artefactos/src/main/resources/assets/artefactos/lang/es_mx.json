@@ -25,5 +25,9 @@
  "subtitulo.artefactos.escudo_embestida": "Escudo: embestida",
  "subtitulo.artefactos.escudo_golpe": "Escudo: golpe",
  "subtitulo.artefactos.espada_corte": "Espada: corte",
- "subtitulo.artefactos.espada_especial": "Espada: tajo de brasas"
+ "subtitulo.artefactos.espada_especial": "Espada: tajo de brasas",
+ "block.artefactos.mena_hierro_brasas": "Mena de hierro de brasas",
+ "block.artefactos.mena_profunda_hierro_brasas": "Mena de hierro de brasas de pizarra profunda",
+ "item.artefactos.pepita_hierro_brasas": "Pepita de hierro de brasas",
+ "item.artefactos.lingote_hierro_brasas": "Lingote de hierro de brasas"
 }
