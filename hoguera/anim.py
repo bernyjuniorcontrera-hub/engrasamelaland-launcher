@@ -13,17 +13,51 @@ ease=lambda u:1-(1-max(0,min(1,u)))**3
 def resorte(u):                                      # entra, se pasa un poco y se asienta
     if u<=0:return 0
     return 1-math.exp(-6*u)*math.cos(9*u)
-T_ENC,T_IT,T_SAL,T_FIN=.9,2.9,6.1,6.9
+T_ENC,T_IT,T_SAL,T_FIN=.9,2.7,6.5,7.9
+T_AP=T_SAL+1.1                                       # el fuego se apaga cuando ya casi se quemó el dibujo
+TQ=1.15;TS=1.5
+_rc={}
+def ruido(t,w,h,sem):
+    if (t[0],sem) not in _rc:
+        g=np.random.RandomState(sem);n=sum(np.array(Image.fromarray(g.rand(k,k).astype('float32')).resize((w,h),Image.BICUBIC))*p for k,p in((4,.5),(8,.3)))+g.rand(h,w)*.2
+        _rc[t[0],sem]=(n-n.min())/(n.max()-n.min())
+    return _rc[t[0],sem]
+def quema(K,t,s,ram):
+    """el dibujo aparece quemándose de abajo hacia arriba y se va igual, píxel a píxel, soltando brasas"""
+    i=t[4];w,h=i.size;k=max(3,round((t[5] if len(t)>5 and isinstance(t[5],int) else 176)/max(w*.8,h)));A=np.array(i).astype(float);vis=A[...,3]>90
+    sube=(h-1-np.arange(h))[:,None]/h*np.ones((1,w))                       # 0 abajo, 1 arriba
+    tb=sube*.62+ruido(t,w,h,5)*.38;ts=sube*.55+ruido(t,w,h,9)*.45
+    e=(s-T_IT)/TQ*1.35-tb;q=(s-T_SAL)/TS*1.3-ts                           # >0: ya ardió
+    hay=vis&(e>0)&(q<0);C=A[...,:3].copy();R=[np.array(c,float) for c in ram]
+    def tinte(m,c,f):C[m]=C[m]*(1-f)+c*f
+    tinte(e<.50,R[2],.35);tinte(e<.34,R[2],.75);tinte(e<.20,R[3],1);tinte(e<.09,R[4],1)      # recién salido: al rojo vivo y se enfría
+    tinte(q>-.42,np.array((40,22,16.)),.35);tinte(q>-.28,np.array((34,18,14.)),.78);tinte(q>-.15,R[1],1);tinte(q>-.09,R[3],1);tinte(q>-.04,R[4],1)   # se chamusca y prende
+    P=np.zeros((h,w,4),'uint8');P[...,:3]=np.clip(C,0,255);P[...,3]=hay*255
+    y=SU-292+4*math.sin(s*2.6);J=Image.fromarray(P).resize((w*k,h*k),0);r=5
+    x0,y0=int(CX-w*k/2),int(y-h*k/2)
+    m=Image.new('L',(w*k+80,h*k+80));m.paste(J.getchannel('A'),(40,40))
+    D=m.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(1)).point(lambda v:min(255,int(v*1.5)));G=m
+    for _ in range(4):G=G.filter(ImageFilter.MaxFilter(7))
+    for c,mm,f in((ram[4],G.filter(ImageFilter.GaussianBlur(5)),.95),((44,20,12),D,1)):
+        I=Image.new('RGBA',m.size,tuple(c)+(0,));I.putalpha(mm.point(lambda v:int(v*f)));K.alpha_composite(I,(x0-40,y0-40))
+    K.alpha_composite(J,(x0,y0))
+    # brasas que se desprenden de cada píxel en el momento en que arde
+    d=ImageDraw.Draw(K);g=ruido(t,w,h,21);az=np.random.RandomState(3).rand(h,w)
+    for yy,xx in zip(*np.nonzero(vis&(az<min(1,190/max(1,vis.sum()))))):
+        for v,T,mx in((e[yy,xx]/1.35*TQ,.45,.45),(q[yy,xx]/1.3*TS,.95,1)):
+            if 0<v<T and az[yy,xx]<mx*.5*min(1,190/max(1,vis.sum()))/.5:
+                u=v/T;z=k*(.95-.7*u);X=x0+xx*k+k/2+14*math.sin(u*6+xx)*u+(g[yy,xx]-.5)*60*u;Y=y0+yy*k+k/2-150*u*(.6+g[yy,xx])
+                d.rectangle((X-z/2,Y-z/2,X+z/2,Y+z/2),fill=tuple(ram[4] if u<.2 else ram[3] if u<.5 else ram[2] if u<.8 else ram[1]))
 def cuadro(t,s):
     K=Image.new('RGBA',(W,H),(0,0,0,0));r=RM[t[0]]
     # la base: cae y se asienta; al final se hunde y se va
     p=resorte(s/.45*.8) if s<1 else 1;al=min(1,s/.12)
-    if s>T_SAL+.35:al=max(0,1-(s-T_SAL-.35)/.35)
+    if s>T_AP+.35:al=max(0,1-(s-T_AP-.35)/.35)
     sy=(.55+.45*p);sx=(1.12-.12*p)
     am=0
     if s>T_ENC:
         u=s-T_ENC;am=resorte(u*1.9)*1.0+.28*math.exp(-((u-.28)/.2)**2)+.16*math.exp(-((s-T_IT)/.16)**2)
-    if s>T_SAL:am*=max(0,1-((s-T_SAL)/.5)**1.6)
+    if s>T_AP:am*=max(0,1-((s-T_AP)/.5)**1.6)
     ram=mez(NAT,r,ease((s-T_IT+.45)/.6))
     def pon(I,cx,by,a=1):
         if a<1:I=I.copy();I.putalpha(I.getchannel('A').point(lambda v:int(v*a)))
@@ -34,38 +68,30 @@ def cuadro(t,s):
     b(BM)
     if am>.04:pon(fuego(165,84,s*1.15+3,min(am,1.1),ram),CX,SU-52)
     b(BP)
-    # el dibujo sale del fuego y flota en el centro de las llamas
-    if s>T_IT:
-        u=s-T_IT;z=resorte(u*1.5);I=item(t);y=SU-292+130*(1-ease(u/.5))+4*math.sin(s*2.6)
-        a=1
-        if s>T_SAL:v=(s-T_SAL)/.4;z*=max(.01,1-v**2);y+=120*v**2;a=max(0,1-v**3)
-        if z>.03:
-            J=esc(I,z,z);halo=Image.new('RGBA',(J.width+80,J.height+80),ram[4]+(0,));m=Image.new('L',halo.size);m.paste(J.getchannel('A'),(40,40))
-            for _ in range(4):m=m.filter(ImageFilter.MaxFilter(7))
-            halo.putalpha(m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:int(v*.95*a)))
-            pon(halo,CX,y+halo.height/2);pon(J,CX,y+J.height/2,a)
+    if s>T_IT:quema(K,t,s,ram)
     # brasas que suben
     d=ImageDraw.Draw(K);R_=random.Random(8)
     for i in range(44):
-        n0=T_ENC+.1+R_.random()*5.3;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
+        n0=T_ENC+.1+R_.random()*5.6;v=R_.uniform(150,300);x0=R_.uniform(-170,170);vi=R_.uniform(.7,1.3);g=R_.choice((5,6,8));k=(s-n0)/vi
         if i<14:n0=T_ENC+R_.random()*.15;k=(s-n0)/vi;v*=1.5
         if 0<k<1:
             x=CX+x0*(1+.5*k)+14*math.sin(k*9+i);y=SU-170-v*k*1.1;q=g*(1-k*.6);d.rectangle((x-q/2-1,y-q/2-1,x+q/2+1,y+q/2+1),fill=ram[1]);d.rectangle((x-q/2,y-q/2,x+q/2,y+q/2),fill=ram[3] if k<.6 else ram[2])
     return K
 def chat(t,s):
     L=Image.new('RGBA',(480,270),(0,0,0,0))
-    if s>T_IT+.35:L2.chat(L,t,99)
+    if s>T_IT+.9:i=t[4];n=max(i.size);q=Image.new('RGBA',(n,n));q.paste(i,((n-i.width)//2,(n-i.height)//2));L2.chat(L,(*t[:4],q.resize((10,10),Image.LANCZOS)),99)
     return L.resize((W,H),0)
 def full(t,s):
     F=L2.FN.copy().convert('RGBA');F.alpha_composite(cuadro(t,s));F.alpha_composite(chat(t,s));return F.convert('RGB')
 if __name__=='__main__':
-    ti=[L2.TIPOS[0],L2.TIPOS[1]]
+    import opciones as O_;from simbolos import LOBO;ti=[('cambio',(150,78,200),0,0,O_.rec(O_.yunque())),('jefe',(196,56,44),0,0,LOBO),('cuento',(56,118,220),0,0,O_.rec(O_.caperuza()))]
+    RM.update(sys.modules['anim'].RM);L2.CH['cuento']=[('Caperucita Roja',1),(' ya se puede leer en la hoguera.',0)]
     if len(sys.argv)>1:
-        ss=(.6,1.2,2.3,2.7,3.2);O=Image.new('RGB',(720*2,405*3))
-        for i,s in enumerate(ss):O.paste(full(ti[0],s).resize((720,405)),(i%2*720,i//2*405))
-        O.paste(full(ti[1],4.6).resize((720,405)),(720,810));O.save('/tmp/h.png');sys.exit()
+        O=Image.new('RGB',(480*4,512*3));ss=[T_IT+.12,T_IT+.35,T_IT+.6,T_IT+.85,T_IT+1.2,5,T_SAL+.3,T_SAL+.5,T_SAL+.7,T_SAL+.9,T_SAL+1.05,T_AP+.5]
+        for i,s in enumerate(ss):O.paste(full(ti[i//4 if 0 else 0 if i<12 else 1],s).crop((CX-240,140,CX+240,652)),(i%4*480,i//4*512))
+        O.save('/tmp/h.png');sys.exit()
     from multiprocessing import Pool
-    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(7.4*FPS)
+    shutil.rmtree('/tmp/c',ignore_errors=True);os.makedirs('/tmp/c');FPS=30;N=int(8.7*FPS)
     global tarea
     def tarea(a):
         i,t,s=a;full(t,s).save(f'/tmp/c/{i:03}.png',compress_level=1)

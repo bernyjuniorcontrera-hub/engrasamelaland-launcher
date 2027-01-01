@@ -7,6 +7,7 @@ def R4(d,x0,y0,x1,y1,c,b=None,cl=None,os=None):
     if cl:d.line((x0,y0,x1,y0),fill=cl);d.line((x0,y0,x0,y1),fill=cl)
     if os:d.line((x0,y1,x1,y1),fill=os);d.line((x1,y0,x1,y1),fill=os)
 MB,MO,MC,MS=(78,44,20),(150,96,48),(190,130,72),(112,68,32)        # madera
+rec=lambda I:I.crop(I.getbbox())
 # ---------- libro abierto
 def libro():
     I,d=L(28,28)
