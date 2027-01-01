@@ -24,21 +24,27 @@ def ruido(t,w,h,sem):
     return _rc[t[0],sem]
 def quema(K,t,s,ram):
     """el dibujo aparece quemándose de abajo hacia arriba y se va igual, píxel a píxel, soltando brasas"""
-    i=t[4];w,h=i.size;k=max(3,round((t[5] if len(t)>5 and isinstance(t[5],int) else 176)/max(w*.8,h)));A=np.array(i).astype(float);vis=A[...,3]>90
+    i=t[4];F_=i.width>60
+    if F_:                                                                # icono 3D: se quema en cuadritos de 6 px
+        k=6;w,h=-(-i.width//k),-(-i.height//k);g_=Image.new('RGBA',(w*k,h*k));g_.paste(i,((w*k-i.width)//2,(h*k-i.height)//2));i=g_;A=np.array(i).astype(float);vis=(A[...,3]>90).reshape(h,k,w,k).any((1,3))
+    else:
+      w,h=i.size;k=max(3,round((t[5] if len(t)>5 and isinstance(t[5],int) else 176)/max(w*.8,h)));A=np.array(i).astype(float);vis=A[...,3]>90
     sube=(h-1-np.arange(h))[:,None]/h*np.ones((1,w))                       # 0 abajo, 1 arriba
     tb=sube*.62+ruido(t,w,h,5)*.38;ts=sube*.55+ruido(t,w,h,9)*.45
     e=(s-T_IT)/TQ*1.35-tb;q=(s-T_SAL)/TS*1.3-ts                           # >0: ya ardió
+    e0,q0,v0=e,q,vis
+    if F_:e,q=(np.repeat(np.repeat(z_,k,0),k,1) for z_ in(e,q));vis=A[...,3]>90
     hay=vis&(e>0)&(q<0);C=A[...,:3].copy();R=[np.array(c,float) for c in ram]
     def tinte(m,c,f):C[m]=C[m]*(1-f)+c*f
     tinte(e<.50,R[2],.35);tinte(e<.34,R[2],.75);tinte(e<.20,R[3],1);tinte(e<.09,R[4],1)      # recién salido: al rojo vivo y se enfría
     tinte(q>-.42,np.array((40,22,16.)),.35);tinte(q>-.28,np.array((34,18,14.)),.78);tinte(q>-.15,R[1],1);tinte(q>-.09,R[3],1);tinte(q>-.04,R[4],1)   # se chamusca y prende
-    P=np.zeros((h,w,4),'uint8');P[...,:3]=np.clip(C,0,255);P[...,3]=hay*255
-    y=SU-292+4*math.sin(s*2.6);J=Image.fromarray(P).resize((w*k,h*k),0);r=5
+    P=np.zeros(A.shape,'uint8');P[...,:3]=np.clip(C,0,255);P[...,3]=hay*255
+    y=SU-(196+h*k//2 if F_ else 292)+4*math.sin(s*2.6);J=Image.fromarray(P).resize((w*k,h*k),0);e,q,vis=e0,q0,v0;r=5
     x0,y0=int(CX-w*k/2),int(y-h*k/2)
     m=Image.new('L',(w*k+80,h*k+80));m.paste(J.getchannel('A'),(40,40))
-    D=m.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(1)).point(lambda v:min(255,int(v*1.5)));G=m
+    D=m.filter(ImageFilter.MaxFilter(7 if F_ else 11)).filter(ImageFilter.GaussianBlur(1)).point(lambda v:min(255,int(v*1.5)));G=m
     for _ in range(4):G=G.filter(ImageFilter.MaxFilter(7))
-    for c,mm,f in((ram[4],G.filter(ImageFilter.GaussianBlur(5)),.95),((44,20,12),D,1)):
+    for c,mm,f in((ram[4],G.filter(ImageFilter.GaussianBlur(5)),.95),(mez([ram[2]],[OSC],min(1,max(0,(s-T_IT)/TQ-.45)*2.2)*(1-min(1,max(0,(s-T_SAL)/TS-.1)*3)))[0],D,1)):
         I=Image.new('RGBA',m.size,tuple(c)+(0,));I.putalpha(mm.point(lambda v:int(v*f)));K.alpha_composite(I,(x0-40,y0-40))
     K.alpha_composite(J,(x0,y0))
     # brasas que se desprenden de cada píxel en el momento en que arde
@@ -84,8 +90,14 @@ def chat(t,s):
 def full(t,s):
     F=L2.FN.copy().convert('RGBA');F.alpha_composite(cuadro(t,s));F.alpha_composite(chat(t,s));return F.convert('RGB')
 if __name__=='__main__':
-    import opciones as O_;from simbolos import LOBO;ti=[('cambio',(150,78,200),0,0,O_.rec(O_.yunque())),('jefe',(196,56,44),0,0,LOBO),('cuento',(56,118,220),0,0,O_.rec(O_.caperuza()))]
+    import simbolos,modelos as M3;ti=[('cambio',(150,78,200),0,0,M3.yunque()),('jefe',(196,56,44),0,0,M3.lobo()),('cuento',(56,118,220),0,0,M3.caperuza())]
     RM.update(sys.modules['anim'].RM);L2.CH['cuento']=[('Caperucita Roja',1),(' ya se puede leer en la hoguera.',0)]
+    if sys.argv[1:]==['seis']:
+        O=Image.new('RGB',(1440,1120),(24,12,6))
+        for i,(k_,f_) in enumerate(M3.TODO.items()):
+            F=L2.FN.convert('RGBA');F.alpha_composite(cuadro((k_,0,0,0,f_()),4.6+i*.13));O.paste(F.crop((CX-236,140,CX+236,652)).convert('RGB'),(i%3*480+4,i//3*560+4))
+            T=Image.new('RGBA',(160,14));n=simbolos.NOM[k_];L2.tx(T,n,80-L2.lg(n)//2,4,RM[k_][3],1,(40,20,10));T=T.resize((480,42),0);O.paste(T,(i%3*480,i//3*560+514),T)
+        O.save('iconos_3d.png');sys.exit()
     if len(sys.argv)>1:
         O=Image.new('RGB',(480*4,512*3));ss=[T_IT+.12,T_IT+.35,T_IT+.6,T_IT+.85,T_IT+1.2,5,T_SAL+.3,T_SAL+.5,T_SAL+.7,T_SAL+.9,T_SAL+1.05,T_AP+.5]
         for i,s in enumerate(ss):O.paste(full(ti[i//4 if 0 else 0 if i<12 else 1],s).crop((CX-240,140,CX+240,652)),(i%4*480,i//4*512))
