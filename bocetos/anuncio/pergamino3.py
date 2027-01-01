@@ -131,7 +131,7 @@ def sello(c,e=1):
 def escena(t,f,Y=50,sal=10**6):
     L=Image.new('RGBA',(W,H),(0,0,0,0));y=Y
     if f<9:u=f/9;y=int(-PHi-30+(Y+PHi+30)*(1-(1-u)**3))
-    elif f<13:y=Y+[3,4,2,1][f-9]
+    elif f<13:y=Y+[3,4,2,1][int(f)-9]
     o=0 if f<10 else min(1,(f-10)/15);o=1-(1-o)**3
     if f>=sal:
         a=f-sal;o=max(0,1-(a/10)**2);y=Y-(int(150*((a-9)/8)**2) if a>9 else 0)
@@ -142,18 +142,18 @@ def escena(t,f,Y=50,sal=10**6):
     for s in(-1,1):                                         # cordones de los que cuelga
         x=CX+s*(w//2+2)
         for yy in range(0,max(0,y-12)):d.rectangle((x-1,yy,x,yy),fill=(150,98,40) if (yy//2)%2 else (206,150,70))
-    q=(f-30)*1.6;pop=0 if f<22 else [.3,.7,1,1.2,1.1][f-22] if f<27 else 1
+    q=(f-30)*1.6;pop=0 if f<22 else [.3,.7,1,1.2,1.1][int(f)-22] if f<27 else 1
     P=hoja(t,q,pop if pop else .05);S=Image.new('RGBA',(w,PHi),(0,0,0,0))
     sh=Image.new('RGBA',(w,PHi),(20,10,4,70));Q=P.crop(((PWi-w)//2,0,(PWi-w)//2+w,PHi));sh.putalpha(Q.getchannel('A').point(lambda a:70 if a else 0));pon(sh,CX-w//2+2,y+3);pon(Q,CX-w//2,y)
     R=rodillo(int(w/3) if f<sal+12 else 0);pon(R,CX-w//2-10,y-13);pon(R.transpose(Image.FLIP_LEFT_RIGHT),CX+w//2-8,y-13)
     if f<sal:
-        if f>=20:K=cinta2(t,min(1,(f-20)/8),(f-34)*5 if f>=34 else -1);pon(K,CX-K.width//2,y-14)
+        if f>=20:K=cinta2(t,min(1,(f-20)/8),int((f-34)*6) if f>=34 else -1);pon(K,CX-K.width//2,y-14)
         if f>=30:
-            e=[-14,-6,2,0][min(3,f-30)];pon(sello(t[1]),CX+PWi//2-38,y+PHi-19+e)
+            e=[-14,-6,2,0][min(3,int(f)-30)];pon(sello(t[1]),CX+PWi//2-38,y+PHi-19+e)
     # brasas en los bordes quemados
     R_=random.Random(3)
     for i in range(16):
-        x=R_.randrange(-PWi//2+10,PWi//2-10);fa=(f//2+i*7)%26
+        x=R_.randrange(-PWi//2+10,PWi//2-10);fa=(int(f/1.3)+i*7)%26
         if abs(x)<w//2-4 and 14<f<sal:
             b=BO[0][x+PWi//2];yy=y+b-int(fa*.9);dx=int(2*math.sin(fa*.4+i))
             if fa<18 and yy>0:d.point((CX+x+dx,yy),fill=((255,214,110) if fa<6 else (255,140,40) if fa<12 else (190,70,24))+(255,))
@@ -165,9 +165,9 @@ def chat(L,t,f):
     for a,c in li:tx(L,a,x,y,c,1,osc(c,.25));x+=lg(a)
     for i,a in enumerate(t[5]):tx(L,a,4,y+10+i*9,(255,255,255),1,(62,62,62))
 if __name__=='__main__':
-    SAL,TOT=162,190
+    SAL,TOT,VEL=125,226,26/40
     shutil.rmtree('c',ignore_errors=True);os.makedirs('c');n=0
     for t in(TIPOS[0],TIPOS[1]):
         for f in range(TOT):
-            L=escena(t,f,50,SAL);chat(L,t,f);S_=FN.copy();S_.alpha_composite(L.resize((W*Z,H*Z),0));S_.convert('RGB').save(f'c/{n:03}.png');n+=1
-    subprocess.run('ffmpeg -y -loglevel error -framerate 40 -i c/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 15 rapido_mudo.mp4',shell=True,check=True);shutil.copy('c/120.png','/tmp/q1.png');shutil.copy('c/310.png','/tmp/q2.png');shutil.copy('c/022.png','/tmp/q0.png');shutil.rmtree('c')
+            g=f*VEL;L=escena(t,g,50,SAL);chat(L,t,g);S_=FN.copy();S_.alpha_composite(L.resize((W*Z,H*Z),0));S_.convert('RGB').save(f'c/{n:03}.png');n+=1
+    subprocess.run('ffmpeg -y -loglevel error -framerate 40 -i c/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 15 rapido_mudo.mp4',shell=True,check=True);shutil.copy('c/120.png','/tmp/q1.png');shutil.copy('c/360.png','/tmp/q2.png');shutil.copy('c/022.png','/tmp/q0.png');shutil.rmtree('c')
